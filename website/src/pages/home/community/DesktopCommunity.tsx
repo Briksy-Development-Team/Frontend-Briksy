@@ -58,92 +58,27 @@ const DesktopCommunity = () => {
 
     const getHiddenDistance = () => window.innerHeight + 100;
 
-    gsap.set(cards, {
-      y: getHiddenDistance(),
-    });
+    gsap.set(cards, { y: getHiddenDistance() });
 
+    // Each card's position depends only on the current step,
+    // so skipped steps or interrupted tweens can never leave a card stuck.
     const animateCards = (step: number) => {
       if (step === currentStepRef.current) return;
 
-      const previousStep = currentStepRef.current;
       currentStepRef.current = step;
 
       const distance = getHiddenDistance();
 
-      gsap.killTweensOf(cards);
-
-      if (previousStep === 0 && step === 1) {
-        const card = cards[0];
-
-        if (!card) return;
-
-        gsap.set(card, {
-          y: distance,
-        });
+      cards.forEach((card, i) => {
+        const y = i + 1 === step ? 0 : i + 1 < step ? -distance : distance;
 
         gsap.to(card, {
-          y: 0,
+          y,
           duration: 0.45,
           ease: "power3.out",
+          overwrite: "auto",
         });
-
-        return;
-      }
-
-      if (step > previousStep) {
-        const leavingIndex = step - 2;
-        const enteringIndex = step - 1;
-
-        const leavingCard = cards[leavingIndex];
-        const enteringCard = cards[enteringIndex];
-
-        if (!leavingCard || !enteringCard) return;
-
-        gsap.set(enteringCard, {
-          y: distance,
-        });
-
-        gsap.to(leavingCard, {
-          y: -distance,
-          duration: 0.45,
-          ease: "power3.out",
-        });
-
-        gsap.to(enteringCard, {
-          y: 0,
-          duration: 0.45,
-          ease: "power3.out",
-        });
-
-        return;
-      }
-      if (step < previousStep) {
-        const leavingIndex = previousStep - 1;
-        const enteringIndex = step - 1;
-
-        const leavingCard = cards[leavingIndex];
-        const enteringCard = cards[enteringIndex];
-
-        if (!leavingCard) return;
-
-        gsap.to(leavingCard, {
-          y: distance,
-          duration: 0.45,
-          ease: "power3.out",
-        });
-
-        if (enteringCard) {
-          gsap.set(enteringCard, {
-            y: -distance,
-          });
-
-          gsap.to(enteringCard, {
-            y: 0,
-            duration: 0.45,
-            ease: "power3.out",
-          });
-        }
-      }
+      });
     };
 
     const totalScroll = SCROLL_PER_CARD * cards.length;
@@ -158,6 +93,7 @@ const DesktopCommunity = () => {
 
       snap: {
         snapTo: 1 / cards.length,
+        delay: 0.2,
         duration: {
           min: 0.25,
           max: 0.45,
@@ -182,14 +118,10 @@ const DesktopCommunity = () => {
       },
     });
 
-    const handleResize = () => {
-      resize();
-    };
-
-    window.addEventListener("resize", handleResize);
+    window.addEventListener("resize", resize);
 
     return () => {
-      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("resize", resize);
       trigger.kill();
       gsap.killTweensOf(cards);
     };
