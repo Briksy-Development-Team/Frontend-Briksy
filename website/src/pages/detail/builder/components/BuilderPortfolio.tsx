@@ -2,12 +2,17 @@ import StaffGrid from '../../../../components/grids/StaffGrid';
 import { SwiperSection } from '../../../../components/swiper';
 import PropertyGridCard from '../../../../components/cards/property/PropertyGridCard';
 import type { Property } from '../../../../types/property';
-import type { PublicBuilderProject } from '../../../../api/seeker/organization.api';
+import type { PublicBuilderProject, PublicOrganization } from '../../../../api/seeker/organization.api';
 import ProjectPlaceholder from '../../../../assets/place holder/builderbg.svg';
 import BusinessPlaceholder from '../../../../assets/place holder/bussinessholder.svg';
+import ServicePlaceholder from '../../../../assets/place holder/serviceholder.svg';
+import { SafeImage } from '../../../../components/custom/SafeImage';
+import { Check, ChevronDown, ChevronRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useState } from 'react';
+import { ServiceAreaMap, type ServiceAreaGeometry } from '../../service/components/ServiceDetails';
 
-export function BuilderSnapshot({ snapshot }: { snapshot: any }) {
+export function BuilderSnapshot({ snapshot }: { snapshot: Record<string, number> }) {
   const formatMoney = (val: number) => `$${val / 1000}k`;
 
   return (
@@ -68,7 +73,181 @@ export function BuilderSnapshot({ snapshot }: { snapshot: any }) {
   );
 }
 
-export function BuilderHomes({ homes, description, propertiesHref }: { homes: any[]; description?: string; propertiesHref?: string }) {
+export function BuilderServices({
+  services = [],
+}: {
+  services?: NonNullable<PublicOrganization['services']>;
+}) {
+  const [showAll, setShowAll] = useState(false);
+
+  if (!services.length) return null;
+
+  const visibleServices = showAll ? services : services.slice(0, 4);
+
+  const getSubtitle = (service: NonNullable<PublicOrganization['services']>[number]) => {
+    if (service.description?.trim()) return service.description.trim();
+    if (service.rate_from != null && service.rate_to != null) {
+      return `$${service.rate_from.toLocaleString()} – $${service.rate_to.toLocaleString()}`;
+    }
+    if (service.starting_price != null) {
+      return `From $${service.starting_price.toLocaleString()}`;
+    }
+    return service.service_area?.trim() || null;
+  };
+
+  return (
+    <section className="flex flex-col gap-4 w-full" aria-labelledby="builder-services-title">
+      <div className="flex items-center justify-between gap-4">
+        <h2
+          id="builder-services-title"
+          className="text-[1.25rem] sm:text-[1.375rem] font-medium leading-[28px] text-[#222222]"
+        >
+          Our Services
+        </h2>
+
+        {services.length > 4 && (
+          <button
+            type="button"
+            onClick={() => setShowAll((prev) => !prev)}
+            className="inline-flex items-center gap-1 text-[0.875rem] font-medium text-[#8B6F54] hover:text-primary-brown transition-colors cursor-pointer"
+          >
+            <span>{showAll ? 'Show less' : 'View All'}</span>
+            <ChevronRight size={16} />
+          </button>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 w-full">
+        {visibleServices.map((service) => {
+          const subtitle = getSubtitle(service);
+          return (
+            <Link
+              key={service.id}
+              to={`/service/${service.id}`}
+              className="group bg-white rounded-[14px] overflow-hidden border border-[#EDE8E4]/70 shadow-2xs flex flex-col hover:shadow-sm transition-shadow"
+            >
+              <div className="w-full h-[140px] overflow-hidden bg-[#F0EAE5]">
+                <SafeImage
+                  src={service.images?.[0]?.url}
+                  fallback={ServicePlaceholder}
+                  alt={service.name}
+                  className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                />
+              </div>
+              <div className="p-3.5 flex flex-col gap-1">
+                <h3 className="text-[0.875rem] font-medium leading-[20px] text-primary-brown truncate">
+                  {service.name}
+                </h3>
+                {subtitle && (
+                  <p className="text-[0.8125rem] font-normal leading-[18px] text-primary-light-brown line-clamp-2">
+                    {subtitle}
+                  </p>
+                )}
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+export function BuilderServiceArea({
+  suburbs = [],
+  geometry,
+  serviceArea,
+  lat,
+  lng,
+  address,
+}: {
+  suburbs?: string[];
+  geometry?: ServiceAreaGeometry | null;
+  serviceArea?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  address?: string | null;
+}) {
+  const [expanded, setExpanded] = useState(false);
+
+  const hasMapLocation = Boolean(
+    geometry?.coordinates?.[0]?.length ||
+      serviceArea ||
+      address ||
+      suburbs.length ||
+      (lat != null && lng != null && Number.isFinite(Number(lat)) && Number.isFinite(Number(lng)) && !(Number(lat) === 0 && Number(lng) === 0)),
+  );
+
+  if (!suburbs.length && !hasMapLocation) return null;
+
+  const visibleSuburbs = expanded ? suburbs : suburbs.slice(0, 12);
+
+  return (
+    <section className="flex flex-col gap-4 w-full" aria-labelledby="builder-service-area-title">
+      <h2
+        id="builder-service-area-title"
+        className="text-[1.25rem] sm:text-[1.375rem] font-medium leading-[28px] text-[#222222]"
+      >
+        Service Area
+      </h2>
+
+      <div className="flex flex-col md:flex-row gap-6 items-start w-full">
+        <div className="w-full md:w-[50%] lg:w-[52%] h-[200px] sm:h-[210px] rounded-[14px] overflow-hidden border border-[#EDE8E4] bg-[#EFEAE3] shrink-0">
+          <ServiceAreaMap
+            location={{
+              geometry,
+              serviceArea: serviceArea || suburbs[0] || address,
+              lat,
+              lng,
+              address,
+            }}
+          />
+        </div>
+
+        <div className="flex-1 min-w-0 flex flex-col gap-3.5 w-full">
+          <h3 className="text-[1rem] font-medium text-primary-brown">
+            Suburbs we covered
+          </h3>
+
+          {suburbs.length > 0 ? (
+            <>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-2.5">
+                {visibleSuburbs.map((suburb) => (
+                  <div
+                    key={suburb}
+                    className="flex items-center gap-2 text-[0.875rem] text-primary-light-brown min-w-0"
+                  >
+                    <Check size={15} className="text-primary-brown shrink-0" />
+                    <span className="truncate">{suburb}</span>
+                  </div>
+                ))}
+              </div>
+
+              {suburbs.length > 12 && (
+                <button
+                  type="button"
+                  onClick={() => setExpanded((prev) => !prev)}
+                  className="w-fit inline-flex items-center gap-1.5 text-[0.875rem] font-medium text-[#8B6F54] hover:text-primary-brown transition-colors cursor-pointer mt-1"
+                >
+                  <span>{expanded ? 'show less' : 'view all'}</span>
+                  <ChevronDown
+                    size={15}
+                    className={`transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
+                  />
+                </button>
+              )}
+            </>
+          ) : (
+            <p className="text-[0.875rem] text-primary-light-brown">
+              {address || 'No suburbs added yet.'}
+            </p>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function BuilderHomes({ homes, description, propertiesHref }: { homes: Property[]; description?: string; propertiesHref?: string }) {
   return (
     <SwiperSection
       title="Our homes"
@@ -145,7 +324,9 @@ export function BuilderProjects({ projects, builderName, builderLogo }: { projec
   );
 }
 
-export function BuilderPerformance({ performance }: { performance: any }) {
+type PerformanceRow = { built: number; medianPrice: number; medianTime: number };
+
+export function BuilderPerformance({ performance }: { performance: { singleStorey: PerformanceRow; doubleStorey: PerformanceRow; knockdown: PerformanceRow } }) {
   const formatMoney = (val: number) => `$${val / 1000}k`;
   const rows = [
     { label: 'Single storey', data: performance.singleStorey },
@@ -186,7 +367,7 @@ export function BuilderPerformance({ performance }: { performance: any }) {
   );
 }
 
-export function BuilderTeam({ team }: { team: any[] }) {
+export function BuilderTeam({ team }: { team: Record<string, unknown>[] }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">

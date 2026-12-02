@@ -2,9 +2,10 @@ import { ShieldCheck, Play } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Approves from "../../../../assets/logo/apprrove.svg";
 import { loadGoogleMapsScript } from "../../../../utils/googleMapsLoader";
+import { buildGoogleMapsEmbedUrl } from "../../../../utils/googleMaps";
 import NearbySchools from "../../shared/NearbySchools";
 
-type ServiceAreaGeometry = { type: "Polygon"; coordinates: number[][][] };
+export type ServiceAreaGeometry = { type: "Polygon"; coordinates: number[][][] };
 
 const geometryToPath = (geometry?: ServiceAreaGeometry | null) =>
   (geometry?.coordinates?.[0] ?? [])
@@ -283,11 +284,38 @@ export function ServiceRecentWork({
   );
 }
 
-function ServiceAreaMap({ location }: { location: any }) {
+export type ServiceAreaMapLocation = {
+  geometry?: ServiceAreaGeometry | null;
+  serviceArea?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  address?: string | null;
+};
+
+type GoogleMapInstance = {
+  setCenter: (pos: unknown) => void;
+  fitBounds: (bounds: unknown) => void;
+};
+
+type GoogleMapsApi = {
+  Map: new (el: HTMLElement, opts: Record<string, unknown>) => GoogleMapInstance;
+  Polygon: new (opts: Record<string, unknown>) => { setMap: (map: unknown) => void };
+  Marker: new (opts: Record<string, unknown>) => { setMap: (map: unknown) => void };
+  LatLngBounds: new () => { extend: (pt: { lat: number; lng: number }) => void };
+  Geocoder: new () => {
+    geocode: (
+      req: { address: string },
+      cb: (results: Array<{ geometry?: { location?: unknown } }>, status: string) => void,
+    ) => void;
+  };
+};
+
+export function ServiceAreaMap({ location }: { location: ServiceAreaMapLocation }) {
   const mapElementRef = useRef<HTMLDivElement | null>(null);
-  const mapRef = useRef<any>(null);
-  const polygonRef = useRef<any>(null);
-  const markerRef = useRef<any>(null);
+  const mapRef = useRef<GoogleMapInstance | null>(null);
+  const polygonRef = useRef<{ setMap: (map: unknown) => void } | null>(null);
+  const markerRef = useRef<{ setMap: (map: unknown) => void } | null>(null);
+  const [mapUnavailable, setMapUnavailable] = useState(false);
   const polygonPath = useMemo(
     () => geometryToPath(location.geometry),
     [location.geometry],
@@ -298,22 +326,29 @@ function ServiceAreaMap({ location }: { location: any }) {
 
     loadGoogleMapsScript()
       .then(() => {
-        if (!active || !mapElementRef.current || !(window as any).google?.maps)
+        const googleMaps = (window as unknown as { google?: { maps?: GoogleMapsApi } }).google?.maps;
+        if (!active || !mapElementRef.current || !googleMaps)
           return;
-        const googleMaps = (window as any).google.maps;
-        const fallbackCenter = { lat: -25.2744, lng: 133.7751 };
-        mapRef.current = new googleMaps.Map(mapElementRef.current, {
-          center: polygonPath[0] || fallbackCenter,
-          zoom: polygonPath.length >= 3 ? 10 : 11,
+        const lat = location.lat != null ? Number(location.lat) : NaN;
+        const lng = location.lng != null ? Number(location.lng) : NaN;
+        const hasCoords =
+          Number.isFinite(lat) &&
+          Number.isFinite(lng) &&
+          !(lat === 0 && lng === 0);
+        const center = polygonPath[0] || (hasCoords ? { lat, lng } : { lat: -25.2744, lng: 133.7751 });
+        const map = new googleMaps.Map(mapElementRef.current, {
+          center,
+          zoom: polygonPath.length >= 3 ? 10 : 12,
           mapTypeControl: false,
           streetViewControl: false,
           fullscreenControl: true,
         });
+        mapRef.current = map;
 
         if (polygonPath.length >= 3) {
           polygonRef.current = new googleMaps.Polygon({
             paths: polygonPath,
-            map: mapRef.current,
+            map,
             fillColor: "#f05537",
             fillOpacity: 0.22,
             strokeColor: "#f05537",
@@ -324,15 +359,24 @@ function ServiceAreaMap({ location }: { location: any }) {
           polygonPath.forEach((point: { lat: number; lng: number }) =>
             bounds.extend(point),
           );
-          mapRef.current.fitBounds(bounds);
+          map.fitBounds(bounds);
           return;
         }
 
-        if (location.serviceArea) {
+        if (hasCoords) {
+          markerRef.current = new googleMaps.Marker({
+            map,
+            position: center,
+          });
+          return;
+        }
+
+        const geocodeTarget = location.serviceArea || location.address;
+        if (geocodeTarget) {
           const geocoder = new googleMaps.Geocoder();
           geocoder.geocode(
-            { address: location.serviceArea },
-            (results: any[], status: string) => {
+            { address: geocodeTarget },
+            (results, status) => {
               if (
                 !active ||
                 status !== "OK" ||
@@ -340,16 +384,18 @@ function ServiceAreaMap({ location }: { location: any }) {
               )
                 return;
               const position = results[0].geometry.location;
-              mapRef.current.setCenter(position);
+              map.setCenter(position);
               markerRef.current = new googleMaps.Marker({
-                map: mapRef.current,
+                map,
                 position,
               });
             },
           );
         }
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (active) setMapUnavailable(true);
+      });
 
     return () => {
       active = false;
@@ -357,7 +403,26 @@ function ServiceAreaMap({ location }: { location: any }) {
       markerRef.current?.setMap(null);
       mapRef.current = null;
     };
-  }, [location.serviceArea, polygonPath]);
+  }, [location.address, location.lat, location.lng, location.serviceArea, polygonPath]);
+
+  if (mapUnavailable) {
+    return (
+      <iframe
+        src={buildGoogleMapsEmbedUrl({
+          lat: location.lat,
+          lng: location.lng,
+          address: location.serviceArea || location.address,
+        })}
+        width="100%"
+        height="100%"
+        style={{ border: 0 }}
+        allowFullScreen
+        loading="lazy"
+        referrerPolicy="no-referrer-when-downgrade"
+        title="Service area map"
+      />
+    );
+  }
 
   return <div ref={mapElementRef} className="h-full w-full" />;
 }

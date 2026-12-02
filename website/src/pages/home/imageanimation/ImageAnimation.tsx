@@ -59,15 +59,15 @@ const ImageAnimation = () => {
   return (
     <div
       ref={sectionRef}
-      className="relative flex flex-col lg:flex-row min-h-screen mx-auto w-full max-w-[1400px] items-center font-helvetica overflow-hidden"
+      className="relative flex flex-col lg:flex-row h-[70vh] my-auto mx-auto w-full max-w-[1920px] items-center font-helvetica overflow-hidden"
     >
-      <div className="mt-10 lg:mt-0 flex w-full lg:w-1/2 items-center z-40 justify-center px-4 lg:px-8">
+      <div className="mt-10 lg:mt-0 flex w-full lg:w-1/2  items-center z-40 justify-start px-4 lg:px-8">
         <div className="w-full flex justify-center">
           <LeftVisual trackRef={sectionRef} />
         </div>
       </div>
 
-      <div className="flex w-full lg:w-1/2 flex-col justify-center py-12 z-40 lg:py-0 px-4 lg:px-8 min-w-0">
+      <div className="flex w-full lg:w-1/2 flex-col justify-center py-12  z-40 lg:py-0 px-4 lg:px-8 min-w-0">
         <div className="mx-auto flex w-full max-w-[660px] flex-col gap-7 text-left">
           <div className="flex flex-col gap-2.5">
             <p className="text-sm font-medium uppercase tracking-[0.03em] text-[#7C5F42]">

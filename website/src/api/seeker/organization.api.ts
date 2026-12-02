@@ -10,9 +10,20 @@ export type PublicOrganization = {
   banner_url?: string | null;
   rating: number;
   reviews_count?: number;
+  reviews?: Array<{
+    id: string | number;
+    author?: string;
+    avatar?: string;
+    context?: string;
+    rating: number;
+    text?: string;
+  }>;
   abn?: string | null;
   is_verified: boolean;
   is_favourite?: boolean;
+  established_year?: number | null;
+  licensed_staff_seats?: number | null;
+  builder_project_count?: number | null;
   contact?: { email: string | null; phone: string | null };
   type?: { name: string; label?: string; slug: string; module?: string | null; capability_profile?: string | null } | null;
   services?: {
@@ -38,6 +49,7 @@ export type PublicOrganization = {
   website?: string | null;
   social_links?: Record<string, string>;
   service_areas?: string[];
+  service_area_geometry?: { type: "Polygon"; coordinates: number[][][] } | null;
   intro_video_url?: string | null;
   reel_urls?: string[];
   shorts?: { id: string; url: string; sort_order?: number }[];

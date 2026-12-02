@@ -198,7 +198,7 @@ const DesktopCommunity = () => {
   return (
     <section
       ref={sectionRef}
-      className="relative flex h-screen w-full items-center justify-center overflow-hidden"
+      className="relative flex h-screen w-full items-center max-w-[1920px] mx-auto justify-center overflow-hidden"
     >
       <div className="relative mx-auto h-full w-full">
         <div className="absolute inset-0 flex items-center justify-center mix-blend-darken">
@@ -214,43 +214,30 @@ const DesktopCommunity = () => {
             ref={(el) => {
               cardRefs.current[index] = el;
             }}
-            style={{ willChange: "transform" }}
-            className={`absolute z-10 ${card.position} flex w-[15rem] flex-col gap-3 overflow-hidden rounded-[1.25rem] md:w-[18rem] bg-white p-3 xl:p-4 xl:w-[25.3125rem] xl:gap-[1.5rem] xl:p-[1.75rem]`}
+            style={{ willChange: "transform", fontFamily: "'Helvetica Neue', sans-serif" }}
+            className={`absolute z-10 ${card.position} flex w-[18rem] items-center gap-3 overflow-hidden rounded-[1.25rem] bg-white p-3 md:w-[22rem] xl:w-[26.5625rem] xl:gap-6`}
           >
-            <div className="flex items-start justify-between gap-[1.25rem]">
-              <span className="flex h-[2rem] w-[2rem] shrink-0 items-center justify-center xl:h-[3rem] xl:w-[3rem]">
-                <img src={card.icon} alt="" className="h-full w-full" />
-              </span>
+            <img
+              src={card.img}
+              alt=""
+              className="h-[8rem] w-[6.5rem] shrink-0 rounded-md object-cover md:h-[13rem] md:w-[8.5rem] xl:h-[15.0625rem] xl:w-[11.375rem]"
+            />
 
+            <div className="flex min-w-0 flex-1 flex-col gap-3 xl:gap-6">
               <img
-                src={card.img}
+                src={card.icon}
                 alt=""
-                className="h-[6rem] w-[8rem] shrink-0 rounded-[0.375rem] object-cover xl:h-[9.25rem] xl:w-[12.75rem]"
+                className="h-8 w-8 xl:h-[3.25rem] xl:w-[3.25rem]"
               />
-            </div>
 
-            <div className="flex flex-col items-start">
-              <p
-                className="whitespace-nowrap text-sm leading-6 text-primary-brown xl:text-[1rem]"
-                style={{
-                  fontFamily: "'Helvetica Neue', sans-serif",
-                  fontWeight: 700,
-                }}
-              >
-                {card.title}
-              </p>
-
-              <p
-                className="mt-[0.375rem] text-xs text-primary-light-brown xl:text-[0.875rem]"
-                style={{
-                  fontFamily: "'Helvetica Neue', sans-serif",
-                  fontWeight: 400,
-                  lineHeight: "1.25rem",
-                  letterSpacing: "0.02625rem",
-                }}
-              >
-                {card.desc}
-              </p>
+              <div>
+                <p className="text-base font-medium leading-7 tracking-[-0.1px] text-primary-brown xl:text-xl">
+                  {card.title}
+                </p>
+                <p className="pt-1.5 text-xs font-medium leading-5 text-primary-light-brown xl:text-sm">
+                  {card.desc}
+                </p>
+              </div>
             </div>
           </div>
         ))}

@@ -87,8 +87,8 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
           type="button"
           onClick={() => selectCategory(cat)}
           className={`group flex-1 min-w-0 flex items-center justify-center rounded-xl font-medium whitespace-nowrap transition-all duration-200 ${className} ${selected.id === cat.id
-            ? "bg-primary-brown text-white shadow-sm"
-            : "text-primary-brown bg-[#f0ebe4] hover:bg-[#e8e0d8]"
+            ? "bg-primary-bleach text-primary-brown shadow-sm"
+            : "bg-transparent text-white hover:bg-white/10"
             }`}
         >
           <p>{cat.label}</p>
@@ -153,6 +153,8 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
 
   // ── Desktop input row ────────────────────────────────────────────────────────
   const divider = <div className="w-px h-8 bg-[#EDE8E4] shrink-0" />;
+  const aiButtonColors =
+    "bg-white border-[1.5px] border-[#F55620] shadow-[inset_0_0_20px_rgba(245,86,32,0.4)] text-[#F55620] hover:opacity-90 transition";
 
   const inputRow = (
     <div className="flex items-center gap-3">
@@ -199,9 +201,9 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
       <button
         type="button"
         onClick={openAi}
-        className="group flex shrink-0 items-center gap-2 px-5 py-3 rounded-full bg-white border border-[#F5551A]/40 shadow-[inset_0_0_20px_rgba(245,85,26,0.35)] text-[15px] text-[#F5551A] whitespace-nowrap transition  hover:scale-105 hover:opacity-90"
+        className={`group flex shrink-0 items-center gap-2 px-5 py-3 rounded-full text-[15px] whitespace-nowrap hover:scale-105 ${aiButtonColors}`}
       >
-        <Sparkles size={17} />
+        <Sparkles size={17} fill="currentColor" />
         <p>Ask AI</p>
       </button>
     </div>
@@ -219,7 +221,7 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
     return () => window.removeEventListener("briksy:select-hero-tab", handleSelectTab);
   }, []);
 
-  const glass = "w-full rounded-2xl border border-white/40 bg-white/30 backdrop-blur-md shadow-lg overflow-visible";
+  const glass = "w-full rounded-2xl border border-white/10 bg-[#342511]/88 backdrop-blur-md shadow-lg overflow-visible";
 
   return (
     <div ref={rootRef} id="hero-search-bar" className="mx-auto w-full max-w-5xl relative">
@@ -254,11 +256,9 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
             <button
               type="button"
               onClick={openAi}
-              className="flex shrink-0 items-center justify-center gap-2 h-10 px-3 rounded-3xl border-[3px] border-transparent
-                [background:linear-gradient(110.61deg,#79241D_22.989%,#DF4235_86.442%)_padding-box,linear-gradient(290deg,#DF4235,#79241D)_border-box]
-                text-[#FBF8F3] font-medium shadow-md shadow-red-900/20 hover:opacity-90 transition"
+              className={`flex shrink-0 items-center justify-center gap-2 h-10 px-3 rounded-3xl font-medium ${aiButtonColors}`}
             >
-              <Sparkles size={18} fill="#FBF8F3" />
+              <Sparkles size={18} fill="currentColor" />
             </button>
           </div>
         </div>

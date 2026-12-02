@@ -34,7 +34,7 @@ export default function BuilderProjectDetail() {
   const location = [project.location, project.state, project.postcode].filter(Boolean).join(", ");
 
   return (
-    <div className="min-h-screen md:mt-20 font-helvetica pb-10 text-primary-brown">
+    <div className="min-h-screen md:mt-20 font-helvetica pb-10 bg-[#F8F4EE] text-primary-brown">
       <main className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-20 py-4 md:py-6">
         <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Builder", href: project.organization?.slug ? `/builder/${project.organization.slug}` : "/builders" }, { label: project.name }]} />
         <div className="mt-6">

@@ -122,8 +122,8 @@ export function SwiperSection<T = any>({
 
   const defaultContainerClass =
     variant === "home"
-      ? "w-full max-w-[1400px] mx-auto px-4 md:px-8"
-      : "w-full max-w-[1400px] mx-auto";
+      ? "w-full max-w-[1920px] mx-auto px-4 md:px-8"
+      : "w-full max-w-[1920px] mx-auto";
 
   const innerContainerClass = containerClassName ?? defaultContainerClass;
 

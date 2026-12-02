@@ -167,6 +167,8 @@ export const BriksyQuickView = ({
 }: {
   items?: QuickViewItem[];
 }) => {
+  if (!items.length) return null;
+
   const defaultIcons = [
     <HugeiconsIcon icon={Home03Icon} size={24} className="text-primary-light-brown shrink-0" />,
     <HugeiconsIcon icon={KitchenUtensilsIcon} size={24} className="text-primary-light-brown shrink-0" />,
@@ -174,12 +176,21 @@ export const BriksyQuickView = ({
     <HugeiconsIcon icon={Sun03Icon} size={24} className="text-primary-light-brown shrink-0" />,
   ];
 
+  const gridCols =
+    items.length === 1
+      ? "grid-cols-1"
+      : items.length === 2
+        ? "grid-cols-1 sm:grid-cols-2"
+        : items.length === 3
+          ? "grid-cols-1 sm:grid-cols-3"
+          : "grid-cols-1 sm:grid-cols-2 xl:grid-cols-4";
+
   return (
-    <div className="flex flex-col gap-1.5 w-full font-helvetica">
-      <h2 className="px-1.5 text-[18px] sm:text-[1.25rem] font-medium leading-[28px] tracking-[-0.005em] text-[#222222]">
+    <div className="flex flex-col gap-2 w-full rounded-2xl bg-primary-bleach p-2 pt-2.5 font-helvetica">
+      <h2 className="px-1.5 text-[18px] sm:text-[1.25rem] font-medium leading-[28px] tracking-[-0.005em] text-primary-brown">
         Briksy Quick View
       </h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-1.5 w-full">
+      <div className={`grid ${gridCols} gap-2 w-full`}>
         {items.map((item, idx) => (
           <div
             key={idx}
@@ -188,11 +199,11 @@ export const BriksyQuickView = ({
             <div className="shrink-0 text-primary-light-brown">
               {item.icon || defaultIcons[idx % defaultIcons.length]}
             </div>
-            <div className="flex flex-col min-w-0">
+            <div className="flex flex-col gap-1 min-w-0">
               <span className="text-[0.875rem] font-medium leading-[20px] text-primary-brown">
                 {item.title}
               </span>
-              <span className="text-[0.875rem] font-normal leading-[20px] tracking-[0.03em] text-primary-light-brown">
+              <span className="text-[0.875rem] font-normal leading-[20px] text-primary-light-brown">
                 {item.description}
               </span>
             </div>

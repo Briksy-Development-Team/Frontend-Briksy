@@ -6,7 +6,6 @@ import { AgentSidebar } from "./components/AgentSidebar";
 import { AgentPortfolio } from "./components/AgentPortfolio";
 import { AgentAbout } from "./components/AgentAbout";
 import { AgentMobileHeader } from "./components/AgentMobileHeader";
-import FraudBanner from "../../../components/custom/FraudBanner";
 import MobileStickyAction from "../../../components/custom/MobileStickyAction";
 import { EnquiryModal } from "../shared/EnquiryModal";
 import { DetailShorts, marketingReelsToItems, SimilarSection } from "../shared";
@@ -157,8 +156,8 @@ export const AgentDetail = () => {
   };
 
   return (
-    <div className="min-h-screen  font-helvetica md:pt-20">
-      <main className="flex-1 w-full max-w-[1400px] mx-auto sm:px-8 lg:px-20 pb-12 md:py-6">
+    <div className="min-h-screen  font-helvetica bg-[#F8F4EE] md:pt-20">
+      <main className="flex-1 w-full max-w-[1920px] mx-auto sm:px-8 lg:px-20 pb-12 md:py-6">
         {/* Breadcrumb */}
         <Breadcrumb
           items={[
@@ -206,9 +205,6 @@ export const AgentDetail = () => {
         <SimilarSection type="agent" currentId={id} className="px-4 sm:px-0" />
 
       </main>
-      <div className="my-10 px-[3%]  w-full flex items-center justify-center ">
-        <FraudBanner />
-      </div>
       <div className="sticky bottom-0 z-20">
 
         <MobileStickyAction

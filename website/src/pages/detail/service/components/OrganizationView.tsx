@@ -11,7 +11,6 @@ import Reviews from "../../../../components/reviews/Reviews";
 import { ServiceEnquiry } from "./ServiceEnquiry";
 import { joinAddress, toMedia } from "./ServiceOnlyView";
 import MobileStickyAction from "../../../../components/custom/MobileStickyAction";
-import FraudBanner from "../../../../components/custom/FraudBanner";
 import { DetailShorts, SimilarSection, marketingReelsToItems } from "../../shared";
 
 export function OrganizationView({ organization, service }: { organization: PublicOrganization, service: PublicService | null }) {
@@ -43,8 +42,8 @@ export function OrganizationView({ organization, service }: { organization: Publ
   const rating = Number(organization.rating || 0);
 
   return (
-    <div className="min-h-screen   font-helvetica md:pt-20">
-      <div className="w-full max-w-[1400px] mx-auto sm:px-8 lg:px-20 md:py-6">
+    <div className="min-h-screen  bg-[#F8F4EE] font-helvetica md:pt-20">
+      <div className="w-full max-w-[1920px] mx-auto sm:px-8 lg:px-20 md:py-6">
         <Breadcrumb
           items={[
             { label: "Home", href: "/" },
@@ -134,9 +133,6 @@ export function OrganizationView({ organization, service }: { organization: Publ
 
         {/* Similar Professionals / Traders Section */}
         <SimilarSection type="trader" currentId={organization.id} />
-      </div>
-      <div className="my-10 px-[3%]  w-full flex items-center justify-center ">
-        <FraudBanner />
       </div>
       <div className="sticky bottom-0 z-20">
 
