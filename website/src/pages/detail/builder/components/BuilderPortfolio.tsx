@@ -10,7 +10,7 @@ import { SafeImage } from '../../../../components/custom/SafeImage';
 import { Check, ChevronDown, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
-import { ServiceAreaMap, type ServiceAreaGeometry } from '../../service/components/ServiceDetails';
+import { ServiceAreaMap, type ServiceAreaGeometry } from '../../shared/ServiceAreaMap';
 
 export function BuilderSnapshot({ snapshot }: { snapshot: Record<string, number> }) {
   const formatMoney = (val: number) => `$${val / 1000}k`;

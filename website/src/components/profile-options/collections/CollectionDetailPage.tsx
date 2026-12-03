@@ -242,17 +242,14 @@ function Section({
 
           {/* sm and above: SwiperScroll with grid cards */}
           <div className="hidden sm:block">
-            <SwiperScroll
-              items={validItems}
-              spaceBetween={12}
-              className="!ml-0"
-              renderItem={(item: any) => (
-                <div className="relative group">
+            <SwiperScroll spaceBetween={12} className="!ml-0">
+              {validItems.map((item) => (
+                <div key={item.id} className="relative group">
                   {renderGridCard(item)}
                   <RemoveBtn onClick={() => onRemove(item)} />
                 </div>
-              )}
-            />
+              ))}
+            </SwiperScroll>
           </div>
         </>
       )}

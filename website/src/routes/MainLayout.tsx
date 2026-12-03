@@ -19,6 +19,7 @@ const MainLayout = () => {
     const { showWelcome, completeWelcome } = useMobileWelcome(isApp);
 
     const hasHero = location.pathname === '/' || location.pathname === '/home';
+    const isAuthRoute = location.pathname === '/login' || location.pathname === '/register';
     const hideOnMobile = isNavbarHiddenBelowMd(location.pathname);
     const navVisibilityClass = getNavbarVisibilityClass(location.pathname);
     const hideBottomNav = isBottomNavHidden(location.pathname);
@@ -57,7 +58,7 @@ const MainLayout = () => {
             <div className="flex-1 w-full">
                 <Outlet context={{ mode, setMode, isApp, hideBottomNav, hideOnMobile }} />
             </div>
-            <Footer />
+            {!isAuthRoute && <Footer />}
             <LocationPermissionPrompt />
             <AiModeModal isOpen={mode === "ai"} onClose={() => setMode("collapsed")} />
         </div>

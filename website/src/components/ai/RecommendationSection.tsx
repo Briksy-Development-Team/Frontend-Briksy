@@ -127,11 +127,11 @@ export default function RecommendationSection({ items, visible, onNavigate }: Pr
       {gridItems.length > 0 && (
         <div className="w-full min-w-0">
           <SwiperScroll
-            items={gridItems}
             spaceBetween={14}
             slideClassName="!w-[19.6667rem] shrink-0"
             className="w-full !ml-0 py-1"
-            renderItem={(item) => (
+          >
+            {gridItems.map((item) => (
               <div
                 key={`rec-${item.type}-${item.id}`}
                 onClick={() => window.setTimeout(() => onNavigate?.(), 0)}
@@ -142,8 +142,8 @@ export default function RecommendationSection({ items, visible, onNavigate }: Pr
                   <BuilderGridCard item={toBuilder(item)} />
                 )}
               </div>
-            )}
-          />
+            ))}
+          </SwiperScroll>
         </div>
       )}
 

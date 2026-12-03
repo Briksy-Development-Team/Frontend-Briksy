@@ -90,9 +90,7 @@ const Heroone = () => {
           </div> */}
 
           <h1 className="max-w-8xl text-center mt-5 lg:mt-0
-  text-[2.5rem] sm:text-[4rem] lg:text-[3.5rem]
-  xl:text-[4rem] 2xl:text-[5rem]
-  font-medium leading-[0.9] text-primary-brown">
+  text-[2.5rem] sm:text-[4rem] lg:text-[3.5rem] xl:text-[4rem] 2xl:text-[5rem] font-medium leading-[0.9] text-primary-brown">
             ⁠Meet the new way to
             <br />
             discover property

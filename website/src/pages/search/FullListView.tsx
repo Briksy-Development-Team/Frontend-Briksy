@@ -45,7 +45,7 @@ export default function FullListView({
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <div className="flex items-center justify-between py-2">
         <h2 className="text-[1.5rem] font-medium text-[#342511] tracking-tight">{getTitle()}</h2>
       </div>

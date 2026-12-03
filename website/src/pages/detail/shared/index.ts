@@ -4,3 +4,5 @@ export { default as HostProfileCard } from "./HostProfileCard";
 export { DetailSidebar } from "./DetailSidebar";
 export { EnquiryModal } from "./EnquiryModal";
 export { default as SimilarSection, type SimilarSectionProps, type SimilarType } from "./SimilarSection";
+export { OrganizationDetailView, type OrganizationDetailViewProps } from "./OrganizationDetailView";
+export { ServiceAreaMap, type ServiceAreaGeometry, type ServiceAreaMapLocation } from "./ServiceAreaMap";

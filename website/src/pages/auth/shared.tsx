@@ -6,6 +6,7 @@ import Brandpanel from '../../assets/login/loginleft.svg';
 import BriksyLogo from '../../assets/logo/briksy.svg';
 import appleIcon from '../../assets/login/apple.svg';
 import googleIcon from '../../assets/login/google.svg';
+import { useIsMobileApp } from '../../utils/platform';
 import { type RegisterStep } from './register/PersonalRegister';
 
 export const AuthBackButton = ({
@@ -63,8 +64,16 @@ const AUTH_PANEL_HIGHLIGHTS = [
  * Left side is identical across all screens, right side supports internal scroll.
  */
 export const AuthModalLayout = ({ children }: { children: ReactNode }) => {
+  const isApp = useIsMobileApp();
+
   return (
-    <div className="h-screen flex items-start sm:items-center justify-center lg:p-4 font-helvetica bg-white">
+    <div
+      className={`flex items-start sm:items-center justify-center lg:p-4 font-helvetica bg-white ${
+        isApp
+          ? 'h-screen'
+          : 'h-[100dvh] lg:h-auto lg:min-h-screen pt-20 lg:pt-24 lg:pb-8'
+      }`}
+    >
       <div
         className="
           flex
@@ -77,7 +86,7 @@ export const AuthModalLayout = ({ children }: { children: ReactNode }) => {
           lg:bg-white
           mx-auto
           origin-center
-          min-h-[38.75rem]
+          lg:min-h-[38.75rem]
           h-full
           lg:h-[38.75rem]
         "
