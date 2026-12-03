@@ -56,10 +56,9 @@ const Footer = () => {
                 {/* tiles first = behind the text and logo */}
                 <FooterTiles />
 
-                {/* content sits above the tiles; only links/icons catch the mouse */}
-                <div className="pointer-events-none relative grid gap-8 px-[3%]  lg:grid-cols-[44%_1fr]">
+                <div className="pointer-events-none relative grid gap-8 px-[3%] max-w-[1920px] mx-auto lg:grid-cols-[auto_auto] lg:justify-between">
                     {/* left: copyright, address, socials */}
-                    <div className="order-2 lg:order-1 flex  flex-col gap-3 text-[1rem]">
+                    <div className="order-2 lg:order-1 flex flex-col gap-3 text-[1rem]">
                         <div className="hidden md:block">
                             <p>© 2026 Briksy Pty Ltd. All Rights Reserved.</p>
                             <p>
@@ -108,7 +107,7 @@ const Footer = () => {
                     </div>
                 </div>
 
-                <div className="pointer-events-none relative mt-10 lg:mt-20 px-[3%] ">
+                <div className="pointer-events-none relative mt-10 max-w-[1920px] mx-auto lg:mt-20 px-[3%] ">
                     <img
                         loading="lazy"
                         src={Logo}
@@ -118,7 +117,7 @@ const Footer = () => {
                 </div>
             </div>
 
-            <div className="mx-[3%] flex flex-col gap-3 border-t border-[#E6DFD6] py-4 text-[0.75rem] md:text-[0.875rem] sm:flex-row sm:items-center sm:justify-between">
+            <div className="mx-[3%] flex flex-col gap-3 border-t border-[#E6DFD6] py-4 text-[0.75rem] max-w-[1920px] mx-auto md:text-[0.875rem] sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-primary-brown">
                     {legalLinks.map((item) => (
                         <Link
