@@ -173,6 +173,7 @@ const ServiceDetail = () => {
       similarType="trader"
       leadSource="service_profile"
       fallbackTypeLabel="Trades & Professional Services"
+      sidebarVariant="agent-service"
       showHomes={homes.length > 0}
       aboutStats={qualificationsStats}
     />

@@ -34,8 +34,9 @@ import {
   BuilderProjects,
   BuilderServiceArea,
   BuilderServices,
+  RecentProjects,
 } from "../builder/components/BuilderPortfolio";
-import { BuilderSidebar } from "../builder/components/BuilderSidebar";
+import { AgentServiceSidebar, OrganizationSidebar } from "./DetailSidebar";
 import { BriksyQuickView, type QuickViewItem } from "../property/components/PropertyInfo";
 import DetailShorts, { marketingReelsToItems } from "./DetailShorts";
 import { EnquiryModal } from "./EnquiryModal";
@@ -52,6 +53,7 @@ export interface OrganizationDetailViewProps {
   similarType: SimilarType;
   leadSource: string;
   fallbackTypeLabel: string;
+  sidebarVariant?: "organization" | "agent-service";
   showHomes?: boolean;
   aboutStats?: BuilderStatItem[];
 }
@@ -69,6 +71,7 @@ export function OrganizationDetailView({
   similarType,
   leadSource,
   fallbackTypeLabel,
+  sidebarVariant = "organization",
   showHomes = homes.length > 0,
   aboutStats: customAboutStats,
 }: OrganizationDetailViewProps) {
@@ -83,10 +86,6 @@ export function OrganizationDetailView({
   const tags = (organization.services ?? [])
     .slice(0, 5)
     .map((service) => service.name);
-  const isAgent = organization.type?.module === "Agents";
-  const isBuyerAgent =
-    organization.type?.capability_profile === "buyers-agent" ||
-    organization.type?.slug === "buyers-agent";
   const projectCount = projects.length || organization.builder_project_count || 0;
   const serviceAreaLabel = organization.service_areas?.length
     ? organization.service_areas.slice(0, 2).join(" & ")
@@ -327,7 +326,7 @@ export function OrganizationDetailView({
           <div className="flex-1 min-w-0 flex flex-col gap-6 md:gap-8 w-full">
             <BuilderHeader builder={viewModel} />
             <div className="flex flex-col px-4 md:px-0 gap-8 md:gap-10">
-              <BuilderTabs tabs={tabs} />
+              {/* <BuilderTabs tabs={tabs} /> */}
               <div id="overview">
                 <BriksyQuickView items={quickViewItems} />
               </div>
@@ -339,6 +338,7 @@ export function OrganizationDetailView({
                   <BuilderServices services={organization.services} />
                 </div>
               )}
+              <RecentProjects services={organization.services} />
               {hasServiceArea && (
                 <div id="service-area">
                   <BuilderServiceArea
@@ -381,23 +381,26 @@ export function OrganizationDetailView({
           </div>
 
           <div className="w-full hidden lg:flex lg:w-[360px] shrink-0 lg:sticky lg:top-28">
-            <BuilderSidebar
-              name={organization.name}
-              address={address || null}
-              contactPhone={organization.contact?.phone || null}
-              contactEmail={organization.contact?.email || null}
-              website={organization.website || null}
-              isAgent={isAgent}
-              isBuyerAgent={isBuyerAgent}
-              onCall={
-                organization.contact?.phone
-                  ? () => {
-                      window.location.href = `tel:${organization.contact!.phone}`;
-                    }
-                  : undefined
-              }
-              onEnquiry={openEnquiry}
-            />
+            {sidebarVariant === "agent-service" ? (
+              <AgentServiceSidebar
+                name={organization.name}
+                profession={organization.type?.name || fallbackTypeLabel}
+                avatar={organization.logo_url || BusinessPlaceholder}
+                rating={Number(organization.rating || 0)}
+                reviewsCount={reviewsCount}
+                phone={organization.contact?.phone || null}
+                isVerified={organization.is_verified}
+                onEnquiry={openEnquiry}
+              />
+            ) : (
+              <OrganizationSidebar
+                name={organization.name}
+                address={address || null}
+                contactPhone={organization.contact?.phone || null}
+                website={organization.website || null}
+                onEnquiry={openEnquiry}
+              />
+            )}
           </div>
         </div>
 

@@ -94,6 +94,7 @@ export const AgentDetail = () => {
       similarType="agent"
       leadSource="agent_profile"
       fallbackTypeLabel={isBuyerAgent ? "Buyer's Agent" : "Real Estate Agency"}
+      sidebarVariant="agent-service"
       showHomes={!isBuyerAgent && homes.length > 0}
     />
   );

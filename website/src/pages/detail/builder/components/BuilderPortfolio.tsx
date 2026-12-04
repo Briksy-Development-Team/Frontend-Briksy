@@ -1,5 +1,5 @@
 import StaffGrid from '../../../../components/grids/StaffGrid';
-import { SwiperSection } from '../../../../components/swiper';
+import { SwiperScroll, SwiperSection } from '../../../../components/swiper';
 import PropertyGridCard from '../../../../components/cards/property/PropertyGridCard';
 import type { Property } from '../../../../types/property';
 import type { PublicBuilderProject, PublicOrganization } from '../../../../api/seeker/organization.api';
@@ -7,8 +7,9 @@ import ProjectPlaceholder from '../../../../assets/place holder/builderbg.svg';
 import BusinessPlaceholder from '../../../../assets/place holder/bussinessholder.svg';
 import ServicePlaceholder from '../../../../assets/place holder/serviceholder.svg';
 import { SafeImage } from '../../../../components/custom/SafeImage';
-import { Check, ChevronDown, ChevronRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { PhotoTourModal, type Media } from '../../../../components/custom/PhotoTourModal';
+import { resolveMediaUrl } from '../../../../utils/mediaUrl';
+import { Check, ChevronDown, ChevronRight, Play } from 'lucide-react';
 import { useState } from 'react';
 import { ServiceAreaMap, type ServiceAreaGeometry } from '../../shared/ServiceAreaMap';
 
@@ -78,11 +79,7 @@ export function BuilderServices({
 }: {
   services?: NonNullable<PublicOrganization['services']>;
 }) {
-  const [showAll, setShowAll] = useState(false);
-
   if (!services.length) return null;
-
-  const visibleServices = showAll ? services : services.slice(0, 4);
 
   const getSubtitle = (service: NonNullable<PublicOrganization['services']>[number]) => {
     if (service.description?.trim()) return service.description.trim();
@@ -97,41 +94,27 @@ export function BuilderServices({
 
   return (
     <section className="flex flex-col gap-4 w-full" aria-labelledby="builder-services-title">
-      <div className="flex items-center justify-between gap-4">
-        <h2
-          id="builder-services-title"
-          className="text-[1.25rem] sm:text-[1.375rem] font-medium leading-[28px] text-[#222222]"
-        >
-          Our Services
-        </h2>
+      <h2
+        id="builder-services-title"
+        className="text-[1.25rem] sm:text-[1.375rem] font-medium leading-[28px] text-[#222222]"
+      >
+        Our Services
+      </h2>
 
-        {services.length > 4 && (
-          <button
-            type="button"
-            onClick={() => setShowAll((prev) => !prev)}
-            className="inline-flex items-center gap-1 text-[0.875rem] font-medium text-[#8B6F54] hover:text-primary-brown transition-colors cursor-pointer"
-          >
-            <span>{showAll ? 'Show less' : 'View All'}</span>
-            <ChevronRight size={16} />
-          </button>
-        )}
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 w-full">
-        {visibleServices.map((service) => {
+      <SwiperScroll slideClassName="!w-[220px] sm:!w-[232px] !h-auto flex" spaceBetween={12} fadeColor="#F8F4EE">
+        {services.map((service) => {
           const subtitle = getSubtitle(service);
           return (
-            <Link
+            <div
               key={service.id}
-              to={`/service/${service.id}`}
-              className="group bg-white rounded-[14px] overflow-hidden border border-[#EDE8E4]/70 shadow-2xs flex flex-col hover:shadow-sm transition-shadow"
+              className="w-full h-full bg-white rounded-[14px] overflow-hidden border border-[#EDE8E4]/70 shadow-2xs flex flex-col"
             >
-              <div className="w-full h-[140px] overflow-hidden bg-[#F0EAE5]">
+              <div className="w-full h-[140px] shrink-0 overflow-hidden bg-[#F0EAE5]">
                 <SafeImage
                   src={service.images?.[0]?.url}
                   fallback={ServicePlaceholder}
                   alt={service.name}
-                  className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                  className="w-full h-full object-cover"
                 />
               </div>
               <div className="p-3.5 flex flex-col gap-1">
@@ -144,10 +127,69 @@ export function BuilderServices({
                   </p>
                 )}
               </div>
-            </Link>
+            </div>
           );
         })}
+      </SwiperScroll>
+    </section>
+  );
+}
+
+export function RecentProjects({ services = [] }: { services?: NonNullable<PublicOrganization['services']> }) {
+  const [tour, setTour] = useState<{ tab: 'photos' | 'videos'; index: number } | null>(null);
+  const unique = (urls: (string | undefined)[]) =>
+    [...new Set(urls.map((u) => resolveMediaUrl(u)).filter((u): u is string => Boolean(u)))];
+
+  const photos: Media[] = unique(services.flatMap((s) => s.images?.map((i) => i.url) ?? [])).map((src) => ({ src }));
+  const videos: Media[] = unique(services.flatMap((s) => s.videos?.map((v) => v.url) ?? [])).map((videoUrl) => ({ videoUrl, type: 'video' }));
+  if (!photos.length && !videos.length) return null;
+
+  const tiles = [
+    ...photos.slice(0, videos.length ? 3 : 4).map((m, index) => ({ ...m, tab: 'photos' as const, index })),
+    ...videos.map((m, index) => ({ ...m, tab: 'videos' as const, index })),
+  ].slice(0, 4);
+
+  return (
+    <section className="flex flex-col gap-4 w-full" aria-labelledby="recent-projects-title">
+      <div className="flex items-center justify-between gap-4">
+        <h2 id="recent-projects-title" className="text-[1.25rem] sm:text-[1.375rem] font-medium leading-[28px] text-[#222222]">
+          Recent Projects
+        </h2>
+        <button
+          type="button"
+          onClick={() => setTour({ tab: photos.length ? 'photos' : 'videos', index: 0 })}
+          className="inline-flex items-center gap-1 text-[0.875rem] font-medium text-[#8B6F54] hover:text-primary-brown cursor-pointer"
+        >
+          <span>View All</span>
+          <ChevronRight size={16} />
+        </button>
       </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full">
+        {tiles.map((item, idx) => (
+          <button
+            key={item.src || item.videoUrl || idx}
+            type="button"
+            onClick={() => setTour({ tab: item.tab, index: item.index })}
+            className="group relative aspect-[4/5] w-full rounded-[14px] overflow-hidden bg-[#EFEAE3] cursor-pointer"
+          >
+            {item.tab === 'videos' ? (
+              <>
+                <video src={`${item.videoUrl}#t=0.1`} muted playsInline preload="metadata" className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" />
+                <span className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                  <span className="flex items-center justify-center w-11 h-11 rounded-full bg-white/85 shadow-sm">
+                    <Play size={18} className="text-primary-brown ml-0.5" fill="currentColor" />
+                  </span>
+                </span>
+              </>
+            ) : (
+              <SafeImage src={item.src} fallback={ProjectPlaceholder} alt={`Recent project ${idx + 1}`} className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" />
+            )}
+          </button>
+        ))}
+      </div>
+
+      <PhotoTourModal isOpen={Boolean(tour)} title="Recent Projects" photos={photos} videos={videos} initialTab={tour?.tab} initialIndex={tour?.index ?? 0} onClose={() => setTour(null)} />
     </section>
   );
 }

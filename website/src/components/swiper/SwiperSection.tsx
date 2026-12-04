@@ -41,7 +41,7 @@ const VARIANTS = {
     header: "mb-6",
     title: "text-[24px] md:text-[1.25rem] font-medium leading-[36px] tracking-[-0.03em] text-primary-brown",
     scrollClass: "!ml-0",
-    fadeColor: undefined as string | undefined,
+    fadeColor: "#F8F4EE" as string | undefined,
   },
   search: {
     container: "w-full max-w-[1920px] mx-auto",

@@ -7,8 +7,7 @@ import {
   type BuilderTabItem,
 } from "./components/BuilderMain";
 import { BriksyQuickView, type QuickViewItem } from "../property/components/PropertyInfo";
-import { BuilderServices, BuilderServiceArea, BuilderHomes, BuilderProjects } from "./components/BuilderPortfolio";
-import { BuilderSidebar } from "./components/BuilderSidebar";
+import { BuilderServices, BuilderServiceArea, BuilderHomes, BuilderProjects, RecentProjects } from "./components/BuilderPortfolio";
 import { Share } from "lucide-react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -38,7 +37,7 @@ import BuilderBackground from "../../../assets/place holder/builderbg.svg";
 import BusinessPlaceholder from "../../../assets/place holder/bussinessholder.svg";
 import { createInquiry } from "../../../api/seeker/inquiry.api";
 import { EnquiryModal } from "../shared/EnquiryModal";
-import { DetailShorts, marketingReelsToItems, SimilarSection } from "../shared";
+import { DetailShorts, marketingReelsToItems, OrganizationSidebar, SimilarSection } from "../shared";
 import DetailSkeleton from "../../../components/skeletons/DetailSkeleton";
 import MobileStickyAction from "../../../components/custom/MobileStickyAction";
 import Reviews from "../../../components/reviews/Reviews";
@@ -344,7 +343,7 @@ const BuilderDetail = () => {
           <div className="flex-1 min-w-0 flex flex-col gap-6 md:gap-8 w-full">
             <BuilderHeader builder={viewModel} />
             <div className="flex flex-col px-4 md:px-0 gap-8 md:gap-10">
-              <BuilderTabs tabs={tabs} />
+              {/* <BuilderTabs tabs={tabs} /> */}
               <div id="overview">
                 <BriksyQuickView items={quickViewItems} />
               </div>
@@ -356,6 +355,7 @@ const BuilderDetail = () => {
                   <BuilderServices services={builder.services} />
                 </div>
               )}
+              <RecentProjects services={builder.services} />
               {hasServiceArea && (
                 <div id="service-area">
                   <BuilderServiceArea
@@ -393,21 +393,11 @@ const BuilderDetail = () => {
             </div>
           </div>
           <div className="w-full hidden lg:flex lg:w-[360px] shrink-0 lg:sticky lg:top-28">
-            <BuilderSidebar
+            <OrganizationSidebar
               name={builder.name}
               address={[builder.address, builder.state, builder.postcode].filter(Boolean).join(", ") || null}
               contactPhone={builder.contact?.phone || null}
-              contactEmail={builder.contact?.email || null}
               website={builder.website || null}
-              isAgent={isAgent}
-              isBuyerAgent={isBuyerAgent}
-              onCall={
-                builder.contact?.phone
-                  ? () => {
-                      window.location.href = `tel:${builder.contact!.phone}`;
-                    }
-                  : undefined
-              }
               onEnquiry={() => {
                 setEnquiryError(null);
                 setEnquirySuccess(null);

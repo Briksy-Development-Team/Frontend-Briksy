@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import Appbg from '../../../../assets/utils/appbg.png';
+import Appbg from '../../../../assets/pricing/cta.svg';
 
 interface PricingCtaBannerProps {
   onTalkToTeam: () => void;
