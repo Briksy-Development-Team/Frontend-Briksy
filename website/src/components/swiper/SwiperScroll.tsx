@@ -64,4 +64,5 @@ export function SwiperScroll({
   );
 }
 
+export { SwiperSlide };
 export default SwiperScroll;
