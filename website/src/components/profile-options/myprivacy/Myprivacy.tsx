@@ -26,7 +26,7 @@ const Myprivacy = () => {
 
     return (
         <div className="w-full space-y-10 ">
-            <div className="space-y-1 hidden md:flex">
+            <div className="gap-1 hidden md:block">
                 <h1 className="text-[1.875rem]  font-medium text-primary-brown">
                     Privacy
                 </h1>

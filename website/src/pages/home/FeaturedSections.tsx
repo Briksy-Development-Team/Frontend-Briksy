@@ -7,28 +7,32 @@ import { getProperties, type PublicProperty } from "../../api/property/property.
 import { organizationToBuilder, organizationToTrader, propertyToCard } from "../../api/public.mappers";
 import { useAgentTypes, useServiceCategories } from "../../hooks/useTaxonomy";
 
-export const BuilderListSection = () => (
+type SectionFadeProps = { fadeColor?: string };
+
+export const BuilderListSection = ({ fadeColor }: SectionFadeProps) => (
   <SwiperSection<PublicOrganization>
-    className="-mt-10 md:mt-0"
+    className="-mt-10 md:mt-0 "
     title="Featured Builders"
     subtitle="Trusted builders"
     viewAllHref="/builders"
+    fadeColor={fadeColor}
     fetchItems={() => getOrganizations({ type: "builders", verified_only: 1 }).then((r) => r.data)}
     renderItem={(item) => <BuilderGridCard item={organizationToBuilder(item)} />}
   />
 );
 
-export const PropertyListSection = () => (
+export const PropertyListSection = ({ fadeColor }: SectionFadeProps) => (
   <SwiperSection<PublicProperty>
     title="Featured Properties"
     subtitle="Trusted agencies and builders"
     viewAllHref="/buy"
+    fadeColor={fadeColor}
     fetchItems={() => getProperties({ verified_only: 1, sort: "rating" }).then((r) => (r.data || []).slice(0, 5))}
     renderItem={(item) => <PropertyGridCard item={propertyToCard(item)} />}
   />
 );
 
-export const AgentListSection = () => {
+export const AgentListSection = ({ fadeColor }: SectionFadeProps) => {
   const { data: agentTypes = [] } = useAgentTypes();
 
   const fetchAgents = async (category?: SubCategory) => {
@@ -58,6 +62,7 @@ export const AgentListSection = () => {
       title="Featured Agents"
       subtitle="Top-rated property agents and buyer advocates"
       viewAllHref="/agents"
+      fadeColor={fadeColor}
       categories={agentTypes}
       fetchItems={fetchAgents}
       renderItem={(item) => (
@@ -72,7 +77,7 @@ export const AgentListSection = () => {
   );
 };
 
-export const ServiceListSection = () => {
+export const ServiceListSection = ({ fadeColor }: SectionFadeProps) => {
   const { data: categories = [] } = useServiceCategories();
 
   return (
@@ -80,6 +85,7 @@ export const ServiceListSection = () => {
       title="Trades & Professionals"
       subtitle="Verified solo traders and specialists"
       viewAllHref="/professionals"
+      fadeColor={fadeColor}
       categories={categories}
       fetchItems={(category) =>
         getOrganizations({

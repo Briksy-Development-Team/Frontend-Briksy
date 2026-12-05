@@ -6,7 +6,7 @@ const badges = ["ABN verification required", "No setup fees", "Cancel anytime"];
 const Contact = () => {
   const navigate = useNavigate();
   return (
-    <div className="mx-auto w-full max-w-[1400px] px-4 md:px-8 font-helvetica">
+    <div className="mx-auto w-full max-w-[1920px] mt-10 px-4 md:px-8 font-helvetica">
       <div className="w-full bg-[#F0ECE5] rounded-[2rem] lg:px-8 p-4 flex flex-col-reverse lg:flex-row items-center justify-between gap-10">
         <div className="lg:w-[50%] w-full">
           <div className="flex-wrap hidden lg:flex gap-3 mb-8">
@@ -21,27 +21,25 @@ const Contact = () => {
           </div>
 
           <h2 className="text-[#2E2620] text-[1.875rem] lg:text-[3.625rem] leading-tight font-medium">
-            Are you a property
+            Ready to Grow Your
             <br />
-            professional?
+            Business on Briksy?
           </h2>
 
-          <p className="text-[#5C5347] text-[1rem] mt-6 max-w-lg">
-            Join <span className="font-semibold text-[1.25rem] text-[#2E2620]">340+</span>{" "}
-            verified builders, brokers, and trades on Briksy. List your
-            services, manage enquiries, and grow your business.
+          <p className="text-[#5C5347] text-[1rem] mt-5 max-w-lg">
+            Join Australia's connected property ecosystem today.
           </p>
 
-          <div className="flex flex-col md:flex-row items-center gap-4 mt-10">
+          <div className="flex flex-col md:flex-row items-center gap-4 mt-5">
             <button onClick={() => navigate("/register")} className="sm:px-6 group sm:py-3 px-3 py-5 w-full md:w-auto text-center bg-primary-brown text-white rounded-xl text-[1rem] font-medium cursor-pointer">
-              <p>List Your Business</p>
+              <p>Get Started Today</p>
             </button>
 
             <Link
               to="/subs"
               className="sm:px-6 sm:py-3 border w-full md:w-auto px-3 py-5 group border-primary-brown text-center text-primary-brown rounded-xl text-[1rem] font-medium bg-white"
             >
-              <p>View Subscription Plans</p>
+              <p>Talk to Our Team</p>
             </Link>
           </div>
         </div>

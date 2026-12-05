@@ -22,20 +22,32 @@ const Home = () => {
   }
 
   return (
-    <div className="min-h-screen overflow-hidden  space-y-20 ">
+    <div className="min-h-screen  overflow-hidden   ">
       <Heroone />
 
       <ImageAnimation />
 
       <Community />
-      <BuilderListSection />
-      <PropertyListSection />
-      <AgentListSection />
-      <ServiceListSection />
+      <div className="w-full  py-10 bg-white">
+        <BuilderListSection fadeColor="#ffffff" />
+      </div>
+      <div className="w-full  py-10 bg-[#F8F4EE]">
+        <PropertyListSection fadeColor="#F8F4EE" />
+      </div>
+      <div className="w-full  py-10 bg-white">
+        <AgentListSection fadeColor="#ffffff" />
+      </div>
+      <div className="w-full  py-10 bg-[#F8F4EE]">
+        <ServiceListSection fadeColor="#F8F4EE" />
+      </div>
       <ShortsSection />
-      <Blogs />
-      <Contact />
-      <AppPreview />
+      <div className="w-full mt-10 py-10 bg-[#F0ECE5]">
+        <Blogs />
+        <Contact />
+      </div>
+      <div className="w-full py-10 bg-white">
+        <AppPreview />
+      </div>
     </div>
   );
 };

@@ -27,6 +27,8 @@ export interface SimilarSectionProps<T = any> {
   items?: T[];
   /** Optional custom renderer for each slide item */
   renderItem?: (item: T, index: number) => ReactNode;
+  /** Optional right-edge fade color overriding detail variant default */
+  fadeColor?: string;
   /** Additional container styling */
   className?: string;
 }
@@ -49,6 +51,7 @@ export default function SimilarSection<T = any>({
   viewAllHref,
   items: propItems,
   renderItem,
+  fadeColor,
   className = "",
 }: SimilarSectionProps<T>) {
   const [fetchedItems, setFetchedItems] = useState<any[]>([]);
@@ -185,6 +188,7 @@ export default function SimilarSection<T = any>({
       items={items}
       spaceBetween={16}
       variant="detail"
+      fadeColor={fadeColor}
       className={`mt-10 overflow-hidden ${className}`}
       renderItem={renderItem ?? defaultRenderer}
     />

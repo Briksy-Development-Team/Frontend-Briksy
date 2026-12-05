@@ -1,11 +1,17 @@
 import { Link } from "react-router-dom";
-import Logo from "../../assets/logo/briksyB.svg";
+import Logo from "../../assets/logo/loaderbg.svg";
 import Insta from "../../assets/icons/instas.svg";
 import Face from "../../assets/icons/face.svg";
 import Whats from "../../assets/icons/whats.svg";
 import Linkd from "../../assets/icons/Linkedin.svg";
 import Xs from "../../assets/icons/x.svg";
 import FooterTiles from "./FooterTiles";
+
+const legalLinks = [
+    { label: "Terms & Conditions", href: "/terms" },
+    { label: "Privacy Policy", href: "/privacy-policy" },
+    { label: "Cookie Policy", href: "/cookie-policy" },
+];
 
 const footerLinks = [
     {
@@ -31,11 +37,7 @@ const footerLinks = [
     },
     {
         title: "Legal",
-        links: [
-            { label: "Terms & Conditions", href: "/terms" },
-            { label: "Privacy Policy", href: "/privacy-policy" },
-            { label: "Cookie Policy", href: "/cookie-policy" },
-        ],
+        links: legalLinks,
     },
 ];
 
@@ -49,15 +51,14 @@ const socialLinks = [
 
 const Footer = () => {
     return (
-        <footer className="font-helvetica  mt-10">
+        <footer className="font-helvetica bg-[#F8F4EE]  ">
             <div className="relative border-t border-[#C2B4AA] py-3  md:py-5">
                 {/* tiles first = behind the text and logo */}
                 <FooterTiles />
 
-                {/* content sits above the tiles; only links/icons catch the mouse */}
-                <div className="pointer-events-none relative grid gap-8 px-[3%]  lg:grid-cols-[44%_1fr]">
+                <div className="pointer-events-none relative grid gap-8 px-[3%] max-w-[1920px] mx-auto lg:grid-cols-[auto_auto] lg:justify-between">
                     {/* left: copyright, address, socials */}
-                    <div className="order-2 lg:order-1 flex  flex-col gap-3 text-[1rem]">
+                    <div className="order-2 lg:order-1 flex flex-col gap-3 text-[1rem]">
                         <div className="hidden md:block">
                             <p>© 2026 Briksy Pty Ltd. All Rights Reserved.</p>
                             <p>
@@ -106,7 +107,7 @@ const Footer = () => {
                     </div>
                 </div>
 
-                <div className="pointer-events-none relative mt-10 lg:mt-20 px-[3%] ">
+                <div className="pointer-events-none relative mt-10 max-w-[1920px] mx-auto lg:mt-20 px-[3%] ">
                     <img
                         loading="lazy"
                         src={Logo}
@@ -116,12 +117,20 @@ const Footer = () => {
                 </div>
             </div>
 
-            <div className="items-center flex sm:hidden px-[3%] md:px-0 bg-[#EAEAEA] gap-8 py-3 text-[0.60rem] text-nowrap sm:text-[0.75rem]">
-                <span>© 2026 Briksy. All Rights Reserved.</span>
+            <div className="mx-[3%] flex flex-col gap-3 border-t border-[#E6DFD6] py-4 text-[0.75rem] max-w-[1920px] mx-auto md:text-[0.875rem] sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-primary-brown">
+                    {legalLinks.map((item) => (
+                        <Link
+                            key={item.label}
+                            to={item.href}
+                            className="hover:text-[#A6632F] transition-colors"
+                        >
+                            {item.label}
+                        </Link>
+                    ))}
+                </div>
 
-                <Link to="/terms">Terms of Use</Link>
-
-                <Link to="/terms">T&amp;C</Link>
+                <span className="text-black">© 2026 Briksy Pty Ltd. All Rights Reserved.</span>
             </div>
         </footer>
     );

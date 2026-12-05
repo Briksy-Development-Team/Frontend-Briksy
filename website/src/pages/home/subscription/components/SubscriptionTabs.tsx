@@ -1,5 +1,14 @@
 // SubscriptionTabs.tsx
-import type { TabData } from '../data/subscription.data';
+import { Building2, HardHat, Home, Users, Wrench, type LucideIcon } from 'lucide-react';
+import type { TabData } from '../types';
+
+const TAB_ICONS: Record<string, LucideIcon> = {
+  properties: Home,
+  builder: HardHat,
+  agents: Users,
+  traders: Wrench,
+  commercial: Building2,
+};
 
 interface SubscriptionTabsProps {
   tabs: TabData[];
@@ -9,21 +18,26 @@ interface SubscriptionTabsProps {
 
 export default function SubscriptionTabs({ tabs, activeId, onChange }: SubscriptionTabsProps) {
   return (
-    <div className="flex items-center justify-center gap-2 flex-wrap">
-      {tabs.map((tab) => (
-        <button
-          key={tab.id}
-          type="button"
-          onClick={() => onChange(tab.id)}
-          className={`px-5 py-2 rounded-full text-[0.875rem] font-medium transition-all duration-200 cursor-pointer ${
-            activeId === tab.id
-              ? 'bg-primary-brown text-white shadow-sm'
-              : 'bg-white border border-gray-50 text-primary-brown hover:bg-white-50'
-          }`}
-        >
-          {tab.label}
-        </button>
-      ))}
+    <div className="flex items-center justify-center gap-1 sm:gap-2 flex-wrap">
+      {tabs.map((tab) => {
+        const Icon = TAB_ICONS[tab.id];
+        const isActive = activeId === tab.id;
+        return (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => onChange(tab.id)}
+            className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-t-xl text-[0.875rem] font-medium transition-colors cursor-pointer ${
+              isActive
+                ? 'bg-primary-brown text-white'
+                : 'bg-transparent text-primary-brown/80 hover:text-primary-brown'
+            }`}
+          >
+            {Icon && <Icon size={16} strokeWidth={1.7} />}
+            <span>{tab.label}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

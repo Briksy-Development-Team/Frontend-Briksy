@@ -17,7 +17,7 @@ const TraderGridCard = ({ item }: Props) => {
   return (
     <Link
       to={`/service/${item.id}`}
-      className="flex flex-col relative rounded-[20px] w-[19.4375rem] h-[28rem] pb-[6px] border border-transparent transition-colors duration-200 overflow-hidden
+      className="flex flex-col relative rounded-[20px] w-[19.4375rem] h-[28rem] pb-[6px] border border-[#EBEBEB] transition-colors duration-200 overflow-hidden
        mx-auto text-primary-brown bg-white hover:border-primary"
     >
       <div className="relative h-[35%] shrink-0 bg-[#bed6d7] rounded-t-[20px] overflow-hidden mb-[-36px]">

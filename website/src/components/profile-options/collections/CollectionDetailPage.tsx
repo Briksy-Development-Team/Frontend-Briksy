@@ -79,7 +79,7 @@ export default function CollectionDetailPage({ showBack = true }: { showBack?: b
   if (professionals.length) parts.push(`${String(professionals.length).padStart(2, "0")} ${professionals.length === 1 ? "trader" : "traders"}`);
 
   return (
-    <div className="w-full max-w-[1400px] mx-auto space-y-8">
+    <div className="w-full max-w-[1920px] mx-auto space-y-8">
       {/* Header — centered name, back arrow left (optional) */}
       <div className="flex items-center justify-between gap-4">
         {showBack ? (
@@ -242,17 +242,14 @@ function Section({
 
           {/* sm and above: SwiperScroll with grid cards */}
           <div className="hidden sm:block">
-            <SwiperScroll
-              items={validItems}
-              spaceBetween={12}
-              className="!ml-0"
-              renderItem={(item: any) => (
-                <div className="relative group">
+            <SwiperScroll spaceBetween={12} className="!ml-0">
+              {validItems.map((item) => (
+                <div key={item.id} className="relative group">
                   {renderGridCard(item)}
                   <RemoveBtn onClick={() => onRemove(item)} />
                 </div>
-              )}
-            />
+              ))}
+            </SwiperScroll>
           </div>
         </>
       )}

@@ -310,8 +310,8 @@ const PropertyDetail = () => {
   ];
 
   return (
-    <div className="min-h-screen  md:mt-20 font-helvetica flex   md:pb-0 flex-col">
-      <main className="flex-1 w-full max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-20 pb-12 md:py-6">
+    <div className="min-h-screen  md:mt-20 font-helvetica flex bg-[#F8F4EE]  md:pb-0 flex-col">
+      <main className="flex-1 w-full max-w-[1920px] mx-auto px-4 sm:px-8 lg:px-20 pb-12 md:py-6">
         {/* Desktop Header */}
         <div className="hidden md:flex flex-col sm:flex-row justify-between sm:items-center  mb-6 gap-4">
           <Breadcrumb items={breadcrumbs} />
@@ -514,9 +514,6 @@ const PropertyDetail = () => {
           items={similarProperties}
         />
       </main>
-      {/* <div className="my-10 px-[3%]  w-full flex items-center justify-center ">
-        <FraudBanner />
-      </div> */}
       <div className="sticky bottom-0 z-20">
         <MobileStickyAction
           price={

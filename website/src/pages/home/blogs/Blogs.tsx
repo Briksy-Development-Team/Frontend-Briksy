@@ -37,23 +37,23 @@ const blogCards: BlogCard[] = [
 
 const Blogs = () => {
   return (
-    <section className="w-full font-helvetica">
-      <div className="mx-auto w-full max-w-[1400px] px-4 md:px-8 ">
-        <div className="flex flex-col lg:flex-row lg:items-start gap-6 lg:gap-[18px]">
+    <section className="w-full font-helvetica  mx-auto   max-w-[1920px] ">
+      <div className=" w-[95%] mx-auto bg-primary-brown rounded-4xl py-20 px-4 md:px-8 ">
+        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6 lg:gap-[18px]">
           {/* Left Header Block (Figma node 4604:915) */}
           <div className="flex flex-col justify-between py-2 lg:py-6 lg:pl-4 w-full lg:w-[310px] shrink-0 gap-6">
             <div className="flex flex-col gap-3 lg:gap-4">
-              <span className="text-[11px] font-medium tracking-[0.14em] text-yellowgray-50 uppercase">
+              <span className="text-[11px] font-medium tracking-[0.14em] text-primary-bleach uppercase">
                 INSIGHTS
               </span>
-              <h2 className="text-[1.875rem] sm:text-[2.25rem] font-normal leading-[1.25] text-primary-brown tracking-tight">
+              <h2 className="text-[1.875rem] sm:text-[2.25rem] font-normal leading-[1.25] text-white tracking-tight">
                 Latest Property Insights &amp; Resources
               </h2>
             </div>
 
             <Link
               to="/blogs"
-              className="inline-flex group items-center justify-center h-[44px] px-5 rounded-lg bg-primary-brown text-white text-[14px] font-normal hover:opacity-90 transition-opacity w-fit"
+              className="inline-flex group items-center justify-center h-[44px] px-5 rounded-lg bg-primary-bleach text-primary-brown text-[14px] font-normal hover:opacity-90 transition-opacity w-fit"
             >
               <p>View All Articles</p>
             </Link>
@@ -95,7 +95,7 @@ const Blogs = () => {
                 <Link
                   key={card.name}
                   to="/blogs"
-                  className="flex h-[464px] w-[320px] min-w-[320px] shrink-0 flex-col justify-between overflow-hidden rounded-[12px] border border-[#EDE8E4] bg-white transition-all hover:shadow-md cursor-pointer"
+                  className="flex h-[464px] w-[320px] min-w-[320px] shrink-0 flex-col justify-between overflow-hidden rounded-[12px]  bg-white transition-all hover:shadow-md cursor-pointer"
                 >
                   {card.imagePosition === "top" ? (
                     <>

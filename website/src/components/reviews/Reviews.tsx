@@ -2,7 +2,23 @@ import { useState } from 'react';
 import { Star } from 'lucide-react';
 import ReviewsModal from './ReviewsModal';
 
-export default function Reviews({ data, name }: { data: any; name?: string }) {
+export interface ReviewItem {
+  id: string | number;
+  author?: string;
+  avatar?: string;
+  context?: string;
+  rating: number;
+  text?: string;
+}
+
+export interface ReviewsData {
+  overall: number;
+  count: number;
+  distribution?: Record<number, number>;
+  list?: ReviewItem[];
+}
+
+export default function Reviews({ data, name }: { data: ReviewsData; name?: string }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const stars = [5, 4, 3, 2, 1];
 
@@ -39,55 +55,61 @@ export default function Reviews({ data, name }: { data: any; name?: string }) {
               <div className="flex-1 h-2 bg-white-100 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-primary-light-brown rounded-full"
-                  style={{ width: `${data.distribution[star]}%` }}
+                  style={{ width: `${data.distribution?.[star] ?? 0}%` }}
                 />
               </div>
               <div className="text-[0.75rem] text-primary-light-brown w-8 text-right">
-                {data.distribution[star]}%
+                {data.distribution?.[star] ?? 0}%
               </div>
             </div>
           ))}
         </div>
       </div>
 
-      <div className="flex flex-col gap-8 mt-4">
-        {data.list.slice(0, 3).map((review: any) => (
-          <div key={review.id} className="flex gap-4 border-b border-gray-50 pb-8 last:border-0 last:pb-0">
-            <img src={review.avatar} alt={review.author} className="w-12 h-12 rounded-full object-cover shrink-0 bg-white-100" />
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
-                <div>
-                  <div className="font-medium text-primary-brown text-[0.875rem]">{review.author}</div>
-                  <div className="text-[0.75rem] text-primary-light-brown">{review.context}</div>
+      {(data.list?.length ?? 0) > 0 && (
+        <div className="flex flex-col gap-8 mt-4">
+          {(data.list ?? []).slice(0, 3).map((review) => (
+            <div key={review.id} className="flex gap-4 border-b border-gray-50 pb-8 last:border-0 last:pb-0">
+              <img src={review.avatar} alt={review.author} className="w-12 h-12 rounded-full object-cover shrink-0 bg-white-100" />
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
+                  <div>
+                    <div className="font-medium text-primary-brown text-[0.875rem]">{review.author}</div>
+                    <div className="text-[0.75rem] text-primary-light-brown">{review.context}</div>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <Star key={star} size={12} className={star <= review.rating ? "fill-[#F97316] text-[#F97316]" : "fill-white-100 text-white-100"} />
+                    ))}
+                  </div>
                 </div>
-                <div className="flex items-center gap-1">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <Star key={star} size={12} className={star <= review.rating ? "fill-[#F97316] text-[#F97316]" : "fill-white-100 text-white-100"} />
-                  ))}
-                </div>
+                <p className="text-[1rem] text-primary-brown leading-relaxed italic">
+                  "{review.text}"
+                </p>
               </div>
-              <p className="text-[1rem] text-primary-brown leading-relaxed italic">
-                "{review.text}"
-              </p>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       <div>
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="bg-white border border-white-100 text-primary-brown py-2 px-5 rounded-lg font-medium text-[0.875rem] hover:bg-gray-50 transition-colors"
-        >
-          Show all {data.count} reviews
-        </button>
+        {(data.list?.length ?? 0) > 0 && (
+          <button
+            onClick={() => setIsModalOpen(true)}
+            className="bg-white border border-white-100 text-primary-brown py-2 px-5 rounded-lg font-medium text-[0.875rem] hover:bg-gray-50 transition-colors cursor-pointer"
+          >
+            Show all {data.count} reviews
+          </button>
+        )}
         <p className='text-[0.875rem] mt-3 '>Reviews can only be left by customers who enquired through BRIKSY. </p>
-        <ReviewsModal
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          data={data}
-          name={name}
-        />
+        {(data.list?.length ?? 0) > 0 && (
+          <ReviewsModal
+            isOpen={isModalOpen}
+            onClose={() => setIsModalOpen(false)}
+            data={data}
+            name={name}
+          />
+        )}
       </div>
     </div>
   );

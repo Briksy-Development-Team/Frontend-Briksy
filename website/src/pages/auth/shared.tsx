@@ -1,11 +1,13 @@
 import { useRef, useEffect, type InputHTMLAttributes, type ButtonHTMLAttributes, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Globe } from 'lucide-react';
 import gsap from 'gsap';
 import Brandpanel from '../../assets/login/loginleft.svg';
+import BriksyLogo from '../../assets/logo/briksy.svg';
 import appleIcon from '../../assets/login/apple.svg';
 import googleIcon from '../../assets/login/google.svg';
-import { type RegisterStep } from './register/Register';
+import { useIsMobileApp } from '../../utils/platform';
+import { type RegisterStep } from './register/PersonalRegister';
 
 export const AuthBackButton = ({
   onBack,
@@ -28,13 +30,50 @@ export const AuthBackButton = ({
   );
 };
 
+const AUTH_PANEL_HIGHLIGHTS = [
+  {
+    lines: ['Ai powered', 'property search.'],
+    icon: (
+      <svg viewBox="0 0 24 24" className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12.8 4.4a6.8 6.8 0 1 0 4.6 9.1" />
+        <path d="m15.6 15.8 3.9 3.9" />
+        <path d="M17.8 3.2c.35 1.8.85 2.3 2.7 2.65-1.85.35-2.35.85-2.7 2.65-.35-1.8-.85-2.3-2.65-2.65 1.8-.35 2.3-.85 2.65-2.65Z" />
+      </svg>
+    ),
+  },
+  {
+    lines: ['Search in', 'multi-languages.'],
+    icon: <Globe className="w-[18px] h-[18px]" strokeWidth={1.7} aria-hidden="true" />,
+  },
+  {
+    lines: ['Briksy Exclusive', 'offers.'],
+    icon: (
+      <svg viewBox="0 0 24 24" className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M11.6 3.5H5.5a2 2 0 0 0-2 2v6.1a2 2 0 0 0 .59 1.41l7.9 7.9a2 2 0 0 0 2.82 0l6.1-6.1a2 2 0 0 0 0-2.82l-7.9-7.9a2 2 0 0 0-1.41-.59Z" />
+        <circle cx="7.4" cy="7.4" r="1" fill="currentColor" stroke="none" />
+        <path d="M12.8 10.3v4.4" />
+        <circle cx="10.4" cy="12.5" r="0.8" fill="currentColor" stroke="none" />
+        <circle cx="15.2" cy="12.5" r="0.8" fill="currentColor" stroke="none" />
+      </svg>
+    ),
+  },
+] as const;
+
 /**
  * Shared modal container for all Auth screens (Login, Forgot, Reset, and Register flow).
  * Left side is identical across all screens, right side supports internal scroll.
  */
 export const AuthModalLayout = ({ children }: { children: ReactNode }) => {
+  const isApp = useIsMobileApp();
+
   return (
-    <div className="h-screen flex items-start sm:items-center justify-center lg:p-4 font-helvetica bg-white">
+    <div
+      className={`flex items-start sm:items-center justify-center lg:p-4 font-helvetica bg-white ${
+        isApp
+          ? 'h-screen'
+          : 'h-[100dvh] lg:h-auto lg:min-h-screen pt-20 lg:pt-24 lg:pb-8'
+      }`}
+    >
       <div
         className="
           flex
@@ -47,22 +86,57 @@ export const AuthModalLayout = ({ children }: { children: ReactNode }) => {
           lg:bg-white
           mx-auto
           origin-center
-          min-h-[38.75rem]
+          lg:min-h-[38.75rem]
           h-full
           lg:h-[38.75rem]
         "
       >
         {/* Left panel - identical across Login and Register */}
-        <div
-          className="relative shrink-0 hidden lg:block"
-          style={{ width: "23.875rem" }}
+        <aside
+          aria-label="Briksy highlights"
+          className="relative shrink-0 hidden lg:flex flex-col justify-between w-[23.875rem] px-9 pt-9 pb-11 overflow-hidden bg-[#0E0D0A] text-white"
         >
           <img
             src={Brandpanel}
             alt=""
-            className="absolute inset-0 w-full h-full object-cover"
+            className="absolute inset-0 block w-full h-full object-cover object-[78%_center] select-none pointer-events-none"
           />
-        </div>
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-[#070604]/90 via-[#0A0907]/50 via-48% to-transparent pointer-events-none"
+          />
+
+          <img
+            src={BriksyLogo}
+            alt="Briksy — Buy, Build, Connect"
+            className="relative z-10 block h-11 w-auto self-start select-none"
+          />
+
+          <div className="relative z-10 flex flex-col gap-6">
+            <h2 className="text-[2.125rem] font-normal leading-[1.12] tracking-[-0.02em] text-white">
+              Your Property
+              <br />
+              journey all in
+              <br />
+              <span className="text-[#BE9D7C]">one place</span>
+            </h2>
+
+            <ul className="flex flex-col gap-5">
+              {AUTH_PANEL_HIGHLIGHTS.map(({ lines, icon }) => (
+                <li key={lines[0]} className="flex items-center gap-3.5">
+                  <span className="h-[40px] w-[40px] shrink-0 rounded-full bg-[#896F55] text-white flex items-center justify-center">
+                    {icon}
+                  </span>
+                  <span className="text-[0.9375rem] font-medium leading-[1.25] text-white">
+                    {lines[0]}
+                    <br />
+                    {lines[1]}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
 
         {/* Right panel with internal scroll */}
         <main
@@ -196,6 +270,12 @@ export const SocialAuthButtons = ({ title = 'Or continue with', showLabel = fals
         </button>
       ))}
     </div>
+    <Link
+      to="/"
+      className="self-center pt-1 text-sm font-medium text-[#7C5F42] hover:text-primary-brown hover:underline underline-offset-4 transition-colors"
+    >
+      Back to Home
+    </Link>
   </div>
 );
 

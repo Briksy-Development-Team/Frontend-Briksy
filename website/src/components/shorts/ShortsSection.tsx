@@ -13,6 +13,7 @@ interface Props {
   seeAllPath?: string;
   variant?: "web" | "pwa";
   isLoading?: boolean;
+  fadeColor?: string;
 }
 
 export default function ShortsSection({
@@ -22,6 +23,7 @@ export default function ShortsSection({
   seeAllPath = "/blogs",
   variant = "web",
   isLoading,
+  fadeColor,
 }: Props) {
   const [open, setOpen] = useState<number | null>(null);
   const [loading, setLoading] = useState(isLoading ?? true);
@@ -34,8 +36,8 @@ export default function ShortsSection({
   }, [isLoading]);
 
   return (
-    <section className={`font-helvetica ${pwa ? "pt-2" : "w-full py-4"}`}>
-      <div className={pwa ? "space-y-3.5" : "mx-auto w-full max-w-[1400px] px-4 md:px-8 "}>
+    <section className={`font-helvetica ${pwa ? "pt-2" : "w-full mt-10"}`}>
+      <div className={pwa ? "space-y-3.5" : "mx-auto w-full max-w-[1920px] px-4 md:px-8 "}>
         {/* Header */}
         <div className={`flex justify-between ${pwa ? "items-center" : "mb-6 md:mb-8 flex-col md:flex-row md:items-end gap-4"}`}>
           <div className="flex flex-col gap-1">
@@ -52,7 +54,7 @@ export default function ShortsSection({
         {loading ? (
           <ShortCardSkeleton count={4} gridClassName={pwa ? undefined : "grid grid-cols-2 md:grid-cols-4 gap-4"} />
         ) : (
-          <SwiperScroll slideClassName={pwa ? "!w-[9.5rem]" : "!w-[19.6667rem]"} spaceBetween={pwa ? 12 : 16}>
+          <SwiperScroll slideClassName={pwa ? "!w-[9.5rem]" : "!w-[19.6667rem]"} spaceBetween={pwa ? 12 : 16} fadeColor={fadeColor}>
             {(pwa ? items : items.slice(0, 4)).map((s, i) => (
               <button key={s.id} type="button" onClick={() => setOpen(i)} className="group block w-full text-left cursor-pointer">
                 <div className={`aspect-[2/3] w-full overflow-hidden bg-neutral-900 relative ${pwa ? "rounded-2xl" : "rounded-3xl shadow-sm hover:shadow-xl transition-all duration-300"}`}>

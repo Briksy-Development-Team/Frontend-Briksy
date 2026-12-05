@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Check, LoaderCircle } from 'lucide-react';
 import { StepIndicator, AuthHeader, Field, Btn, ScreenWrapper, RuleItem, SocialAuthButtons } from '../../shared';
-import { type RegisterStep } from '../Register';
+import { type RegisterStep } from '../PersonalRegister';
 import { useAuth, getAuthErrorMessage } from '../../../../auth/AuthContext';
 
-export const DetailsScreen = ({ go }: { go: (s: RegisterStep) => void }) => {
+export const DetailsScreen = ({ go, onBack }: { go: (s: RegisterStep) => void; onBack: () => void }) => {
   const { register } = useAuth();
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -39,10 +38,8 @@ export const DetailsScreen = ({ go }: { go: (s: RegisterStep) => void }) => {
     }
   };
 
-  const navigate = useNavigate();
-
   return (
-    <ScreenWrapper hasSticky onBack={() => navigate('/login')}>
+    <ScreenWrapper hasSticky onBack={onBack}>
       <StepIndicator step={1} />
       <AuthHeader title="Create your account" subtitle="Free for anyone buying, renting or hiring. Takes about a minute." />
       <div className="flex gap-4">
