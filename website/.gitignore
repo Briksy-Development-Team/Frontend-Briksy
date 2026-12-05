@@ -14,6 +14,7 @@ dist-ssr
 
 .env
 .env.*
+phase4-results/
 
 # Editor directories and files
 .vscode/*

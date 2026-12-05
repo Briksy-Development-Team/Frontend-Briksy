@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import Footer from '../components/footer/Footer';
 import Navbar from '../components/nav/Navbar';
@@ -13,6 +13,7 @@ import { getNavbarVisibilityClass, isNavbarHiddenBelowMd, isBottomNavHidden } fr
 
 const MainLayout = () => {
     const [mode, setMode] = useState<"collapsed" | "search" | "ai">("collapsed");
+    const [announcementVisible, setAnnouncementVisible] = useState(true);
     const location = useLocation();
     const navigate = useNavigate();
     const isApp = useIsMobileApp();
@@ -23,6 +24,13 @@ const MainLayout = () => {
     const hideOnMobile = isNavbarHiddenBelowMd(location.pathname);
     const navVisibilityClass = getNavbarVisibilityClass(location.pathname);
     const hideBottomNav = isBottomNavHidden(location.pathname);
+
+    useEffect(() => {
+        const updateAnnouncementVisibility = () => setAnnouncementVisible(window.scrollY <= 4);
+        updateAnnouncementVisibility();
+        window.addEventListener("scroll", updateAnnouncementVisibility, { passive: true });
+        return () => window.removeEventListener("scroll", updateAnnouncementVisibility);
+    }, []);
 
     if (isApp) {
         if (showWelcome && hasHero) {
@@ -54,7 +62,10 @@ const MainLayout = () => {
 
     return (
         <div className="min-h-screen w-full flex flex-col">
-            <Navbar mode={mode} setMode={setMode} hasHero={hasHero} hideOnMobile={hideOnMobile} visibilityClass={navVisibilityClass} />
+            <div className="h-7 shrink-0 bg-[#E2CBB3] px-4 text-center text-xs leading-7 text-[#342511]">
+                Meet the new way to discover property
+            </div>
+            <Navbar mode={mode} setMode={setMode} hasHero={hasHero} hideOnMobile={hideOnMobile} visibilityClass={navVisibilityClass} announcementVisible={announcementVisible} />
             <div className="flex-1 w-full">
                 <Outlet context={{ mode, setMode, isApp, hideBottomNav, hideOnMobile }} />
             </div>

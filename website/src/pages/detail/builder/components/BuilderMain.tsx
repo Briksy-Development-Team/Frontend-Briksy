@@ -258,7 +258,7 @@ export function BuilderAbout({
   );
 }
 
-export function BuilderContact() {
+export function BuilderContact({ name = "this organisation" }: { name?: string }) {
   const options = [
     { title: "Build a new home", desc: "On my own land or yours" },
     { title: "House and land package", desc: "Ready-to-go packages" },
@@ -270,7 +270,7 @@ export function BuilderContact() {
 
   return (
     <div className="flex flex-col gap-8 w-full pb-16">
-      <h2 className="text-[1.5rem] font-medium text-primary-brown">Contact Harkaway Homes</h2>
+      <h2 className="text-[1.5rem] font-medium text-primary-brown">Contact {name}</h2>
 
       <div className="bg-white p-6 md:p-8 rounded-[1.5rem] shadow-sm border border-gray-50 w-full flex flex-col gap-6">
         <h3 className="text-[0.875rem] font-medium text-primary-brown">What's your enquiry about?</h3>

@@ -1,4 +1,4 @@
-import { Calendar, ChevronRight, Star } from "lucide-react";
+import { ChevronRight, Star } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Approves from "../../../assets/logo/apprrove.svg";
 import Verify from "../../../assets/icons/verify.svg";
@@ -16,7 +16,7 @@ const NEED_HELP = [
   ["Find a Conveyancer", "/professionals?tab=conveyancers&service_slug=conveyancers"],
 ] as const;
 
-const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
+type OpeningHours = Record<string, { closed?: boolean; intervals?: Array<{ open: string; close: string }> }>;
 
 const callOrEnquiry = (phone?: string | null, onEnquiry?: () => void) => {
   if (phone) window.location.href = `tel:${phone}`;
@@ -39,21 +39,19 @@ export function OrganizationSidebar({
   address,
   contactPhone,
   website,
-  operatingHours = "Mon-Sat, 12:00AM-12:00AM",
   onEnquiry,
 }: {
   name?: string;
   address?: string | null;
   contactPhone?: string | null;
   website?: string | null;
-  operatingHours?: string | null;
+  openingHours?: OpeningHours | null;
   onEnquiry?: () => void;
 }) {
   const navigate = useNavigate();
-  const displayName = name || "Harkaway Homes";
+  const displayName = name || "this organisation";
   const rows = [
     ["Address", address],
-    ["Time", operatingHours],
     ["Contact Details", contactPhone],
     ["Website", website],
   ].filter((row): row is [string, string] => Boolean(row[1]));
@@ -139,6 +137,7 @@ export function AgentServiceSidebar({
   rating?: number;
   reviewsCount?: number;
   phone?: string | null;
+  openingHours?: OpeningHours | null;
   isVerified?: boolean;
   onEnquiry?: () => void;
 }) {
@@ -199,7 +198,9 @@ export function AgentServiceSidebar({
         </p>
       </div>
 
-      {/* ponytail: static Mon-Sat/Sun hours until organization API adds per-day opening_hours; accept an openingHours prop when backend supports it */}
+      {/* Opening hours are intentionally hidden on the website for now.
+          Keep the Admin Panel/API data intact so this section can be restored later. */}
+      {/*
       <div className="flex flex-col gap-2 w-full">
         <h4 className="px-1 text-[13px] font-semibold uppercase tracking-[0.02em] text-[#342511]">
           OPENING HOURS
@@ -214,13 +215,14 @@ export function AgentServiceSidebar({
                   {day}
                 </span>
                 <span className="text-[13px] text-[#8B6F54] shrink-0">
-                  {day === "Sunday" ? "Closed" : "7:00am - 7:00pm"}
+                  {formatDayHours(openingHours, day)}
                 </span>
               </div>
             </div>
           ))}
         </div>
       </div>
+      */}
     </div>
   );
 }

@@ -21,7 +21,7 @@ export function BuilderSnapshot({ snapshot }: { snapshot: Record<string, number>
       <div className="flex flex-col gap-2">
         <h2 className="text-[1.25rem] font-medium text-primary-brown">Build performance snapshot</h2>
         <p className="text-[0.875rem] text-primary-light-brown">
-          In the last 12 months Harkaway Homes completed 62 homes and started 18 new builds across south-west Sydney.
+          Performance metrics supplied by this builder.
         </p>
       </div>
 
@@ -381,7 +381,7 @@ export function BuilderPerformance({ performance }: { performance: { singleStore
       <div className="flex flex-col gap-2">
         <h2 className="text-[1.25rem] font-medium text-primary-brown">Build performance by home type</h2>
         <p className="text-[0.875rem] text-primary-light-brown">
-          Based on 62 homes completed by Harkaway Homes in the last 12 months.
+          Based on the builder's published performance data.
         </p>
       </div>
 
@@ -415,7 +415,7 @@ export function BuilderTeam({ team }: { team: Record<string, unknown>[] }) {
       <div className="flex flex-col gap-2">
         <h2 className="text-[1.25rem] font-medium text-primary-brown">The team</h2>
         <p className="text-[0.875rem] text-primary-light-brown">
-          Showing {team.length} team members at Harkaway Homes.
+          Showing {team.length} team members at this builder.
         </p>
       </div>
       <StaffGrid item={team} />

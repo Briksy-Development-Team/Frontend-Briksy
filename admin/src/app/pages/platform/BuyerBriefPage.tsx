@@ -15,6 +15,7 @@ import BuyerBriefListPage from "./BuyerBriefListPage";
 import MarketingReelsSection from "../../components/marketing/MarketingReelsSection";
 import { deleteMarketingReelApi, uploadMarketingReelsApi } from "../../services/features/marketing/marketingReels.api";
 import { mediaAllowance } from "../../modules/subscription/mediaEntitlements";
+import OpeningHoursEditor, { type OpeningHours } from "../../components/organization/OpeningHoursEditor";
 
 const emptyProfile = {
   name: "", contact_email: "", contact_phone: "", address: "", description: "", website: "",
@@ -29,6 +30,7 @@ const BuyerAgentProfilePage = () => {
   const [logo, setLogo] = useState<File | null>(null);
   const [banner, setBanner] = useState<File | null>(null);
   const [marketingReels, setMarketingReels] = useState<File[]>([]);
+  const [openingHours, setOpeningHours] = useState<OpeningHours | null>(null);
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState<string | null>(null);
@@ -39,6 +41,7 @@ const BuyerAgentProfilePage = () => {
       .then(([profile, dashboard]) => {
         setOrganization(profile);
         setMarketingReels([]);
+        setOpeningHours(profile?.opening_hours ?? null);
         setSummary(dashboard);
         setForm({
           name: profile?.name ?? "",
@@ -77,6 +80,7 @@ const BuyerAgentProfilePage = () => {
         social_links: { instagram: form.instagram, facebook: form.facebook, linkedin: form.linkedin },
         intro_video_url: form.intro_video_url || undefined,
         reel_urls: form.reel_urls.split("\n").map((item) => item.trim()).filter(Boolean).slice(0, reelLimit),
+        opening_hours: openingHours,
       });
       let profile = updated;
       if (logo || banner) profile = await uploadOrganizationMediaApi(organization.id, { profile_image: logo ?? undefined, banner_image: banner ?? undefined });
@@ -110,6 +114,9 @@ const BuyerAgentProfilePage = () => {
         <h3 className="fw-bold mb-6 mt-8">Service areas</h3>
         {field("service_areas", `Suburbs covered${serviceAreaLimit ? ` (up to ${serviceAreaLimit})` : ""}`)}
         <div className="form-text mb-6">Separate suburbs with commas. Your plan determines the maximum coverage.</div>
+
+        <h3 className="fw-bold mb-6 mt-8">Opening hours</h3>
+        <OpeningHoursEditor value={openingHours} onChange={setOpeningHours} />
 
         <h3 className="fw-bold mb-6 mt-8">Social links</h3>
         <div className="row"><div className="col-md-4">{field("instagram", "Instagram", "url")}</div><div className="col-md-4">{field("facebook", "Facebook", "url")}</div><div className="col-md-4">{field("linkedin", "LinkedIn", "url")}</div></div>

@@ -1,10 +1,8 @@
 import {
   BuilderHeader,
-  BuilderTabs,
   BuilderAbout,
   type BuilderHeaderModel,
   type BuilderStatItem,
-  type BuilderTabItem,
 } from "./components/BuilderMain";
 import { BriksyQuickView, type QuickViewItem } from "../property/components/PropertyInfo";
 import { BuilderServices, BuilderServiceArea, BuilderHomes, BuilderProjects, RecentProjects } from "./components/BuilderPortfolio";
@@ -300,17 +298,6 @@ const BuilderDetail = () => {
     list: reviewsList,
   };
 
-  const tabs: BuilderTabItem[] = [
-    { id: "overview", label: "Overview" },
-    { id: "about", label: "About" },
-    ...((builder.services?.length ?? 0) > 0 ? [{ id: "services", label: "Services" }] : []),
-    ...(hasServiceArea ? [{ id: "service-area", label: "Service Area" }] : []),
-    ...(!isBuyerAgent && homes.length > 0 ? [{ id: "homes", label: "Homes" }] : []),
-    ...(shortItems.length > 0 ? [{ id: "shorts", label: "Shorts" }] : []),
-    { id: "reviews", label: "Reviews" },
-    ...(projects.length > 0 ? [{ id: "projects", label: "Projects" }] : []),
-  ];
-
   return (
     <div className="min-h-screen  md:mt-20 mt-0 font-helvetica bg-[#F8F4EE] flex flex-col  md:pb-0">
       <main className="flex-1 w-full max-w-[1920px] mx-auto sm:px-8 lg:px-20 pb-6 md:py-6">
@@ -326,7 +313,21 @@ const BuilderDetail = () => {
             ]}
           />
           <div className="hidden md:flex items-center gap-4 text-primary-brown text-[0.875rem] font-medium self-end sm:self-auto mb-6 sm:mb-0">
-            <button className="flex items-center gap-2 hover:opacity-70 transition cursor-pointer">
+            <button
+              type="button"
+              onClick={async () => {
+                if (navigator.share) {
+                  try {
+                    await navigator.share({ title: builder.name, url: window.location.href });
+                  } catch {
+                    // user cancelled share
+                  }
+                } else {
+                  await navigator.clipboard?.writeText(window.location.href);
+                }
+              }}
+              className="flex items-center gap-2 hover:opacity-70 transition cursor-pointer"
+            >
               <Share size={18} /> Share
             </button>
             <FavoriteButton
@@ -398,6 +399,7 @@ const BuilderDetail = () => {
               address={[builder.address, builder.state, builder.postcode].filter(Boolean).join(", ") || null}
               contactPhone={builder.contact?.phone || null}
               website={builder.website || null}
+              openingHours={builder.opening_hours}
               onEnquiry={() => {
                 setEnquiryError(null);
                 setEnquirySuccess(null);

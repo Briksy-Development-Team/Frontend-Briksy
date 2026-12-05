@@ -23,6 +23,7 @@ const INTEREST_OPTIONS = [
   { value: "making_an_offer", label: "Making an offer" },
   { value: "other", label: "Other" },
 ] as const;
+const EMPTY_INTERESTS: string[] = [];
 
 type Props = {
   open: boolean;
@@ -51,7 +52,7 @@ export function EnquiryModal({
   title = "Send an Enquiry",
   companyName,
   initialSubject = "Property enquiry",
-  initialInterestedIn = [],
+  initialInterestedIn = EMPTY_INTERESTS,
   submitting = false,
   error,
   success,
@@ -71,6 +72,9 @@ export function EnquiryModal({
 
   useEffect(() => {
     if (open) {
+      // The modal is intentionally reset from the parent-selected enquiry type when opened.
+      // The default array is stable so this does not create a render loop.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setValues((current) => ({
         ...current,
         interested_in: initialInterestedIn,

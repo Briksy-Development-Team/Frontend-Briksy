@@ -44,6 +44,7 @@ export type Organization = {
   website?: string | null;
   social_links?: Record<string, string>;
   service_areas?: string[];
+  opening_hours?: Record<string, { closed?: boolean; intervals?: Array<{ open: string; close: string }> }> | null;
   intro_video_url?: string | null;
   reel_urls?: string[];
   shorts?: Array<{ id?: string; url: string; sort_order?: number }>;
@@ -80,6 +81,7 @@ export type OrganizationFormValues = {
   website?: string;
   social_links?: Record<string, string>;
   service_areas?: string[];
+  opening_hours?: Record<string, { closed?: boolean; intervals?: Array<{ open: string; close: string }> }> | null;
   intro_video_url?: string;
   reel_urls?: string[];
 };

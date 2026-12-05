@@ -64,7 +64,7 @@ export function useListingDataWithLoading(
     if (isPropertyType(resultType)) {
       getProperties({
         verified_only: 1,
-        category: resultType === "commercial" ? "commercial" : undefined,
+        category: resultType === "commercial" ? "commercial" : resultType === "property" ? "residential" : undefined,
         purpose: resultType === "commercial" ? undefined : purposeFor(tab),
         transaction_status: resultType === "commercial" || resultType === "property" ? transactionStatusFor(tab) : undefined,
         auction_only: resultType === "auction" || tab === "Auction" ? 1 : undefined,

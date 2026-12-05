@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Star } from 'lucide-react';
 import ReviewsModal from './ReviewsModal';
+import defaultAvatar from '../../assets/agent/reviewer_avatar.png';
 
 export interface ReviewItem {
   id: string | number;
@@ -70,7 +71,7 @@ export default function Reviews({ data, name }: { data: ReviewsData; name?: stri
         <div className="flex flex-col gap-8 mt-4">
           {(data.list ?? []).slice(0, 3).map((review) => (
             <div key={review.id} className="flex gap-4 border-b border-gray-50 pb-8 last:border-0 last:pb-0">
-              <img src={review.avatar} alt={review.author} className="w-12 h-12 rounded-full object-cover shrink-0 bg-white-100" />
+              <img src={review.avatar || defaultAvatar} alt={review.author} className="w-12 h-12 rounded-full object-cover shrink-0 bg-white-100" />
               <div className="flex flex-col gap-4">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                   <div>

@@ -15,11 +15,12 @@ type NavbarProps = {
   hasHero?: boolean;
   hideOnMobile?: boolean;
   visibilityClass?: string;
+  announcementVisible?: boolean;
 };
 
 type Lang = { label: string; region: string };
 
-const Navbar = ({ mode, setMode, hideOnMobile = false, visibilityClass }: NavbarProps) => {
+const Navbar = ({ mode, setMode, hideOnMobile = false, visibilityClass, announcementVisible = false }: NavbarProps) => {
   const [langModalOpen, setLangModalOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
@@ -75,7 +76,7 @@ const Navbar = ({ mode, setMode, hideOnMobile = false, visibilityClass }: Navbar
   return (
     <>
       <nav
-        className={`fixed left-0 right-0 top-0 z-50 h-20 border-b w-full border-[#d8d8d8] bg-primary-brown text-white ${visibilityClass ?? (hideOnMobile ? "hidden md:block" : "")
+        className={`fixed left-0 right-0 ${announcementVisible ? "top-7" : "top-0"} z-50 h-20 border-b w-full border-[#d8d8d8] bg-primary-brown text-white transition-[top] duration-200 ${visibilityClass ?? (hideOnMobile ? "hidden md:block" : "")
           }`}
       >
         <div className="mx-auto flex h-20 w-full max-w-[1920px]  items-center justify-between px-2 sm:px-4 lg:px-6">

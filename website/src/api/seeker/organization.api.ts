@@ -49,6 +49,7 @@ export type PublicOrganization = {
   website?: string | null;
   social_links?: Record<string, string>;
   service_areas?: string[];
+  opening_hours?: Record<string, { closed?: boolean; intervals?: Array<{ open: string; close: string }> }> | null;
   service_area_geometry?: { type: "Polygon"; coordinates: number[][][] } | null;
   intro_video_url?: string | null;
   reel_urls?: string[];

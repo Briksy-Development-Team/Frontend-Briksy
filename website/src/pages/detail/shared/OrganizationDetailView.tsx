@@ -24,10 +24,8 @@ import type { Property } from "../../../types/property";
 import {
   BuilderAbout,
   BuilderHeader,
-  BuilderTabs,
   type BuilderHeaderModel,
   type BuilderStatItem,
-  type BuilderTabItem,
 } from "../builder/components/BuilderMain";
 import {
   BuilderHomes,
@@ -263,17 +261,6 @@ export function OrganizationDetailView({
     list: reviewsList,
   };
 
-  const tabs: BuilderTabItem[] = [
-    { id: "overview", label: "Overview" },
-    { id: "about", label: "About" },
-    ...((organization.services?.length ?? 0) > 0 ? [{ id: "services", label: "Services" }] : []),
-    ...(hasServiceArea ? [{ id: "service-area", label: "Service Area" }] : []),
-    ...(showHomes && homes.length > 0 ? [{ id: "homes", label: "Homes" }] : []),
-    ...(shortItems.length > 0 ? [{ id: "shorts", label: "Shorts" }] : []),
-    { id: "reviews", label: "Reviews" },
-    ...(projects.length > 0 ? [{ id: "projects", label: "Projects" }] : []),
-  ];
-
   const openEnquiry = () => {
     setEnquiryError(null);
     setEnquirySuccess(null);
@@ -389,6 +376,7 @@ export function OrganizationDetailView({
                 rating={Number(organization.rating || 0)}
                 reviewsCount={reviewsCount}
                 phone={organization.contact?.phone || null}
+                openingHours={organization.opening_hours}
                 isVerified={organization.is_verified}
                 onEnquiry={openEnquiry}
               />
@@ -398,6 +386,7 @@ export function OrganizationDetailView({
                 address={address || null}
                 contactPhone={organization.contact?.phone || null}
                 website={organization.website || null}
+                openingHours={organization.opening_hours}
                 onEnquiry={openEnquiry}
               />
             )}
