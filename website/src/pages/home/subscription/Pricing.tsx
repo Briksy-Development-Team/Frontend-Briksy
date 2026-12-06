@@ -20,7 +20,7 @@ const TAB_CONFIG = [
   { id: 'properties', label: 'Real Estate', family: 'property_owner' },
   { id: 'builder', label: 'Builder', family: 'builders' },
   { id: 'agents', label: 'Agents', family: 'buyers_agent' },
-  { id: 'traders', label: 'Traders', family: 'trades_professional' },
+  { id: 'traders', label: 'Trades', family: 'trades_professional' },
   { id: 'commercial', label: 'Commercial', family: 'commercial' },
 ] as const;
 
@@ -107,7 +107,7 @@ function buildTabData(id: string, label: string, livePlans: PublicPlan[]): TabDa
 
   const plans: Plan[] = livePlans.map((plan, index) => {
     const isPopular = Boolean(plan.popular) || (!hasPopular && livePlans.length > 1 && index === 1);
-    const hidePrice = plan.show_price === false;
+    const hidePrice = plan.show_price === false || plan.billing_enabled === false;
 
     return {
       id: plan.id,
@@ -173,6 +173,7 @@ const Pricing = () => {
   const [form, setForm] = useState({ name: '', email: '', phone: '', company_name: '', message: '' });
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [inquiryError, setInquiryError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -203,6 +204,7 @@ const Pricing = () => {
     const auth = getStoredAuth();
     setContactPlan(plan);
     setSubmitted(false);
+    setInquiryError(null);
     setForm((prev) => ({
       ...prev,
       name: auth?.user?.name ?? prev.name,
@@ -239,6 +241,10 @@ const Pricing = () => {
     try {
       await createPricingInquiry({ ...form, plan_id: contactPlan.id });
       setSubmitted(true);
+    } catch (reason: any) {
+      setInquiryError(
+        reason?.response?.data?.message ?? 'Unable to send your enquiry. Please try again.',
+      );
     } finally {
       setSubmitting(false);
     }
@@ -377,6 +383,12 @@ const Pricing = () => {
                   onChange={(event) => setForm({ ...form, message: event.target.value })}
                   className="w-full rounded-xl border border-[#EDE8E4] px-4 py-3 text-sm outline-none"
                 />
+
+                {inquiryError && (
+                  <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+                    {inquiryError}
+                  </p>
+                )}
 
                 <div className="flex justify-end gap-3">
                   <button

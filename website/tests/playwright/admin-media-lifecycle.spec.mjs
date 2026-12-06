@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs/promises';
 
-const adminBase = process.env.PHASE5_ADMIN_BASE_URL || 'http://127.0.0.1:5174/admin';
+const adminBase = process.env.PHASE5_ADMIN_BASE_URL || 'http://127.0.0.1:5173/admin';
 const apiBase = process.env.PHASE5_API_BASE_URL || 'http://127.0.0.1:8000';
 const websiteBase = process.env.PHASE4_BASE_URL || 'http://127.0.0.1:5173';
 const password = process.env.PHASE5_ADMIN_PASSWORD;

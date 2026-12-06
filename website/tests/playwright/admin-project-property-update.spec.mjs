@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const adminBase = process.env.PHASE5_ADMIN_BASE_URL || 'http://127.0.0.1:5174/admin';
+const adminBase = process.env.PHASE5_ADMIN_BASE_URL || 'http://127.0.0.1:5173/admin';
 const apiBase = process.env.PHASE5_API_BASE_URL || 'http://127.0.0.1:8000';
 const email = process.env.PHASE5_BUILDER_ADMIN_EMAIL;
 const password = process.env.PHASE5_ADMIN_PASSWORD;

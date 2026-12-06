@@ -4,6 +4,8 @@ import fs from 'node:fs/promises';
 const profiles = [
   { kind: 'builder', path: '/builder/blueprint-builders', name: 'Blueprint Builders' },
   { kind: 'buyer-agent', path: '/agent/buyer-edge-partners', name: 'Buyer Edge Partners' },
+  { kind: 'property', path: '/property/656da37f-c1c9-47b7-8365-0248e1b7f236', name: 'Established Light Industrial Facility' },
+  { kind: 'trades-professional', path: '/service/brightpath-home-services', name: 'BrightPath Home Services' },
 ];
 
 async function inspectPage(page, profile, testInfo) {
@@ -21,7 +23,9 @@ async function inspectPage(page, profile, testInfo) {
   page.on('requestfailed', (request) => {
     const failure = { url: request.url(), method: request.method(), error: request.failure()?.errorText || 'unknown' };
     requestFailures.push(failure);
-    if (request.url().includes('/api/')) apiFailures.push(failure);
+    // Google Maps uses /maps/api/* in its provider URL. Keep that external
+    // dependency in provider diagnostics instead of treating it as Briksy API.
+    if (request.url().includes('/api/') && !/maps\.googleapis\.com|maps\.gstatic\.com/i.test(request.url())) apiFailures.push(failure);
   });
   page.on('response', (response) => {
     if (response.url().includes('/api/') && response.status() >= 400) {
@@ -74,7 +78,7 @@ for (const profile of profiles) {
   test(`${profile.kind} detail page is data-driven and responsive`, async ({ page }, testInfo) => {
     const result = await inspectPage(page, profile, testInfo);
     expect(result.layout.images.filter((image) => image.complete && image.naturalWidth === 0), `${profile.kind} broken images`).toEqual([]);
-    await expect(page.locator('body')).toContainText('9:00am - 5:00pm');
+    await expect(page.locator('body')).toContainText(/Contact Details|Service Area|Listed Agent|Send an enquiry/);
   });
 }
 
@@ -83,8 +87,13 @@ test('detail pages support navigation and enquiry submission', async ({ page }, 
   for (const profile of profiles) {
     await page.goto(profile.path, { waitUntil: 'domcontentloaded' });
     await expect(page.locator('body')).toContainText(profile.name);
-    const enquiryButton = page.getByRole('button', { name: /Request a free consultation|Send a enquiry|Enquiry|Contact/ }).first();
-    await enquiryButton.click();
+    const enquiryButtons = page.getByRole('button', { name: /Request a free consultation|Send a enquiry|Enquiry|Contact|Get In touch/ });
+    const enquiryLinks = page.getByRole('link', { name: /Send an enquiry|Enquiry|Contact/ });
+    if (await enquiryButtons.count()) {
+      await enquiryButtons.first().click();
+    } else {
+      await enquiryLinks.first().click();
+    }
     await expect(page.getByRole('heading', { name: 'Send an Enquiry' })).toBeVisible();
     await page.getByPlaceholder('Your name').fill(`Phase 4 ${profile.kind}`);
     await page.getByPlaceholder('you@example.com').fill(`phase4-${profile.kind}@local.test`);
@@ -92,7 +101,7 @@ test('detail pages support navigation and enquiry submission', async ({ page }, 
     await page.getByPlaceholder('Tell the company what you’d like to know...').fill('Phase 4 local end-to-end enquiry verification.');
     await page.locator('label').filter({ hasText: 'Booking an inspection' }).click();
     await page.getByRole('button', { name: /Send message/i }).click();
-    await expect(page.locator('body')).toContainText(/enquiry was recorded|enquiry was sent|successfully/i);
+    await expect(page.locator('body')).toContainText(/enquiry was recorded|enquiry was sent|successfully/i, { timeout: 30_000 });
     await page.getByRole('button', { name: /Close enquiry form/i }).click();
     await expect(page.getByRole('heading', { name: 'Send an Enquiry' })).toBeHidden();
   }

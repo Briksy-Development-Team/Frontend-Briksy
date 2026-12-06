@@ -1,10 +1,11 @@
 import { test, expect } from '@playwright/test';
 
-const adminBase = process.env.PHASE5_ADMIN_BASE_URL || 'http://127.0.0.1:5174/admin';
+const adminBase = process.env.PHASE5_ADMIN_BASE_URL || 'http://127.0.0.1:5173/admin';
 const apiBase = process.env.PHASE5_API_BASE_URL || 'http://127.0.0.1:8000';
 const websiteBase = process.env.PHASE4_BASE_URL || 'http://127.0.0.1:5173';
 const email = process.env.PHASE5_BUYER_ADMIN_EMAIL;
 const password = process.env.PHASE5_ADMIN_PASSWORD;
+const organizationSlug = process.env.PHASE6_BUYER_SLUG || 'buyer-edge-partners';
 
 async function login(page) {
   await page.goto(`${adminBase}/login`, { waitUntil: 'domcontentloaded' });
@@ -20,7 +21,7 @@ function field(page, label, control = 'input') {
 
 test('Buyer Agent profile fields round-trip through Admin UI and public API', async ({ page }) => {
   test.skip(!email || !password, 'Phase 6 local Admin credentials were not supplied.');
-  const original = (await (await fetch(`${apiBase}/api/seeker/organizations/buyer-edge-partners`)).json()).data;
+  const original = (await (await fetch(`${apiBase}/api/seeker/organizations/${organizationSlug}`)).json()).data;
   await login(page);
   await page.goto(`${adminBase}/buyer-briefs/profile`, { waitUntil: 'domcontentloaded' });
   await expect(page.getByText('Buyers Agent Profile')).toBeVisible();
@@ -33,7 +34,7 @@ test('Buyer Agent profile fields round-trip through Admin UI and public API', as
   await page.getByRole('button', { name: 'Save profile' }).click();
   await expect(page.getByText('Buyers Agent profile saved successfully.')).toBeVisible({ timeout: 20_000 });
 
-  const updated = (await (await fetch(`${apiBase}/api/seeker/organizations/buyer-edge-partners`)).json()).data;
+  const updated = (await (await fetch(`${apiBase}/api/seeker/organizations/${organizationSlug}`)).json()).data;
   expect(updated.description).toBe('Phase 6 distinct Buyer Agent description');
   expect(updated.contact.phone).toBe('0400000066');
   expect(updated.address).toBe('Phase 6 Buyer Office, Sydney NSW 2000');
@@ -41,7 +42,7 @@ test('Buyer Agent profile fields round-trip through Admin UI and public API', as
   expect(updated.social_links.instagram).toBe('https://instagram.com/phase6buyer');
 
   const publicPage = await page.context().newPage();
-  await publicPage.goto(`${websiteBase}/agent/buyer-edge-partners`, { waitUntil: 'domcontentloaded' });
+  await publicPage.goto(`${websiteBase}/agent/${organizationSlug}`, { waitUntil: 'domcontentloaded' });
   await expect(publicPage.locator('body')).toContainText('Phase 6 distinct Buyer Agent description');
   await expect(publicPage.locator('body')).toContainText('Phase 6 Buyer Office, Sydney NSW 2000');
   await expect(publicPage.locator('body')).toContainText('Phase 6 Suburb A');

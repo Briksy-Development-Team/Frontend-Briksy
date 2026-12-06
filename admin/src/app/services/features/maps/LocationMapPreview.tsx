@@ -12,6 +12,13 @@ type Props = {
 
 const DEFAULT_CENTER = { lat: -25.2744, lng: 133.7751 };
 
+const buildEmbedUrl = (coordinates: { lat: number; lng: number } | null, address?: string) => {
+  const query = coordinates ? `${coordinates.lat},${coordinates.lng}` : address?.trim();
+  return query
+    ? `https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed`
+    : "https://www.google.com/maps?q=Australia&output=embed";
+};
+
 const normalizeNumber = (value?: number | string | null) => {
   if (value === null || value === undefined || value === "") {
     return null;
@@ -34,6 +41,9 @@ const getFriendlyGoogleMapsError = (error: unknown) => {
   }
   return message;
 };
+
+const isConfigurationError = (message: string | null) =>
+  Boolean(message && /apikey|key|quota|billing|unavailable/i.test(message));
 
 const waitForVisibleContainer = (element: HTMLDivElement, attempts = 12): Promise<void> =>
   new Promise((resolve, reject) => {
@@ -79,6 +89,14 @@ const LocationMapPreview = ({ latitude, longitude, address, onChange, height = 2
 
     setLoadState("loading");
     setError(null);
+
+    if (!import.meta.env.VITE_GOOGLE_MAPS_API_KEY?.trim()) {
+      setError("Map preview is unavailable. You can still enter the address and save the location manually.");
+      setLoadState("error");
+      return () => {
+        active = false;
+      };
+    }
 
     loadGoogleMapsScript()
       .then(() => {
@@ -139,13 +157,18 @@ const LocationMapPreview = ({ latitude, longitude, address, onChange, height = 2
           geocoderRef.current = geocoderRef.current ?? new window.google.maps.Geocoder();
 
           const updateLocationFromPoint = (position: { lat: number; lng: number }) => {
-            geocoderRef.current.geocode({ location: position }, (results: any[], status: string) => {
-              if (!active) {
-                return;
-              }
+            // Store coordinates immediately. Reverse geocoding only enriches the
+            // address and must not block the user from getting a usable pin.
+            onChangeRef.current({
+              latitude: position.lat,
+              longitude: position.lng,
+              location_verified: false,
+            });
+            setError(null);
 
+            geocoderRef.current.geocode({ location: position }, (results: any[], status: string) => {
               if (status !== "OK" || !results?.[0]) {
-                setError("Reverse geocoding failed. You can still save the coordinates manually.");
+                setError("The pin moved, but the address could not be read back. The coordinates have still been saved.");
                 return;
               }
 
@@ -177,6 +200,23 @@ const LocationMapPreview = ({ latitude, longitude, address, onChange, height = 2
               setError(null);
             });
           };
+
+          // If the user typed an address but did not select an autocomplete
+          // result, geocode it here so the map and coordinates still update.
+          if (!coordinates && address?.trim()) {
+            geocoderRef.current.geocode({ address: address.trim(), region: "AU" }, (results: any[], status: string) => {
+              if (!active || status !== "OK" || !results?.[0]?.geometry?.location) {
+                return;
+              }
+
+              const location = results[0].geometry.location;
+              const position = { lat: location.lat(), lng: location.lng() };
+              mapRef.current?.setCenter(position);
+              mapRef.current?.setZoom(17);
+              markerRef.current?.setPosition(position);
+              updateLocationFromPoint(position);
+            });
+          }
 
           if (!listenersAttachedRef.current) {
             markerRef.current.addListener("dragend", () => {
@@ -213,7 +253,6 @@ const LocationMapPreview = ({ latitude, longitude, address, onChange, height = 2
         void initializeMap();
       })
       .catch((err: unknown) => {
-        console.error("Google Maps map preview initialization failed.", err);
         setError(getFriendlyGoogleMapsError(err));
         setLoadState("error");
       });
@@ -232,14 +271,30 @@ const LocationMapPreview = ({ latitude, longitude, address, onChange, height = 2
           window.google.maps.event.clearInstanceListeners(mapRef.current);
         }
       }
+      listenersAttachedRef.current = false;
     };
-  }, [address, coordinates, mapCenter]);
+  }, [address]);
+
+  // Keep the existing map instance alive while the form updates coordinates.
+  // Recreating the map on every drag detaches Google controls and listeners.
+  useEffect(() => {
+    if (loadState !== "ready" || !mapRef.current) {
+      return;
+    }
+
+    mapRef.current.setCenter(mapCenter);
+    markerRef.current?.setPosition(mapCenter);
+  }, [coordinates, loadState, mapCenter]);
 
   return (
     <div className="position-relative rounded-4 overflow-hidden border bg-light">
       {error ? (
         <div className="position-absolute top-0 start-0 w-100 p-3" style={{ zIndex: 2 }}>
-          <div className="alert alert-warning mb-0">{error}</div>
+        <div className={`${isConfigurationError(error) ? "alert alert-light" : "alert alert-warning"} mb-0`} style={{ pointerEvents: "none" }}>
+            {isConfigurationError(error)
+              ? "Map preview is unavailable. You can still enter the address and save the location manually."
+              : error}
+          </div>
         </div>
       ) : null}
       {!coordinates && !error ? (
@@ -247,7 +302,7 @@ const LocationMapPreview = ({ latitude, longitude, address, onChange, height = 2
           <div className="alert alert-light mb-0">Select a project address or click the map to set the location.</div>
         </div>
       ) : null}
-      {loadState !== "ready" ? (
+      {loadState !== "ready" && loadState !== "error" ? (
         <div className="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center" style={{ minHeight: height, zIndex: 1 }}>
           <div className="w-100 h-100 p-4">
             <div className="placeholder-glow h-100 d-flex flex-column gap-3">
@@ -258,7 +313,39 @@ const LocationMapPreview = ({ latitude, longitude, address, onChange, height = 2
           </div>
         </div>
       ) : null}
-      <div ref={mapContainerRef} style={{ width: "100%", height, minHeight: height }} />
+      {loadState === "error" ? (
+        <iframe
+          title="Location map preview"
+          src={buildEmbedUrl(coordinates, address)}
+          style={{ width: "100%", height, minHeight: height, border: 0 }}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+        />
+      ) : (
+        <div ref={mapContainerRef} style={{ width: "100%", height, minHeight: height }} />
+      )}
+      {loadState === "ready" ? (
+        <div className="position-absolute top-0 end-0 m-3 d-flex flex-column gap-2" style={{ zIndex: 3 }}>
+          <button
+            type="button"
+            className="btn btn-light shadow-sm rounded-circle p-0"
+            style={{ width: 42, height: 42 }}
+            aria-label="Zoom in"
+            onClick={() => mapRef.current?.setZoom((mapRef.current?.getZoom?.() ?? 15) + 1)}
+          >
+            <span aria-hidden="true" className="fs-2">+</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn-light shadow-sm rounded-circle p-0"
+            style={{ width: 42, height: 42 }}
+            aria-label="Zoom out"
+            onClick={() => mapRef.current?.setZoom(Math.max((mapRef.current?.getZoom?.() ?? 15) - 1, 2))}
+          >
+            <span aria-hidden="true" className="fs-2">−</span>
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 };

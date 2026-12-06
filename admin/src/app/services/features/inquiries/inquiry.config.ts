@@ -32,6 +32,11 @@ export const inquiryConfig = {
       sortable: true,
     },
     {
+      Header: "Requested Plan",
+      accessor: "plan_name",
+      sortable: false,
+    },
+    {
       Header: "Interested In",
       accessor: "interested_in",
       sortable: false,
