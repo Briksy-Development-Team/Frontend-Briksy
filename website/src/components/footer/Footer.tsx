@@ -56,7 +56,7 @@ const Footer = () => {
                 {/* tiles first = behind the text and logo */}
                 <FooterTiles />
 
-                <div className="pointer-events-none relative grid gap-8 px-[3%] max-w-[1920px] mx-auto lg:grid-cols-[auto_auto] lg:justify-between">
+                <div className="pointer-events-none relative grid gap-8 px-2 sm:px-4 lg:px-6 max-w-[1920px] mx-auto lg:grid-cols-[auto_auto] lg:justify-between">
                     {/* left: copyright, address, socials */}
                     <div className="order-2 lg:order-1 flex flex-col gap-3 text-[1rem]">
                         <div className="hidden md:block">
@@ -117,7 +117,7 @@ const Footer = () => {
                 </div>
             </div>
 
-            <div className="mx-[3%] flex flex-col gap-3 border-t border-[#E6DFD6] py-4 text-[0.75rem] max-w-[1920px] mx-auto md:text-[0.875rem] sm:flex-row sm:items-center sm:justify-between">
+            <div className=" flex flex-col gap-3 border-t border-[#E6DFD6] py-4 text-[0.75rem] px-2 sm:px-4 lg:px-6 max-w-[1920px] mx-auto md:text-[0.875rem] sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-primary-brown">
                     {legalLinks.map((item) => (
                         <Link

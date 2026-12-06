@@ -70,43 +70,43 @@ export const PropertyGallery = ({
 
   return (
     <>
-      <div className="flex gap-2 h-[300px] md:h-[300px] xl:h-[480px] -mx-[5%] md:mx-0 md:rounded-2xl overflow-hidden md:overflow-visible">
+      <div className="flex gap-2 h-[300px] md:h-[300px] xl:h-[480px] -mx-4 sm:-mx-8 md:mx-0 md:rounded-2xl overflow-hidden md:overflow-visible">
         {/* Hero: the only box on mobile */}
         <div className="relative flex-1 min-w-0 h-full md:rounded-xl overflow-hidden" style={{ backgroundColor: COLORS[0] }}>
           <button type="button" aria-label="Open property media" className="relative block w-full h-full cursor-pointer" onClick={() => heroMedia[0] && openTour('photos')}>
             {heroMedia[0] && <Thumb m={heroMedia[0]} size={64} />}
           </button>
 
-          {/* Bottom-left media pills: Photos, Floorplan, Video */}
-          <div className="absolute bottom-4 left-4 z-10 flex flex-wrap items-center gap-2">
+          {/* Bottom media pills: centered on mobile, bottom-left on md+ */}
+          <div className="absolute bottom-4 inset-x-4 md:inset-x-auto md:left-4 z-10 flex flex-wrap items-center justify-center md:justify-start gap-2">
             {photos.length > 0 && (
               <button
                 type="button"
                 onClick={() => openTour('photos')}
-                className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 sm:px-4 py-2 text-[13px] sm:text-[14px] font-medium text-primary-brown shadow-md hover:bg-white-50 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 sm:px-4 py-2 text-[12.5px] sm:text-[14px] font-medium text-primary-brown shadow-md hover:bg-white-50 transition cursor-pointer"
               >
-                <ImageIcon size={16} />
-                <span>Photos ({photos.length})</span>
-              </button>
-            )}
-            {hasFloorplan && (
-              <button
-                type="button"
-                onClick={() => openTour('floorplans')}
-                className="inline-flex items-center gap-2 rounded-full bg-black/55 backdrop-blur-md px-3.5 sm:px-4 py-2 text-[13px] sm:text-[14px] font-medium text-white shadow-md hover:bg-black/70 transition cursor-pointer"
-              >
-                <LayoutTemplate size={16} />
-                <span>Floorplan (1)</span>
+                <ImageIcon size={15} />
+                <span>{photos.length} photos</span>
               </button>
             )}
             {hasVideos && (
               <button
                 type="button"
                 onClick={() => openTour('videos')}
-                className="inline-flex items-center gap-2 rounded-full bg-black/55 backdrop-blur-md px-3.5 sm:px-4 py-2 text-[13px] sm:text-[14px] font-medium text-white shadow-md hover:bg-black/70 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white md:bg-black/55 md:backdrop-blur-md px-3.5 sm:px-4 py-2 text-[12.5px] sm:text-[14px] font-medium text-primary-brown md:text-white shadow-md hover:bg-white-50 md:hover:bg-black/70 transition cursor-pointer"
               >
-                <Video size={16} />
-                <span>Video ({videos.length})</span>
+                <Video size={15} />
+                <span>Video</span>
+              </button>
+            )}
+            {hasFloorplan && (
+              <button
+                type="button"
+                onClick={() => openTour('floorplans')}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white md:bg-black/55 md:backdrop-blur-md px-3.5 sm:px-4 py-2 text-[12.5px] sm:text-[14px] font-medium text-primary-brown md:text-white shadow-md hover:bg-white-50 md:hover:bg-black/70 transition cursor-pointer"
+              >
+                <LayoutTemplate size={15} />
+                <span>Floor plan</span>
               </button>
             )}
           </div>

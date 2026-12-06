@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ShieldCheck, Star, ChevronLeft, ChevronDown, Share } from "lucide-react";
+import { Check, Star, ChevronLeft, ChevronDown, Share } from "lucide-react";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { Location01Icon } from "@hugeicons/core-free-icons";
 import { useNavigate } from "react-router-dom";
@@ -22,11 +22,6 @@ export interface BuilderHeaderModel {
   licensedStaffSeats?: number | null;
   bannerImage: string;
   logo: string;
-}
-
-export interface BuilderTabItem {
-  id: string;
-  label: string;
 }
 
 export interface BuilderStatItem {
@@ -65,7 +60,7 @@ export function BuilderHeader({ builder }: { builder: BuilderHeaderModel }) {
 
   return (
     <div className="w-full flex flex-col">
-      <div className="w-full relative h-[220px] sm:h-[280px] md:h-60 md:rounded-[16px] overflow-hidden bg-[#E2CBB3]">
+      <div className="relative h-[220px] sm:h-[280px] md:h-60 -mx-4 sm:mx-0 md:rounded-[16px] overflow-hidden bg-[#E2CBB3]">
         {/* Mobile Overlay Header */}
         <div className="md:hidden absolute top-4 inset-x-0 px-4 flex justify-between z-10">
           <button
@@ -106,8 +101,8 @@ export function BuilderHeader({ builder }: { builder: BuilderHeaderModel }) {
         />
       </div>
 
-      <div className="px-4 md:px-0 flex flex-col gap-4">
-        <div className="ml-2 sm:ml-6 md:ml-10 -mt-12 sm:-mt-16 md:-mt-20 relative z-20 h-24 w-24 sm:h-28 sm:w-28 md:h-[136px] md:w-[136px] shrink-0 rounded-2xl overflow-hidden border-2 border-white shadow-sm bg-white">
+      <div className="flex flex-col gap-3.5 sm:gap-4">
+        <div className="ml-0 sm:ml-6 md:ml-10 -mt-10 sm:-mt-16 md:-mt-20 relative z-20 h-20 w-20 sm:h-28 sm:w-28 md:h-[136px] md:w-[136px] shrink-0 rounded-2xl overflow-hidden border-2 border-white shadow-sm bg-white">
           <SafeImage
             src={builder.logo}
             fallback={BusinessPlaceholder}
@@ -117,14 +112,28 @@ export function BuilderHeader({ builder }: { builder: BuilderHeaderModel }) {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <h1 className="text-[1.5rem] md:text-[1.875rem] font-medium text-primary-brown leading-tight">
-            {builder.name}
-          </h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-[1.5rem] md:text-[1.875rem] font-medium text-primary-brown leading-tight">
+              {builder.name}
+            </h1>
+            {builder.isVerified && (
+              <span className="lg:hidden inline-flex items-center gap-1 rounded-full bg-[#E8F4ED] border border-[#CBE7D5] px-2.5 py-0.5 text-[11px] font-medium text-[#1D7A47]">
+                <Check size={12} />
+                <span>Verified</span>
+              </span>
+            )}
+          </div>
 
-          {builder.address && (
-            <div className="flex items-center gap-1.5 text-[0.9375rem] text-primary-brown">
-              <HugeiconsIcon icon={Location01Icon} size={17} className="text-primary-brown shrink-0" />
-              <span>{builder.address}</span>
+          {(builder.type || builder.address) && (
+            <div className="flex flex-wrap items-center gap-1.5 text-[13.5px] sm:text-[0.9375rem] text-[#7C5F42] lg:text-primary-brown">
+              {builder.type && <span className="lg:hidden">{builder.type}</span>}
+              {builder.type && builder.address && <span className="lg:hidden">·</span>}
+              {builder.address && (
+                <span className="inline-flex items-center gap-1.5">
+                  <HugeiconsIcon icon={Location01Icon} size={16} className="hidden lg:inline text-primary-brown shrink-0" />
+                  <span>{builder.address}</span>
+                </span>
+              )}
             </div>
           )}
 
@@ -144,7 +153,7 @@ export function BuilderHeader({ builder }: { builder: BuilderHeaderModel }) {
                 <span className="text-primary-light-brown">•</span>
                 <div className="flex items-center gap-1.5">
                   {builder.isVerified && (
-                    <img src={Approves} className="h-4 w-auto shrink-0" alt="Verified" />
+                    <img src={Approves} className="hidden lg:block h-4 w-auto shrink-0" alt="Verified" />
                   )}
                   {metaLabel && <span>{metaLabel}</span>}
                 </div>
@@ -152,46 +161,6 @@ export function BuilderHeader({ builder }: { builder: BuilderHeaderModel }) {
             )}
           </div>
         </div>
-      </div>
-    </div>
-  );
-}
-
-export function BuilderTabs({ tabs }: { tabs: BuilderTabItem[] }) {
-  const [activeId, setActiveId] = useState(tabs[0]?.id || "overview");
-
-  if (!tabs.length) return null;
-
-  const handleScroll = (id: string) => {
-    setActiveId(id);
-    const element = document.getElementById(id);
-    if (element) {
-      const offset = 110;
-      const y = element.getBoundingClientRect().top + window.scrollY - offset;
-      window.scrollTo({ top: y, behavior: "smooth" });
-    }
-  };
-
-  return (
-    <div className="w-full border-b border-[#E5DDD3] overflow-x-auto no-scrollbar">
-      <div className="flex items-center gap-6 sm:gap-8 min-w-max">
-        {tabs.map((tab) => {
-          const isActive = activeId === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => handleScroll(tab.id)}
-              className={`py-3 text-[0.75rem] sm:text-[0.8125rem] uppercase tracking-[0.06em] font-medium transition-colors cursor-pointer border-b-2 ${
-                isActive
-                  ? "text-primary-brown border-primary-brown"
-                  : "text-[#9B938B] hover:text-primary-brown border-transparent"
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
       </div>
     </div>
   );
@@ -208,9 +177,9 @@ export function BuilderAbout({
   const showToggle = about.description.length > 240;
 
   return (
-    <div className="flex flex-col md:flex-row gap-6 lg:gap-8 items-start w-full">
+    <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start w-full">
       <div className="flex-1 min-w-0 flex flex-col gap-2.5">
-        <h2 className="text-[1.25rem] sm:text-[1.375rem] font-medium leading-[28px] text-[#222222]">
+        <h2 className="text-[18px] sm:text-[1.375rem] font-medium leading-[28px] text-[#222222]">
           About {about.name}
         </h2>
 
@@ -238,7 +207,7 @@ export function BuilderAbout({
       </div>
 
       {stats.length > 0 && (
-        <div className="w-full md:w-[304px] shrink-0 bg-white rounded-[14px] border border-[#EDE8E4] shadow-2xs divide-y divide-[#F0ECE9] overflow-hidden">
+        <div className="hidden lg:block w-full lg:w-[304px] shrink-0 bg-white rounded-[14px] border border-[#EDE8E4] shadow-2xs divide-y divide-[#F0ECE9] overflow-hidden">
           {stats.map((stat, idx) => (
             <div key={`${stat.label}-${idx}`} className="flex items-center gap-3 px-4 py-4 text-[0.875rem]">
               <HugeiconsIcon
@@ -254,54 +223,6 @@ export function BuilderAbout({
           ))}
         </div>
       )}
-    </div>
-  );
-}
-
-export function BuilderContact() {
-  const options = [
-    { title: "Build a new home", desc: "On my own land or yours" },
-    { title: "House and land package", desc: "Ready-to-go packages" },
-    { title: "Knockdown rebuild", desc: "Existing home on site" },
-    { title: "Visit a display home", desc: "Book an appointment" },
-    { title: "An advertised home", desc: "Enquire about a listing" },
-    { title: "General enquiry", desc: "Something else" }
-  ];
-
-  return (
-    <div className="flex flex-col gap-8 w-full pb-16">
-      <h2 className="text-[1.5rem] font-medium text-primary-brown">Contact Harkaway Homes</h2>
-
-      <div className="bg-white p-6 md:p-8 rounded-[1.5rem] shadow-sm border border-gray-50 w-full flex flex-col gap-6">
-        <h3 className="text-[0.875rem] font-medium text-primary-brown">What's your enquiry about?</h3>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {options.map((opt) => (
-            <button
-              key={opt.title}
-              className="flex flex-col items-start p-4 bg-white-50 hover:bg-white-100 rounded-xl text-left transition-colors border border-transparent hover:border-primary-light-brown/60"
-            >
-              <div className="text-[0.875rem] font-medium text-primary-brown">{opt.title}</div>
-              <div className="text-[0.75rem] text-primary-light-brown mt-1">{opt.desc}</div>
-            </button>
-          ))}
-        </div>
-
-        <div className="flex justify-end mt-2">
-          <button className="bg-primary-brown text-white py-3 px-20 rounded-xl font-medium text-[0.875rem] hover:bg-[#4a361a] transition-colors">
-            Next
-          </button>
-        </div>
-      </div>
-
-      <div className="flex justify-center mt-4">
-        <div className="bg-white py-4 px-6 rounded-2xl border border-gray-50 shadow-sm flex items-center gap-4 max-w-lg">
-          <ShieldCheck className="text-primary-light-brown/60 shrink-0" size={32} />
-          <p className="text-[0.75rem] text-primary-brown leading-tight font-medium">
-            To protect yourself from fraud, only use the contact details provided and verified by BRIKSY.
-          </p>
-        </div>
-      </div>
     </div>
   );
 }

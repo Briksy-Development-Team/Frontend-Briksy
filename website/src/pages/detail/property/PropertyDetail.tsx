@@ -5,14 +5,12 @@ import {
   PropertyHeader,
   BriksyQuickView,
   PropertyAboutAndSpecs,
-  PropertyAgentCard,
   PropertyAmenities,
   PropertyMap,
 } from "./components/PropertyInfo";
 import { formatPropertyPrice } from "../../../utils/propertyPrice";
-import { PropertySidebar } from "./components/PropertySidebar";
+import { InspectionCard, ListedByCard, NeedHelpCard } from "./components/PropertySidebar";
 import AuctionSidebar from "./components/AuctionSidebar";
-// import StaffGrid from "../../../components/grids/StaffGrid";
 import { Share, ChevronLeft } from "lucide-react";
 import FavoriteButton from "../../../components/custom/FavoriteButton";
 import DetailSkeleton from "../../../components/skeletons/DetailSkeleton";
@@ -20,7 +18,6 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   getProperty,
-  getProperties,
   type PublicProperty,
 } from "../../../api/property/property.api";
 import { createInquiry } from "../../../api/seeker/inquiry.api";
@@ -39,10 +36,6 @@ import { EnquiryModal } from "../shared/EnquiryModal";
 import { DetailShorts, SimilarSection, marketingReelsToItems } from "../shared";
 import MobileStickyAction from "../../../components/custom/MobileStickyAction";
 import { propertyStatusLabel } from "../../../utils/propertyStatus";
-import {
-  propertyToCard,
-} from "../../../api/public.mappers";
-import type { Property } from "../../../types/property";
 import { resolveMediaUrl } from "../../../utils/mediaUrl";
 
 const PropertyDetail = () => {
@@ -56,10 +49,14 @@ const PropertyDetail = () => {
   const [enquirySubmitting, setEnquirySubmitting] = useState(false);
   const [enquiryError, setEnquiryError] = useState<string | null>(null);
   const [enquirySuccess, setEnquirySuccess] = useState<string | null>(null);
-  const [similarProperties, setSimilarProperties] = useState<Property[]>([]);
 
   const openGeneralEnquiry = () => {
     setInitialInterestedIn([]);
+    setIsEnquiryOpen(true);
+  };
+
+  const openInspectionEnquiry = () => {
+    setInitialInterestedIn(["inspection"]);
     setIsEnquiryOpen(true);
   };
 
@@ -82,23 +79,6 @@ const PropertyDetail = () => {
       .finally(() => {
         if (active) setLoading(false);
       });
-    return () => {
-      active = false;
-    };
-  }, [id]);
-
-  useEffect(() => {
-    if (!id) return;
-    let active = true;
-    getProperties({ per_page: 8 })
-      .then((res) => {
-        if (!active) return;
-        const filtered = (res.data || [])
-          .filter((p) => String(p.id) !== String(id))
-          .map(propertyToCard);
-        setSimilarProperties(filtered);
-      })
-      .catch(() => { });
     return () => {
       active = false;
     };
@@ -332,7 +312,7 @@ const PropertyDetail = () => {
           </div>
         </div>
 
-        <div className="mb-10 w-full relative">
+        <div className="mb-5 md:mb-10 w-full relative">
           {/* Mobile Overlay Header */}
           <div className="md:hidden absolute top-4 left-0 right-0 z-10 flex justify-between items-center pointer-events-none px-2">
             <button
@@ -369,58 +349,80 @@ const PropertyDetail = () => {
           />
         </div>
 
-        {/* Main Body Grid matching Figma gap: 48px (gap-12) */}
-        <div className="flex flex-col lg:flex-row gap-6 items-start relative">
-          {/* Left Column matching Figma gap: 32px (gap-8) */}
-          <div className="flex-1 min-w-0 flex flex-col gap-8 w-full font-helvetica">
-            {/* 1. Header: Status Tag, Title, Price & Inline Specs */}
-            <PropertyHeader
-              title={property.title}
-              price={formatPropertyPrice({
-                pricing_type: propertyData.pricing_type,
-                price: propertyData.price,
-                price_min: propertyData.price_min,
-                price_max: propertyData.price_max,
-              })}
-              statusLabel={
-                propertyData.transaction_status
-                  ? propertyStatusLabel(
-                    propertyData.listing_purpose,
-                    propertyData.transaction_status,
-                  )
-                  : "SOLD"
-              }
-              isAuction={isAuction}
-              baths={propertyData.bathroom_option}
-              beds={propertyData.bedroom_option}
-              car={propertyData.car_space_option}
-              sqm={propertyData.floor_area_sqm}
-              floorAreaUnit={propertyData.floor_area_unit}
-            />
+        {/* Single tree: contents dissolves column wrappers on < lg so sections reorder cleanly */}
+        <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-x-12 lg:items-start relative">
+          <div className="contents lg:flex lg:flex-col lg:gap-8 lg:col-start-1 min-w-0 w-full font-helvetica">
+            <div className="order-1 lg:order-none">
+              <PropertyHeader
+                title={property.title}
+                propertyType={propertyData.property_type?.name}
+                address={property.address}
+                price={formatPropertyPrice({
+                  pricing_type: propertyData.pricing_type,
+                  price: propertyData.price,
+                  price_min: propertyData.price_min,
+                  price_max: propertyData.price_max,
+                })}
+                pricingType={propertyData.pricing_type}
+                statusLabel={
+                  propertyData.transaction_status
+                    ? propertyStatusLabel(
+                      propertyData.listing_purpose,
+                      propertyData.transaction_status,
+                    )
+                    : "SOLD"
+                }
+                isAuction={isAuction}
+                baths={propertyData.bathroom_option}
+                beds={propertyData.bedroom_option}
+                car={propertyData.car_space_option}
+                sqm={propertyData.floor_area_sqm}
+                floorAreaUnit={propertyData.floor_area_unit}
+              />
+            </div>
 
-            {/* 2. Briksy Quick View */}
-            <BriksyQuickView />
+            <div className="order-3 lg:order-none">
+              <BriksyQuickView />
+            </div>
 
-            {/* 3. About this property */}
-            <div id="about">
+            <div id="about" className="order-4 lg:order-none">
               <PropertyAboutAndSpecs about={property.about} />
             </div>
 
-            {/* 4. What this place offers */}
-            <div id="amenities">
+            <div id="amenities" className="order-5 lg:order-none">
               <PropertyAmenities amenities={property.amenities} />
             </div>
 
-            {/* Mobile auction sidebar if needed */}
+            {property.mapSrc && (
+              <div id="map" className="order-6 lg:order-none">
+                <PropertyMap mapSrc={property.mapSrc} address={property.address} />
+              </div>
+            )}
+
+            <div id="shorts" className="order-7 lg:order-none">
+              <DetailShorts reels={marketingReelsToItems(propertyData.shorts)} />
+            </div>
+
+            {property.reviews &&
+              (property.reviews.count > 0 ||
+                (property.reviews.list &&
+                  property.reviews.list.length > 0)) && (
+                <div id="reviews" className="order-10 lg:order-none">
+                  <Reviews
+                    data={property.reviews}
+                    name={property.agent?.name || property.title}
+                  />
+                </div>
+              )}
+          </div>
+
+          <aside className="contents lg:flex lg:flex-col lg:gap-6 lg:col-start-2 lg:row-start-1 lg:sticky lg:top-28 w-full">
             {isAuction ? (
-              <div className="md:hidden">
+              <div className="order-2 lg:order-none">
                 <AuctionSidebar
                   sidebar={property.sidebar}
                   venueAddress={
-                    propertyData.auction_details?.venue ||
-                    propertyData.full_address ||
-                    propertyData.address ||
-                    undefined
+                    propertyData.full_address || propertyData.address || undefined
                   }
                   auctionVenue={propertyData.auction_details?.venue}
                   auctionDate={propertyData.auction_details?.date}
@@ -434,102 +436,42 @@ const PropertyDetail = () => {
                   onEnquiry={openGeneralEnquiry}
                 />
               </div>
-            ) : null}
-
-            {propertyData.transaction_status !== "SOLD" &&
-              propertyData.transaction_status !== "LEASED" && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setInitialInterestedIn(["inspection"]);
-                    setIsEnquiryOpen(true);
-                  }}
-                  className="w-full rounded-full bg-primary-brown px-6 py-3.5 text-center text-sm font-medium text-white hover:opacity-90 transition-opacity cursor-pointer lg:hidden"
-                >
-                  Request an Inspection
-                </button>
-              )}
-
-            <div className="lg:hidden">
-              {property.agent && <PropertyAgentCard agent={property.agent} />}
-            </div>
-
-            {property.mapSrc && (
-              <div id="map">
-                <PropertyMap mapSrc={property.mapSrc} />
-              </div>
-            )}
-
-            <div id="shorts">
-              <DetailShorts reels={marketingReelsToItems(propertyData.shorts)} />
-            </div>
-
-
-
-            {property.reviews &&
-              (property.reviews.count > 0 ||
-                (property.reviews.list &&
-                  property.reviews.list.length > 0)) && (
-                <div id="reviews">
-                  <Reviews
-                    data={property.reviews}
-                    name={property.agent?.name || property.title}
+            ) : (
+              <>
+                <div className="order-8 lg:order-none">
+                  <ListedByCard
+                    organizationId={propertyData.organization?.id || undefined}
+                    organizationName={propertyData.organization?.name || undefined}
+                    organizationLogo={propertyData.organization?.logo_url || undefined}
+                    organizationCategory={propertyData.organization ? "Property Management" : undefined}
+                    agent={property.agent}
+                    creator={propertyData.creator}
+                    rating={propertyData.rating}
+                    onEnquiry={openGeneralEnquiry}
                   />
                 </div>
-              )}
-          </div>
-
-          {/* Right Sidebar matching Figma width: 360px */}
-          <aside className="w-full lg:w-[360px] hidden lg:flex shrink-0 lg:sticky lg:top-28">
-            <PropertySidebar
-              sidebar={property.sidebar}
-              isAuction={isAuction}
-              venueAddress={
-                propertyData.full_address || propertyData.address || undefined
-              }
-              auctionVenue={propertyData.auction_details?.venue}
-              auctionDate={propertyData.auction_details?.date}
-              auctionTime={propertyData.auction_details?.time}
-              auctioneer={propertyData.auction_details?.auctioneer}
-              auctionContact={propertyData.auction_details?.contact}
-              auctionDescription={propertyData.auction_details?.description}
-              propertyId={propertyData.id}
-              propertyTitle={propertyData.title}
-              organizationId={propertyData.organization?.id || undefined}
-              organizationName={propertyData.organization?.name || undefined}
-              organizationLogo={propertyData.organization?.logo_url || undefined}
-              organizationCategory={propertyData.organization ? "Property Management" : undefined}
-              agent={property.agent}
-              creator={propertyData.creator}
-              rating={propertyData.rating}
-              onEnquiry={openGeneralEnquiry}
-            />
+                <div className="order-2 lg:order-none">
+                  <InspectionCard onEnquiry={openInspectionEnquiry} />
+                </div>
+                <div className="order-9 lg:order-none">
+                  <NeedHelpCard />
+                </div>
+              </>
+            )}
           </aside>
         </div>
 
         {/* Similar Properties Section */}
-        <SimilarSection
-          type="property"
-          currentId={id}
-          items={similarProperties}
-        />
+        <SimilarSection type="property" currentId={id} />
       </main>
       <div className="sticky bottom-0 z-20">
         <MobileStickyAction
-          price={
-            isAuction
-              ? "Auction"
-              : property.sidebar.price
-                ? `$${(property.sidebar.price / 1000).toFixed(0)}k`
-                : "Contact"
+          callPhone={
+            propertyData.creator?.mobile_number ??
+            propertyData.auction_details?.contact ??
+            null
           }
-          priceLabel={
-            isAuction
-              ? "Saturday, 17 October 2026"
-              : property.sidebar.price
-                ? "fixed price"
-                : undefined
-          }
+          actionLabel="Get in touch"
           onEnquiry={openGeneralEnquiry}
         />
       </div>

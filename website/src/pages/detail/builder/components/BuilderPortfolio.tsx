@@ -1,4 +1,3 @@
-import StaffGrid from '../../../../components/grids/StaffGrid';
 import { SwiperScroll, SwiperSection } from '../../../../components/swiper';
 import PropertyGridCard from '../../../../components/cards/property/PropertyGridCard';
 import type { Property } from '../../../../types/property';
@@ -9,70 +8,9 @@ import ServicePlaceholder from '../../../../assets/place holder/serviceholder.sv
 import { SafeImage } from '../../../../components/custom/SafeImage';
 import { PhotoTourModal, type Media } from '../../../../components/custom/PhotoTourModal';
 import { resolveMediaUrl } from '../../../../utils/mediaUrl';
-import { Check, ChevronDown, ChevronRight, Play } from 'lucide-react';
+import { ChevronRight, Play } from 'lucide-react';
 import { useState } from 'react';
 import { ServiceAreaMap, type ServiceAreaGeometry } from '../../shared/ServiceAreaMap';
-
-export function BuilderSnapshot({ snapshot }: { snapshot: Record<string, number> }) {
-  const formatMoney = (val: number) => `$${val / 1000}k`;
-
-  return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <h2 className="text-[1.25rem] font-medium text-primary-brown">Build performance snapshot</h2>
-        <p className="text-[0.875rem] text-primary-light-brown">
-          In the last 12 months Harkaway Homes completed 62 homes and started 18 new builds across south-west Sydney.
-        </p>
-      </div>
-
-      <div className="flex flex-col gap-6">
-        <div>
-          <h3 className="text-[0.875rem] font-medium text-primary-brown mb-3">New home builds</h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-50">
-              <div className="text-[1.25rem] md:text-[1.5rem] font-medium text-primary-brown">{formatMoney(snapshot.medianBuildPrice)}</div>
-              <div className="text-[0.75rem] text-primary-light-brown mt-1">Median build price</div>
-            </div>
-            <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-50">
-              <div className="text-[1.25rem] md:text-[1.5rem] font-medium text-primary-brown">{snapshot.medianBuildTime} weeks</div>
-              <div className="text-[0.75rem] text-primary-light-brown mt-1">Median build time</div>
-            </div>
-            <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-50">
-              <div className="text-[1.25rem] md:text-[1.5rem] font-medium text-primary-brown">{snapshot.homesCompleted}</div>
-              <div className="text-[0.75rem] text-primary-light-brown mt-1">Homes completed</div>
-            </div>
-            <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-50">
-              <div className="text-[1.25rem] md:text-[1.5rem] font-medium text-primary-brown">{snapshot.underConstruction}</div>
-              <div className="text-[0.75rem] text-primary-light-brown mt-1">Under construction</div>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <h3 className="text-[0.875rem] font-medium text-primary-brown mb-3">House and land</h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-50">
-              <div className="text-[1.25rem] md:text-[1.5rem] font-medium text-primary-brown">{formatMoney(snapshot.medianPackagePrice)}</div>
-              <div className="text-[0.75rem] text-primary-light-brown mt-1">Median package price</div>
-            </div>
-            <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-50">
-              <div className="text-[1.25rem] md:text-[1.5rem] font-medium text-primary-brown">{snapshot.packagesAvailable}</div>
-              <div className="text-[0.75rem] text-primary-light-brown mt-1">Packages available</div>
-            </div>
-            <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-50">
-              <div className="text-[1.25rem] md:text-[1.5rem] font-medium text-primary-brown">{snapshot.displayHomesOpen}</div>
-              <div className="text-[0.75rem] text-primary-light-brown mt-1">Display homes open</div>
-            </div>
-            <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-50">
-              <div className="text-[1.25rem] md:text-[1.5rem] font-medium text-primary-brown">{snapshot.estates}</div>
-              <div className="text-[0.75rem] text-primary-light-brown mt-1">Estates</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export function BuilderServices({
   services = [],
@@ -96,12 +34,12 @@ export function BuilderServices({
     <section className="flex flex-col gap-4 w-full" aria-labelledby="builder-services-title">
       <h2
         id="builder-services-title"
-        className="text-[1.25rem] sm:text-[1.375rem] font-medium leading-[28px] text-[#222222]"
+        className="text-[18px] sm:text-[1.375rem] font-medium leading-[28px] text-[#222222]"
       >
-        Our Services
+        Our services
       </h2>
 
-      <SwiperScroll slideClassName="!w-[220px] sm:!w-[232px] !h-auto flex" spaceBetween={12} fadeColor="#F8F4EE">
+      <SwiperScroll slideClassName="!w-[180px] sm:!w-[232px] !h-auto flex" spaceBetween={12} fadeColor="#F8F4EE">
         {services.map((service) => {
           const subtitle = getSubtitle(service);
           return (
@@ -219,25 +157,34 @@ export function BuilderServiceArea({
       (lat != null && lng != null && Number.isFinite(Number(lat)) && Number.isFinite(Number(lng)) && !(Number(lat) === 0 && Number(lng) === 0)),
   );
 
-  if (!suburbs.length && !hasMapLocation) return null;
+  const areas = Array.from(
+    new Set(
+      (suburbs.length > 0 ? suburbs : address ? [address] : [])
+        .flatMap((entry) => entry.split(','))
+        .map((entry) => entry.trim())
+        .filter(Boolean),
+    ),
+  );
 
-  const visibleSuburbs = expanded ? suburbs : suburbs.slice(0, 12);
+  if (!areas.length && !hasMapLocation) return null;
+
+  const visibleAreas = expanded ? areas : areas.slice(0, 6);
 
   return (
     <section className="flex flex-col gap-4 w-full" aria-labelledby="builder-service-area-title">
       <h2
         id="builder-service-area-title"
-        className="text-[1.25rem] sm:text-[1.375rem] font-medium leading-[28px] text-[#222222]"
+        className="text-[18px] sm:text-[1.375rem] font-medium leading-[28px] text-[#222222]"
       >
-        Service Area
+        Service area
       </h2>
 
-      <div className="flex flex-col md:flex-row gap-6 items-start w-full">
-        <div className="w-full md:w-[50%] lg:w-[52%] h-[200px] sm:h-[210px] rounded-[14px] overflow-hidden border border-[#EDE8E4] bg-[#EFEAE3] shrink-0">
+      <div className="flex flex-col lg:flex-row gap-4 sm:gap-6 items-start w-full">
+        <div className="w-full lg:w-[52%] h-[185px] sm:h-[210px] rounded-2xl overflow-hidden border border-[#EDE8E4] bg-[#EFEAE3] shrink-0">
           <ServiceAreaMap
             location={{
               geometry,
-              serviceArea: serviceArea || suburbs[0] || address,
+              serviceArea: serviceArea || areas[0] || address,
               lat,
               lng,
               address,
@@ -246,42 +193,35 @@ export function BuilderServiceArea({
         </div>
 
         <div className="flex-1 min-w-0 flex flex-col gap-3.5 w-full">
-          <h3 className="text-[1rem] font-medium text-primary-brown">
+          <h3 className="hidden lg:block text-[1rem] font-medium text-primary-brown">
             Suburbs we covered
           </h3>
 
-          {suburbs.length > 0 ? (
-            <>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-2.5">
-                {visibleSuburbs.map((suburb) => (
-                  <div
-                    key={suburb}
-                    className="flex items-center gap-2 text-[0.875rem] text-primary-light-brown min-w-0"
-                  >
-                    <Check size={15} className="text-primary-brown shrink-0" />
-                    <span className="truncate">{suburb}</span>
-                  </div>
-                ))}
-              </div>
+          {areas.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {visibleAreas.map((area) => (
+                <span
+                  key={area}
+                  className="inline-flex items-center rounded-full border border-[#EDE8E4] bg-white px-4 py-2 text-[13px] text-primary-brown max-w-full truncate"
+                >
+                  {area}
+                </span>
+              ))}
 
-              {suburbs.length > 12 && (
+              {areas.length > 6 && (
                 <button
                   type="button"
                   onClick={() => setExpanded((prev) => !prev)}
-                  className="w-fit inline-flex items-center gap-1.5 text-[0.875rem] font-medium text-[#8B6F54] hover:text-primary-brown transition-colors cursor-pointer mt-1"
+                  className="inline-flex items-center rounded-full border border-[#EDE8E4] bg-white px-4 py-2 text-[13px] font-medium text-primary-brown hover:bg-white-50 transition cursor-pointer"
                 >
-                  <span>{expanded ? 'show less' : 'view all'}</span>
-                  <ChevronDown
-                    size={15}
-                    className={`transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
-                  />
+                  {expanded ? 'Show less' : `+${areas.length - 6} more`}
                 </button>
               )}
-            </>
+            </div>
           ) : (
-            <p className="text-[0.875rem] text-primary-light-brown">
-              {address || 'No suburbs added yet.'}
-            </p>
+            <span className="inline-flex w-fit items-center rounded-full border border-[#EDE8E4] bg-white px-4 py-2 text-[13px] text-[#7C5F42]">
+              No suburbs added yet.
+            </span>
           )}
         </div>
       </div>
@@ -363,62 +303,5 @@ export function BuilderProjects({ projects, builderName, builderLogo }: { projec
         </div>
       )}
     </section>
-  );
-}
-
-type PerformanceRow = { built: number; medianPrice: number; medianTime: number };
-
-export function BuilderPerformance({ performance }: { performance: { singleStorey: PerformanceRow; doubleStorey: PerformanceRow; knockdown: PerformanceRow } }) {
-  const formatMoney = (val: number) => `$${val / 1000}k`;
-  const rows = [
-    { label: 'Single storey', data: performance.singleStorey },
-    { label: 'Double storey', data: performance.doubleStorey },
-    { label: 'Knockdown rebuild', data: performance.knockdown },
-  ];
-
-  return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <h2 className="text-[1.25rem] font-medium text-primary-brown">Build performance by home type</h2>
-        <p className="text-[0.875rem] text-primary-light-brown">
-          Based on 62 homes completed by Harkaway Homes in the last 12 months.
-        </p>
-      </div>
-
-      <div className="flex flex-col w-full border-t border-gray-50">
-        {rows.map((row, i) => (
-          <div key={row.label} className={`flex flex-col md:flex-row items-start md:items-center py-5 ${i !== rows.length - 1 ? 'border-b border-gray-50' : ''}`}>
-            <div className="flex-1 min-w-[200px] mb-4 md:mb-0">
-              <div className="text-[0.875rem] font-medium text-primary-brown">{row.label}</div>
-              <div className="text-[0.75rem] text-primary-light-brown mt-1">{row.data.built} built</div>
-            </div>
-
-            <div className="flex-1 min-w-[200px] mb-4 md:mb-0">
-              <div className="text-[0.875rem] font-medium text-primary-brown">{formatMoney(row.data.medianPrice)}</div>
-              <div className="text-[0.75rem] text-primary-light-brown mt-1">Median price</div>
-            </div>
-
-            <div className="flex-1 min-w-[200px]">
-              <div className="text-[0.875rem] font-medium text-primary-brown">{row.data.medianTime} weeks</div>
-              <div className="text-[0.75rem] text-primary-light-brown mt-1">Median build time</div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export function BuilderTeam({ team }: { team: Record<string, unknown>[] }) {
-  return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <h2 className="text-[1.25rem] font-medium text-primary-brown">The team</h2>
-        <p className="text-[0.875rem] text-primary-light-brown">
-          Showing {team.length} team members at Harkaway Homes.
-        </p>
-      </div>
-      <StaffGrid item={team} />
-    </div>
   );
 }
