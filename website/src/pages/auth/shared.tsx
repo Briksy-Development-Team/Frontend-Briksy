@@ -34,7 +34,7 @@ const AUTH_PANEL_HIGHLIGHTS = [
   {
     lines: ['Ai powered', 'property search.'],
     icon: (
-      <svg viewBox="0 0 24 24" className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg viewBox="0 0 24 24" className="w-[1.125rem] h-[1.125rem]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M12.8 4.4a6.8 6.8 0 1 0 4.6 9.1" />
         <path d="m15.6 15.8 3.9 3.9" />
         <path d="M17.8 3.2c.35 1.8.85 2.3 2.7 2.65-1.85.35-2.35.85-2.7 2.65-.35-1.8-.85-2.3-2.65-2.65 1.8-.35 2.3-.85 2.65-2.65Z" />
@@ -43,12 +43,12 @@ const AUTH_PANEL_HIGHLIGHTS = [
   },
   {
     lines: ['Search in', 'multi-languages.'],
-    icon: <Globe className="w-[18px] h-[18px]" strokeWidth={1.7} aria-hidden="true" />,
+    icon: <Globe className="w-[1.125rem] h-[1.125rem]" strokeWidth={1.7} aria-hidden="true" />,
   },
   {
     lines: ['Briksy Exclusive', 'offers.'],
     icon: (
-      <svg viewBox="0 0 24 24" className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg viewBox="0 0 24 24" className="w-[1.125rem] h-[1.125rem]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M11.6 3.5H5.5a2 2 0 0 0-2 2v6.1a2 2 0 0 0 .59 1.41l7.9 7.9a2 2 0 0 0 2.82 0l6.1-6.1a2 2 0 0 0 0-2.82l-7.9-7.9a2 2 0 0 0-1.41-.59Z" />
         <circle cx="7.4" cy="7.4" r="1" fill="currentColor" stroke="none" />
         <path d="M12.8 10.3v4.4" />
@@ -63,7 +63,13 @@ const AUTH_PANEL_HIGHLIGHTS = [
  * Shared modal container for all Auth screens (Login, Forgot, Reset, and Register flow).
  * Left side is identical across all screens, right side supports internal scroll.
  */
-export const AuthModalLayout = ({ children }: { children: ReactNode }) => {
+export const AuthModalLayout = ({
+  children,
+  wide = false,
+}: {
+  children: ReactNode;
+  wide?: boolean;
+}) => {
   const isApp = useIsMobileApp();
 
   return (
@@ -71,25 +77,25 @@ export const AuthModalLayout = ({ children }: { children: ReactNode }) => {
       className={`flex items-start sm:items-center justify-center lg:p-4 font-helvetica bg-white ${
         isApp
           ? 'h-screen'
-          : 'h-[100dvh] lg:h-auto lg:min-h-screen pt-20 lg:pt-24 lg:pb-8'
+          : 'h-[100dvh] lg:h-auto lg:min-h-screen pt-20 lg:pt-24 lg:pb-6'
       }`}
     >
       <div
-        className="
+        className={`
           flex
           rounded-[1.5rem]
-          lg:shadow-[0px_24px_60px_0px_rgba(52,37,17,0.3)]
+          lg:shadow-[0_1.5rem_3.75rem_0_rgba(52,37,17,0.3)]
           shadow-none
           overflow-hidden
           w-full
-          lg:max-w-[60rem]
+          ${wide ? 'lg:max-w-[72rem]' : 'lg:max-w-[60rem]'}
           lg:bg-white
           mx-auto
           origin-center
-          lg:min-h-[38.75rem]
+          lg:min-h-[min(44rem,calc(100dvh-7.5rem))]
           h-full
-          lg:h-[38.75rem]
-        "
+          lg:h-[min(44rem,calc(100dvh-7.5rem))]
+        `}
       >
         {/* Left panel - identical across Login and Register */}
         <aside
@@ -124,7 +130,7 @@ export const AuthModalLayout = ({ children }: { children: ReactNode }) => {
             <ul className="flex flex-col gap-5">
               {AUTH_PANEL_HIGHLIGHTS.map(({ lines, icon }) => (
                 <li key={lines[0]} className="flex items-center gap-3.5">
-                  <span className="h-[40px] w-[40px] shrink-0 rounded-full bg-[#896F55] text-white flex items-center justify-center">
+                  <span className="h-[2.5rem] w-[2.5rem] shrink-0 rounded-full bg-[#896F55] text-white flex items-center justify-center">
                     {icon}
                   </span>
                   <span className="text-[0.9375rem] font-medium leading-[1.25] text-white">
@@ -156,17 +162,22 @@ export const ScreenWrapper = ({
   onBack,
   showBack = true,
   hasSticky = false,
+  wide = false,
 }: {
   children: ReactNode;
   className?: string;
   onBack?: () => void;
   showBack?: boolean;
   hasSticky?: boolean;
+  wide?: boolean;
 }) => {
   const ref = useRef<HTMLDivElement>(null);
   const arr = Array.isArray(children) ? children : [children];
   const sticky = hasSticky ? arr[0] : null;
   const content = hasSticky ? arr.slice(1) : arr;
+  const horizontalPad = wide
+    ? 'px-[1.25rem] sm:px-[2rem] lg:px-[2rem] xl:px-[2.5rem]'
+    : 'px-6 lg:px-12';
 
   useEffect(() => {
     if (!ref.current) return;
@@ -181,17 +192,27 @@ export const ScreenWrapper = ({
   }, []);
 
   return (
-    <div className={`flex flex-col flex-1 h-full min-h-0 overflow-hidden max-w-[40rem] w-full mx-auto text-primary-brown relative ${className}`}>
+    <div
+      className={`flex flex-col flex-1 h-full min-h-0 overflow-hidden ${
+        wide ? 'max-w-none' : 'max-w-[40rem]'
+      } w-full mx-auto text-primary-brown relative ${className}`}
+    >
       {showBack && (
-        <div className="px-6 lg:px-12 pt-6 pb-2 shrink-0">
+        <div className={`${horizontalPad} pt-6 pb-2 shrink-0`}>
           <AuthBackButton onBack={onBack} />
         </div>
       )}
-      {sticky && <div className="sticky top-0 z-10 px-6 lg:px-12 pt-2 pb-2 shrink-0 bg-white/95 backdrop-blur-sm">{sticky}</div>}
+      {sticky && (
+        <div className={`sticky top-0 z-10 ${horizontalPad} pt-2 pb-2 shrink-0 bg-white/95 backdrop-blur-sm`}>
+          {sticky}
+        </div>
+      )}
       <div
         ref={ref}
         data-lenis-prevent
-        className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-6 lg:px-12 py-3 flex flex-col gap-4 no-scrollbar"
+        className={`flex-1 min-h-0 overflow-y-auto overscroll-contain ${horizontalPad} ${
+          wide ? 'py-[1.5rem] lg:py-[2rem]' : 'py-3'
+        } flex flex-col gap-4 no-scrollbar`}
       >
         {content}
       </div>
@@ -218,13 +239,13 @@ export const Field = ({ label, error, children, ...props }: { label: string; err
 );
 
 export const Btn = ({ children, className = '', ...props }: ButtonHTMLAttributes<HTMLButtonElement>) => (
-  <button {...props} className={`w-full bg-primary-brown text-[#EEECE0] font-medium rounded-full py-[0.5rem] h-[50px] transition-colors cursor-pointer hover:bg-[#281c0c] disabled:opacity-70 ${className}`}>{children}</button>
+  <button {...props} className={`w-full bg-primary-brown text-[#EEECE0] font-medium rounded-full py-[0.5rem] h-[3.125rem] transition-colors cursor-pointer hover:bg-[#281c0c] disabled:opacity-70 ${className}`}>{children}</button>
 );
 
 export const StepIndicator = ({ step, go }: { step: number; go?: (s: RegisterStep) => void }) => (
   <div className="flex flex-col gap-1">
     <div className="flex gap-1.5">
-      {[1, 2].map(i => <div key={i} className={`h-[3px] flex-1 rounded-full ${i <= step ? 'bg-primary-brown' : 'bg-[#EDE8E4]'}`} />)}
+      {[1, 2].map(i => <div key={i} className={`h-[0.1875rem] flex-1 rounded-full ${i <= step ? 'bg-primary-brown' : 'bg-[#EDE8E4]'}`} />)}
     </div>
     <div className="flex justify-between text-[0.7rem] text-primary-light-brown">
       <span>Step {step} of 2</span>
@@ -263,9 +284,9 @@ export const SocialAuthButtons = ({ title = 'Or continue with', showLabel = fals
           key={name}
           type="button"
           aria-label={`Continue with ${name}`}
-          className="flex-1 h-[50px] border border-[#8B6F54] rounded-full flex items-center justify-center gap-2 hover:bg-[#F8F4EE]/60 transition-colors cursor-pointer text-sm font-medium text-primary-brown"
+          className="flex-1 h-[3.125rem] border border-[#8B6F54] rounded-full flex items-center justify-center gap-2 hover:bg-[#F8F4EE]/60 transition-colors cursor-pointer text-sm font-medium text-primary-brown"
         >
-          <img src={src} alt={name} className="w-[22px] h-[22.5px]" />
+          <img src={src} alt={name} className="w-[1.375rem] h-[1.40625rem]" />
           {showLabel && <span>{name}</span>}
         </button>
       ))}

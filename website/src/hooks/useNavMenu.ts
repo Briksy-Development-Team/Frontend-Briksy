@@ -1,5 +1,10 @@
-import Randomone from "../assets/navbar/randomone.svg";
-import Randomtwo from "../assets/navbar/Randomtwo.svg";
+import Imagereal from "../assets/navbar/realestate/imageone.svg";
+import Pricings from "../assets/navbar/pricings.svg";
+import Imagecom from "../assets/navbar/comercail/imagecomercail.svg";
+import Imagerservice from "../assets/navbar/service/imageservice.svg";
+import Imageragents from "../assets/navbar/agent/imageagent.svg";
+
+
 import { useAgentTypes, useServiceCategories } from "./useTaxonomy";
 import { SEARCH_CATEGORIES } from "../constants/categories";
 
@@ -29,8 +34,8 @@ export const useNavMenu = (): NavItem[] => {
 
   return [
     item("Real Estate", "/result?type=real-estate", realEstateLinks, [
-      { label: "Find Real Estate", to: "/result?type=real-estate", bg: Randomone },
-      { label: "List Your Property", to: "/subs", bg: Randomtwo },
+      { label: "Find Real Estate", to: "/result?type=real-estate", bg: Imagereal },
+      { label: "List Your Property", to: "/subs", bg: Pricings },
     ]),
     item(
       "Agents",
@@ -40,8 +45,8 @@ export const useNavMenu = (): NavItem[] => {
         ...agentTypes.map((t) => ({ label: t.label, to: `/agents?tab=${encodeURIComponent(t.slug)}` })),
       ],
       [
-        { label: "Find an Agent", to: "/agents", bg: Randomone },
-        { label: "List Your Business", to: "/subs", bg: Randomtwo },
+        { label: "Find an Agent", to: "/agents", bg: Imageragents },
+        { label: "List Your Business", to: "/subs", bg: Pricings },
       ],
     ),
     item("Builders", "/builders"),
@@ -56,13 +61,13 @@ export const useNavMenu = (): NavItem[] => {
         })),
       ],
       [
-        { label: "Find a Professional", to: "/professionals", bg: Randomone },
-        { label: "List Your Business", to: "/subs", bg: Randomtwo },
+        { label: "Find a Professional", to: "/professionals", bg: Imagerservice },
+        { label: "List Your Business", to: "/subs", bg: Pricings },
       ],
     ),
     item("Commercial", "/commercials", commercialLinks, [
-      { label: "Find Commercial Property", to: "/commercials", bg: Randomone },
-      { label: "List Your Property", to: "/subs", bg: Randomtwo },
+      { label: "Find Commercial Property", to: "/commercials", bg: Imagecom },
+      { label: "List Your Property", to: "/subs", bg: Pricings },
     ]),
   ];
 };
