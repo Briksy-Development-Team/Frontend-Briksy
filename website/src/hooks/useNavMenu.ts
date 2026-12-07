@@ -34,8 +34,8 @@ export const useNavMenu = (): NavItem[] => {
 
   return [
     item("Real Estate", "/result?type=real-estate", realEstateLinks, [
-      { label: "Find Real Estate", to: "/result?type=real-estate", bg: Imagereal },
-      { label: "List Your Property", to: "/subs", bg: Pricings },
+      { label: "Find Your Next Home", to: "/result?type=real-estate", bg: Imagereal },
+      { label: "View Subscription Plan", to: "/subs", bg: Pricings },
     ]),
     item(
       "Agents",
@@ -45,8 +45,8 @@ export const useNavMenu = (): NavItem[] => {
         ...agentTypes.map((t) => ({ label: t.label, to: `/agents?tab=${encodeURIComponent(t.slug)}` })),
       ],
       [
-        { label: "Find an Agent", to: "/agents", bg: Imageragents },
-        { label: "List Your Business", to: "/subs", bg: Pricings },
+        { label: "Connect With Experts", to: "/agents", bg: Imageragents },
+        { label: "View Subscription Plan", to: "/subs", bg: Pricings },
       ],
     ),
     item("Builders", "/builders"),
@@ -61,13 +61,13 @@ export const useNavMenu = (): NavItem[] => {
         })),
       ],
       [
-        { label: "Find a Professional", to: "/professionals", bg: Imagerservice },
-        { label: "List Your Business", to: "/subs", bg: Pricings },
+        { label: "Connect With Experts", to: "/professionals", bg: Imagerservice },
+        { label: "View Subscription Plan", to: "/subs", bg: Pricings },
       ],
     ),
     item("Commercial", "/commercials", commercialLinks, [
-      { label: "Find Commercial Property", to: "/commercials", bg: Imagecom },
-      { label: "List Your Property", to: "/subs", bg: Pricings },
+      { label: "Find the Right Talent", to: "/commercials", bg: Imagecom },
+      { label: "View Subscription Plan", to: "/subs", bg: Pricings },
     ]),
   ];
 };

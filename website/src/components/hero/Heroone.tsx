@@ -91,9 +91,10 @@ const Heroone = () => {
 
           <h1 className="max-w-8xl text-center mt-5 lg:mt-0
   text-[2.5rem] sm:text-[4rem] lg:text-[3.5rem] xl:text-[4rem] 2xl:text-[5rem] font-medium leading-[0.9] text-primary-brown">
-            ⁠Meet the new way to
+            YOUR PROPERTY
+
             <br />
-            discover property
+            JOURNEY STARTS HERE.
           </h1>
 
           <p className="mt-6 max-w-2xl text-center text-[0.875rem] lg:text-[1rem]  xl:text-[1.3rem]  text-black">

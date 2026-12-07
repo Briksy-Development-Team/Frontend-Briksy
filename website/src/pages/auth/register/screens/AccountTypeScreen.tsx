@@ -9,8 +9,8 @@ import {
   Users,
   Wrench,
 } from "lucide-react";
-import personalAccountImg from "../../../../assets/login/personal-account.png";
-import businessAccountImg from "../../../../assets/login/business-account.png";
+import personalAccountImg from "../../../../assets/login/personal-account.svg";
+import businessAccountImg from "../../../../assets/login/business-account.svg";
 import { ScreenWrapper } from "../../shared";
 
 export type AccountType = "personal" | "business";
