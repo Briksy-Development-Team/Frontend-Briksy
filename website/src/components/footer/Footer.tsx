@@ -107,7 +107,7 @@ const Footer = () => {
                     </div>
                 </div>
 
-                <div className="pointer-events-none relative mt-10 max-w-[1920px] mx-auto lg:mt-20 px-[3%] ">
+                <div className="pointer-events-none relative mt-10 max-w-[1920px] mx-auto lg:mt-20 px-2 sm:px-4 lg:px-6  ">
                     <img
                         loading="lazy"
                         src={Logo}
