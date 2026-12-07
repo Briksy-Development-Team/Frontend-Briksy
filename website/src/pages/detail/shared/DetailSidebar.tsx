@@ -1,4 +1,4 @@
-import { Calendar, ChevronRight, Clock, Globe, MapPin, Phone, Star } from "lucide-react";
+import { ChevronRight, Star } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Approves from "../../../assets/logo/apprrove.svg";
 import Verify from "../../../assets/icons/verify.svg";
@@ -16,7 +16,7 @@ const NEED_HELP = [
   ["Find a Conveyancer", "/professionals?tab=conveyancers&service_slug=conveyancers"],
 ] as const;
 
-const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
+type OpeningHours = Record<string, { closed?: boolean; intervals?: Array<{ open: string; close: string }> }>;
 
 const callOrEnquiry = (phone?: string | null, onEnquiry?: () => void) => {
   if (phone) window.location.href = `tel:${phone}`;
@@ -38,23 +38,22 @@ export function OrganizationContactCard({
   address,
   contactPhone,
   website,
-  operatingHours = "Mon-Sat, 12:00AM-12:00AM",
   onEnquiry,
 }: {
   name?: string;
   address?: string | null;
   contactPhone?: string | null;
   website?: string | null;
-  operatingHours?: string | null;
+  openingHours?: OpeningHours | null;
   onEnquiry?: () => void;
 }) {
-  const displayName = name || "Harkaway Homes";
+  const navigate = useNavigate();
+  const displayName = name || "this organisation";
   const rows = [
-    { label: "Address", value: address, icon: MapPin },
-    { label: "Hours", value: operatingHours, icon: Clock },
-    { label: "Phone", value: contactPhone, icon: Phone },
-    { label: "Website", value: website, icon: Globe },
-  ].filter((row): row is { label: string; value: string; icon: typeof MapPin } => Boolean(row.value));
+    ["Address", address],
+    ["Contact Details", contactPhone],
+    ["Website", website],
+  ].filter((row): row is [string, string] => Boolean(row[1]));
 
   return (
     <div className="flex flex-col gap-2 w-full">
@@ -157,6 +156,7 @@ export interface AgentProfileCardProps {
   rating?: number;
   reviewsCount?: number;
   phone?: string | null;
+  openingHours?: OpeningHours | null;
   isVerified?: boolean;
   onEnquiry?: () => void;
 }
@@ -220,44 +220,34 @@ export function AgentProfileCard({
         </button>
       </div>
 
-      <p className="text-[13px] font-normal leading-[19px] text-black">
-        Enquiries go directly to {displayName}. BRIKSY never charges buyers.
-      </p>
-    </div>
-  );
-}
-
-/* ponytail: static Mon-Sat/Sun hours until organization API adds per-day opening_hours; accept an openingHours prop when backend supports it */
-export function OpeningHoursCard() {
-  const today = DAYS[(new Date().getDay() + 6) % 7];
-
-  return (
-    <div className="flex flex-col gap-2 w-full">
-      <h4 className="text-[18px] font-medium leading-[28px] text-[#222222] lg:px-1 lg:text-[13px] lg:font-semibold lg:uppercase lg:tracking-[0.02em] lg:text-[#342511]">
-        <span className="lg:hidden">Opening hours</span>
-        <span className="hidden lg:inline">OPENING HOURS</span>
-      </h4>
-      <div className={LIST_CARD}>
-        {DAYS.map((day, i) => (
-          <div key={day}>
-            {i > 0 && <div className="h-[1px] bg-[#EDE8E4] w-full" />}
-            <div className="px-4 py-3.5 flex items-center justify-between gap-3 text-[13.5px] lg:text-[14px]">
-              <span className="flex items-center gap-2.5 font-medium text-[#342511]">
-                <Calendar size={16} className="hidden lg:inline shrink-0" />
-                <span>
+      {/* Opening hours are intentionally hidden on the website for now.
+          Keep the Admin Panel/API data intact so this section can be restored later. */}
+      {/*
+      <div className="flex flex-col gap-2 w-full">
+        <h4 className="px-1 text-[13px] font-semibold uppercase tracking-[0.02em] text-[#342511]">
+          OPENING HOURS
+        </h4>
+        <div className={LIST_CARD}>
+          {DAYS.map((day, i) => (
+            <div key={day}>
+              {i > 0 && <div className="h-[1px] bg-[#EDE8E4] w-full" />}
+              <div className="px-4 py-3.5 flex items-center justify-between gap-3 text-[14px]">
+                <span className="flex items-center gap-2.5 font-medium text-[#342511]">
+                  <Calendar size={16} className="shrink-0" />
                   {day}
                   {day === today && (
                     <span className="lg:hidden font-normal text-[#7C5F42]"> · Today</span>
                   )}
                 </span>
-              </span>
-              <span className="text-[13px] text-[#8B6F54] shrink-0">
-                {day === "Sunday" ? "Closed" : "7:00am - 7:00pm"}
-              </span>
+                <span className="text-[13px] text-[#8B6F54] shrink-0">
+                  {formatDayHours(openingHours, day)}
+                </span>
+              </div>
             </div>
           </div>
         ))}
       </div>
+      */}
     </div>
   );
 }

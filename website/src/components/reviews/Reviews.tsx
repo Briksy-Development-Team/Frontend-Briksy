@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Star } from 'lucide-react';
 import ReviewsModal from './ReviewsModal';
+import defaultAvatar from '../../assets/agent/reviewer_avatar.png';
 
 export interface ReviewItem {
   id: string | number;
@@ -84,19 +85,9 @@ export default function Reviews({ data, name }: { data: ReviewsData; name?: stri
       {(data.list?.length ?? 0) > 0 && (
         <div className="flex overflow-x-auto no-scrollbar gap-3 lg:flex-col lg:gap-8 lg:overflow-visible lg:mt-4">
           {(data.list ?? []).slice(0, 3).map((review) => (
-            <div
-              key={review.id}
-              className="min-w-[270px] sm:min-w-[300px] lg:min-w-0 shrink-0 rounded-2xl bg-white border border-[#EDE8E4] p-4 flex flex-col gap-3 lg:flex-row lg:gap-4 lg:rounded-none lg:bg-transparent lg:border-0 lg:border-b lg:border-gray-50 lg:p-0 lg:pb-8 lg:last:border-0 lg:last:pb-0"
-            >
-              <div className="flex items-center gap-3 lg:hidden">
-                <img src={review.avatar} alt={review.author} className="w-10 h-10 rounded-full object-cover shrink-0 bg-white-100" />
-                <div className="min-w-0">
-                  <div className="font-medium text-primary-brown text-[0.875rem] truncate">{review.author}</div>
-                  <div className="text-[0.75rem] text-primary-light-brown truncate">{review.context}</div>
-                </div>
-              </div>
-              <img src={review.avatar} alt={review.author} className="hidden lg:block w-12 h-12 rounded-full object-cover shrink-0 bg-white-100" />
-              <div className="flex flex-col gap-2.5 lg:gap-4 min-w-0">
+            <div key={review.id} className="flex gap-4 border-b border-gray-50 pb-8 last:border-0 last:pb-0">
+              <img src={review.avatar || defaultAvatar} alt={review.author} className="w-12 h-12 rounded-full object-cover shrink-0 bg-white-100" />
+              <div className="flex flex-col gap-4">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                   <div className="hidden lg:block">
                     <div className="font-medium text-primary-brown text-[0.875rem]">{review.author}</div>

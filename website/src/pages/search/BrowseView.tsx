@@ -149,10 +149,11 @@ export default function BrowseView({
 
     if (resultType === "all") {
       Promise.all([
-        getProperties({ ...query, purpose: query.purpose, verified_only: 1 }),
+        getProperties({ ...query, purpose: query.purpose, category: "residential", verified_only: 1 }),
         getProperties({
           ...query,
           purpose: query.purpose,
+          category: "residential",
           sort: "created_at",
           direction: "desc",
           verified_only: 1,
@@ -205,7 +206,7 @@ export default function BrowseView({
                 ...query,
                 purpose: query.purpose,
                 category:
-                  resultType === "commercial" ? "commercial" : query.category,
+                  resultType === "commercial" ? "commercial" : resultType === "property" ? "residential" : query.category,
                 transaction_status: commercialStatus,
                 auction_only: resultType === "auction" ? 1 : undefined,
                 verified_only: 1,
@@ -214,7 +215,7 @@ export default function BrowseView({
                 ...query,
                 purpose: query.purpose,
                 category:
-                  resultType === "commercial" ? "commercial" : query.category,
+                  resultType === "commercial" ? "commercial" : resultType === "property" ? "residential" : query.category,
                 transaction_status: commercialStatus,
                 auction_only: resultType === "auction" ? 1 : undefined,
                 sort: "created_at",

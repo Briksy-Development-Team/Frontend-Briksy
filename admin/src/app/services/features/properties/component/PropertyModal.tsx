@@ -343,6 +343,10 @@ const PropertyModal = ({
     const handleSubmit = () => {
         onSubmit({
             ...form,
+            address: form.address || form.address_line_1 || form.full_address,
+            address_line_1: form.address_line_1 || form.address || form.full_address,
+            full_address: form.full_address || form.address || form.address_line_1,
+            formatted_address: form.formatted_address || form.full_address || form.address,
             country: form.country || "Australia",
             listing_purpose: propertyCategory === "commercial" || !!form.transaction_status
                 ? (["LEASE", "LEASED"].includes(form.transaction_status ?? "") ? "RENT" : "SELL")
@@ -702,206 +706,103 @@ const PropertyModal = ({
                 </div>
             ) : null}
 
-            {/* Address */}
-            <LocationAutocomplete
-                value={form.full_address ?? form.address ?? ""}
-                onChange={(value) =>
-                    setForm((prev) => ({
-                        ...prev,
-                        full_address: value,
-                        formatted_address: value,
-                    }))
-                }
-                onSelect={handleLocationSelect}
-                label="Address search"
-                placeholder="Start typing an Australian address"
-            />
-
-            <div className="row">
-                <div className="col-md-6">
-                    <div className="fv-row mb-7">
-                        <label className="form-label">Address Line 1</label>
-
-                        <input
-                            className="form-control form-control-solid"
-                            value={form.address_line_1}
-                            onChange={(e) =>
-                                setForm((prev) => ({
-                                    ...prev,
-                                    address_line_1: e.target.value,
-                                    address: e.target.value,
-                                }))
-                            }
-                        />
+            {/* Location */}
+            <div className="border rounded-3 p-4 mb-7">
+                <div className="d-flex align-items-start justify-content-between gap-3 mb-3">
+                    <div>
+                        <h5 className="mb-1">Property location</h5>
+                        <div className="text-muted fs-7">Search and select the address. The suburb, postcode and map coordinates will be filled automatically.</div>
                     </div>
+                    {form.latitude && form.longitude ? <span className="badge badge-light-success">Location set</span> : null}
                 </div>
 
-                <div className="col-md-6">
-                    <div className="fv-row mb-7">
-                        <label className="form-label">Address Line 2</label>
-
-                        <input
-                            className="form-control form-control-solid"
-                            value={form.address_line_2}
-                            onChange={(e) =>
-                                setForm((prev) => ({
-                                    ...prev,
-                                    address_line_2: e.target.value,
-                                }))
-                            }
-                        />
-                    </div>
-                </div>
-
-                <div className="col-md-6">
-                    <div className="fv-row mb-7">
-                        <label className="form-label">Property Rating</label>
-                        <input className="form-control form-control-solid" value={initialValues?.rating ?? 0} readOnly disabled />
-                        <div className="form-text">Calculated from property reviews.</div>
-                    </div>
-                </div>
-            </div>
-
-            <div className="fv-row mb-7">
-                <label className="form-label">Full Address</label>
-
-                <textarea
-                    rows={3}
-                    className="form-control form-control-solid"
-                    value={form.full_address ?? ""}
-                    onChange={(e) =>
+                <LocationAutocomplete
+                    value={form.full_address ?? form.address ?? ""}
+                    onChange={(value) =>
                         setForm((prev) => ({
                             ...prev,
-                            full_address: e.target.value,
+                            address: value,
+                            address_line_1: value,
+                            full_address: value,
+                            formatted_address: value,
                         }))
                     }
+                    onSelect={handleLocationSelect}
+                    label="Address"
+                    placeholder="Start typing an Australian address"
                 />
-            </div>
 
-            <div className="row">
-                <div className="col-md-6">
-                    <div className="fv-row mb-7">
-                        <label className="form-label">Suburb</label>
-
-                        <input
-                            className="form-control form-control-solid"
-                            value={form.suburb}
-                            onChange={(e) =>
-                                setForm((prev) => ({
-                                    ...prev,
-                                    suburb: e.target.value,
-                                }))
-                            }
-                        />
+                <details className="mt-2">
+                    <summary className="cursor-pointer text-primary fw-semibold">Edit address details (optional)</summary>
+                    <div className="pt-4">
+                        <div className="row">
+                            <div className="col-md-6">
+                                <div className="fv-row mb-5">
+                                    <label className="form-label">Address Line 1</label>
+                                    <input className="form-control form-control-solid" value={form.address_line_1} onChange={(e) => setForm((prev) => ({ ...prev, address_line_1: e.target.value, address: e.target.value }))} />
+                                </div>
+                            </div>
+                            <div className="col-md-6">
+                                <div className="fv-row mb-5">
+                                    <label className="form-label">Address Line 2</label>
+                                    <input className="form-control form-control-solid" placeholder="Unit, suite or level (optional)" value={form.address_line_2} onChange={(e) => setForm((prev) => ({ ...prev, address_line_2: e.target.value }))} />
+                                </div>
+                            </div>
+                            <div className="col-md-6">
+                                <div className="fv-row mb-5">
+                                    <label className="form-label">Suburb</label>
+                                    <input className="form-control form-control-solid" value={form.suburb} onChange={(e) => setForm((prev) => ({ ...prev, suburb: e.target.value }))} />
+                                </div>
+                            </div>
+                            <div className="col-md-6">
+                                <div className="fv-row mb-5">
+                                    <label className="form-label">State</label>
+                                    <input className="form-control form-control-solid" value={form.state} onChange={(e) => setForm((prev) => ({ ...prev, state: e.target.value }))} />
+                                </div>
+                            </div>
+                            <div className="col-md-6">
+                                <div className="fv-row mb-5">
+                                    <label className="form-label">Postcode</label>
+                                    <input className="form-control form-control-solid" value={form.postcode} onChange={(e) => setForm((prev) => ({ ...prev, postcode: e.target.value }))} />
+                                </div>
+                            </div>
+                            <div className="col-md-6">
+                                <div className="fv-row mb-5">
+                                    <label className="form-label">Country</label>
+                                    <input className="form-control form-control-solid" value={form.country} onChange={(e) => setForm((prev) => ({ ...prev, country: e.target.value }))} />
+                                </div>
+                            </div>
+                        </div>
+                        <div className="fv-row">
+                            <label className="form-label">Full Address</label>
+                            <textarea rows={2} className="form-control form-control-solid" value={form.full_address ?? ""} onChange={(e) => setForm((prev) => ({ ...prev, full_address: e.target.value, formatted_address: e.target.value }))} />
+                        </div>
                     </div>
-                </div>
+                </details>
 
-                <div className="col-md-6">
-                    <div className="fv-row mb-7">
-                        <label className="form-label">State</label>
-
-                        <input
-                            className="form-control form-control-solid"
-                            value={form.state}
-                            onChange={(e) =>
-                                setForm((prev) => ({
-                                    ...prev,
-                                    state: e.target.value,
-                                }))
-                            }
+                <details className="mt-4">
+                    <summary className="cursor-pointer text-primary fw-semibold">Adjust map position (optional)</summary>
+                    <div className="pt-4">
+                        <LocationMapPreview
+                            latitude={form.latitude ?? null}
+                            longitude={form.longitude ?? null}
+                            address={form.formatted_address ?? form.full_address ?? form.address}
+                            onChange={handleLocationSelect}
+                            height={260}
                         />
+                        <div className="text-muted fs-7 mt-2">Coordinates are filled automatically after selecting an address. Drag the marker or click the map only when the pin needs adjusting.</div>
+                        <div className="row mt-4">
+                            <div className="col-md-6">
+                                <label className="form-label">Latitude</label>
+                                <input type="number" step="any" className="form-control form-control-solid" placeholder="Auto-filled from address" value={form.latitude ?? ""} onChange={(e) => setForm((prev) => ({ ...prev, latitude: e.target.value }))} />
+                            </div>
+                            <div className="col-md-6">
+                                <label className="form-label">Longitude</label>
+                                <input type="number" step="any" className="form-control form-control-solid" placeholder="Auto-filled from address" value={form.longitude ?? ""} onChange={(e) => setForm((prev) => ({ ...prev, longitude: e.target.value }))} />
+                            </div>
+                        </div>
                     </div>
-                </div>
-            </div>
-
-            <div className="fv-row mb-7">
-                <label className="form-label">Map Preview</label>
-                <LocationMapPreview
-                    latitude={form.latitude ?? null}
-                    longitude={form.longitude ?? null}
-                    address={form.formatted_address ?? form.full_address ?? form.address}
-                    onChange={handleLocationSelect}
-                    height={260}
-                />
-                <div className="text-muted fs-7 mt-2">
-                    Drag the marker or click on the map to reverse geocode the address.
-                </div>
-            </div>
-
-            <div className="row">
-                <div className="col-md-6">
-                    <div className="fv-row mb-7">
-                        <label className="form-label">Postcode</label>
-
-                        <input
-                            className="form-control form-control-solid"
-                            value={form.postcode}
-                            onChange={(e) =>
-                                setForm((prev) => ({
-                                    ...prev,
-                                    postcode: e.target.value,
-                                }))
-                            }
-                        />
-                    </div>
-                </div>
-
-                <div className="col-md-6">
-                    <div className="fv-row mb-7">
-                        <label className="form-label">Country</label>
-
-                        <input
-                            className="form-control form-control-solid"
-                            value={form.country}
-                            onChange={(e) =>
-                                setForm((prev) => ({
-                                    ...prev,
-                                    country: e.target.value,
-                                }))
-                            }
-                        />
-                    </div>
-                </div>
-            </div>
-
-            <div className="row">
-                <div className="col-md-6">
-                    <div className="fv-row mb-7">
-                        <label className="form-label">Latitude</label>
-
-                        <input
-                            type="number"
-                            step="any"
-                            className="form-control form-control-solid"
-                            value={form.latitude ?? ""}
-                            onChange={(e) =>
-                                setForm((prev) => ({
-                                    ...prev,
-                                    latitude: e.target.value,
-                                }))
-                            }
-                        />
-                    </div>
-                </div>
-
-                <div className="col-md-6">
-                    <div className="fv-row mb-7">
-                        <label className="form-label">Longitude</label>
-
-                        <input
-                            type="number"
-                            step="any"
-                            className="form-control form-control-solid"
-                            value={form.longitude ?? ""}
-                            onChange={(e) =>
-                                setForm((prev) => ({
-                                    ...prev,
-                                    longitude: e.target.value,
-                                }))
-                            }
-                        />
-                    </div>
-                </div>
+                </details>
             </div>
 
             <div className="row">

@@ -117,18 +117,33 @@ export default function ServiceOffersPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [serviceOptionsError, setServiceOptionsError] = useState<string | null>(null);
   const [savedOffer, setSavedOffer] = useState<ServiceOffer | null>(null);
 
   const load = async () => {
     setLoading(true);
     try {
-      const [offers, serviceResponse] = await Promise.all([
-        isSuperAdmin ? Promise.resolve([]) : fetchServiceOffersApi(),
+      const [offersResult, servicesResult] = await Promise.allSettled([
+        isSuperAdmin ? Promise.resolve([] as ServiceOffer[]) : fetchServiceOffersApi(),
         fetchServiceGroupApi({ per_page: 100, sort: "name", direction: "asc" }),
       ]);
-      setItems(offers);
+
+      if (offersResult.status === "rejected") {
+        throw offersResult.reason;
+      }
+
+      setItems(offersResult.value);
       if (isSuperAdmin) setRevision((value) => value + 1);
-      setServices(serviceResponse.data);
+      if (servicesResult.status === "fulfilled") {
+        setServices(servicesResult.value.data);
+        setServiceOptionsError(null);
+      } else {
+        // Existing offers can still be viewed when the service catalogue has
+        // a stale organization reference. Keep the list usable and surface
+        // the problem only when the create/edit form needs service options.
+        setServices([]);
+        setServiceOptionsError("Service options are temporarily unavailable. Existing offers can still be viewed.");
+      }
       setError(null);
     } catch (e: any) {
       setError(e?.response?.data?.message ?? e?.message ?? "Failed to load service offers.");
@@ -236,6 +251,7 @@ export default function ServiceOffersPage() {
           isSubmitting={saving}
           isValid={!!editing.title && !!editing.service_id}
         >
+          {serviceOptionsError ? <div className="alert alert-warning mb-4">{serviceOptionsError}</div> : null}
           <div className="row g-5">
             <div className="col-md-6">
               <label className="form-label">Title</label>

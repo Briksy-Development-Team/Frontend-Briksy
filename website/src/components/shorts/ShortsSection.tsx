@@ -18,7 +18,7 @@ interface Props {
 
 export default function ShortsSection({
   title = "Shorts",
-  subtitle = "Watch 60-second walkthroughs, design breakdowns, and building tips",
+  subtitle = "Get quick ideas, tips, and inspiration for your next home project",
   items = DEFAULT_SHORTS,
   seeAllPath = "/blogs",
   variant = "web",

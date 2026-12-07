@@ -71,6 +71,13 @@ const LocationAutocomplete = ({
     let autocomplete: any = null;
     let active = true;
 
+    if (!import.meta.env.VITE_GOOGLE_MAPS_API_KEY?.trim()) {
+      setScriptError("Address autocomplete is unavailable. Enter the address manually.");
+      return () => {
+        active = false;
+      };
+    }
+
     loadGoogleMapsScript()
       .then(() => {
         if (!active || !inputRef.current || !window.google?.maps?.places) {
@@ -125,7 +132,6 @@ const LocationAutocomplete = ({
         });
       })
       .catch((error: unknown) => {
-        console.error("Google Maps autocomplete initialization failed.", error);
         setScriptError(getFriendlyGoogleMapsError(error));
       });
 
@@ -147,7 +153,11 @@ const LocationAutocomplete = ({
         placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}
       />
-      {(error || scriptError) && <div className="text-danger fs-7 mt-2">{error ?? scriptError}</div>}
+      {(error || scriptError) && (
+        <div className={`${error ? "text-danger" : "text-muted"} fs-7 mt-2`}>
+          {error ?? "Address autocomplete is unavailable. Enter the address manually."}
+        </div>
+      )}
       <div className="text-muted fs-7 mt-2">Manual entry is supported if autocomplete is unavailable.</div>
     </div>
   );

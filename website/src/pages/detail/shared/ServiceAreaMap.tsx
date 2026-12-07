@@ -43,13 +43,33 @@ export function ServiceAreaMap({ location }: { location: ServiceAreaMapLocation 
   const polygonRef = useRef<{ setMap: (map: unknown) => void } | null>(null);
   const markerRef = useRef<{ setMap: (map: unknown) => void } | null>(null);
   const [mapUnavailable, setMapUnavailable] = useState(false);
+  const hasGoogleMapsKey = Boolean(import.meta.env.VITE_GOOGLE_MAPS_API_KEY?.trim());
   const polygonPath = useMemo(
     () => geometryToPath(location.geometry),
     [location.geometry],
   );
+  const hasPolygon = polygonPath.length >= 3;
 
   useEffect(() => {
     let active = true;
+
+    // Standard builder/agent locations do not need the JavaScript SDK. Use the
+    // embeddable map for these cases so public detail pages remain reliable on
+    // static hosting even when a browser key/referrer restriction is wrong.
+    // Polygon service areas still use the SDK because they need a custom shape.
+    if (!hasPolygon) {
+      setMapUnavailable(false);
+      return () => {
+        active = false;
+      };
+    }
+
+    if (!hasGoogleMapsKey) {
+      setMapUnavailable(true);
+      return () => {
+        active = false;
+      };
+    }
 
     loadGoogleMapsScript()
       .then(() => {
@@ -130,9 +150,9 @@ export function ServiceAreaMap({ location }: { location: ServiceAreaMapLocation 
       markerRef.current?.setMap(null);
       mapRef.current = null;
     };
-  }, [location.address, location.lat, location.lng, location.serviceArea, polygonPath]);
+  }, [hasGoogleMapsKey, hasPolygon, location.address, location.lat, location.lng, location.serviceArea, polygonPath]);
 
-  if (mapUnavailable) {
+  if (!hasPolygon || mapUnavailable) {
     return (
       <iframe
         src={buildGoogleMapsEmbedUrl({

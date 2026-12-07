@@ -267,23 +267,6 @@ export function OrganizationDetailView({
     list: reviewsList,
   };
 
-  const isOrgSidebar = sidebarVariant === "organization";
-  const websiteHref = organization.website
-    ? /^https?:\/\//i.test(organization.website)
-      ? organization.website
-      : `https://${organization.website}`
-    : null;
-  const hasCoords =
-    organization.latitude != null &&
-    organization.longitude != null &&
-    Number.isFinite(Number(organization.latitude)) &&
-    Number.isFinite(Number(organization.longitude)) &&
-    !(Number(organization.latitude) === 0 && Number(organization.longitude) === 0);
-  const directionsQuery = hasCoords ? `${organization.latitude},${organization.longitude}` : address;
-  const directionsHref = directionsQuery
-    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(directionsQuery)}`
-    : null;
-
   const openEnquiry = () => {
     setEnquiryError(null);
     setEnquirySuccess(null);
@@ -485,43 +468,28 @@ export function OrganizationDetailView({
             )}
           </div>
 
-          <aside className="contents lg:flex lg:flex-col lg:gap-4 lg:col-start-2 lg:row-start-1 lg:sticky lg:top-28 w-full">
-            <div className="hidden lg:block">
-              <OrganizationVerifiedBadge />
-            </div>
-            {isOrgSidebar ? (
-              <>
-                <div className="order-13 lg:order-none">
-                  <OrganizationContactCard
-                    name={organization.name}
-                    address={address || null}
-                    contactPhone={organization.contact?.phone || null}
-                    website={organization.website || null}
-                    onEnquiry={openEnquiry}
-                  />
-                </div>
-                <div className="hidden lg:block">
-                  <OrganizationNeedHelpCard />
-                </div>
-              </>
+          <div className="w-full hidden lg:flex lg:w-[360px] shrink-0 lg:sticky lg:top-28">
+            {sidebarVariant === "agent-service" ? (
+              <AgentServiceSidebar
+                name={organization.name}
+                profession={organization.type?.name || fallbackTypeLabel}
+                avatar={organization.logo_url || BusinessPlaceholder}
+                rating={Number(organization.rating || 0)}
+                reviewsCount={reviewsCount}
+                phone={organization.contact?.phone || null}
+                openingHours={organization.opening_hours}
+                isVerified={organization.is_verified}
+                onEnquiry={openEnquiry}
+              />
             ) : (
-              <>
-                <div className="hidden lg:block">
-                  <AgentProfileCard
-                    name={organization.name}
-                    profession={organization.type?.name || fallbackTypeLabel}
-                    avatar={organization.logo_url || BusinessPlaceholder}
-                    rating={Number(organization.rating || 0)}
-                    reviewsCount={reviewsCount}
-                    phone={organization.contact?.phone || null}
-                    isVerified={organization.is_verified}
-                    onEnquiry={openEnquiry}
-                  />
-                </div>
-                <div id="opening-hours" className="order-10 lg:order-none">
-                  <OpeningHoursCard />
-                </div>
-              </>
+              <OrganizationSidebar
+                name={organization.name}
+                address={address || null}
+                contactPhone={organization.contact?.phone || null}
+                website={organization.website || null}
+                openingHours={organization.opening_hours}
+                onEnquiry={openEnquiry}
+              />
             )}
           </aside>
         </div>

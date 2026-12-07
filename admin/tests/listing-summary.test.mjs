@@ -3,6 +3,18 @@ import { after, test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createServer } from "vite";
 
+// Node's experimental localStorage flag can expose a placeholder object without
+// the Web Storage methods. The axios auth interceptor only needs a read-only
+// token lookup for this isolated request test.
+if (typeof globalThis.localStorage?.getItem !== "function") {
+  globalThis.localStorage = {
+    getItem: () => null,
+    setItem: () => {},
+    removeItem: () => {},
+    clear: () => {},
+  };
+}
+
 const vite = await createServer({ server: { middlewareMode: true, ws: false } });
 after(() => vite.close());
 

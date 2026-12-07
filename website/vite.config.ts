@@ -1,4 +1,4 @@
-import { createServer, defineConfig, type ViteDevServer } from "vite";
+import { createServer, defineConfig, loadEnv, type ViteDevServer } from "vite";
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react-swc";
 import tailwindcss from "@tailwindcss/vite";
@@ -37,9 +37,17 @@ const adminMiddleware = {
 };
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  const frontendEnv = loadEnv(mode, fileURLToPath(new URL("..", import.meta.url)), "");
+  const backendEnv = loadEnv(mode, fileURLToPath(new URL("../../Backend-Briksy", import.meta.url)), "");
+  const googleMapsKey = frontendEnv.VITE_GOOGLE_MAPS_API_KEY || backendEnv.VITE_GOOGLE_MAPS_API_KEY;
+
+  return {
   plugins: [react(), tailwindcss(), svgr(), adminMiddleware],
   envDir: "..",
+  define: googleMapsKey
+    ? { "import.meta.env.VITE_GOOGLE_MAPS_API_KEY": JSON.stringify(googleMapsKey) }
+    : {},
   server: {
     host: true,
     port: 5173,
@@ -49,4 +57,5 @@ export default defineConfig({
     outDir: "../dist",
     emptyOutDir: true,
   },
+  };
 });

@@ -226,3 +226,51 @@ export function BuilderAbout({
     </div>
   );
 }
+
+export function BuilderContact({ name = "this organisation" }: { name?: string }) {
+  const options = [
+    { title: "Build a new home", desc: "On my own land or yours" },
+    { title: "House and land package", desc: "Ready-to-go packages" },
+    { title: "Knockdown rebuild", desc: "Existing home on site" },
+    { title: "Visit a display home", desc: "Book an appointment" },
+    { title: "An advertised home", desc: "Enquire about a listing" },
+    { title: "General enquiry", desc: "Something else" }
+  ];
+
+  return (
+    <div className="flex flex-col gap-8 w-full pb-16">
+      <h2 className="text-[1.5rem] font-medium text-primary-brown">Contact {name}</h2>
+
+      <div className="bg-white p-6 md:p-8 rounded-[1.5rem] shadow-sm border border-gray-50 w-full flex flex-col gap-6">
+        <h3 className="text-[0.875rem] font-medium text-primary-brown">What's your enquiry about?</h3>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {options.map((opt) => (
+            <button
+              key={opt.title}
+              className="flex flex-col items-start p-4 bg-white-50 hover:bg-white-100 rounded-xl text-left transition-colors border border-transparent hover:border-primary-light-brown/60"
+            >
+              <div className="text-[0.875rem] font-medium text-primary-brown">{opt.title}</div>
+              <div className="text-[0.75rem] text-primary-light-brown mt-1">{opt.desc}</div>
+            </button>
+          ))}
+        </div>
+
+        <div className="flex justify-end mt-2">
+          <button className="bg-primary-brown text-white py-3 px-20 rounded-xl font-medium text-[0.875rem] hover:bg-[#4a361a] transition-colors">
+            Next
+          </button>
+        </div>
+      </div>
+
+      <div className="flex justify-center mt-4">
+        <div className="bg-white py-4 px-6 rounded-2xl border border-gray-50 shadow-sm flex items-center gap-4 max-w-lg">
+          <ShieldCheck className="text-primary-light-brown/60 shrink-0" size={32} />
+          <p className="text-[0.75rem] text-primary-brown leading-tight font-medium">
+            To protect yourself from fraud, only use the contact details provided and verified by BRIKSY.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

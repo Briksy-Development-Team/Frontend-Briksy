@@ -13,7 +13,7 @@ export const BuilderListSection = ({ fadeColor }: SectionFadeProps) => (
   <SwiperSection<PublicOrganization>
     className="-mt-10 md:mt-0 "
     title="Featured Builders"
-    subtitle="Trusted builders"
+    subtitle="Meet trusted builders bringing quality homes and projects to life"
     viewAllHref="/builders"
     fadeColor={fadeColor}
     fetchItems={() => getOrganizations({ type: "builders", verified_only: 1 }).then((r) => r.data)}
@@ -24,7 +24,7 @@ export const BuilderListSection = ({ fadeColor }: SectionFadeProps) => (
 export const PropertyListSection = ({ fadeColor }: SectionFadeProps) => (
   <SwiperSection<PublicProperty>
     title="Featured Properties"
-    subtitle="Trusted agencies and builders"
+    subtitle="Explore homes and spaces that feel right for you"
     viewAllHref="/buy"
     fadeColor={fadeColor}
     fetchItems={() => getProperties({ verified_only: 1, sort: "rating" }).then((r) => (r.data || []).slice(0, 5))}
@@ -60,7 +60,7 @@ export const AgentListSection = ({ fadeColor }: SectionFadeProps) => {
   return (
     <SwiperSection<PublicOrganization>
       title="Featured Agents"
-      subtitle="Top-rated property agents and buyer advocates"
+      subtitle="Find trusted experts to help you buy, sell, or rent with confidence"
       viewAllHref="/agents"
       fadeColor={fadeColor}
       categories={agentTypes}
@@ -83,7 +83,7 @@ export const ServiceListSection = ({ fadeColor }: SectionFadeProps) => {
   return (
     <SwiperSection<PublicOrganization>
       title="Trades & Professionals"
-      subtitle="Verified solo traders and specialists"
+      subtitle="Connect with skilled professionals for every house help and maintenance need"
       viewAllHref="/professionals"
       fadeColor={fadeColor}
       categories={categories}

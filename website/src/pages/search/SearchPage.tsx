@@ -16,6 +16,7 @@ import { useResultSearchParams } from "./useResultSearchParams";
 type BrowseSection = "all" | "popular" | "newly";
 
 const SORTS = ["featured", "newest", "oldest", "price-low", "price-high"];
+const SEARCH_QUERY_KEYS = ["q", "search", "suburb"];
 
 const SearchPage = () => {
   const isApp = useIsMobileApp();
@@ -26,8 +27,10 @@ const SearchPage = () => {
   const { data: serviceCategories = [] } = useServiceCategories();
 
   const typeParam = searchParams.get("type");
-  // ponytail: show suburb/q in search input — suburb takes priority for display
-  const queryParam = searchParams.get("q") || searchParams.get("suburb") || "";
+  // Show the active search term regardless of which URL alias created it.
+  const queryParam = SEARCH_QUERY_KEYS
+    .map((key) => searchParams.get(key) || "")
+    .find(Boolean) || "";
   const sortParam = searchParams.get("sort_by") ?? "";
   const sort = (SORTS.includes(sortParam) ? sortParam : "featured") as SortType;
   const showMap = searchParams.get("map") === "1";
@@ -56,10 +59,13 @@ const SearchPage = () => {
   const crumb = CRUMBS[activeCategoryId] ?? CRUMBS.all;
 
   const rawTab = searchParams.get("tab") || (isPropertyShortcut ? typeParam : "");
+  const categoryTab = activeCategory.propTypes.find((propType) =>
+    propType.id === rawTab || propType.label.toLowerCase() === rawTab.toLowerCase()
+  )?.label;
   const dynamicTab = serviceCategories.find((category) =>
     category.slug === rawTab || category.label.toLowerCase() === rawTab.toLowerCase()
   )?.label;
-  const tabParam = TAB_MAP[rawTab ?? ""] ?? dynamicTab ?? null;
+  const tabParam = categoryTab ?? dynamicTab ?? TAB_MAP[rawTab ?? ""] ?? null;
   const defaultTab = (activeCategory.propTypes[0]?.label as FilterTab) || null;
   // The URL is the single source of truth. Keeping a second local tab state
   // creates a race on slow deployments: the button can show the new tab while
@@ -127,8 +133,8 @@ const SearchPage = () => {
     updateSearchParams((next) => {
       next.set("type", activeCategoryId);
       next.delete("page");
-      if (q) next.set("q", q);
-      else next.delete("q");
+      SEARCH_QUERY_KEYS.forEach((key) => next.delete(key));
+      if (q.trim()) next.set("q", q);
     });
   };
 

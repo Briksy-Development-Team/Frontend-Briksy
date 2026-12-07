@@ -14,5 +14,5 @@ export const uploadMarketingReelsApi = async (entity: MarketingReelEntity, entit
 
 export const deleteMarketingReelApi = async (id: string) => {
   const isSuperAdmin = getAuth()?.abilities?.some((ability) => ["super_admin", "super_admin_employee"].includes(ability));
-  await axiosInstance.delete(`${isSuperAdmin ? "/super-admin" : ""}/marketing-reels/${id}`);
+  await axiosInstance.delete(`${isSuperAdmin ? "/super-admin" : "/admin"}/marketing-reels/${id}`);
 };
