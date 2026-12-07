@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ChevronRight } from "lucide-react";
 
 export type SchoolType = "Primary" | "Secondary" | "Child Care";
 
@@ -138,21 +139,36 @@ export interface NearbySchoolsProps {
 }
 
 export default function NearbySchools({
-  // title = "Nearby schools & child care",
+  title,
   schools = DEFAULT_NEARBY_SCHOOLS,
   className = "",
 }: NearbySchoolsProps) {
   const [activeTab, setActiveTab] = useState<SchoolType>("Primary");
+  const [showAll, setShowAll] = useState(false);
 
   const filteredSchools = schools.filter((item) => item.category === activeTab);
 
   return (
-    <section className={`flex flex-col gap-4 w-full font-helvetica ${className}`} >
-      {/* <h3 className="text-[20px] font-medium leading-[28px] tracking-[-0.005em] text-[#222222]">
-        {title}
-      </h3> */}
+    <section className={`flex flex-col gap-3.5 sm:gap-4 w-full font-helvetica ${className}`}>
+      {title && (
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-[18px] sm:text-[1.25rem] font-medium leading-[28px] tracking-[-0.005em] text-primary-brown">
+            {title}
+          </h3>
+          {filteredSchools.length > 3 && (
+            <button
+              type="button"
+              onClick={() => setShowAll((prev) => !prev)}
+              className="lg:hidden inline-flex items-center gap-0.5 text-[13px] font-medium text-[#7C5F42] hover:opacity-80 cursor-pointer"
+            >
+              <span>{showAll ? "Show less" : "See all"}</span>
+              <ChevronRight size={14} className={showAll ? "rotate-90 transition-transform" : "transition-transform"} />
+            </button>
+          )}
+        </div>
+      )}
 
-      {/* Tabs matching Figma Node 4539:3911 */}
+      {/* Tabs */}
       <div className="flex items-center gap-2 flex-wrap">
         {(["Primary", "Secondary", "Child Care"] as SchoolType[]).map((tab) => {
           const isActive = activeTab === tab;
@@ -160,39 +176,45 @@ export default function NearbySchools({
             <button
               key={tab}
               type="button"
-              onClick={() => setActiveTab(tab)}
-              className={`px-3.5 py-2 rounded-xl text-[14px] font-normal transition-all cursor-pointer ${
+              onClick={() => {
+                setActiveTab(tab);
+                setShowAll(false);
+              }}
+              className={`px-4 py-1.5 lg:px-3.5 lg:py-2 rounded-full lg:rounded-xl text-[13px] lg:text-[14px] font-normal transition-all cursor-pointer ${
                 isActive
-                  ? "bg-primary-brown text-white shadow-xs"
+                  ? "bg-primary-brown text-white border border-primary-brown shadow-xs"
                   : "bg-white text-primary-brown hover:bg-[#F8F4EE] border border-[#EDE8E4]"
               }`}
             >
-              {tab}
+              {tab === "Child Care" ? "Child care" : tab}
             </button>
           );
         })}
       </div>
 
-      <div className="w-full flex flex-col divide-y divide-[#EDE8E4] mt-1">
-        {filteredSchools.map((item) => (
+      <div className="w-full rounded-2xl bg-white border border-[#EDE8E4] divide-y divide-[#EDE8E4] overflow-hidden lg:mt-1 lg:rounded-none lg:border-0 lg:bg-transparent">
+        {filteredSchools.map((item, idx) => (
           <div
             key={item.id}
-            className="flex flex-col sm:flex-row sm:items-center justify-between py-3 px-1 gap-1.5 sm:gap-4 transition-colors hover:bg-white/40"
+            className={`${idx >= 3 && !showAll ? "hidden lg:flex" : "flex"} items-center justify-between gap-4 px-4 py-3.5 lg:py-3 lg:px-1 transition-colors hover:bg-white/40`}
           >
-            <div className="flex-1 min-w-0 pr-2">
-              <p className="text-[12px] md:text-sm font-medium text-primary-brown truncate">{item.name}</p>
+            <div className="min-w-0 flex-1 lg:flex lg:items-center lg:justify-between lg:gap-4">
+              <p className="text-[14px] font-medium text-primary-brown truncate lg:flex-1 lg:pr-2">{item.name}</p>
+              <div className="flex items-center gap-1.5 text-[12px] text-[#7C5F42] lg:text-[#8B6F54] mt-0.5 lg:mt-0 lg:gap-12 lg:shrink-0">
+                <span className="lg:w-24 lg:text-left">{item.level}</span>
+                <span className="lg:hidden">·</span>
+                <span className="lg:w-24 lg:text-left">{item.sector}</span>
+              </div>
             </div>
 
-            <div className="flex items-center gap-6 sm:gap-12 shrink-0 text-[12px] text-[#8B6F54]">
-              <span className="w-24 text-left">{item.level}</span>
-              <span className="w-24 text-left">{item.sector}</span>
-              <span className="w-16 text-right font-medium">{item.distance}</span>
-            </div>
+            <span className="shrink-0 text-[13px] lg:text-[12px] text-[#7C5F42] lg:text-[#8B6F54] lg:w-16 lg:text-right font-normal lg:font-medium">
+              {item.distance.replace(/(\d)(km)/i, "$1 $2")}
+            </span>
           </div>
         ))}
 
         {filteredSchools.length === 0 && (
-          <p className="py-6 text-sm text-[#8B6F54]">No {activeTab.toLowerCase()} options recorded nearby.</p>
+          <p className="p-6 text-sm text-[#8B6F54]">No {activeTab.toLowerCase()} options recorded nearby.</p>
         )}
       </div>
     </section>

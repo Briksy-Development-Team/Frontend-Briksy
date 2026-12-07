@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Share } from "lucide-react";
+import { Clock, Globe, MessageSquare, Navigation, Phone, Share } from "lucide-react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Building03Icon,
@@ -34,7 +34,13 @@ import {
   BuilderServices,
   RecentProjects,
 } from "../builder/components/BuilderPortfolio";
-import { AgentServiceSidebar, OrganizationSidebar } from "./DetailSidebar";
+import {
+  AgentProfileCard,
+  OpeningHoursCard,
+  OrganizationContactCard,
+  OrganizationNeedHelpCard,
+  OrganizationVerifiedBadge,
+} from "./DetailSidebar";
 import { BriksyQuickView, type QuickViewItem } from "../property/components/PropertyInfo";
 import DetailShorts, { marketingReelsToItems } from "./DetailShorts";
 import { EnquiryModal } from "./EnquiryModal";
@@ -279,9 +285,12 @@ export function OrganizationDetailView({
     }
   };
 
+  const quickActionClass =
+    "flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#EDE8E4] bg-white py-3 text-[12px] font-medium text-primary-brown hover:bg-white-50 transition cursor-pointer";
+
   return (
     <div className="min-h-screen md:mt-20 mt-0 font-helvetica bg-[#F8F4EE] flex flex-col md:pb-0">
-      <main className="flex-1 w-full max-w-[1920px] mx-auto sm:px-8 lg:px-20 pb-6 md:py-6">
+      <main className="flex-1 w-full max-w-[1920px] mx-auto px-4 sm:px-8 lg:px-20 pb-6 md:py-6">
         <div className="hidden md:flex flex-col sm:flex-row justify-between sm:items-center mb-6 gap-4">
           <Breadcrumb
             items={[
@@ -309,62 +318,154 @@ export function OrganizationDetailView({
           </div>
         </div>
 
-        <div className="flex flex-col lg:flex-row gap-12 items-start relative">
-          <div className="flex-1 min-w-0 flex flex-col gap-6 md:gap-8 w-full">
-            <BuilderHeader builder={viewModel} />
-            <div className="flex flex-col px-4 md:px-0 gap-8 md:gap-10">
-              {/* <BuilderTabs tabs={tabs} /> */}
-              <div id="overview">
-                <BriksyQuickView items={quickViewItems} />
-              </div>
-              <div id="about">
-                <BuilderAbout about={aboutData} stats={resolvedAboutStats} />
-              </div>
-              {(organization.services?.length ?? 0) > 0 && (
-                <div id="services">
-                  <BuilderServices services={organization.services} />
-                </div>
-              )}
-              <RecentProjects services={organization.services} />
-              {hasServiceArea && (
-                <div id="service-area">
-                  <BuilderServiceArea
-                    suburbs={serviceSuburbs}
-                    geometry={serviceAreaGeometry}
-                    serviceArea={primaryServiceAreaText}
-                    lat={organization.latitude}
-                    lng={organization.longitude}
-                    address={address || null}
+        <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-x-12 lg:items-start relative">
+          <div className="contents lg:flex lg:flex-col lg:gap-8 lg:col-start-1 min-w-0 w-full">
+            <div className="order-1 lg:order-none flex flex-col gap-4">
+              <BuilderHeader builder={viewModel} />
+
+              {!isOrgSidebar && (
+                <div className="flex items-center gap-1.5 text-[12.5px] lg:hidden">
+                  <span
+                    className={`h-2 w-2 rounded-full ${new Date().getDay() === 0 ? "bg-[#98928E]" : "bg-[#1D7A47]"}`}
                   />
+                  <span
+                    className={`font-medium ${new Date().getDay() === 0 ? "text-[#7C5F42]" : "text-[#1D7A47]"}`}
+                  >
+                    {new Date().getDay() === 0 ? "Closed today" : "Open now"}
+                  </span>
+                  {new Date().getDay() !== 0 && (
+                    <span className="text-[#7C5F42]">· Closes 7:00pm</span>
+                  )}
                 </div>
               )}
-              {showHomes && homes.length > 0 && (
-                <div id="homes">
-                  <BuilderHomes
-                    homes={homes}
-                    propertiesHref={`/result?type=property&organization_slug=${encodeURIComponent(organization.slug || "")}`}
-                    description={`${propertyCount} published propert${propertyCount === 1 ? "y" : "ies"} for ${organization.name}.`}
-                  />
-                </div>
-              )}
-              {shortItems.length > 0 && (
-                <div id="shorts">
-                  <DetailShorts reels={shortItems} />
-                </div>
-              )}
-              <div id="reviews">
-                <Reviews name={organization.name} data={reviewsData} />
+
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(0,1fr))] gap-2 lg:hidden">
+                <button
+                  type="button"
+                  onClick={() =>
+                    organization.contact?.phone
+                      ? (window.location.href = `tel:${organization.contact.phone}`)
+                      : openEnquiry()
+                  }
+                  className={quickActionClass}
+                >
+                  <Phone size={18} />
+                  <span>Call</span>
+                </button>
+                <button type="button" onClick={openEnquiry} className={quickActionClass}>
+                  <MessageSquare size={18} />
+                  <span>Enquire</span>
+                </button>
+                {isOrgSidebar ? (
+                  websiteHref && (
+                    <a
+                      href={websiteHref}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={quickActionClass}
+                    >
+                      <Globe size={18} />
+                      <span>Website</span>
+                    </a>
+                  )
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      document
+                        .getElementById("opening-hours")
+                        ?.scrollIntoView({ behavior: "smooth" })
+                    }
+                    className={quickActionClass}
+                  >
+                    <Clock size={18} />
+                    <span>Hours</span>
+                  </button>
+                )}
+                {directionsHref && (
+                  <a
+                    href={directionsHref}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={quickActionClass}
+                  >
+                    <Navigation size={18} />
+                    <span>Directions</span>
+                  </a>
+                )}
               </div>
-              {projects.length > 0 && (
-                <div id="projects" className="overflow-hidden">
-                  <BuilderProjects
-                    projects={projects}
-                    builderName={organization.name}
-                    builderLogo={organization.logo_url || BusinessPlaceholder}
-                  />
+
+              {resolvedAboutStats.length > 0 && (
+                <div className="grid grid-cols-3 divide-x divide-[#EDE8E4] rounded-2xl border border-[#EDE8E4] bg-white py-3 lg:hidden">
+                  {resolvedAboutStats.slice(0, 3).map((stat, idx) => (
+                    <div
+                      key={`${stat.label}-${idx}`}
+                      className="flex flex-col items-center justify-center px-2 text-center min-w-0"
+                    >
+                      <strong className="text-[15px] font-semibold text-primary-brown truncate max-w-full">
+                        {stat.value}
+                      </strong>
+                      <span className="text-[11px] text-[#7C5F42] truncate max-w-full">
+                        {stat.label}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
+
+            <div id="overview" className="order-3 lg:order-none">
+              <BriksyQuickView items={quickViewItems} />
+            </div>
+            <div id="about" className="order-4 lg:order-none">
+              <BuilderAbout about={aboutData} stats={resolvedAboutStats} />
+            </div>
+            {(organization.services?.length ?? 0) > 0 && (
+              <div id="services" className="order-5 lg:order-none">
+                <BuilderServices services={organization.services} />
+              </div>
+            )}
+            <div className="order-6 lg:order-none">
+              <RecentProjects services={organization.services} />
+            </div>
+            {showHomes && homes.length > 0 && (
+              <div id="homes" className="order-7 lg:order-none">
+                <BuilderHomes
+                  homes={homes}
+                  propertiesHref={`/result?type=property&organization_slug=${encodeURIComponent(organization.slug || "")}`}
+                  description={`${propertyCount} published propert${propertyCount === 1 ? "y" : "ies"} for ${organization.name}.`}
+                />
+              </div>
+            )}
+            {shortItems.length > 0 && (
+              <div id="shorts" className="order-8 lg:order-none">
+                <DetailShorts reels={shortItems} />
+              </div>
+            )}
+            <div id="reviews" className="order-9 lg:order-none">
+              <Reviews name={organization.name} data={reviewsData} />
+            </div>
+            {hasServiceArea && (
+              <div id="service-area" className="order-11 lg:order-none">
+                <BuilderServiceArea
+                  suburbs={serviceSuburbs}
+                  geometry={serviceAreaGeometry}
+                  serviceArea={primaryServiceAreaText}
+                  lat={organization.latitude}
+                  lng={organization.longitude}
+                  address={address || null}
+                />
+              </div>
+            )}
+            {projects.length > 0 && (
+              <div id="projects" className="order-12 lg:order-none overflow-hidden">
+                <BuilderProjects
+                  projects={projects}
+                  builderName={organization.name}
+                  builderLogo={organization.logo_url || BusinessPlaceholder}
+                />
+              </div>
+            )}
           </div>
 
           <div className="w-full hidden lg:flex lg:w-[360px] shrink-0 lg:sticky lg:top-28">
@@ -390,14 +491,19 @@ export function OrganizationDetailView({
                 onEnquiry={openEnquiry}
               />
             )}
-          </div>
+          </aside>
         </div>
 
-        <SimilarSection type={similarType} currentId={organization.id} className="px-4 sm:px-0" />
+        <SimilarSection type={similarType} currentId={organization.id} />
       </main>
 
       <div className="sticky bottom-0 z-20">
-        <MobileStickyAction price="Contact" onEnquiry={openEnquiry} />
+        <MobileStickyAction
+          callPhone={organization.contact?.phone ?? null}
+          actionLabel={isOrgSidebar ? "Request a free consultation" : "Send an enquiry"}
+          actionIcon={isOrgSidebar ? "calendar" : "message"}
+          onEnquiry={openEnquiry}
+        />
       </div>
 
       <EnquiryModal

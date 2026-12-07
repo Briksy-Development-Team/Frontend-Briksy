@@ -21,27 +21,19 @@ import {
 } from "@hugeicons/core-free-icons";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import Breadcrumb from "../../../components/nav/Breadcrumb";
-import FavoriteButton from "../../../components/custom/FavoriteButton";
+import { getProperties } from "../../../api/property/property.api";
+import { propertyToCard } from "../../../api/public.mappers";
 import {
-  getOrganization,
   getBuilderProjects,
+  getOrganization,
   type PublicBuilderProject,
   type PublicOrganization,
 } from "../../../api/seeker/organization.api";
-import { getProperties } from "../../../api/property/property.api";
-import { propertyToCard } from "../../../api/public.mappers";
-import BuilderBackground from "../../../assets/place holder/builderbg.svg";
-import BusinessPlaceholder from "../../../assets/place holder/bussinessholder.svg";
-import { createInquiry } from "../../../api/seeker/inquiry.api";
-import { EnquiryModal } from "../shared/EnquiryModal";
-import { DetailShorts, marketingReelsToItems, OrganizationSidebar, SimilarSection } from "../shared";
 import DetailSkeleton from "../../../components/skeletons/DetailSkeleton";
-import MobileStickyAction from "../../../components/custom/MobileStickyAction";
-import Reviews from "../../../components/reviews/Reviews";
 import type { Property } from "../../../types/property";
+import { OrganizationDetailView } from "../shared";
 
-type HttpLikeError = Error & { response?: { status?: number; data?: { message?: string } } };
+type HttpLikeError = Error & { response?: { status?: number } };
 
 const BuilderDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -51,72 +43,60 @@ const BuilderDetail = () => {
   const [propertyCount, setPropertyCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isEnquiryOpen, setIsEnquiryOpen] = useState(false);
-  const [enquirySubmitting, setEnquirySubmitting] = useState(false);
-  const [enquiryError, setEnquiryError] = useState<string | null>(null);
-  const [enquirySuccess, setEnquirySuccess] = useState<string | null>(null);
 
   useEffect(() => {
     if (!id) return;
     let active = true;
-    const loadBuilder = getOrganization(id);
 
-    loadBuilder
+    getOrganization(id)
       .then((organizationResponse) =>
         Promise.all([
           getProperties({
             organization_slug: organizationResponse.data.slug || undefined,
             organization_id: organizationResponse.data.id,
             per_page: 12,
-          }),
-          getBuilderProjects(organizationResponse.data.id),
+          }).catch(() => ({ data: [], meta: { pagination: { total: 0 } } })),
+          getBuilderProjects(organizationResponse.data.id).catch(() => [] as PublicBuilderProject[]),
         ]).then(([propertyResponse, projectsResponse]) => ({
-          organizationResponse,
+          organization: organizationResponse.data,
           propertyResponse,
           projectsResponse,
         })),
       )
-      .then(({ organizationResponse, propertyResponse, projectsResponse }) => {
+      .then(({ organization, propertyResponse, projectsResponse }) => {
         if (!active) return;
-        setBuilder(organizationResponse.data);
+        setBuilder(organization);
         setHomes(propertyResponse.data.map(propertyToCard));
         setProjects(projectsResponse);
-        setPropertyCount(
-          propertyResponse.meta?.pagination?.total ??
-          propertyResponse.data.length,
-        );
+        setPropertyCount(propertyResponse.meta?.pagination?.total ?? propertyResponse.data.length);
       })
       .catch((reason: HttpLikeError) => {
-        if (active)
+        if (active) {
           setError(
             reason?.response?.status === 404
               ? "This organisation was not found."
               : "Unable to load this organisation.",
           );
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
       });
+
     return () => {
       active = false;
     };
   }, [id]);
 
-  if (loading)
-    return <DetailSkeleton gallery={false} />;
-  if (error || !builder)
+  if (loading) return <DetailSkeleton gallery={false} />;
+  if (error || !builder) {
     return (
       <div className="min-h-screen px-[5%] pt-32 text-primary-brown">
         {error || "Organisation not found."}
       </div>
     );
+  }
 
-  const address = [builder.address, builder.state, builder.postcode]
-    .filter(Boolean)
-    .join(", ");
-  const tags = (builder.services ?? [])
-    .slice(0, 5)
-    .map((service) => service.name);
   const isAgent = builder.type?.module === "Agents";
   const isBuyerAgent = builder.type?.capability_profile === "buyers-agent" || builder.type?.slug === "buyers-agent";
   const projectCount = projects.length || builder.builder_project_count || 0;

@@ -4,7 +4,11 @@ import gsap from "gsap";
 import type { NavCard, NavItem } from "../../hooks/useNavMenu";
 
 const zoom = (e: MouseEvent<HTMLElement>, scale: number) =>
-  gsap.to(e.currentTarget.querySelector("img"), { scale, duration: 0.6, ease: "power2.out" });
+  gsap.to(e.currentTarget.querySelector("img"), {
+    scale,
+    duration: 0.6,
+    ease: "power2.out",
+  });
 
 function ImageCard({ label, to, bg }: NavCard) {
   return (
@@ -14,9 +18,13 @@ function ImageCard({ label, to, bg }: NavCard) {
       onMouseLeave={(e) => zoom(e, 1)}
       className="dd-card relative block h-[230px] w-[245px] shrink-0 overflow-hidden rounded-xl"
     >
-      <img src={bg} alt={label} className="absolute inset-0 h-full w-full object-cover" />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
-      <span className="absolute bottom-4 left-4 right-4 text-[15.3px] xl:text-md font-medium leading-[22px] text-white drop-shadow">
+      <img
+        src={bg}
+        alt={label}
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+      {/* <div className="absolute inset-0 bg-gradient-to-t from-black/15 via-black/10 to-transparent" /> */}
+      <span className="absolute top-4 left-4 right-4 text-[15.3px] xl:text-md font-medium leading-[22px] text-white drop-shadow">
         {label}
       </span>
     </Link>
@@ -30,7 +38,12 @@ type NavDropdownProps = {
   onMouseLeave: () => void;
 };
 
-export default function NavDropdown({ item, onClose, onMouseEnter, onMouseLeave }: NavDropdownProps) {
+export default function NavDropdown({
+  item,
+  onClose,
+  onMouseEnter,
+  onMouseLeave,
+}: NavDropdownProps) {
   const panelRef = useRef<HTMLDivElement>(null);
 
   const lastItem = useRef<NavItem | null>(item);
@@ -53,13 +66,28 @@ export default function NavDropdown({ item, onClose, onMouseEnter, onMouseLeave 
       gsap.fromTo(
         panel.querySelectorAll(".dd-item"),
         { y: 6, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.25, stagger: 0.03, delay: 0.04, ease: "power2.out", overwrite: true },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.25,
+          stagger: 0.03,
+          delay: 0.04,
+          ease: "power2.out",
+          overwrite: true,
+        },
       );
       // curtain open: reveal from bottom to top
       gsap.fromTo(
         panel.querySelectorAll(".dd-card"),
         { clipPath: "inset(100% 0% 0% 0%)" },
-        { clipPath: "inset(0% 0% 0% 0%)", duration: 0.7, stagger: 0.12, delay: 0.1, ease: "power3.out", overwrite: true },
+        {
+          clipPath: "inset(0% 0% 0% 0%)",
+          duration: 0.7,
+          stagger: 0.12,
+          delay: 0.1,
+          ease: "power3.out",
+          overwrite: true,
+        },
       );
     } else {
       gsap.to(panel, {
@@ -86,15 +114,24 @@ export default function NavDropdown({ item, onClose, onMouseEnter, onMouseLeave 
     <div
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
-      className={`fixed left-0 right-0 top-20 z-50 hidden lg:flex justify-center pt-2.5 px-4 ${item ? "pointer-events-auto" : "pointer-events-none"
-        }`}
+      className={`fixed left-0 right-0 top-20 z-50 hidden lg:flex justify-center pt-2.5 px-4 ${
+        item ? "pointer-events-auto" : "pointer-events-none"
+      }`}
     >
       <div
         ref={panelRef}
-        className="relative flex items-start justify-between gap-20 rounded-2xl bg-[#F8F4EE] p-6 shadow-[0_16px_40px_rgba(0,0,0,0.12)] border border-[#EDE8E4]/70"
+        className="relative flex items-start justify-between gap-10 rounded-2xl bg-[#F8F4EE] p-6 shadow-[0_16px_40px_rgba(0,0,0,0.12)] border border-[#EDE8E4]/70"
         style={{ opacity: 0, transform: "translateY(-6px) scale(0.98)" }}
       >
         <div className="absolute -top-3 left-0 right-0 h-3" />
+
+        {hasCards && (
+          <div className="flex items-center gap-3">
+            {content.cards.map((c) => (
+              <ImageCard key={c.label} {...c} />
+            ))}
+          </div>
+        )}
 
         <div className="flex items-start gap-6">
           <div className="flex flex-col">
@@ -121,14 +158,6 @@ export default function NavDropdown({ item, onClose, onMouseEnter, onMouseLeave 
             </div>
           </div>
         </div>
-
-        {hasCards && (
-          <div className="flex items-center gap-3">
-            {content.cards.map((c) => (
-              <ImageCard key={c.label} {...c} />
-            ))}
-          </div>
-        )}
       </div>
     </div>
   );
