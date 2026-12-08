@@ -181,6 +181,7 @@ export const registerSeekerSession = async (
     email: payload.email.trim(),
     password: payload.password,
     password_confirmation: payload.password_confirmation,
+    ...(payload.referral_code ? { referral_code: payload.referral_code } : {}),
   };
 
   await registerSeeker(normalizedPayload);

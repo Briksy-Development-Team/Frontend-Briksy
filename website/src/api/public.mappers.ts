@@ -26,7 +26,7 @@ export const organizationToTrader = (o: PublicOrganization): Trader => ({
 });
 
 export const propertyToCard = (p: PublicProperty): Property => ({
-  id: p.id, title: p.title, address: p.full_address || p.address || "Australia",
+  id: p.id, title: p.title || "Untitled property", address: p.full_address || p.address || "Australia",
   location: [p.location.suburb, p.location.postcode].filter(Boolean).join(", "),
   image: resolveMediaUrl(p.media?.find((m) => m.is_primary)?.url || p.media?.[0]?.url) || PropertyPlaceholder,
   price: p.price || 0, pricingType: p.pricing_type ?? "fixed", priceMin: p.price_min ?? null, priceMax: p.price_max ?? null, beds: p.bedroom_option === "studio" ? 0 : Number(p.bedroom_option?.replace("_plus", "+") || 0),

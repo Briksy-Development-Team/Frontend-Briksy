@@ -69,7 +69,7 @@ const PropertyListCard = ({ item }: Props) => {
           {/* Title & Bookmark Button */}
           <div className="flex items-center justify-between gap-2">
             <h3 className="truncate text-[14px] font-medium text-primary-brown leading-tight">
-              {item.title}
+              {item.title || "Untitled property"}
             </h3>
             <div onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
               <FavoriteButton
