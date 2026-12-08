@@ -86,6 +86,8 @@ export const PlanRequestModal = ({
         <label className="form-label">Contact Phone</label>
 
         <input
+          type="number"
+          inputMode="numeric"
           className="form-control form-control-solid"
           value={form.contact_phone ?? ""}
           onChange={(e) =>

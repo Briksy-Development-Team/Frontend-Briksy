@@ -11,6 +11,7 @@ import { resolveMediaUrl } from '../../../../utils/mediaUrl';
 import { ChevronRight, Play } from 'lucide-react';
 import { useState } from 'react';
 import { ServiceAreaMap, type ServiceAreaGeometry } from '../../shared/ServiceAreaMap';
+import StaffGrid from '../../../../components/grids/StaffGrid';
 
 export function BuilderSnapshot({ snapshot }: { snapshot: Record<string, number> }) {
   const formatMoney = (val: number) => `$${val / 1000}k`;

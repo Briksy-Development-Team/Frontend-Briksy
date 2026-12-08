@@ -74,7 +74,7 @@ const OrganizationModal = ({ initialValues, isSubmitting, enableMediaUpload = fa
       </div>
       <div className="fv-row mb-4">
         <label className="form-label">Phone</label>
-        <input className="form-control form-control-solid" value={form.contact_phone ?? ""} onChange={(e) => setForm((prev) => ({ ...prev, contact_phone: e.target.value }))} />
+        <input type="number" inputMode="numeric" className="form-control form-control-solid" value={form.contact_phone ?? ""} onChange={(e) => setForm((prev) => ({ ...prev, contact_phone: e.target.value }))} />
       </div>
       <LocationAutocomplete
         value={form.address ?? ""}

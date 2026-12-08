@@ -59,7 +59,7 @@ const SeekerModal = ({ initialValues, isSubmitting, onClose, onSubmit }: Props) 
       </div>
       <div className="fv-row mb-4">
         <label className="form-label">Mobile Number</label>
-        <input className="form-control form-control-solid" value={form.mobile_number ?? ""} onChange={(e) => setForm((prev) => ({ ...prev, mobile_number: e.target.value }))} />
+        <input type="number" inputMode="numeric" className="form-control form-control-solid" value={form.mobile_number ?? ""} onChange={(e) => setForm((prev) => ({ ...prev, mobile_number: e.target.value }))} />
       </div>
       <div className="fv-row mb-4">
         <label className="form-label">Password</label>

@@ -187,7 +187,8 @@ export function EnquiryModal({
               <Field label="Phone *">
                 <input
                   required
-                  type="tel"
+                  type="number"
+                  inputMode="numeric"
                   value={values.seeker_phone}
                   onChange={(e) => update("seeker_phone", e.target.value)}
                   className={inputClass}

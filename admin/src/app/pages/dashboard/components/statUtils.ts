@@ -17,6 +17,7 @@ export type StatCardProps = {
   className?: string;
   style?: React.CSSProperties;
   tone?: string;
+  to?: string;
 };
 
 export type StatCardData = StatCardProps;

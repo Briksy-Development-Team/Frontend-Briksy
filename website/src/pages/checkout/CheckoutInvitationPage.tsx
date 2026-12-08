@@ -522,7 +522,7 @@ const CheckoutInvitationPage = () => {
               <div className="grid gap-4 sm:grid-cols-2">
                 {field("name", "Full name", "e.g. John Doe")}
                 {field("email", "Email", "john@example.com", "email")}
-                {field("phone", "Phone number", "+61 400 000 000", "tel")}
+                {field("phone", "Phone number", "+61 400 000 000", "number")}
                 {field(
                   "company_name",
                   "Company / organisation",

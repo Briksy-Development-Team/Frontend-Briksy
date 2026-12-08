@@ -1,5 +1,20 @@
 export type BillingCycle = "monthly" | "yearly";
 
+export type BillingInvoice = {
+  id: string;
+  number?: string | null;
+  status?: string | null;
+  currency?: string | null;
+  subtotal?: number | null;
+  total?: number | null;
+  amount_paid?: number | null;
+  created_at?: string | null;
+  period_start?: string | null;
+  period_end?: string | null;
+  invoice_pdf?: string | null;
+  hosted_invoice_url?: string | null;
+};
+
 export type Addon = {
   id: string;
   name: string;
@@ -72,7 +87,12 @@ export type BillingCheckoutAddonSelection = {
 export type CompanySubscription = {
   id: string;
   organization_id: string;
-  company?: { id: string; name: string; slug?: string } | null;
+  company?: {
+    id: string;
+    name: string;
+    slug?: string;
+    type?: { name?: string | null; slug?: string | null; module?: string | null } | null;
+  } | null;
   plan?: SubscriptionPlanBilling | null;
   billing_cycle: BillingCycle;
   status: string;

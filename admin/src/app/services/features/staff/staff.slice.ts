@@ -9,6 +9,7 @@ import {
   createStaffApi,
   updateStaffApi,
   deleteStaffApi,
+  bulkDeleteStaffApi,
 } from "./staff.api";
 
 import { mapStaff } from "./staff.mapper";
@@ -83,6 +84,19 @@ export const deleteStaff = createAsyncThunk(
   async (id: string) => {
     await deleteStaffApi(id);
     return id;
+  },
+);
+
+export const bulkDeleteStaff = createAsyncThunk(
+  "staff/bulkDelete",
+  async (ids: string[]) => {
+    try {
+      await bulkDeleteStaffApi(ids);
+      return ids;
+    } catch (error) {
+      const message = axios.isAxiosError(error) ? error.response?.data?.message : undefined;
+      throw new Error(message || "Unable to delete the selected staff members.");
+    }
   },
 );
 
@@ -170,6 +184,11 @@ const staffSlice = createSlice({
 
         state.deleteModalOpen = false;
         state.deletingStaff = null;
+      })
+      .addCase(bulkDeleteStaff.fulfilled, (state, action) => {
+        const deletedIds = new Set(action.payload);
+        state.data = state.data.filter((staff) => !deletedIds.has(staff.id));
+        state.total = Math.max(0, state.total - action.payload.length);
       });
   },
 });

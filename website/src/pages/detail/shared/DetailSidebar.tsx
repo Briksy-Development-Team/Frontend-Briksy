@@ -47,7 +47,6 @@ export function OrganizationContactCard({
   openingHours?: OpeningHours | null;
   onEnquiry?: () => void;
 }) {
-  const navigate = useNavigate();
   const displayName = name || "this organisation";
   const rows = [
     ["Address", address],
@@ -66,13 +65,10 @@ export function OrganizationContactCard({
         </h3>
 
         <div className="lg:border lg:border-[#E7E7E4] lg:rounded-[10px] lg:p-3 flex flex-col divide-y divide-[#EDE8E4] lg:divide-y-0 lg:gap-1.5">
-          {rows.map(({ label, value, icon: Icon }, i) => (
+          {rows.map(([label, value], i) => (
             <div key={label} className={i > 0 ? "pt-3 lg:pt-0" : ""}>
               {i > 0 && <div className="hidden lg:block h-[1px] bg-[#E7E7E4] w-full my-1" />}
               <div className={`flex items-center gap-3 lg:flex-col lg:items-start lg:gap-0.5 ${i < rows.length - 1 ? "pb-3 lg:pb-0" : ""}`}>
-                <span className="lg:hidden flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F8F4EE] text-[#7C5F42]">
-                  <Icon size={16} />
-                </span>
                 <div className="min-w-0 flex flex-col gap-0.5">
                   <span className="text-[12px] font-normal text-[#8B6F54]">{label}</span>
                   <span className="text-[14px] font-medium text-primary-brown lg:text-black leading-tight break-words">{value}</span>
@@ -137,7 +133,7 @@ export function OrganizationSidebar(props: {
   address?: string | null;
   contactPhone?: string | null;
   website?: string | null;
-  operatingHours?: string | null;
+  openingHours?: OpeningHours | null;
   onEnquiry?: () => void;
 }) {
   return (
@@ -258,7 +254,6 @@ export function AgentServiceSidebar(props: AgentProfileCardProps) {
     <div className="flex flex-col gap-4 w-full">
       <OrganizationVerifiedBadge />
       <AgentProfileCard {...props} />
-      <OpeningHoursCard />
     </div>
   );
 }

@@ -18,8 +18,8 @@ gsap.registerPlugin(useGSAP);
 
 const HERO_HIGHLIGHTS = [
   { label: "AI-Powered Searched", icon: AiSearch02Icon },
-  { label: "Multi-language Support", icon: Globe02Icon },
-  { label: "Verified Support", icon: SecurityCheckIcon },
+  { label: "Search in Your Language", icon: Globe02Icon },
+  { label: "Trusted & Verified Help", icon: SecurityCheckIcon },
 ] as const;
 
 const Heroone = () => {

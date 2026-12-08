@@ -7,6 +7,7 @@ import {
   fetchStaff,
   saveStaff,
   deleteStaff,
+  bulkDeleteStaff,
   openStaffModal,
   closeStaffModal,
   openDeleteStaffModal,
@@ -109,6 +110,18 @@ const StaffList = ({ rowActions }: { rowActions: any[] }) => {
           },
         }]}
         rowActions={rowActions}
+        bulkActions={(selectedIds) => [{
+          label: "Delete selected",
+          permission: "user.delete",
+          className: "btn-light-danger text-danger",
+          onClick: () => {
+            if (window.confirm(`Are you sure you want to delete ${selectedIds.length} selected staff member${selectedIds.length === 1 ? "" : "s"}?`)) {
+              dispatch(bulkDeleteStaff(selectedIds.map(String)))
+                .unwrap()
+                .catch((error) => window.alert(error instanceof Error ? error.message : "Unable to delete the selected staff members."))
+            }
+          },
+        }]}
       />
     </Content>
   )

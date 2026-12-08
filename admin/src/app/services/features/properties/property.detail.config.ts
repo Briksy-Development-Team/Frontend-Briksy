@@ -60,7 +60,7 @@ export const propertyDetailConfig: DetailConfig<any> = {
     },
     {
       id: "inquiries",
-      label: "Inquiries",
+      label: "Enquiries",
       sections: ["property_inquiries"],
     },
     {
@@ -155,7 +155,7 @@ export const propertyDetailConfig: DetailConfig<any> = {
         : undefined,
       scopeFilters: (data) => ({ property_listing_id: data?.id }),
       type: "table",
-      title: "Related Inquiries",
+      title: "Related Enquiries",
       gridColumnSpan: 12,
       fetchFn: (params, data) => {
         if (!data?.id) {

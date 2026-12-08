@@ -22,9 +22,9 @@ const InquiryList = ({ rowActions, pricingOnly = false, auctionOnly = false }: {
     const { isSuperAdmin } = useRoleAccess();
     const { hasModule } = useModuleAccess();
     const inquiryTitle = auctionOnly
-        ? "Auction inquiries"
+        ? "Auction enquiries"
         : pricingOnly
-        ? "Pricing inquiries"
+        ? "Pricing enquiries"
         : !isSuperAdmin && hasModule("builder_management")
         ? "Enquiries"
         : !isSuperAdmin && hasModule("service_management")
@@ -55,8 +55,8 @@ const InquiryList = ({ rowActions, pricingOnly = false, auctionOnly = false }: {
                 subtitle="Manage enquiries submitted from the website"
             />
             {!pricingOnly && <div className="d-flex gap-3 mb-5 border-bottom pb-3">
-                <Link className={!auctionOnly ? "fw-bold text-primary" : "text-muted"} to={`${portalBase}/inquiry`}>All inquiries</Link>
-                <Link className={auctionOnly ? "fw-bold text-primary" : "text-muted"} to={`${portalBase}/auction-inquiries`}>Auction inquiries</Link>
+                <Link className={!auctionOnly ? "fw-bold text-primary" : "text-muted"} to={`${portalBase}/inquiry`}>All enquiries</Link>
+                <Link className={auctionOnly ? "fw-bold text-primary" : "text-muted"} to={`${portalBase}/auction-inquiries`}>Auction enquiries</Link>
             </div>}
 
             <EntityList

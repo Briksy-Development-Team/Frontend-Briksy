@@ -1,5 +1,4 @@
 import { FC, useEffect, useState } from "react";
-import { useIntl } from "react-intl";
 import { Link } from "react-router-dom";
 import { PageTitle } from "../../../_metronic/layout/core";
 import { ToolbarWrapper } from "../../../_metronic/layout/components/toolbar";
@@ -201,7 +200,7 @@ const DashboardPage: FC = () => {
                   changePeriod: "vs. last 30 days",
                 },
                 {
-                  label: "Active Subscriptions",
+                  label: "Active Subscribers",
                   value: superAdminSummary.active_subscriptions,
                   changePercent: computeTrend(superAdminSummary.trend_series, "subscriptions", "+14%").value,
                   changePeriod: "vs. last 30 days",
@@ -215,10 +214,6 @@ const DashboardPage: FC = () => {
           <>
             <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-5">
               <div>
-                <div className="text-muted fs-7 text-uppercase fw-semibold">
-                  Portal
-                </div>
-                <h2 className="fw-bold mb-1">Super Admin Dashboard</h2>
                 <div className="text-gray-600">
                   Platform-wide monitoring, growth, and governance.
                 </div>
@@ -987,12 +982,6 @@ const DashboardPage: FC = () => {
           <>
             <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-5">
               <div>
-                <div className="text-muted fs-7 text-uppercase fw-semibold">
-                  Portal
-                </div>
-                <h2 className="fw-bold mb-1">
-                  {isAgent ? "Agent Dashboard" : "Admin Dashboard"}
-                </h2>
                 <div className="text-gray-600">
                   {isAgent
                     ? "Work assigned listings, enquiries, and company tasks with your permissions."
@@ -2051,11 +2040,10 @@ const DashboardPage: FC = () => {
 };
 
 const DashboardWrapper: FC = () => {
-  const intl = useIntl();
   return (
     <>
       <PageTitle breadcrumbs={[]}>
-        {intl.formatMessage({ id: "MENU.DASHBOARD" })}
+        Briksy Control Center
       </PageTitle>
       <DashboardPage />
     </>

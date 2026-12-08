@@ -128,6 +128,7 @@ export type AdminDashboardSummary = {
   trend_series: Array<{
     label: string;
     properties: number;
+    active_properties: number;
     services: number;
     service_regions: number;
     buyer_briefs: number;

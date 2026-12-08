@@ -2,13 +2,13 @@ import { Link } from "react-router-dom";
 import type { AdminDashboardSummary } from "../../../services/features/dashboard/dashboard.api";
 import DashboardChart from "./DashboardChart";
 import { DashboardStatGrid } from "./DashboardStatGrid";
-import { computeTrend } from "./statUtils";
+import { computeTrend, type StatCardProps } from "./statUtils";
 
 type Props = { summary: AdminDashboardSummary };
 type DashboardConfig = {
   title: string;
   description: string;
-  metrics: Array<[string, string | number, (string | number)?, string?]>;
+  metrics: Array<StatCardProps | [string, string | number, (string | number)?, string?]>;
   chartTitle: string;
   chartSubtitle: string;
   series: Array<{ name: string; data: number[]; color: string }>;
@@ -37,25 +37,25 @@ const CategoryDashboard = ({ summary }: Props) => {
   const rows = summary.trend_series;
   const config = ({
     "real-estate": {
-      title: "Real Estate Dashboard",
+      title: "Briksy Control Center",
       description: "Monitor listings, property approvals, and buyer enquiries.",
       metrics: [
-        ["Team Members", summary.metrics.team_members, "+4%"],
-        ["Properties", summary.metrics.properties, computeTrend(rows, "properties", "+12%").value],
-        ["Published Listings", summary.metrics.published_properties, "+8%"],
-        ["New Enquiries", summary.metrics.new_inquiries, computeTrend(rows, "inquiries", "+18%").value],
+        { label: "New Enquiries", value: summary.metrics.new_inquiries, changePercent: computeTrend(rows, "inquiries", "+18%").value, to: "/admin/inquiry" },
+        { label: "Properties", value: summary.metrics.properties, changePercent: computeTrend(rows, "properties", "+12%").value, to: "/admin/property-management" },
+        { label: "Active Listings", value: summary.metrics.published_properties, changePercent: "+8%", to: "/admin/property-management" },
+        { label: "Team Members", value: summary.metrics.team_members, changePercent: "+4%", to: "/admin/users" },
       ],
-      chartTitle: "Property Activity",
-      chartSubtitle: "Listings and enquiries created over the last six months",
+      chartTitle: "Active Properties vs Enquiries",
+      chartSubtitle: "Active listings and new enquiries over the last six months",
       series: [
-        { name: "Properties", data: rows.map((row) => row.properties), color: "#bf9f7d" },
+        { name: "Active Properties", data: rows.map((row) => Number(row.active_properties ?? row.properties ?? 0)), color: "#bf9f7d" },
         { name: "Enquiries", data: rows.map((row) => row.inquiries), color: "#df4235" },
       ],
       link: "/admin/property-management",
       linkLabel: "Manage Properties",
     },
     "buyers-agent": {
-      title: "Buyers Agent Dashboard",
+      title: "Briksy Control Center",
       description: "Manage buyer briefs, preferences, and enquiry activity.",
       metrics: [
         ["Team Members", summary.metrics.team_members, "+4%"],
@@ -73,7 +73,7 @@ const CategoryDashboard = ({ summary }: Props) => {
       linkLabel: "Manage Buyer Briefs",
     },
     "real-estate-agent": {
-      title: "Real Estate Agent Dashboard",
+      title: "Briksy Control Center",
       description: "Manage your agent brief and enquiry activity.",
       metrics: [
         ["Team Members", summary.metrics.team_members, "+4%"],
@@ -90,14 +90,14 @@ const CategoryDashboard = ({ summary }: Props) => {
       linkLabel: "Manage Agent Briefs",
     },
     builders: {
-      title: "Builders Dashboard",
+      title: "Briksy Control Center",
       description: "Manage builder organisations, projects, verification and subscriptions.",
       metrics: [
         ["Total Builders", summary.metrics.team_members, "+9%"],
         ["Verified Builders", summary.metrics.approved_properties ?? summary.metrics.properties ?? 0, "+12%"],
         ["Pending Review", summary.metrics.pending_review_properties ?? 0, "0%"],
         ["Active Projects", summary.metrics.builder_projects ?? 0, computeTrend(rows, "builder_projects", "+8%").value],
-        ["Active Subscriptions", summary.current_subscription ? 1 : 0, "+14%"],
+        ["Active Subscribers", summary.current_subscription ? 1 : 0, "+14%"],
         ["Monthly Enquiries", summary.metrics.new_inquiries, computeTrend(rows, "inquiries", "+18%").value],
       ],
       chartTitle: "Project Activity",
@@ -110,7 +110,7 @@ const CategoryDashboard = ({ summary }: Props) => {
       linkLabel: "Manage Projects",
     },
     "trades-professionals": {
-      title: "Trades & Professionals Dashboard",
+      title: "Briksy Control Center",
       description: "Manage services, service providers, coverage regions, and leads.",
       metrics: [
         ["Team Members", summary.metrics.team_members, "+4%"],
@@ -129,7 +129,7 @@ const CategoryDashboard = ({ summary }: Props) => {
       linkLabel: "Manage Services",
     },
   }[category] ?? {
-    title: "Business Dashboard",
+    title: "Briksy Control Center",
     description: "Monitor your business activity and enquiries.",
     metrics: [
       ["Team Members", summary.metrics.team_members, "+4%"],
@@ -148,9 +148,6 @@ const CategoryDashboard = ({ summary }: Props) => {
     <>
       <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-5">
         <div>
-          <div className="text-muted fs-7 text-uppercase fw-semibold">Portal</div>
-          <h2 className="fw-bold mb-1">{config.title}</h2>
-          <div className="text-gray-600">{config.description}</div>
         </div>
         <Link to={config.link} className="btn btn-primary">{config.linkLabel}</Link>
       </div>
@@ -192,36 +189,6 @@ const CategoryDashboard = ({ summary }: Props) => {
         </div>
       </div>
 
-      <div className="row g-5 mb-8">
-        <div className="col-xl-6">
-          <DashboardChart
-            className="h-100 shadow-sm border-0"
-            title="Enquiry Trend"
-            subtitle="New enquiries by month"
-            chartType="bar"
-            categories={rows.map((row) => row.label)}
-            series={[{ name: "Enquiries", data: rows.map((row) => row.inquiries), color: "#df4235" }]}
-          />
-        </div>
-        <div className="col-xl-6">
-          <div className="card h-100 shadow-sm border-0">
-            <div className="card-header border-0 pt-5">
-              <h3 className="card-title flex-column align-items-start">
-                <span className="card-label fw-bold fs-3 mb-1">Workflow Overview</span>
-                <span className="text-muted fw-semibold fs-7">Live records for this business category</span>
-              </h3>
-            </div>
-            <div className="card-body pt-0">
-              <div className="d-flex flex-column gap-4">
-                {category === "real-estate" && <><div className="d-flex justify-content-between"><span>Published listings</span><strong>{summary.metrics.published_properties}</strong></div><div className="d-flex justify-content-between"><span>Pending review</span><strong>{summary.metrics.pending_review_properties ?? 0}</strong></div><div className="d-flex justify-content-between"><span>Archived listings</span><strong>{summary.metrics.archived_properties ?? 0}</strong></div></>}
-                {(category === "buyers-agent" || category === "real-estate-agent") && <><div className="d-flex justify-content-between"><span>{category === "real-estate-agent" ? "Agent briefs" : "Buyer briefs"}</span><strong>{summary.metrics.buyer_briefs ?? 0}</strong></div><div className="d-flex justify-content-between"><span>New enquiries</span><strong>{summary.metrics.new_inquiries}</strong></div><div className="d-flex justify-content-between"><span>Saved-search capability</span><strong>{summary.capabilities?.saved_searches ? "Enabled" : "Not enabled"}</strong></div></>}
-                {category === "builders" && <><div className="d-flex justify-content-between"><span>Building projects</span><strong>{summary.metrics.builder_projects ?? 0}</strong></div><div className="d-flex justify-content-between"><span>New enquiries</span><strong>{summary.metrics.new_inquiries}</strong></div><div className="d-flex justify-content-between"><span>Project capability</span><strong>{summary.capabilities?.projects ? "Enabled" : "Not enabled"}</strong></div></>}
-                {category === "trades-professionals" && <><div className="d-flex justify-content-between"><span>Services</span><strong>{summary.metrics.services}</strong></div><div className="d-flex justify-content-between"><span>Coverage regions</span><strong>{summary.metrics.service_regions ?? 0}</strong></div><div className="d-flex justify-content-between"><span>Service map</span><strong>{summary.capabilities?.service_map ? "Enabled" : "Not enabled"}</strong></div></>}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
     </>
   );
 };

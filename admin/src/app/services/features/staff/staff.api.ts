@@ -45,3 +45,7 @@ export const updateStaffApi = async (id: string, payload: StaffFormValues) => {
 export const deleteStaffApi = async (id: string) => {
   await axiosInstance.delete(`${getStaffBasePath()}/staff/${id}`);
 };
+
+export const bulkDeleteStaffApi = async (ids: string[]) => {
+  await axiosInstance.post(`${getStaffBasePath()}/staff/bulk-delete`, { ids });
+};

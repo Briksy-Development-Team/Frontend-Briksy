@@ -83,7 +83,7 @@ export const ServiceListSection = ({ fadeColor }: SectionFadeProps) => {
   return (
     <SwiperSection<PublicOrganization>
       title="Trades & Professionals"
-      subtitle="Connect with skilled professionals for every house help and maintenance need"
+      subtitle="Connect with skilled professionals for all your home help and maintenance needs"
       viewAllHref="/professionals"
       fadeColor={fadeColor}
       categories={categories}

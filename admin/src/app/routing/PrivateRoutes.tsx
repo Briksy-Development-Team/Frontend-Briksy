@@ -47,6 +47,8 @@ const DynamicIdSettingsPage = lazy(() => import("../pages/platform/DynamicIdSett
 const AddonsPage = lazy(() => import("../pages/platform/AddonsPage"));
 const SubscriptionsPage = lazy(() => import("../pages/platform/SubscriptionsPage"));
 const AdminBillingPage = lazy(() => import("../pages/billing/AdminBillingPage"));
+const AdminInvoicesPage = lazy(() => import("../pages/billing/AdminInvoicesPage"));
+const AddonPurchasePage = lazy(() => import("../pages/billing/AddonPurchasePage"));
 const BillingSuccessPage = lazy(() => import("../pages/billing/BillingSuccessPage"));
 const BillingCancelPage = lazy(() => import("../pages/billing/BillingCancelPage"));
 const NotificationsPage = lazy(() => import("../pages/notifications/NotificationsPage"));
@@ -615,6 +617,28 @@ const PrivateRoutes = () => {
             <RoleGuard allow={["admin", "admin_staff"]}>
               <SuspensedView>
                 <AdminBillingPage />
+              </SuspensedView>
+            </RoleGuard>
+          }
+        />
+
+        <Route
+          path="/admin/invoices"
+          element={
+            <RoleGuard allow={["admin", "admin_staff"]}>
+              <SuspensedView>
+                <AdminInvoicesPage />
+              </SuspensedView>
+            </RoleGuard>
+          }
+        />
+
+        <Route
+          path="/admin/addons/purchase"
+          element={
+            <RoleGuard allow={["admin", "admin_staff"]}>
+              <SuspensedView>
+                <AddonPurchasePage />
               </SuspensedView>
             </RoleGuard>
           }

@@ -234,7 +234,8 @@ export function Registration() {
         <label className='form-label fw-bolder text-gray-900 fs-6'>Business name</label>
         <input
           placeholder='Registered business name'
-          type='text'
+          type='number'
+          inputMode='numeric'
           autoComplete='off'
           {...formik.getFieldProps('business_name')}
           readOnly={isAbnVerified}

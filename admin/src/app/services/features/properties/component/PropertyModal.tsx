@@ -116,8 +116,6 @@ const PropertyModal = ({
         const invalidVideo = files.find((file) => file.type.startsWith("video/") && (!ALLOWED_VIDEO_TYPES.has(file.type) || file.size > MAX_VIDEO_SIZE));
         if (invalidVideo) {
             setMediaError(`${invalidVideo.name} must be an MP4, MOV, AVI, MKV, or WebM video smaller than 1 GB.`);
-            setImages([]);
-            setVideos([]);
             return;
         }
         const nextImages = files.filter((file) => file.type.startsWith("image/"));
@@ -126,7 +124,7 @@ const PropertyModal = ({
             setMediaError("Image uploads are not included in your current plan.");
             return;
         }
-        if (allowance.imagesConfigured && allowance.images !== null && existingImages.length + nextImages.length > allowance.images) {
+        if (allowance.imagesConfigured && allowance.images !== null && existingImages.length + images.length + nextImages.length > allowance.images) {
             setMediaError(`Your ${allowance.planName} plan allows a maximum of ${allowance.images} images. Remove an image or upgrade your plan.`);
             return;
         }
@@ -134,13 +132,21 @@ const PropertyModal = ({
             setMediaError("Video uploads are not included in your current plan.");
             return;
         }
-        if (allowance.videosConfigured && allowance.videos !== null && existingVideos.length + nextVideos.length > allowance.videos) {
+        if (allowance.videosConfigured && allowance.videos !== null && existingVideos.length + videos.length + nextVideos.length > allowance.videos) {
             setMediaError(`Your ${allowance.planName} plan allows a maximum of ${allowance.videos} videos. Remove a video or upgrade your plan.`);
             return;
         }
         setMediaError(null);
-        setImages(nextImages);
-        setVideos(nextVideos);
+        setImages((current) => [...current, ...nextImages]);
+        setVideos((current) => [...current, ...nextVideos]);
+    };
+
+    const removeSelectedImage = (index: number) => {
+        setImages((current) => current.filter((_, itemIndex) => itemIndex !== index));
+    };
+
+    const removeSelectedVideo = (index: number) => {
+        setVideos((current) => current.filter((_, itemIndex) => itemIndex !== index));
     };
 
     useEffect(() => {
@@ -904,25 +910,21 @@ const PropertyModal = ({
                 <div className="row g-3 mb-7">
                     {imagePreviews.map((preview, index) => (
                         <div key={index} className="col-md-3">
-                            <img
-                                src={preview}
-                                className="w-100 rounded border"
-                                style={{
-                                    height: 150,
-                                    objectFit: "cover",
-                                }}
-                            />
+                            <div className="position-relative">
+                                <img src={preview} className="w-100 rounded border" style={{ height: 150, objectFit: "cover" }} />
+                                <button type="button" className="btn btn-sm btn-light-danger btn-icon position-absolute top-0 end-0 m-2 shadow-sm" onClick={() => removeSelectedImage(index)} aria-label="Remove selected image">
+                                    <span className="fw-bold fs-3" aria-hidden="true">×</span>
+                                </button>
+                            </div>
                         </div>
                     ))}
                 </div>
             )}
 
-            <MarketingReelsSection existing={existingReels} selected={marketingReels} limit={allowance.reels} included={allowance.reelsIncluded} onChange={setMarketingReels} onDelete={async (id) => { await deleteMarketingReelApi(id); setExistingReels((items) => items.filter((item) => item.id !== id)); }} />
-
             {/* Existing Videos */}
             {existingVideos.length ? (
                 <>
-                    <label className="form-label">Existing Videos</label>
+                    <label className="form-label">Property Videos</label>
 
                     <div className="row g-3 mb-7">
                         {existingVideos.map((video) => (
@@ -943,11 +945,18 @@ const PropertyModal = ({
                 <div className="row g-3">
                     {videoPreviews.map((preview, index) => (
                         <div key={index} className="col-md-6">
-                            <video src={preview} controls className="w-100 rounded border" />
+                            <div className="position-relative">
+                                <video src={preview} controls className="w-100 rounded border" />
+                                <button type="button" className="btn btn-sm btn-light-danger btn-icon position-absolute top-0 end-0 m-2 shadow-sm" onClick={() => removeSelectedVideo(index)} aria-label="Remove selected video">
+                                    <span className="fw-bold fs-3" aria-hidden="true">×</span>
+                                </button>
+                            </div>
                         </div>
                     ))}
                 </div>
             )}
+
+            <MarketingReelsSection existing={existingReels} selected={marketingReels} limit={allowance.reels} included={allowance.reelsIncluded} onChange={setMarketingReels} onDelete={async (id) => { await deleteMarketingReelApi(id); setExistingReels((items) => items.filter((item) => item.id !== id)); }} />
         </ModalShell>
     );
 };

@@ -107,7 +107,7 @@ const BuyerAgentProfilePage = () => {
     <KTCard>
       <div className="card-body">
         <h3 className="fw-bold mb-6">About your agency</h3>
-        <div className="row"><div className="col-md-6">{field("name", "Agency name")}</div><div className="col-md-6">{field("website", "Website", "url")}</div><div className="col-md-6">{field("contact_email", "Email", "email")}</div><div className="col-md-6">{field("contact_phone", "Phone", "tel")}</div></div>
+        <div className="row"><div className="col-md-6">{field("name", "Agency name")}</div><div className="col-md-6">{field("website", "Website", "url")}</div><div className="col-md-6">{field("contact_email", "Email", "email")}</div><div className="col-md-6">{field("contact_phone", "Phone", "number")}</div></div>
         <div className="fv-row mb-5"><label className="form-label">Agency description <span className="text-muted">(max 1,500 characters)</span></label><textarea className="form-control form-control-solid" rows={5} maxLength={1500} value={form.description} onChange={(event) => update("description", event.target.value)} /></div>
         {field("address", "Office location")}
 

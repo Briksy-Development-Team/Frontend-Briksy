@@ -205,8 +205,9 @@ const SidebarMenuMain = () => {
                 <SidebarMenuItem to={`${portalBase}/plans`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Plans" fontIcon="bi-layers" />
                 <SidebarMenuItem to={`${portalBase}/pricing-inquiries`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Pricing Inquiries" fontIcon="bi-layers" />
               </>}
-              {hasPermission("subscription.view") && <SidebarMenuItem to={`${portalBase}/subscriptions`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Subscriptions" fontIcon="bi-layers" />}
+              {hasPermission("subscription.view") && <SidebarMenuItem to={`${portalBase}/subscriptions`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Subscribers" fontIcon="bi-layers" />}
               <SidebarMenuItem to={`${portalBase}/invoices`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Invoices" fontIcon="bi-layers" />
+              <SidebarMenuItem to={`${portalBase}/addons/purchase`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Purchase Add-ons" fontIcon="bi-layers" />
               {hasPermission("order.view") && <SidebarMenuItem to={`${portalBase}/orders`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Orders" fontIcon="bi-layers" />}
               {hasPermission("plan_request.view") && <SidebarMenuItem to={`${portalBase}/plan-requests`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Plan Requests" fontIcon="bi-layers" />}
               {hasPermission("coupon.view") && <SidebarMenuItem to={`${portalBase}/coupons`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Coupons" fontIcon="bi-layers" />}
@@ -321,6 +322,18 @@ const SidebarMenuMain = () => {
             title="Pricing Plans"
             fontIcon="bi-credit-card"
             icon="/media/icons/duotune/finance/fin002.svg"
+          />
+          <SidebarMenuItem
+            to={`${portalBase}/invoices`}
+            title="Invoices"
+            fontIcon="bi-receipt"
+            icon="/media/icons/duotune/iconsnew/bill.svg"
+          />
+          <SidebarMenuItem
+            to={`${portalBase}/addons/purchase`}
+            title="Purchase Add-ons"
+            fontIcon="bi-plus-circle"
+            icon="/media/icons/duotune/iconsnew/bill.svg"
           />
 
           {hasPermission("user.view") && (

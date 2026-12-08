@@ -86,7 +86,7 @@ const Footer = () => {
                     <div className="order-1 lg:order-2 grid grid-cols-2 gap-6 md:grid-cols-[auto_auto_auto] md:justify-start md:gap-x-12 lg:gap-x-[4.5rem]">
                         {footerLinks.map((column) => (
                             <div key={column.title}>
-                                <h4 className="font-medium text-primary-light-brown lg:text-[1.125rem] text-[0.875rem] mb-2">
+                                <h4 className="font-bold text-primary-light-brown lg:text-[1.125rem] text-[0.875rem] mb-2">
                                     {column.title}
                                 </h4>
 

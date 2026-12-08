@@ -28,14 +28,14 @@ const Home = () => {
       <ImageAnimation />
 
       <Community />
-      <div className="w-full  py-10 bg-white">
-        <BuilderListSection fadeColor="#ffffff" />
-      </div>
       <div className="w-full  py-10 bg-[#F8F4EE]">
         <PropertyListSection fadeColor="#F8F4EE" />
       </div>
       <div className="w-full  py-10 bg-white">
         <AgentListSection fadeColor="#ffffff" />
+      </div>
+      <div className="w-full  py-10 bg-white">
+        <BuilderListSection fadeColor="#ffffff" />
       </div>
       <div className="w-full  py-10 bg-[#F8F4EE]">
         <ServiceListSection fadeColor="#F8F4EE" />

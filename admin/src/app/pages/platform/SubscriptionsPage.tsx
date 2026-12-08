@@ -19,7 +19,7 @@ export default function SubscriptionsPage() {
 
   return (
     <Content>
-      <PageHeader title="Subscriptions" subtitle="View all company subscriptions" />
+      <PageHeader title="Subscribers" subtitle="View all company subscribers" />
       <div className="card">
         <div className="card-body">
           <div className="row g-3 mb-5">
@@ -45,10 +45,12 @@ export default function SubscriptionsPage() {
               <thead>
                 <tr className="text-muted fs-7 text-uppercase">
                   <th>Company</th>
+                  <th>Category</th>
                   <th>Plan</th>
                   <th>Cycle</th>
                   <th>Amount</th>
                   <th>Status</th>
+                  <th>Start Date</th>
                   <th>Period End</th>
                 </tr>
               </thead>
@@ -56,10 +58,12 @@ export default function SubscriptionsPage() {
                 {items.map((item) => (
                   <tr key={item.id}>
                     <td>{item.company?.name ?? item.organization_id}</td>
+                    <td>{item.company?.type?.name ?? item.company?.type?.module ?? "-"}</td>
                     <td>{item.plan?.name ?? "-"}</td>
                     <td>{item.billing_cycle}</td>
                     <td>{item.currency} {item.amount ?? 0}</td>
                     <td>{item.status}</td>
+                    <td>{item.current_period_start ? new Date(item.current_period_start).toLocaleDateString() : "-"}</td>
                     <td>{item.current_period_end ? new Date(item.current_period_end).toLocaleDateString() : "-"}</td>
                   </tr>
                 ))}

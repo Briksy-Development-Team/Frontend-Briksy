@@ -8,6 +8,7 @@ import type {
   BillingCheckoutVerificationResponse,
   DynamicIdSetting,
   SubscriptionPlanBilling,
+  BillingInvoice,
 } from "./billing.types";
 import { buildApiParams } from "../../utils/buildApiParams";
 
@@ -114,6 +115,16 @@ export const fetchBillingAddonsApi = async (): Promise<Addon[]> => {
 export const fetchBillingSubscriptionsApi = async (): Promise<CompanySubscription[]> => {
   const response = await axiosInstance.get("/admin/billing/subscriptions");
   return response.data.data?.subscriptions ?? [];
+};
+
+export const fetchBillingInvoicesApi = async (): Promise<BillingInvoice[]> => {
+  const response = await axiosInstance.get("/admin/billing/invoices");
+  return response.data.data?.invoices ?? [];
+};
+
+export const purchaseBillingAddonsApi = async (addons: BillingCheckoutAddonSelection[]): Promise<{ checkout_url?: string | null }> => {
+  const response = await axiosInstance.post("/admin/billing/addons/purchase", { addons });
+  return response.data.data ?? {};
 };
 
 export const createBillingCheckoutApi = async (payload: {

@@ -34,13 +34,7 @@ import {
   BuilderServices,
   RecentProjects,
 } from "../builder/components/BuilderPortfolio";
-import {
-  AgentProfileCard,
-  OpeningHoursCard,
-  OrganizationContactCard,
-  OrganizationNeedHelpCard,
-  OrganizationVerifiedBadge,
-} from "./DetailSidebar";
+import { AgentServiceSidebar, OrganizationSidebar } from "./DetailSidebar";
 import { BriksyQuickView, type QuickViewItem } from "../property/components/PropertyInfo";
 import DetailShorts, { marketingReelsToItems } from "./DetailShorts";
 import { EnquiryModal } from "./EnquiryModal";
@@ -87,6 +81,11 @@ export function OrganizationDetailView({
   const address = [organization.address, organization.state, organization.postcode]
     .filter(Boolean)
     .join(", ");
+  const isOrgSidebar = sidebarVariant === "organization";
+  const websiteHref = organization.website || null;
+  const directionsHref = address
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
+    : null;
   const tags = (organization.services ?? [])
     .slice(0, 5)
     .map((service) => service.name);
@@ -491,7 +490,7 @@ export function OrganizationDetailView({
                 onEnquiry={openEnquiry}
               />
             )}
-          </aside>
+          </div>
         </div>
 
         <SimilarSection type={similarType} currentId={organization.id} />

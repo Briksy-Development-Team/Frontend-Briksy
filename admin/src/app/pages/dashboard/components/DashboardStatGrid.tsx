@@ -1,4 +1,5 @@
 import React, { FC } from "react";
+import { Link } from "react-router-dom";
 import { KTIcon } from "../../../../_metronic/helpers";
 import type {
   StatCardProps,
@@ -190,11 +191,12 @@ export const DashboardStatCard: FC<StatCardProps> = ({
   isNeutral,
   className = "",
   style,
+  to,
 }) => {
   const resolvedTrend = resolveTrend(trend, changePercent, changePeriod, isPositive, isNeutral);
   const renderedIcon = renderIcon(icon, label);
 
-  return (
+  const card = (
     <div className={`briksy-stat-card ${className}`} style={style}>
       <div className="d-flex align-items-start gap-3">
         <div className="briksy-stat-icon-wrapper flex-shrink-0">
@@ -235,6 +237,8 @@ export const DashboardStatCard: FC<StatCardProps> = ({
       )}
     </div>
   );
+
+  return to ? <Link to={to} className="text-reset text-decoration-none d-block">{card}</Link> : card;
 };
 
 export const DashboardStatGrid: FC<DashboardStatGridProps> = ({

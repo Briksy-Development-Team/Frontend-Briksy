@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Star, ChevronLeft, ChevronDown, Share } from "lucide-react";
+import { Check, Star, ChevronLeft, ChevronDown, Share, ShieldCheck } from "lucide-react";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { Location01Icon } from "@hugeicons/core-free-icons";
 import { useNavigate } from "react-router-dom";

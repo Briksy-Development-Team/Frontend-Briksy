@@ -31,9 +31,19 @@ import {
 } from "../../../api/seeker/organization.api";
 import DetailSkeleton from "../../../components/skeletons/DetailSkeleton";
 import type { Property } from "../../../types/property";
-import { OrganizationDetailView } from "../shared";
+import Breadcrumb from "../../../components/nav/Breadcrumb";
+import FavoriteButton from "../../../components/custom/FavoriteButton";
+import MobileStickyAction from "../../../components/custom/MobileStickyAction";
+import Reviews from "../../../components/reviews/Reviews";
+import BuilderBackground from "../../../assets/place holder/builderbg.svg";
+import BusinessPlaceholder from "../../../assets/place holder/bussinessholder.svg";
+import { createInquiry } from "../../../api/seeker/inquiry.api";
+import { OrganizationSidebar } from "../shared/DetailSidebar";
+import DetailShorts, { marketingReelsToItems } from "../shared/DetailShorts";
+import { EnquiryModal } from "../shared/EnquiryModal";
+import SimilarSection from "../shared/SimilarSection";
 
-type HttpLikeError = Error & { response?: { status?: number } };
+type HttpLikeError = Error & { response?: { status?: number; data?: { message?: string } } };
 
 const BuilderDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -43,6 +53,10 @@ const BuilderDetail = () => {
   const [propertyCount, setPropertyCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isEnquiryOpen, setIsEnquiryOpen] = useState(false);
+  const [enquirySubmitting, setEnquirySubmitting] = useState(false);
+  const [enquiryError, setEnquiryError] = useState<string | null>(null);
+  const [enquirySuccess, setEnquirySuccess] = useState<string | null>(null);
 
   useEffect(() => {
     if (!id) return;
@@ -103,6 +117,8 @@ const BuilderDetail = () => {
   const serviceAreaLabel = builder.service_areas?.length
     ? builder.service_areas.slice(0, 2).join(" & ")
     : [builder.state, builder.postcode].filter(Boolean).join(" ");
+  const address = [builder.address, builder.state, builder.postcode].filter(Boolean).join(", ");
+  const tags = (builder.services ?? []).slice(0, 5).map((service) => service.name);
 
   const viewModel: BuilderHeaderModel = {
     id: builder.id,
