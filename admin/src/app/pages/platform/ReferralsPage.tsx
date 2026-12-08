@@ -60,7 +60,25 @@ const ReferralsPage = () => {
 
   const copyLink = useCallback(async () => {
     if (!isAdminReferralDashboard(data) || !data.referral_link) return;
-    await navigator.clipboard.writeText(data.referral_link);
+
+    let referralLink = data.referral_link;
+    if (typeof window !== "undefined") {
+      const currentOrigin = window.location.origin;
+      const currentHost = window.location.hostname;
+      const referralUrl = new URL(referralLink, currentOrigin);
+      const isLiveHost = !["localhost", "127.0.0.1"].includes(currentHost);
+      const pointsToLocalhost = ["localhost", "127.0.0.1"].includes(referralUrl.hostname);
+
+      // Protect live deployments if the backend still has a stale local
+      // frontend URL in its environment configuration.
+      if (isLiveHost && pointsToLocalhost) {
+        referralUrl.protocol = window.location.protocol;
+        referralUrl.host = window.location.host;
+        referralLink = referralUrl.toString();
+      }
+    }
+
+    await navigator.clipboard.writeText(referralLink);
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2500);
   }, [data]);

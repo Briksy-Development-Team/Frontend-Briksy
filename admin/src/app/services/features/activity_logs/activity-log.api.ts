@@ -10,8 +10,11 @@ import type {
 const getActivityLogBasePath = () => {
   const auth = getAuth();
   const roles = auth?.abilities ?? [];
+  const isSuperAdminPortal = typeof window !== "undefined" && window.location.pathname.startsWith("/super-admin");
 
-  return roles.includes("super_admin") ? "/super-admin/activity-logs" : "/admin/activity-logs";
+  return isSuperAdminPortal || roles.some((role) => ["super_admin", "super_admin_employee"].includes(role))
+    ? "/super-admin/activity-logs"
+    : "/admin/activity-logs";
 };
 
 export const fetchActivityLogsApi = async (

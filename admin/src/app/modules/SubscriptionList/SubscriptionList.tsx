@@ -319,25 +319,7 @@ export const SubscriptionList = ({ plans, canManage, onAdd, onEdit, onDelete, on
                   ) : null}
 
                   {/* CTA Button */}
-                  {canManage ? (
-                    <button
-                      disabled
-                      style={{
-                        width: '100%',
-                        padding: '12px 0',
-                        borderRadius: 10,
-                        border: isPopular ? '1.5px solid rgba(255,255,255,0.25)' : '1.5px solid #ede8e4',
-                        background: 'transparent',
-                        color: isPopular ? 'rgba(255,255,255,0.6)' : '#8b6f54',
-                        fontWeight: 600,
-                        fontSize: 13,
-                        cursor: 'not-allowed',
-                        marginBottom: 24,
-                      }}
-                    >
-                      Preview
-                    </button>
-                  ) : (
+                  {!canManage && (
                     <button
                       disabled={isCurrent}
                       onClick={() => onSelectPlan?.(plan)}

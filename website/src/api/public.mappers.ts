@@ -22,7 +22,7 @@ export const organizationToTrader = (o: PublicOrganization): Trader => ({
   id: o.slug || o.generated_id || o.id, name: o.name, tagLine: o.services?.[0]?.name || "Trusted property professional",
   role: o.type?.name || "Professional", category: o.services?.[0]?.name, location: locationOf(o),
   avatar: o.logo_url || ServicePlaceholder, bannerImage: o.banner_url || BuilderBackground, rating: o.rating || 0, reviews: 0,
-  tags: tagsOf(o), isFavourite: Boolean(o.is_favourite), favoriteId: o.id,
+  tags: tagsOf(o), isFavourite: Boolean(o.is_favourite), favoriteId: o.id, isBriksyExclusive: Boolean(o.is_briksy_exclusive),
 });
 
 export const propertyToCard = (p: PublicProperty): Property => ({
@@ -36,7 +36,7 @@ export const propertyToCard = (p: PublicProperty): Property => ({
   amenities: (p.features ?? []).map((feature) => ({ name: feature.name, slug: feature.slug, quantity: feature.quantity, value_type: feature.value_type })),
   baths: p.bathroom_option === "3_plus" ? 3 : Number(p.bathroom_option || 0), cars: p.car_space_option === "3_plus" ? 3 : Number(p.car_space_option || 0), sqm: p.floor_area_sqm || 0, posterName: p.organization?.name || "Briksy member",
   posterAvatar: p.organization?.logo_url || BusinessPlaceholder, badge: p.status || "Verified listing", lat: p.location.latitude || 0,
-  lng: p.location.longitude || 0, isFavourite: Boolean(p.is_favourite),
+  lng: p.location.longitude || 0, isFavourite: Boolean(p.is_favourite), isBriksyExclusive: Boolean(p.is_briksy_exclusive),
   purpose: p.listing_purpose,
   transactionStatus: p.transaction_status,
   isAuction: Boolean(p.is_auction),

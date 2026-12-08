@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { Content } from "../../../_metronic/layout/components/content";
 import { PageHeader } from "../../modules/apps/shared_table/entity-list/components/header/PageHeader";
 import {
@@ -174,6 +175,9 @@ export default function AdminBillingPage() {
                     Download invoice
                   </a>
                 ) : null}
+                <Link className="btn btn-sm btn-light" to="/admin/invoices">
+                  View all invoices
+                </Link>
               </div>
             </div>
           </div>

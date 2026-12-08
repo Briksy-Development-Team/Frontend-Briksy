@@ -53,6 +53,7 @@ const buildMarketplaceMenu = ({
       ...agentTypes
         .filter((type) => !["buyers-agent", "real-estate-agent"].includes(type.slug))
         .map((type) => ({ title: type.label || type.name, to: org(type.slug) })),
+      { title: "Agent Types", to: `${portalBase}/agent-types` },
     ];
     categories.push({
       title: "Agents",
@@ -66,7 +67,6 @@ const buildMarketplaceMenu = ({
     if (canViewCompanies) {
       children.push(
         { title: "Builders", to: org("builders") },
-        { title: "Trades & Professionals", to: org("trades-professionals") },
       );
     }
     if (canViewBuilderProjects) {
@@ -80,13 +80,15 @@ const buildMarketplaceMenu = ({
   }
 
   if (canViewServices) {
+    const serviceChildren: MarketplaceLink[] = [
+      ...(canViewCompanies ? [{ title: "Trades & Professionals", to: org("trades-professionals") }] : []),
+      { title: "Services", to: `${portalBase}/services` },
+      { title: "Service Categories", to: `${portalBase}/service-categories` },
+    ];
     categories.push({
       title: "Services Management",
       icon: "/media/icons/duotune/iconsnew/service.svg",
-      children: [
-        { title: "Services", to: `${portalBase}/services` },
-        { title: "Service Categories", to: `${portalBase}/service-categories` },
-      ],
+      children: serviceChildren,
     });
   }
 
@@ -98,14 +100,6 @@ const buildMarketplaceMenu = ({
         { title: "Property Enquiries", to: `${portalBase}/inquiry` },
         { title: "Auction Enquiries", to: `${portalBase}/auction-inquiries` },
       ],
-    });
-  }
-
-  if (canViewServices) {
-    categories.push({
-      title: "Marketplace Configuration",
-      icon: "/media/icons/duotune/iconsnew/setting.svg",
-      children: [{ title: "Agent Types", to: `${portalBase}/agent-types` }],
     });
   }
 
@@ -207,7 +201,6 @@ const SidebarMenuMain = () => {
               </>}
               {hasPermission("subscription.view") && <SidebarMenuItem to={`${portalBase}/subscriptions`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Subscribers" fontIcon="bi-layers" />}
               <SidebarMenuItem to={`${portalBase}/invoices`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Invoices" fontIcon="bi-layers" />
-              <SidebarMenuItem to={`${portalBase}/addons/purchase`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Purchase Add-ons" fontIcon="bi-layers" />
               {hasPermission("order.view") && <SidebarMenuItem to={`${portalBase}/orders`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Orders" fontIcon="bi-layers" />}
               {hasPermission("plan_request.view") && <SidebarMenuItem to={`${portalBase}/plan-requests`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Plan Requests" fontIcon="bi-layers" />}
               {hasPermission("coupon.view") && <SidebarMenuItem to={`${portalBase}/coupons`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Coupons" fontIcon="bi-layers" />}
@@ -234,9 +227,8 @@ const SidebarMenuMain = () => {
             <SidebarMenuItem to={`${portalBase}/activity-logs`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Activity Logs" fontIcon="bi-layers" />
           </SidebarMenuItemWithSub>}
 
-          {hasPermission("settings.view") && <SidebarMenuItemWithSub to={`${portalBase}/settings`} title="Settings" fontIcon="bi-gear" icon="/media/icons/duotune/iconsnew/setting.svg" activePaths={[`${portalBase}/dynamic-id-settings`]}>
+          {hasPermission("settings.view") && <SidebarMenuItemWithSub to={`${portalBase}/settings`} title="Settings" fontIcon="bi-gear" icon="/media/icons/duotune/iconsnew/setting.svg">
             <SidebarMenuItem to={`${portalBase}/settings`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Platform Settings" fontIcon="bi-layers" />
-            <SidebarMenuItem to={`${portalBase}/dynamic-id-settings`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Dynamic ID Settings" fontIcon="bi-layers" />
           </SidebarMenuItemWithSub>}
         </>
       )}

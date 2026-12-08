@@ -12,6 +12,10 @@ const SubscriptionGate = () => {
   const roles = currentUser?.roles ?? [];
   const isSuperAdmin = roles.includes("super_admin") || roles.includes("super_admin_employee");
   const subscription = currentUser?.subscription ?? auth?.user?.subscription;
+  const renewalAddons = (subscription?.addons ?? [])
+    .filter((addon) => addon.billing_cycle === "monthly" || addon.billing_cycle === "yearly")
+    .map((addon) => ({ addon_id: addon.addon_id ?? "", quantity: addon.quantity ?? 1 }))
+    .filter((addon) => addon.addon_id);
   const expired = entitlements
     ? !entitlements.active
     : subscription?.status === "expired" || subscription?.status === "inactive";
@@ -44,7 +48,7 @@ const SubscriptionGate = () => {
     if (!selectedPlanId) return;
     setError(null);
     try {
-      const response = await createBillingCheckoutApi({ plan_id: selectedPlanId, billing_cycle: "monthly" });
+      const response = await createBillingCheckoutApi({ plan_id: selectedPlanId, billing_cycle: "monthly", addons: renewalAddons });
       if (response.checkout_url) window.location.assign(response.checkout_url);
       else setError("Payment checkout could not be started.");
     } catch (reason: any) {
@@ -60,6 +64,7 @@ const SubscriptionGate = () => {
         {error && <div className="alert alert-danger">{error}</div>}
         {!loading && plans.length === 0 && !error && <div className="alert alert-warning">No active payment plans are available right now.</div>}
         <div className="row g-4">{plans.map((plan) => <div className="col-12 col-md-6 col-xl-4" key={plan.id}><button type="button" className={`card h-100 w-100 text-start ${selectedPlanId === plan.id ? "border-primary" : "border-0 shadow-sm"}`} onClick={() => setSelectedPlanId(plan.id)}><div className="card-body"><div className="d-flex justify-content-between gap-2"><h3 className="fw-bold mb-1">{plan.name}</h3>{plan.popular && <span className="badge badge-light-primary">Popular</span>}</div><div className="text-muted">{plan.currency} {plan.monthly_price ?? plan.yearly_price ?? 0} / month</div>{plan.description && <p className="text-muted mt-3 mb-0">{plan.description}</p>}</div></button></div>)}</div>
+        {renewalAddons.length > 0 && <div className="alert alert-light-info mt-5 mb-0">Your previously purchased add-ons will be included in this renewal checkout.</div>}
         <button type="button" className="btn btn-primary w-100 mt-5" onClick={() => void checkout()} disabled={!selectedPlanId || loading}>Continue to payment</button>
       </div>
     </div>
