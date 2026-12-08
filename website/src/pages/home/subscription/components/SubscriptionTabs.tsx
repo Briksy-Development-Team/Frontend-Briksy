@@ -27,7 +27,7 @@ export default function SubscriptionTabs({ tabs, activeId, onChange }: Subscript
             key={tab.id}
             type="button"
             onClick={() => onChange(tab.id)}
-            className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-t-xl text-[0.875rem] font-medium transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-2 px-2 md:px-5 py-2.5 rounded-t-xl text-[0.75rem] md:text-[0.875rem] font-medium transition-colors cursor-pointer ${
               isActive
                 ? 'bg-primary-brown text-white'
                 : 'bg-transparent text-primary-brown/80 hover:text-primary-brown'

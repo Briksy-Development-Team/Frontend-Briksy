@@ -329,7 +329,7 @@ export default function LeftVisual({
             className="float-layer absolute -right-10 bottom-24 flex items-center gap-1.5 whitespace-nowrap rounded-full border-[3px] border-[#F5551A] bg-white px-5 py-2.5 text-sm leading-none font-semibold text-[#F5551A] shadow-[0_12px_24px_rgba(245,85,26,0.22),inset_0_0_16px_rgba(245,85,26,0.35)] cursor-pointer"
           >
             <img src={AiIcon} alt="" className="h-[18px] w-[18px] shrink-0" />
-            Ask Ai
+            Ask AI
           </button>
         </div>
       </div>

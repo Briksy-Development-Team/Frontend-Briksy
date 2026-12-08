@@ -24,7 +24,6 @@ export type CardData = {
   desc: string;
 };
 
-
 const CENTER = "lg:top-0 lg:bottom-0 lg:my-auto lg:h-fit";
 
 const RIGHT = `md:right-[1rem] md:top-[9%] lg:right-[4rem] xl:right-[6.75rem] 2xl:right-[6rem] ${CENTER}`;
@@ -35,35 +34,35 @@ export const CARDS: CardData[] = [
     position: RIGHT,
     icon: Home,
     img: Homebg,
-    title: "Make Your Next Property Move.",
-    desc: "Discover properties, explore your options and connect with agents and property professionals who can help you move forward.",
+    title: "For Buyers & Sellers",
+    desc: "Search verified properties and professionals, shortlist your options, and compare them before deciding.",
   },
   {
     position: LEFT,
     icon: Bag,
     img: Bagbg,
-    title: "Find the Right Builder.",
+    title: "For Builders",
     desc: "Discover builders, explore their projects and experience, and find the right fit for your next build.",
   },
   {
     position: RIGHT,
     icon: Tool,
     img: Toolbg,
-    title: "Find the Help You Need.",
+    title: "For Trades & Professionals",
     desc: "Discover trades and property professionals, explore their services and find those servicing your area.",
   },
   {
     position: LEFT,
     icon: Comer,
     img: Comerbg,
-    title: "Everything Property, Connected.",
-    desc: "From finding property to finding the people who help you buy, build and move forward, Briksy brings the property journey together in one place.",
+    title: "For Mortgage Brokers",
+    desc: "Connect with buyers and sellers at the exact point they're arranging finance for their property.",
   },
   {
     position: RIGHT,
     icon: Shieldtick,
     img: Shieldtickbg,
-    title: "Build Your Business with Briksy.",
-    desc: "Grow your presence, showcase your expertise and connect with the right people. Briksy gives property professionals the platform to build, grow and succeed.",
+    title: "The Briksy Ecosystem",
+    desc: "From finding property to finding the people who help you buy, build and move forward, Briksy brings the property journey together in one place.",
   },
 ];

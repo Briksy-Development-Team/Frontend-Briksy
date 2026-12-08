@@ -83,7 +83,7 @@ export const AuthModalLayout = ({
       <div
         className={`
           flex
-          rounded-[1.5rem]
+          rounded-none lg:rounded-[1.5rem]
           lg:shadow-[0_1.5rem_3.75rem_0_rgba(52,37,17,0.3)]
           shadow-none
           overflow-hidden
