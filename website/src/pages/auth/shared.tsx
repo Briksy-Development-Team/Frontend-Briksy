@@ -2,7 +2,7 @@ import { useRef, useEffect, type InputHTMLAttributes, type ButtonHTMLAttributes,
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Globe } from 'lucide-react';
 import gsap from 'gsap';
-import Brandpanel from '../../assets/login/loginleft.svg';
+import Brandpanel from '../../assets/login/loginleft.png';
 import BriksyLogo from '../../assets/logo/briksy.svg';
 import appleIcon from '../../assets/login/apple.svg';
 import googleIcon from '../../assets/login/google.svg';
@@ -42,7 +42,7 @@ const AUTH_PANEL_HIGHLIGHTS = [
     ),
   },
   {
-    lines: ['Search in', 'multi-languages.'],
+    lines: ['Search in', '10 languages.'],
     icon: <Globe className="w-[1.125rem] h-[1.125rem]" strokeWidth={1.7} aria-hidden="true" />,
   },
   {
@@ -83,7 +83,7 @@ export const AuthModalLayout = ({
       <div
         className={`
           flex
-          rounded-[1.5rem]
+          rounded-none lg:rounded-[1.5rem]
           lg:shadow-[0_1.5rem_3.75rem_0_rgba(52,37,17,0.3)]
           shadow-none
           overflow-hidden
@@ -92,48 +92,54 @@ export const AuthModalLayout = ({
           lg:bg-white
           mx-auto
           origin-center
-          lg:min-h-[min(44rem,calc(100dvh-7.5rem))]
+          lg:min-h-[min(50rem,calc(100dvh-7.5rem))]
           h-full
-          lg:h-[min(44rem,calc(100dvh-7.5rem))]
+          lg:h-[min(50rem,calc(100dvh-7.5rem))]
         `}
       >
         {/* Left panel - identical across Login and Register */}
         <aside
           aria-label="Briksy highlights"
-          className="relative shrink-0 hidden lg:flex flex-col justify-between w-[23.875rem] px-9 pt-9 pb-11 overflow-hidden bg-[#0E0D0A] text-white"
+          className="relative shrink-0 hidden lg:flex flex-col justify-between w-[23.875rem] px-[2.25rem] py-[2.25rem] overflow-hidden bg-[#0E0D0A] text-white"
         >
           <img
             src={Brandpanel}
             alt=""
-            className="absolute inset-0 block w-full h-full object-cover object-[78%_center] select-none pointer-events-none"
+            className="absolute inset-0 block w-full h-full object-cover object-[76%_center] select-none pointer-events-none"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#070604]/90 via-[#0A0907]/50 via-48% to-transparent pointer-events-none"
+            className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,6,4,0.65)_0%,rgba(7,6,4,0.32)_42%,rgba(7,6,4,0)_74%)] pointer-events-none"
           />
 
           <img
             src={BriksyLogo}
             alt="Briksy — Buy, Build, Connect"
-            className="relative z-10 block h-11 w-auto self-start select-none"
+            className="relative z-10 block h-[3.875rem] w-auto self-start select-none"
           />
 
-          <div className="relative z-10 flex flex-col gap-6">
-            <h2 className="text-[2.125rem] font-normal leading-[1.12] tracking-[-0.02em] text-white">
-              Your Property
-              <br />
-              journey all in
-              <br />
-              <span className="text-[#BE9D7C]">one place</span>
-            </h2>
+          <div className="relative z-10 my-auto flex flex-col gap-[1.375rem] py-[1rem]">
+            <div className="flex flex-col gap-[1rem]">
+              <h2 className="text-[2.125rem] font-normal leading-[1.12] tracking-[-0.02em] text-white">
+                Your Property
+                <br />
+                Journey,
+                <br />
+                <span className="text-[#BE9D7C]">all in one place.</span>
+              </h2>
+              <span
+                aria-hidden="true"
+                className="block w-[2.75rem] h-[0.1875rem] rounded-full bg-[#BE9D7C]"
+              />
+            </div>
 
-            <ul className="flex flex-col gap-5">
+            <ul className="flex flex-col gap-[1.25rem] pt-[0.25rem]">
               {AUTH_PANEL_HIGHLIGHTS.map(({ lines, icon }) => (
-                <li key={lines[0]} className="flex items-center gap-3.5">
-                  <span className="h-[2.5rem] w-[2.5rem] shrink-0 rounded-full bg-[#896F55] text-white flex items-center justify-center">
+                <li key={lines[0]} className="flex items-center gap-[0.9375rem]">
+                  <span className="h-[2.625rem] w-[2.625rem] shrink-0 rounded-full bg-[#7A634C]/90 border-[0.0625rem] border-[#C6A786]/25 text-white flex items-center justify-center">
                     {icon}
                   </span>
-                  <span className="text-[0.9375rem] font-medium leading-[1.25] text-white">
+                  <span className="text-[0.9375rem] font-medium leading-[1.3] text-white">
                     {lines[0]}
                     <br />
                     {lines[1]}
@@ -142,12 +148,20 @@ export const AuthModalLayout = ({
               ))}
             </ul>
           </div>
+
+          <div className="relative z-10 inline-flex items-center gap-[0.625rem] self-start rounded-full border-[0.0625rem] border-[#BE9D7C]/65 bg-[#0E0D0A]/15 backdrop-blur-[0.25rem] px-[1.375rem] py-[0.5625rem] text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-white/95 select-none">
+            <span>BUY</span>
+            <span aria-hidden="true">·</span>
+            <span>BUILD</span>
+            <span aria-hidden="true">·</span>
+            <span>CONNECT</span>
+          </div>
         </aside>
 
         {/* Right panel with internal scroll */}
         <main
           data-lenis-prevent
-          className="flex-1 flex flex-col min-h-0 h-full overflow-hidden"
+          className="flex-1 flex flex-col justify-center items-center min-h-0 h-full overflow-hidden"
         >
           {children}
         </main>

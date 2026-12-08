@@ -129,7 +129,7 @@ export default function FeatureTable({ plans, sections }: FeatureTableProps) {
               key={plan.id}
               type="button"
               onClick={() => setActivePlanIndex(index)}
-              className={`px-4 py-1.5 rounded-full text-[0.8125rem] font-medium transition-all cursor-pointer ${
+              className={`px-4 py-1.5 rounded-full text-[0.7125rem] font-medium transition-all cursor-pointer ${
                 safePlanIndex === index
                   ? 'bg-primary-brown text-white'
                   : 'border border-[#EDE8E4] text-primary-brown bg-white'

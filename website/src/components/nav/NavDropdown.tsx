@@ -23,8 +23,8 @@ function ImageCard({ label, to, bg }: NavCard) {
         alt={label}
         className="absolute inset-0 h-full w-full object-cover"
       />
-      {/* <div className="absolute inset-0 bg-gradient-to-t from-black/15 via-black/10 to-transparent" /> */}
-      <span className="absolute top-4 left-4 right-4 text-[15.3px] xl:text-md font-medium leading-[22px] text-white drop-shadow">
+      {/* <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-black/50 to-transparent" /> */}
+      <span className="absolute top-4 left-4 right-4 text-[15.3px] xl:text-lg font-medium leading-[22px] text-white drop-shadow">
         {label}
       </span>
     </Link>
@@ -114,9 +114,8 @@ export default function NavDropdown({
     <div
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
-      className={`fixed left-0 right-0 top-20 z-50 hidden lg:flex justify-center pt-2.5 px-4 ${
-        item ? "pointer-events-auto" : "pointer-events-none"
-      }`}
+      className={`fixed left-0 right-0 top-20 z-50 hidden lg:flex justify-center pt-2.5 px-4 ${item ? "pointer-events-auto" : "pointer-events-none"
+        }`}
     >
       <div
         ref={panelRef}
