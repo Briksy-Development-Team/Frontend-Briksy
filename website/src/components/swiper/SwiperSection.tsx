@@ -97,6 +97,7 @@ export function SwiperSection<T = unknown>({
   const hasViewAll = showViewAll && Boolean(viewAllHref || onViewAll);
   const resolvedViewAllText = count !== undefined && variant === "search" ? `View more (${count})` : viewAllText;
   const arrowRoll = "block transition-transform duration-300 ease-out group-hover:-translate-y-full";
+  const handleViewAll = () => (onViewAll ? onViewAll() : viewAllHref && navigate(viewAllHref));
 
   return (
     <section className={`font-helvetica ${className}`}>
@@ -108,7 +109,7 @@ export function SwiperSection<T = unknown>({
             {hasViewAll && (
               <button
                 type="button"
-                onClick={() => (onViewAll ? onViewAll() : viewAllHref && navigate(viewAllHref))}
+                onClick={handleViewAll}
                 className="group cursor-pointer hidden md:flex items-center gap-1.5 text-[14px] md:text-[16px] font-medium text-[#8B6F54] hover:text-[#562F00] transition-colors"
               >
                 <p>{resolvedViewAllText}</p>
@@ -158,6 +159,18 @@ export function SwiperSection<T = unknown>({
             ))}
           </SwiperScroll>
         </div>
+
+        {hasViewAll && variant === "home" && (
+          <div className="mt-[1.125rem] flex justify-center md:hidden">
+            <button
+              type="button"
+              onClick={handleViewAll}
+              className="inline-flex h-[2.5rem] cursor-pointer items-center justify-center rounded-full border border-[#E8E2DC] bg-white px-[1.5rem] text-[0.875rem] font-medium text-primary-brown shadow-[0_0.0625rem_0.25rem_rgba(52,37,17,0.04)]"
+            >
+              View all
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

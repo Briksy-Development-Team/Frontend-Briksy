@@ -2,7 +2,7 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { CARDS, FRAME_COUNT, SCROLL_PER_CARD, getFrame } from "./communityData";
+import { CARDS, FRAME_COUNT, SCROLL_PER_CARD, initCommunityCanvas } from "./communityData";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -15,46 +15,15 @@ const DesktopCommunity = () => {
 
   useGSAP(() => {
     const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-
-    if (!canvas || !ctx || !sectionRef.current) return;
-
-    const images: HTMLImageElement[] = Array(FRAME_COUNT);
-
-    const draw = (frame: number) => {
-      const img = images[frame];
-
-      if (!img?.complete || !img.naturalWidth) return;
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    };
-
-    const resize = () => {
-      canvas.width = canvas.clientWidth;
-      canvas.height = canvas.clientHeight;
-
-      draw(currentFrameRef.current);
-    };
-
-    for (let i = 0; i < FRAME_COUNT; i++) {
-      const img = new Image();
-
-      img.onload = () => {
-        if (i === 0) resize();
-
-        if (i === FRAME_COUNT - 1) {
-          ScrollTrigger.refresh();
-        }
-      };
-
-      img.src = getFrame(i + 1);
-      images[i] = img;
-    }
-
     const cards = cardRefs.current;
 
-    if (cards.some((card) => !card)) return;
+    if (!canvas || !sectionRef.current || cards.some((card) => !card)) return;
+
+    const { draw, cleanup } = initCommunityCanvas(
+      canvas,
+      () => currentFrameRef.current,
+      () => ScrollTrigger.refresh()
+    );
 
     const getHiddenDistance = () => window.innerHeight + 100;
 
@@ -118,10 +87,8 @@ const DesktopCommunity = () => {
       },
     });
 
-    window.addEventListener("resize", resize);
-
     return () => {
-      window.removeEventListener("resize", resize);
+      cleanup();
       trigger.kill();
       gsap.killTweensOf(cards);
     };
@@ -130,7 +97,7 @@ const DesktopCommunity = () => {
   return (
     <section
       ref={sectionRef}
-      className="relative flex h-screen w-full items-center max-w-[1920px] mx-auto justify-center overflow-hidden"
+      className="relative flex h-screen w-full items-center max-w-[120rem] mx-auto justify-center overflow-hidden"
     >
       <div className="relative mx-auto h-full w-full">
         <div className="absolute inset-0 flex items-center justify-center mix-blend-darken">
@@ -163,7 +130,7 @@ const DesktopCommunity = () => {
               />
 
               <div>
-                <p className="text-base font-medium leading-7 tracking-[-0.1px] text-primary-brown xl:text-xl">
+                <p className="text-base font-medium leading-7 tracking-[-0.00625rem] text-primary-brown xl:text-xl">
                   {card.title}
                 </p>
                 <p className="pt-1.5 text-xs font-medium leading-5 text-primary-light-brown xl:text-sm">

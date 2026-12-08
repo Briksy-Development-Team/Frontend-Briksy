@@ -163,7 +163,7 @@ export const AccountTypeScreen = ({ onSelect }: { onSelect: (type: AccountType) 
           })}
         </div>
 
-        <div className="mt-auto pt-[1.75rem] pb-[0.5rem] md:hidden flex flex-col">
+        <div className="mt-auto pt-[1.45rem] pb-[0.4rem] md:hidden flex flex-col">
           <div className="flex flex-wrap items-center justify-between gap-x-[0.5rem] gap-y-[0.375rem] text-[0.6875rem] text-primary-light-brown">
             {MOBILE_HIGHLIGHTS.map(({ label, icon: HighlightIcon }) => (
               <span key={label} className="inline-flex items-center gap-[0.3125rem] whitespace-nowrap">
@@ -184,7 +184,7 @@ export const AccountTypeScreen = ({ onSelect }: { onSelect: (type: AccountType) 
           <p className="mt-[0.75rem] text-center text-[0.75rem] text-primary-light-brown">{selected.mobileCaption}</p>
         </div>
 
-        <div className="mt-[0.875rem] md:mt-[1.75rem] flex items-center justify-center gap-[0.75rem] w-full">
+        <div className="mt-[0.875rem] md:mt-[1.75rem] flex items-center justify-center gap-[0.75rem]   w-full">
           <span className="hidden md:block h-[0.0625rem] flex-1 bg-[#EAE5DF]" aria-hidden="true" />
           <p className="text-[0.8125rem] text-primary-light-brown shrink-0">
             Already have an account?{" "}

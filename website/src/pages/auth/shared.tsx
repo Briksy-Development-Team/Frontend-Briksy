@@ -32,7 +32,7 @@ export const AuthBackButton = ({
 
 const AUTH_PANEL_HIGHLIGHTS = [
   {
-    lines: ['Ai powered', 'property search.'],
+    lines: ['AI powered', 'property search.'],
     icon: (
       <svg viewBox="0 0 24 24" className="w-[1.125rem] h-[1.125rem]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M12.8 4.4a6.8 6.8 0 1 0 4.6 9.1" />
@@ -74,11 +74,10 @@ export const AuthModalLayout = ({
 
   return (
     <div
-      className={`flex items-start sm:items-center justify-center lg:p-4 font-helvetica bg-white ${
-        isApp
+      className={`flex items-start sm:items-center justify-center lg:p-4 font-helvetica bg-white ${isApp
           ? 'h-screen'
           : 'h-[100dvh] lg:h-auto lg:min-h-screen pt-20 lg:pt-24 lg:pb-6'
-      }`}
+        }`}
     >
       <div
         className={`
@@ -207,9 +206,8 @@ export const ScreenWrapper = ({
 
   return (
     <div
-      className={`flex flex-col flex-1 h-full min-h-0 overflow-hidden ${
-        wide ? 'max-w-none' : 'max-w-[40rem]'
-      } w-full mx-auto text-primary-brown relative ${className}`}
+      className={`flex flex-col flex-1 h-full min-h-0 overflow-hidden ${wide ? 'max-w-none' : 'max-w-[40rem]'
+        } w-full mx-auto text-primary-brown relative ${className}`}
     >
       {showBack && (
         <div className={`${horizontalPad} pt-6 pb-2 shrink-0`}>
@@ -224,9 +222,8 @@ export const ScreenWrapper = ({
       <div
         ref={ref}
         data-lenis-prevent
-        className={`flex-1 min-h-0 overflow-y-auto overscroll-contain ${horizontalPad} ${
-          wide ? 'py-[1.5rem] lg:py-[2rem]' : 'py-3'
-        } flex flex-col gap-4 no-scrollbar`}
+        className={`flex-1 min-h-0 overflow-y-auto overscroll-contain ${horizontalPad} ${wide ? 'py-[1.5rem] lg:py-[2rem]' : 'py-3'
+          } flex flex-col gap-4 no-scrollbar`}
       >
         {content}
       </div>

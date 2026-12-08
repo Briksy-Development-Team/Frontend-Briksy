@@ -11,8 +11,8 @@ type Props = {
 
 const TraderGridCard = ({ item }: Props) => {
 
-  const truncateText = (text: string, maxLength = 30) =>
-    text.length > maxLength ? `${text.slice(0, maxLength)}...` : text;
+  const truncateText = (text?: string | null, maxLength = 30) =>
+    text && text.length > maxLength ? `${text.slice(0, maxLength)}...` : text ?? "";
 
   return (
     <Link

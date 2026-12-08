@@ -21,8 +21,8 @@ const PropertyGridCard = ({ item, targetUrl: suppliedTargetUrl }: Props) => {
 
   const targetUrl = suppliedTargetUrl || (isAuction ? `/auction/${item.id}` : `/property/${item.id}`);
 
-  const truncateText = (text: string, maxLength = 30) =>
-    text.length > maxLength ? `${text.slice(0, maxLength)}...` : text;
+  const truncateText = (text?: string | null, maxLength = 30) =>
+    text && text.length > maxLength ? `${text.slice(0, maxLength)}...` : text ?? "";
   return (
     <>
     <Link
