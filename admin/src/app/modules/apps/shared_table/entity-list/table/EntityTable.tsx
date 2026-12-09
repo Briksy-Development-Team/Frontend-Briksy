@@ -8,6 +8,7 @@ import { restrictToHorizontalAxis } from "@dnd-kit/modifiers";
 import { CSS } from "@dnd-kit/utilities";
 import type { Column as CustomColumn } from "../types";
 import { usePermissionAccess } from "../../../../auth";
+import "../EntityList.css";
 
 export type RowAction<T> = {
   label: string;
@@ -174,10 +175,13 @@ const DraggableCell = <T extends object>({
   children: ReactNode;
 }) => {
   const drag = useColumnDrag(String(cell.column.id), fixed);
+  const titleText =
+    typeof cell.value === "string" || typeof cell.value === "number" ? String(cell.value) : undefined;
   return (
     <td
       ref={drag.ref}
       {...cellProps}
+      title={titleText}
       data-dragging={drag.isDragging || undefined}
       data-over={drag.isOver || undefined}
       data-dropped={drag.isDropped || undefined}
@@ -188,7 +192,7 @@ const DraggableCell = <T extends object>({
       }}
       className="briksy-td"
     >
-      {children}
+      <span className="briksy-td-truncate">{children}</span>
     </td>
   );
 };
@@ -647,7 +651,7 @@ export const EntityTable = <T extends { id: string | number }>({
                     })}
 
                     {visibleActions.length > 0 && (
-                      <th style={{ ...thBase, width: 80, textAlign: "center" }} className="briksy-th">
+                      <th style={{ ...thBase, width: 64, padding: "12px 10px", textAlign: "center", position: "sticky", right: 0, zIndex: 3, borderLeft: "1.5px solid #E7E7E4" }} className="briksy-th">
                         Actions
                       </th>
                     )}
@@ -726,7 +730,7 @@ export const EntityTable = <T extends { id: string | number }>({
                       })}
 
                       {visibleActions.length > 0 && (
-                        <td onClick={(e) => e.stopPropagation()} style={{ ...tdBase(false), textAlign: "center" }} className="briksy-td">
+                        <td onClick={(e) => e.stopPropagation()} style={{ ...tdBase(false), width: 64, padding: "14px 10px", position: "sticky", right: 0, zIndex: 1, textAlign: "center", borderLeft: "1.5px solid #E7E7E4" }} className="briksy-td">
                           {actions.length > 0 ? (
                             <button
                               type="button"

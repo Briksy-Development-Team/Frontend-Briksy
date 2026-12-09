@@ -1,0 +1,172 @@
+.briksy-addon-page {
+  background: #FAF5EE;
+  min-height: 100%;
+}
+
+.briksy-addon-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 991px) {
+  .briksy-addon-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .briksy-addon-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.briksy-addon-card {
+  background: #FFFFFF;
+  border: 1px solid #EDE8E4;
+  border-radius: 14px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.briksy-addon-card:hover {
+  border-color: #BF9F7D;
+}
+
+.briksy-addon-card--selected {
+  border: 1.5px solid #342511;
+}
+
+.briksy-addon-card--selected:hover {
+  border-color: #342511;
+}
+
+.briksy-addon-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #F3EDE6;
+  color: #6B543E;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.briksy-addon-icon--highlight {
+  background: #E2CBB3;
+  color: #342511;
+}
+
+.briksy-addon-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  background: #F3EDE6;
+  color: #6B543E;
+  border: 1px solid #EDE8E4;
+}
+
+.briksy-addon-badge--featured {
+  background: #E2CBB3;
+  color: #342511;
+  border-color: #E2CBB3;
+}
+
+.briksy-addon-divider {
+  border-top: 1px solid #EDE8E4;
+}
+
+.briksy-addon-add-btn {
+  width: 100%;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid #EDE8E4;
+  background: #F3EDE6;
+  color: #342511;
+  font-size: 13.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.briksy-addon-add-btn:hover {
+  background: #E2CBB3;
+  border-color: #BF9F7D;
+}
+
+.briksy-addon-step-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #EDE8E4;
+  background: #F3EDE6;
+  color: #342511;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.briksy-addon-step-btn:hover {
+  background: #E2CBB3;
+  border-color: #BF9F7D;
+}
+
+.briksy-addon-remove-btn {
+  border: none;
+  border-radius: 8px;
+  background: #FEE2E2;
+  color: #DC2626;
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.briksy-addon-summary {
+  background: #FFFFFF;
+  border: 1px solid #EDE8E4;
+  border-radius: 14px;
+}
+
+.briksy-addon-empty {
+  background: #FAF5EE;
+  border: 1px solid #EDE8E4;
+  border-radius: 10px;
+  color: #6B543E;
+  font-size: 13px;
+  padding: 16px 12px;
+  text-align: center;
+}
+
+.briksy-addon-purchase-btn {
+  width: 100%;
+  height: 40px;
+  border-radius: 10px;
+  border: none;
+  background: #342511;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.briksy-addon-purchase-btn:hover:not(:disabled) {
+  background: #24190c;
+}
+
+.briksy-addon-purchase-btn:disabled {
+  background: #F3EDE6;
+  color: #8B6F54;
+  border: 1px solid #EDE8E4;
+  cursor: not-allowed;
+}

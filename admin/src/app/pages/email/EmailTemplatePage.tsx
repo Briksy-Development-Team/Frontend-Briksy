@@ -7,7 +7,8 @@ import { useServerListing } from "../../modules/apps/shared_table/hooks/useServe
 import { listingSummaries } from "../../modules/apps/shared_table/listingSummaries";
 import "../../modules/apps/shared_table/entity-list/EntityList.css";
 import { PageHeader } from "../../modules/apps/shared_table/entity-list/components/header/PageHeader";
-import { KTCard, KTIcon } from "../../../_metronic/helpers";
+import { KTIcon } from "../../../_metronic/helpers";
+import "./EmailTemplatePage.css";
 import { ModalShell } from "../../modules/apps/component/ModalShell";
 import { DeleteConfirmModal } from "../../modules/apps/component/DeleteConfirmModal";
 import { useRoleAccess } from "../../modules/auth";
@@ -35,6 +36,15 @@ const emptyForm: EmailTemplateFormValues = {
   event_key: "",
 };
 
+const renderVars = (text: string) =>
+  text.split(/(\{\{[^}]+\}\})/g).map((part, idx) =>
+    /^\{\{[^}]+\}\}$/.test(part) ? (
+      <span key={idx} className="briksy-email-var-pill">{part}</span>
+    ) : (
+      part
+    ),
+  );
+
 const EmailTemplatePage = () => {
   const { isSuperAdmin } = useRoleAccess();
   const scope = isSuperAdmin ? "super-admin" : "admin";
@@ -60,6 +70,7 @@ const EmailTemplatePage = () => {
   const [sendTestLoading, setSendTestLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [form, setForm] = useState<EmailTemplateFormValues>(emptyForm);
+  const [searchQuery, setSearchQuery] = useState("");
 
   const summary = isSuperAdmin ? listingSummaries.emailTemplates : undefined;
   const server = useServerListing<EmailTemplate>(summary?.endpoint, { sort: "created_at", direction: "desc" });
@@ -95,6 +106,13 @@ const EmailTemplatePage = () => {
   }, [isSuperAdmin, scope]);
 
   const title = useMemo(() => "Email Templates", []);
+  const visibleItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q || isSuperAdmin) return items;
+    return items.filter((item) =>
+      [item.name, item.slug, item.key, item.subject, item.module].some((v) => v?.toLowerCase().includes(q)),
+    );
+  }, [items, searchQuery, isSuperAdmin]);
 
   const submit = async () => {
     setSubmitting(true);
@@ -206,80 +224,123 @@ const EmailTemplatePage = () => {
   };
 
   return (
-    <Content>
-      <PageHeader title={title} subtitle="Manage automated emails and preview rendered messages." />
+    <div className="briksy-email-page">
+      <Content>
+        <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-5">
+          <PageHeader title={title} subtitle="Manage automated transactional emails, inspect variables, and preview rendered messages." />
+          <button type="button" className="briksy-email-add-btn" onClick={openCreate} disabled={!canCreate}>
+            <span>+</span>
+            <span>Add Template</span>
+          </button>
+        </div>
 
-      <KTCard>
-        <div className="card-body">
-          <div className="d-flex justify-content-between align-items-center mb-5">
-            <div>
-              <h3 className="fw-bold mb-1">{title}</h3>
-              {!isSuperAdmin && <div className="text-muted">{items.length} templates configured</div>}
+        <div className="briksy-email-shell">
+          <div className="d-flex flex-wrap justify-content-between align-items-start gap-4 mb-5">
+            {summaryCards ? (
+              <div className="flex-grow-1">
+                <SummaryFilters cards={summaryCards} params={server.params} onParamsChange={server.handleParamsChange} />
+              </div>
+            ) : (
+              <div style={{ color: "#6B543E", fontSize: 13 }}>{items.length} templates configured</div>
+            )}
+
+            <div className="position-relative">
+              <span
+                className="position-absolute top-50 translate-middle-y d-flex align-items-center"
+                style={{ left: 11, color: "#6B543E", pointerEvents: "none" }}
+                aria-hidden="true"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+              </span>
+              <input
+                type="text"
+                className="briksy-email-search"
+                placeholder="Search templates or slugs..."
+                value={searchQuery}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setSearchQuery(val);
+                  if (isSuperAdmin) server.handleParamsChange({ ...server.params, search: val, page: 1 });
+                }}
+              />
             </div>
-            <button className="btn btn-primary" onClick={openCreate} disabled={!canCreate}>
-              <KTIcon iconName="plus" className="fs-2 me-2" />
-              Add Template
-            </button>
           </div>
-
-          {summaryCards && (
-            <SummaryFilters cards={summaryCards} params={server.params} onParamsChange={server.handleParamsChange} />
-          )}
 
           {loading && <div className="alert alert-light">Loading templates...</div>}
           {error && <div className="alert alert-danger">{error}</div>}
-          {!loading && !error && items.length === 0 && (
-            <div className="alert alert-info">No templates found.</div>
+          {!loading && !error && visibleItems.length === 0 && (
+            <div className="alert alert-light" style={{ borderColor: "#EDE8E4", color: "#6B543E" }}>No templates found.</div>
           )}
 
-          <div className="row g-5">
-            {items.map((item) => (
-              <div className="col-xl-4 col-md-6" key={item.id}>
-                <div className="card h-100 border">
-                  <div className="card-body d-flex flex-column">
-                    <div className="d-flex justify-content-between mb-3">
-                      <span className={`badge badge-light-${(item.is_active ?? item.status === "active") ? "success" : "danger"}`}>
-                        {(item.is_active ?? item.status === "active") ? "active" : "inactive"}
+          <div className="row g-4">
+            {visibleItems.map((item) => {
+              const isActive = item.is_active ?? item.status === "active";
+              const varsCount = (item.variables ?? []).length;
+              return (
+                <div className="col-xl-4 col-md-6" key={item.id}>
+                  <div className="briksy-email-card h-100 p-5 d-flex flex-column">
+                    <div className="d-flex justify-content-between align-items-center mb-3">
+                      <span className={`briksy-email-status ${isActive ? "briksy-email-status--active" : "briksy-email-status--inactive"}`}>
+                        <span
+                          className="briksy-email-status-dot"
+                          style={{ backgroundColor: isActive ? "#6B543E" : "#8B6F54" }}
+                        />
+                        {isActive ? "active" : "inactive"}
                       </span>
                       <div className="d-flex gap-2">
-                        <button className="btn btn-icon btn-sm btn-light" onClick={() => setPreviewItem(item)}>
-                          <KTIcon iconName="eye" className="fs-4" />
+                        <button type="button" className="briksy-email-icon-btn briksy-email-icon-btn--preview" title="Preview" onClick={() => setPreviewItem(item)}>
+                          <KTIcon iconName="eye" className="fs-5" />
                         </button>
-                        <button className="btn btn-icon btn-sm btn-light-warning" onClick={() => openSendTest(item)} disabled={!canUpdate}>
-                          <KTIcon iconName="send" className="fs-4" />
+                        <button type="button" className="briksy-email-icon-btn briksy-email-icon-btn--action" title="Send Test" onClick={() => openSendTest(item)} disabled={!canUpdate}>
+                          <KTIcon iconName="send" className="fs-5" />
                         </button>
-                        <button className="btn btn-icon btn-sm btn-light-primary" onClick={() => openEdit(item)} disabled={!canUpdate}>
-                          <KTIcon iconName="pencil" className="fs-4" />
+                        <button type="button" className="briksy-email-icon-btn briksy-email-icon-btn--action" title="Edit" onClick={() => openEdit(item)} disabled={!canUpdate}>
+                          <KTIcon iconName="pencil" className="fs-5" />
                         </button>
-                        <button className="btn btn-icon btn-sm btn-light-danger" onClick={() => setDeleting(item)} disabled={!canDelete}>
-                          <KTIcon iconName="trash" className="fs-4" />
+                        <button type="button" className="briksy-email-icon-btn briksy-email-icon-btn--delete" title="Delete" onClick={() => setDeleting(item)} disabled={!canDelete}>
+                          <KTIcon iconName="trash" className="fs-5" />
                         </button>
                       </div>
                     </div>
-                    <h4 className="fw-bold mb-2">{item.name}</h4>
-                    <div className="text-muted fs-7 mb-2">{item.slug ?? item.key}</div>
-                    <div className="fw-semibold mb-3">{item.subject}</div>
-                    <div className="text-muted fs-7 flex-grow-1" style={{ whiteSpace: "pre-wrap" }}>
-                      {item.body}
+
+                    <h4 className="fw-bold mb-1" style={{ color: "#342511" }}>{item.name}</h4>
+                    <div className="fs-7 mb-3" style={{ color: "#6B543E" }}>{item.slug ?? item.key}</div>
+
+                    <div className="briksy-email-preview-box flex-grow-1 mb-3">
+                      <div className="fw-semibold mb-2" style={{ color: "#342511", fontSize: 13.5 }}>
+                        {renderVars(item.subject)}
+                      </div>
+                      <div className="fs-7" style={{ color: "#6B543E", whiteSpace: "pre-wrap", lineHeight: 1.5 }}>
+                        {item.body}
+                      </div>
+                    </div>
+
+                    <div className="d-flex justify-content-between align-items-center pt-2 fs-7" style={{ borderTop: "1px solid #EDE8E4", color: "#6B543E" }}>
+                      <span>{item.module || item.event_key || "General"}</span>
+                      <span>{varsCount} {varsCount === 1 ? "var" : "vars"}</span>
                     </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
           {isSuperAdmin && (
-            <Pagination
-              page={server.params.page}
-              per_page={server.params.per_page}
-              total={server.total}
-              maxPageSize={100}
-              entityName="templates"
-              onChange={(page) => server.handleParamsChange({ ...server.params, page })}
-              onPageSizeChange={(per_page) => server.handleParamsChange({ ...server.params, per_page, page: 1 })}
-            />
+            <div className="mt-4">
+              <Pagination
+                page={server.params.page}
+                per_page={server.params.per_page}
+                total={server.total}
+                maxPageSize={100}
+                entityName="templates"
+                onChange={(page) => server.handleParamsChange({ ...server.params, page })}
+                onPageSizeChange={(per_page) => server.handleParamsChange({ ...server.params, per_page, page: 1 })}
+              />
+            </div>
           )}
         </div>
-      </KTCard>
 
       {isModalOpen && (
         <ModalShell
@@ -438,7 +499,8 @@ const EmailTemplatePage = () => {
           onConfirm={remove}
         />
       )}
-    </Content>
+      </Content>
+    </div>
   );
 };
 
