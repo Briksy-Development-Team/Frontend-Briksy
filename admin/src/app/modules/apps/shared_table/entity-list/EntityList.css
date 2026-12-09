@@ -229,22 +229,36 @@ button.briksy-summary-card:hover {
 .briksy-toolbar {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: clamp(6px, 0.85vw, 12px);
   padding: 16px 20px;
   border-bottom: 1px solid var(--briksy-border);
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .briksy-search-wrap {
   position: relative;
   display: flex;
   align-items: center;
+  flex: 0 1 300px;
   width: 300px;
-  min-width: 200px;
+  min-width: 150px;
+}
+
+.briksy-toolbar .briksy-pill-btn,
+.briksy-toolbar .briksy-btn-secondary,
+.briksy-toolbar .briksy-btn-primary {
+  padding: 8px clamp(10px, 1vw, 16px);
+  flex-shrink: 0;
 }
 
 @media (max-width: 767px) {
+  .briksy-toolbar {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
   .briksy-search-wrap {
+    flex: 1 1 100%;
     width: 100%;
   }
 }
@@ -312,7 +326,8 @@ button.briksy-summary-card:hover {
 }
 
 .briksy-toolbar-spacer {
-  flex: 1 1 auto;
+  flex: 1 1 0%;
+  min-width: 0;
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -332,7 +347,7 @@ button.briksy-summary-card:hover {
 
 .briksy-th {
   padding: 12px 20px;
-  background: var(--briksy-bg) !important;
+  background-color: var(--briksy-bg);
   border-bottom: 1px solid var(--briksy-border);
   font-size: 12px;
   font-weight: 500;
@@ -343,27 +358,39 @@ button.briksy-summary-card:hover {
   text-align: left;
 }
 
+.briksy-th[data-draggable="true"]:hover:not([data-dragging="true"]):not([data-over="true"]) {
+  background-color: #efe7dc;
+}
+
 .briksy-td {
   padding: 14px 20px;
   border-bottom: 1px solid var(--briksy-border);
   font-size: 13.5px;
   color: var(--briksy-dark-brown);
   white-space: nowrap;
-  background: var(--briksy-card-bg);
+  background-color: var(--briksy-card-bg);
   transition: background-color 0.1s ease;
 }
 
-.briksy-tr:hover .briksy-td,
-.briksy-tr--menu-open .briksy-td {
-  background: #ebebeb !important;
+.briksy-td-truncate {
+  display: block;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.briksy-tr--selected .briksy-td {
-  background: rgba(226, 203, 179, 0.18) !important;
+.briksy-tr:hover .briksy-td:not([data-dragging="true"]):not([data-over="true"]):not([data-dropped="true"]),
+.briksy-tr--menu-open .briksy-td:not([data-dragging="true"]):not([data-over="true"]):not([data-dropped="true"]) {
+  background-color: #ebebeb;
 }
 
-.briksy-tr--selected:hover .briksy-td {
-  background: rgba(226, 203, 179, 0.28) !important;
+.briksy-tr--selected .briksy-td:not([data-dragging="true"]):not([data-over="true"]):not([data-dropped="true"]) {
+  background-color: rgba(226, 203, 179, 0.18);
+}
+
+.briksy-tr--selected:hover .briksy-td:not([data-dragging="true"]):not([data-over="true"]):not([data-dropped="true"]) {
+  background-color: rgba(226, 203, 179, 0.28);
 }
 
 /* ─────────────────────────────────────────────────────────────

@@ -11,7 +11,7 @@ body {
   margin: 0;
   padding: 0;
   overscroll-behavior: none;
-  /* background-color: #f0eae5; */
+  background-color: #F8F4EE;
 }
 .search-expanded {
   width: fit-content;

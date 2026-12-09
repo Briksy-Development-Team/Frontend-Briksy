@@ -228,6 +228,7 @@ export function EntityList<T extends { id: number | string }>({
           rowActions={rowActions}
           profileType={profileType}
           entityName={entityName}
+          storageKey={storageKey}
         />
 
         <Paginations
