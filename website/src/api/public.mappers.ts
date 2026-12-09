@@ -11,22 +11,23 @@ import { resolveMediaUrl } from "../utils/mediaUrl";
 
 const locationOf = (o: PublicOrganization) => [o.address, o.state, o.postcode].filter(Boolean).join(", ") || "Australia";
 const tagsOf = (o: PublicOrganization) => (o.services ?? []).slice(0, 5).map((s) => s.name);
+const organizationIdentifier = (o: PublicOrganization) => o.slug || o.generated_id || o.display_id || o.id;
 
 export const organizationToBuilder = (o: PublicOrganization): Builder => ({
-  id: o.slug || o.generated_id || o.id, name: o.name, location: locationOf(o), avatar: o.logo_url || BusinessPlaceholder, bannerImage: o.banner_url || BuilderBackground,
+  id: organizationIdentifier(o), name: o.name, location: locationOf(o), avatar: o.logo_url || BusinessPlaceholder, bannerImage: o.banner_url || BuilderBackground,
   rating: o.rating || 0, reviews: 0, tags: tagsOf(o), establishedYear: 0, isFavourite: Boolean(o.is_favourite), favoriteId: o.id,
   profileType: o.type?.module === "Agents" ? "agent" : "builder",
 });
 
 export const organizationToTrader = (o: PublicOrganization): Trader => ({
-  id: o.slug || o.generated_id || o.id, name: o.name, tagLine: o.services?.[0]?.name || "Trusted property professional",
+  id: organizationIdentifier(o), name: o.name, tagLine: o.services?.[0]?.name || "Trusted property professional",
   role: o.type?.name || "Professional", category: o.services?.[0]?.name, location: locationOf(o),
   avatar: o.logo_url || ServicePlaceholder, bannerImage: o.banner_url || BuilderBackground, rating: o.rating || 0, reviews: 0,
   tags: tagsOf(o), isFavourite: Boolean(o.is_favourite), favoriteId: o.id, isBriksyExclusive: Boolean(o.is_briksy_exclusive),
 });
 
 export const propertyToCard = (p: PublicProperty): Property => ({
-  id: p.id, title: p.title || "Untitled property", address: p.full_address || p.address || "Australia",
+  id: p.id || p.generated_id || p.display_id || "", title: p.title || "Untitled property", address: p.full_address || p.address || "Australia",
   location: [p.location.suburb, p.location.postcode].filter(Boolean).join(", "),
   image: resolveMediaUrl(p.media?.find((m) => m.is_primary)?.url || p.media?.[0]?.url) || PropertyPlaceholder,
   price: p.price || 0, pricingType: p.pricing_type ?? "fixed", priceMin: p.price_min ?? null, priceMax: p.price_max ?? null, beds: p.bedroom_option === "studio" ? 0 : Number(p.bedroom_option?.replace("_plus", "+") || 0),

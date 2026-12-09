@@ -4,6 +4,7 @@ import type { ApiPage } from "../clients.api";
 export type PublicOrganization = {
   id: string;
   generated_id?: string | null;
+  display_id?: string | null;
   name: string;
   slug: string | null;
   logo_url?: string | null;
@@ -79,11 +80,24 @@ export const getOrganizations = async (params: Record<string, string | number | 
   if (!Array.isArray(response.data?.data)) {
     throw new Error("The organizations API returned an invalid response.");
   }
-  return response.data;
+  return {
+    ...response.data,
+    data: response.data.data
+      .map((organization) => ({
+        ...organization,
+        id: organization.id || organization.generated_id || organization.display_id,
+      }))
+      .filter((organization): organization is PublicOrganization => Boolean(organization.id)),
+  };
 };
 
-export const getOrganization = async (id: string): Promise<{ data: PublicOrganization }> =>
-  (await api.get<{ data: PublicOrganization }>(`/seeker/organizations/${id}`)).data;
+export const getOrganization = async (id: string): Promise<{ data: PublicOrganization }> => {
+  const safeId = id?.trim();
+  if (!safeId || safeId === "null" || safeId === "undefined") {
+    throw new Error("An organization identifier is required.");
+  }
+  return (await api.get<{ data: PublicOrganization }>(`/seeker/organizations/${encodeURIComponent(safeId)}`)).data;
+};
 
 export const getBuilderProjects = async (organizationId: string): Promise<PublicBuilderProject[]> =>
   (await api.get<{ data: PublicBuilderProject[] }>(`/seeker/organizations/${organizationId}/builder-projects`)).data.data;

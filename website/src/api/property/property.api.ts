@@ -4,6 +4,7 @@ import type { ApiPage } from "../clients.api";
 export type PublicProperty = {
   id: string;
   generated_id?: string;
+  display_id?: string;
   title: string;
   description: string | null;
   address: string | null;
@@ -120,14 +121,29 @@ export const getProperties = async (
     );
   }
 
-  return response.data;
+  return {
+    ...response.data,
+    // Older API responses may omit the UUID while still returning the public
+    // generated/display identifier. Keep cards navigable in either format.
+    data: response.data.data
+      .map((property) => ({
+        ...property,
+        id: property.id || property.generated_id || property.display_id,
+      }))
+      .filter((property): property is PublicProperty => Boolean(property.id)),
+  };
 };
 
 export const getProperty = async (
   id: string,
 ): Promise<{ data: PublicProperty }> => {
+  const safeId = id?.trim();
+  if (!safeId || safeId === "null" || safeId === "undefined") {
+    throw new Error("A property identifier is required.");
+  }
+
   const response = await api.get<{ data: PublicProperty }>(
-    `/seeker/properties/${id}`,
+    `/seeker/properties/${encodeURIComponent(safeId)}`,
   );
 
 
