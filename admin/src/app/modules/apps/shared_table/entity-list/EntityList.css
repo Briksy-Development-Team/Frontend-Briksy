@@ -332,7 +332,7 @@ button.briksy-summary-card:hover {
 
 .briksy-th {
   padding: 12px 20px;
-  background: var(--briksy-bg) !important;
+  background-color: var(--briksy-bg);
   border-bottom: 1px solid var(--briksy-border);
   font-size: 12px;
   font-weight: 500;
@@ -343,27 +343,31 @@ button.briksy-summary-card:hover {
   text-align: left;
 }
 
+.briksy-th[data-draggable="true"]:hover:not([data-dragging="true"]):not([data-over="true"]) {
+  background-color: #efe7dc;
+}
+
 .briksy-td {
   padding: 14px 20px;
   border-bottom: 1px solid var(--briksy-border);
   font-size: 13.5px;
   color: var(--briksy-dark-brown);
   white-space: nowrap;
-  background: var(--briksy-card-bg);
+  background-color: var(--briksy-card-bg);
   transition: background-color 0.1s ease;
 }
 
-.briksy-tr:hover .briksy-td,
-.briksy-tr--menu-open .briksy-td {
-  background: #ebebeb !important;
+.briksy-tr:hover .briksy-td:not([data-dragging="true"]):not([data-over="true"]):not([data-dropped="true"]),
+.briksy-tr--menu-open .briksy-td:not([data-dragging="true"]):not([data-over="true"]):not([data-dropped="true"]) {
+  background-color: #ebebeb;
 }
 
-.briksy-tr--selected .briksy-td {
-  background: rgba(226, 203, 179, 0.18) !important;
+.briksy-tr--selected .briksy-td:not([data-dragging="true"]):not([data-over="true"]):not([data-dropped="true"]) {
+  background-color: rgba(226, 203, 179, 0.18);
 }
 
-.briksy-tr--selected:hover .briksy-td {
-  background: rgba(226, 203, 179, 0.28) !important;
+.briksy-tr--selected:hover .briksy-td:not([data-dragging="true"]):not([data-over="true"]):not([data-dropped="true"]) {
+  background-color: rgba(226, 203, 179, 0.28);
 }
 
 /* ─────────────────────────────────────────────────────────────

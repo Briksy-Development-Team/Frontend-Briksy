@@ -1,7 +1,11 @@
-import { useState, useMemo, useEffect, Fragment } from "react";
+import { createContext, useContext, useState, useMemo, useEffect, useRef, Fragment, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { useTable, type HeaderGroup, type Row, type Cell, type Column as ReactTableColumn } from "react-table";
+import { DndContext, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
+import { SortableContext, arrayMove, horizontalListSortingStrategy, useSortable } from "@dnd-kit/sortable";
+import { restrictToHorizontalAxis } from "@dnd-kit/modifiers";
+import { CSS } from "@dnd-kit/utilities";
 import type { Column as CustomColumn } from "../types";
 import { usePermissionAccess } from "../../../../auth";
 
@@ -41,6 +45,152 @@ type Props<T extends { id: string | number }> = {
   rowActions?: RowAction<T>[];
   profileType?: ProfileTypeSetting;
   entityName?: string;
+  storageKey?: string;
+};
+
+const isFixedCol = (accessor: string, header: unknown) => {
+  const h = typeof header === "string" ? header.trim() : "";
+  return (
+    /^(id|display_id)$/i.test(accessor) ||
+    /^id$/i.test(h) ||
+    /image|img|avatar|logo|photo|thumb|media/i.test(`${accessor} ${h}`)
+  );
+};
+
+const readColumnOrder = (key?: string): string[] => {
+  const raw = key ? localStorage.getItem(key) : null;
+  const parsed = raw ? JSON.parse(raw) : [];
+  return Array.isArray(parsed) ? parsed : [];
+};
+
+const DroppedColContext = createContext<string | null>(null);
+
+const useColumnDrag = (id: string, disabled: boolean) => {
+  const droppedId = useContext(DroppedColContext);
+  const { setNodeRef, listeners, transform, transition, isDragging, isOver, activeIndex, index } = useSortable({
+    id,
+    disabled: disabled ? { draggable: true, droppable: true } : false,
+    transition: { duration: 250, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" },
+  });
+
+  const activeDrag = !disabled && isDragging;
+  const activeOver = !disabled && isOver && !isDragging;
+  const activeSettle = !disabled && droppedId === id;
+  const translate = disabled ? undefined : CSS.Translate.toString(transform);
+
+  const style: CSSProperties = {
+    transform: activeDrag ? (translate ? `${translate} scaleX(1.03)` : "scaleX(1.03)") : translate,
+    transition: disabled ? undefined : transition,
+    position: activeDrag ? "relative" : undefined,
+    zIndex: activeDrag ? 5 : undefined,
+    boxShadow: activeDrag
+      ? "-6px 0 16px rgba(0,0,0,.12), 6px 0 16px rgba(0,0,0,.12)"
+      : activeOver
+        ? activeIndex < index
+          ? "inset -2px 0 0 var(--bs-primary)"
+          : "inset 2px 0 0 var(--bs-primary)"
+        : undefined,
+    clipPath: activeDrag ? "inset(0 -28px)" : undefined,
+    backgroundColor: activeDrag
+      ? "var(--briksy-card-bg, #ffffff)"
+      : activeOver
+        ? "rgba(var(--bs-primary-rgb), 0.08)"
+        : undefined,
+    animation: activeDrag
+      ? "col-pop 180ms ease-out"
+      : activeSettle
+        ? "col-settle 400ms ease-out"
+        : undefined,
+  };
+
+  return {
+    ref: setNodeRef,
+    listeners: disabled ? undefined : listeners,
+    style,
+    isDragging: activeDrag,
+    isOver: activeOver,
+    isDropped: activeSettle,
+  };
+};
+
+const DraggableHeader = <T extends object>({
+  col,
+  fixed,
+  headerProps,
+  baseStyle,
+}: {
+  col: HeaderGroup<T>;
+  fixed: boolean;
+  headerProps: Omit<ReturnType<HeaderGroup<T>["getHeaderProps"]>, "key">;
+  baseStyle: CSSProperties;
+}) => {
+  const drag = useColumnDrag(String(col.id), fixed);
+  return (
+    <th
+      ref={drag.ref}
+      {...headerProps}
+      {...drag.listeners}
+      data-draggable={!fixed || undefined}
+      data-dragging={drag.isDragging || undefined}
+      data-over={drag.isOver || undefined}
+      data-dropped={drag.isDropped || undefined}
+      style={{
+        ...baseStyle,
+        ...drag.style,
+        cursor: fixed ? "default" : drag.isDragging ? "grabbing" : "grab",
+        userSelect: fixed ? undefined : "none",
+        WebkitUserSelect: fixed ? undefined : "none",
+      }}
+      className="briksy-th"
+    >
+      <span className={!fixed ? "d-inline-flex align-items-center gap-1" : undefined}>
+        {!fixed && (
+          <svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor" opacity={0.45} aria-hidden="true">
+            <circle cx="2.5" cy="2.5" r="1.2" />
+            <circle cx="7.5" cy="2.5" r="1.2" />
+            <circle cx="2.5" cy="7" r="1.2" />
+            <circle cx="7.5" cy="7" r="1.2" />
+            <circle cx="2.5" cy="11.5" r="1.2" />
+            <circle cx="7.5" cy="11.5" r="1.2" />
+          </svg>
+        )}
+        {col.render("Header")}
+      </span>
+    </th>
+  );
+};
+
+const DraggableCell = <T extends object>({
+  cell,
+  fixed,
+  cellProps,
+  baseStyle,
+  children,
+}: {
+  cell: Cell<T>;
+  fixed: boolean;
+  cellProps: Omit<ReturnType<Cell<T>["getCellProps"]>, "key">;
+  baseStyle: CSSProperties;
+  children: ReactNode;
+}) => {
+  const drag = useColumnDrag(String(cell.column.id), fixed);
+  return (
+    <td
+      ref={drag.ref}
+      {...cellProps}
+      data-dragging={drag.isDragging || undefined}
+      data-over={drag.isOver || undefined}
+      data-dropped={drag.isDropped || undefined}
+      style={{
+        ...baseStyle,
+        ...drag.style,
+        cursor: drag.isDragging ? "grabbing" : baseStyle.cursor,
+      }}
+      className="briksy-td"
+    >
+      {children}
+    </td>
+  );
 };
 
 const getImg = (val: unknown): string | undefined => {
@@ -296,10 +446,60 @@ export const EntityTable = <T extends { id: string | number }>({
   rowActions,
   profileType = "auto",
   entityName,
+  storageKey,
 }: Props<T>) => {
   const navigate = useNavigate();
+  const orderStorageKey = storageKey
+    ? `${storageKey === "visibleColumns" && entityName ? entityName : storageKey}:order`
+    : undefined;
+  const [columnOrder, setColumnOrder] = useState<string[]>(() => readColumnOrder(orderStorageKey));
+  const [droppedId, setDroppedId] = useState<string | null>(null);
+  const dropTimerRef = useRef<number | null>(null);
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+
+  useEffect(() => {
+    setColumnOrder(readColumnOrder(orderStorageKey));
+  }, [orderStorageKey]);
+
+  useEffect(() => () => {
+    if (dropTimerRef.current !== null) window.clearTimeout(dropTimerRef.current);
+  }, []);
+
+  const orderedColumns = useMemo(() => {
+    const movableCols = columns.filter((c) => !isFixedCol(c.accessor, c.Header));
+    const byId = new Map<string, CustomColumn<T>>(movableCols.map((c) => [c.accessor, c]));
+    const kept = columnOrder.map((id) => byId.get(id)).filter((c): c is CustomColumn<T> => Boolean(c));
+    const seen = new Set(kept.map((c) => c.accessor));
+    const movable = [...kept, ...movableCols.filter((c) => !seen.has(c.accessor))];
+    let m = 0;
+    return columns.map((c) => (isFixedCol(c.accessor, c.Header) ? c : movable[m++]));
+  }, [columns, columnOrder]);
+
+  const orderedIds = useMemo(
+    () => orderedColumns.map((c): string => c.accessor),
+    [orderedColumns],
+  );
+
+  const handleDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return;
+    const activeId = String(active.id);
+    const overId = String(over.id);
+    const oldIndex = orderedIds.indexOf(activeId);
+    const newIndex = orderedIds.indexOf(overId);
+    if (oldIndex === -1 || newIndex === -1) return;
+    const fromCol = orderedColumns[oldIndex];
+    const toCol = orderedColumns[newIndex];
+    if (isFixedCol(fromCol.accessor, fromCol.Header) || isFixedCol(toCol.accessor, toCol.Header)) return;
+    const nextOrder = arrayMove(orderedIds, oldIndex, newIndex);
+    setColumnOrder(nextOrder);
+    if (orderStorageKey) localStorage.setItem(orderStorageKey, JSON.stringify(nextOrder));
+    setDroppedId(activeId);
+    if (dropTimerRef.current !== null) window.clearTimeout(dropTimerRef.current);
+    dropTimerRef.current = window.setTimeout(() => setDroppedId(null), 500);
+  };
+
   const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
-    useTable<T>({ columns: columns as unknown as ReactTableColumn<T>[], data });
+    useTable<T>({ columns: orderedColumns as unknown as ReactTableColumn<T>[], data });
   const { hasPermission } = usePermissionAccess();
 
   const allSelected = data.length > 0 && selectedRows.size === data.length;
@@ -370,7 +570,7 @@ export const EntityTable = <T extends { id: string | number }>({
   const handleRowClick = (row: T) => {
     if (!enableRowClick || !getRowLink) return;
     navigate(getRowLink(row), {
-      state: { data: row, columns: columns.map((c) => ({ key: c.accessor, label: c.Header })) },
+      state: { data: row, columns: orderedColumns.map((c) => ({ key: c.accessor, label: c.Header })) },
     });
   };
 
@@ -381,7 +581,7 @@ export const EntityTable = <T extends { id: string | number }>({
     textTransform: "uppercase",
     letterSpacing: "0.08em",
     color: "#7C5F42",
-    background: "#F8F4EE",
+    backgroundColor: "#F8F4EE",
     borderBottom: "1px solid #E7E7E4",
     whiteSpace: "nowrap",
     position: "sticky",
@@ -400,138 +600,160 @@ export const EntityTable = <T extends { id: string | number }>({
 
   return (
     <div className="briksy-table-container">
-      <table {...getTableProps()} className="briksy-table">
-        <thead>
-          {headerGroups.map((hg: HeaderGroup<T>) => {
-            const { key, ...rest } = hg.getHeaderGroupProps();
-            return (
-              <tr key={key} {...rest}>
-                {onRowSelect && (
-                  <th style={{ ...thBase, width: 50, textAlign: "center", position: "sticky", left: 0, zIndex: 3, borderRight: "1.5px solid #E7E7E4" }}>
-                    <div className="d-flex justify-content-center align-items-center">
-                      <input
-                        className="form-check-input"
-                        type="checkbox"
-                        checked={allSelected}
-                        ref={(el) => { if (el) el.indeterminate = someSelected; }}
-                        onChange={(e) => onSelectAll?.(e.target.checked)}
-                        style={{ borderRadius: 6, borderColor: "#E7E7E4" }}
-                      />
-                    </div>
-                  </th>
-                )}
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        modifiers={[restrictToHorizontalAxis]}
+        onDragEnd={handleDragEnd}
+      >
+        <DroppedColContext.Provider value={droppedId}>
+          <SortableContext items={orderedIds} strategy={horizontalListSortingStrategy}>
+          <table {...getTableProps()} className="briksy-table">
+            <thead>
+              {headerGroups.map((hg: HeaderGroup<T>) => {
+                const { key, ...rest } = hg.getHeaderGroupProps();
+                return (
+                  <tr key={key} {...rest}>
+                    {onRowSelect && (
+                      <th style={{ ...thBase, width: 50, textAlign: "center", position: "sticky", left: 0, zIndex: 3, borderRight: "1.5px solid #E7E7E4" }}>
+                        <div className="d-flex justify-content-center align-items-center">
+                          <input
+                            className="form-check-input"
+                            type="checkbox"
+                            checked={allSelected}
+                            ref={(el) => { if (el) el.indeterminate = someSelected; }}
+                            onChange={(e) => onSelectAll?.(e.target.checked)}
+                            style={{ borderRadius: 6, borderColor: "#E7E7E4" }}
+                          />
+                        </div>
+                      </th>
+                    )}
 
-                {hasProfileCol && (
-                  <th style={{ ...thBase, width: resolvedKind === "duo" ? 96 : 68, textAlign: "center", padding: "12px 14px" }} className="briksy-th" />
-                )}
+                    {hasProfileCol && (
+                      <th style={{ ...thBase, width: resolvedKind === "duo" ? 96 : 68, textAlign: "center", padding: "12px 14px" }} className="briksy-th" />
+                    )}
 
-                {hg.headers.map((col: HeaderGroup<T>) => {
-                  const { key: colKey, ...restCol } = col.getHeaderProps();
-                  return (
-                    <th key={colKey} {...restCol} style={thBase} className="briksy-th">
-                      {col.render("Header")}
-                    </th>
-                  );
-                })}
-
-                {visibleActions.length > 0 && (
-                  <th style={{ ...thBase, width: 80, textAlign: "center" }} className="briksy-th">
-                    Actions
-                  </th>
-                )}
-              </tr>
-            );
-          })}
-        </thead>
-
-        <tbody {...getTableBodyProps()}>
-          {rows.length === 0 ? (
-            <tr>
-              <td
-                colSpan={columns.length + (onRowSelect ? 1 : 0) + (hasProfileCol ? 1 : 0) + (visibleActions.length ? 1 : 0)}
-                style={{ textAlign: "center", padding: "64px 20px", color: "#7C5F42", fontSize: 14 }}
-              >
-                No data found
-              </td>
-            </tr>
-          ) : (
-            rows.map((row: Row<T>) => {
-              prepareRow(row);
-              const { key: rowKey, ...restRow } = row.getRowProps();
-              const isSelected = selectedRows.has(row.original.id);
-              const isClickable = !!(enableRowClick && getRowLink);
-              const actions = visibleActions.filter((a) => !a.showIf || a.showIf(row.original));
-              const p = hasProfileCol ? getProfile(row.original, resolvedKind, entityName) : null;
-
-              return (
-                <tr
-                  key={rowKey}
-                  {...restRow}
-                  onClick={() => handleRowClick(row.original)}
-                  className={`briksy-tr ${isSelected ? "briksy-tr--selected" : ""} ${activeMenu?.row.id === row.original.id ? "briksy-tr--menu-open" : ""}`}
-                >
-                  {onRowSelect && (
-                    <td
-                      onClick={(e) => e.stopPropagation()}
-                      className="briksy-td briksy-td-checkbox"
-                      style={{ ...tdBase(false), position: "sticky", left: 0, zIndex: 1, textAlign: "center", borderRight: "1.5px solid #E7E7E4" }}
-                    >
-                      <div className="d-flex justify-content-center align-items-center">
-                        <input
-                          className="form-check-input"
-                          type="checkbox"
-                          checked={isSelected}
-                          onChange={() => onRowSelect(row.original.id)}
-                          style={{ borderRadius: 6, borderColor: "#E7E7E4" }}
+                    {hg.headers.map((col: HeaderGroup<T>) => {
+                      const { key: colKey, ...restCol } = col.getHeaderProps();
+                      return (
+                        <DraggableHeader
+                          key={colKey}
+                          col={col}
+                          fixed={isFixedCol(String(col.id), col.Header)}
+                          headerProps={restCol}
+                          baseStyle={thBase}
                         />
-                      </div>
-                    </td>
-                  )}
+                      );
+                    })}
 
-                  {hasProfileCol && p && (
-                    <td style={{ ...tdBase(isClickable), width: resolvedKind === "duo" ? 96 : 68, padding: "10px 14px", verticalAlign: "middle", textAlign: "center" }} className="briksy-td">
-                      {p.kind === "duo" ? <DuoMedia p={p} /> : p.kind === "avatar" ? <AvatarMedia p={p} /> : null}
-                    </td>
-                  )}
+                    {visibleActions.length > 0 && (
+                      <th style={{ ...thBase, width: 80, textAlign: "center" }} className="briksy-th">
+                        Actions
+                      </th>
+                    )}
+                  </tr>
+                );
+              })}
+            </thead>
 
-                  {row.cells.map((cell: Cell<T>) => {
-                    const { key: cellKey, ...restCell } = cell.getCellProps();
-                    const isStatus = /status|verification/i.test(String(cell.column.id ?? cell.column.Header ?? ""));
-                    return (
-                      <td key={cellKey} {...restCell} style={tdBase(isClickable)} className="briksy-td">
-                        {isStatus && typeof cell.value === "string" && cell.value.trim()
-                          ? renderStatusPill(cell.value)
-                          : cell.render("Cell")}
-                      </td>
-                    );
-                  })}
-
-                  {visibleActions.length > 0 && (
-                    <td onClick={(e) => e.stopPropagation()} style={{ ...tdBase(false), textAlign: "center" }} className="briksy-td">
-                      {actions.length > 0 ? (
-                        <button
-                          type="button"
-                          className={`briksy-dots-btn ${activeMenu?.row.id === row.original.id ? "briksy-dots-btn--active" : ""}`}
-                          aria-label="Row actions"
-                          onClick={(e) => handleDotsClick(e, row.original, actions)}
-                        >
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                            <circle cx="5" cy="12" r="2" />
-                            <circle cx="12" cy="12" r="2" />
-                            <circle cx="19" cy="12" r="2" />
-                          </svg>
-                        </button>
-                      ) : (
-                        <span style={{ color: "#d2ccc4" }}>—</span>
-                      )}
-                    </td>
-                  )}
+            <tbody {...getTableBodyProps()}>
+              {rows.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={orderedColumns.length + (onRowSelect ? 1 : 0) + (hasProfileCol ? 1 : 0) + (visibleActions.length ? 1 : 0)}
+                    style={{ textAlign: "center", padding: "64px 20px", color: "#7C5F42", fontSize: 14 }}
+                  >
+                    No data found
+                  </td>
                 </tr>
-              );
-            })
-          )}
-        </tbody>
-      </table>
+              ) : (
+                rows.map((row: Row<T>) => {
+                  prepareRow(row);
+                  const { key: rowKey, ...restRow } = row.getRowProps();
+                  const isSelected = selectedRows.has(row.original.id);
+                  const isClickable = !!(enableRowClick && getRowLink);
+                  const actions = visibleActions.filter((a) => !a.showIf || a.showIf(row.original));
+                  const p = hasProfileCol ? getProfile(row.original, resolvedKind, entityName) : null;
+
+                  return (
+                    <tr
+                      key={rowKey}
+                      {...restRow}
+                      onClick={() => handleRowClick(row.original)}
+                      className={`briksy-tr ${isSelected ? "briksy-tr--selected" : ""} ${activeMenu?.row.id === row.original.id ? "briksy-tr--menu-open" : ""}`}
+                    >
+                      {onRowSelect && (
+                        <td
+                          onClick={(e) => e.stopPropagation()}
+                          className="briksy-td briksy-td-checkbox"
+                          style={{ ...tdBase(false), position: "sticky", left: 0, zIndex: 1, textAlign: "center", borderRight: "1.5px solid #E7E7E4" }}
+                        >
+                          <div className="d-flex justify-content-center align-items-center">
+                            <input
+                              className="form-check-input"
+                              type="checkbox"
+                              checked={isSelected}
+                              onChange={() => onRowSelect(row.original.id)}
+                              style={{ borderRadius: 6, borderColor: "#E7E7E4" }}
+                            />
+                          </div>
+                        </td>
+                      )}
+
+                      {hasProfileCol && p && (
+                        <td style={{ ...tdBase(isClickable), width: resolvedKind === "duo" ? 96 : 68, padding: "10px 14px", verticalAlign: "middle", textAlign: "center" }} className="briksy-td">
+                          {p.kind === "duo" ? <DuoMedia p={p} /> : p.kind === "avatar" ? <AvatarMedia p={p} /> : null}
+                        </td>
+                      )}
+
+                      {row.cells.map((cell: Cell<T>) => {
+                        const { key: cellKey, ...restCell } = cell.getCellProps();
+                        const colId = String(cell.column.id);
+                        const isStatus = /status|verification/i.test(String(cell.column.id ?? cell.column.Header ?? ""));
+                        return (
+                          <DraggableCell
+                            key={cellKey}
+                            cell={cell}
+                            fixed={isFixedCol(colId, cell.column.Header)}
+                            cellProps={restCell}
+                            baseStyle={tdBase(isClickable)}
+                          >
+                            {isStatus && typeof cell.value === "string" && cell.value.trim()
+                              ? renderStatusPill(cell.value)
+                              : cell.render("Cell")}
+                          </DraggableCell>
+                        );
+                      })}
+
+                      {visibleActions.length > 0 && (
+                        <td onClick={(e) => e.stopPropagation()} style={{ ...tdBase(false), textAlign: "center" }} className="briksy-td">
+                          {actions.length > 0 ? (
+                            <button
+                              type="button"
+                              className={`briksy-dots-btn ${activeMenu?.row.id === row.original.id ? "briksy-dots-btn--active" : ""}`}
+                              aria-label="Row actions"
+                              onClick={(e) => handleDotsClick(e, row.original, actions)}
+                            >
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <circle cx="5" cy="12" r="2" />
+                                <circle cx="12" cy="12" r="2" />
+                                <circle cx="19" cy="12" r="2" />
+                              </svg>
+                            </button>
+                          ) : (
+                            <span style={{ color: "#d2ccc4" }}>—</span>
+                          )}
+                        </td>
+                      )}
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </SortableContext>
+        </DroppedColContext.Provider>
+      </DndContext>
 
       {activeMenu &&
         createPortal(
