@@ -38,7 +38,7 @@ const blogCards: BlogCard[] = [
 const Blogs = () => {
   return (
     <section className="w-full font-helvetica  mx-auto   max-w-[1920px] ">
-      <div className=" w-[95%] mx-auto bg-primary-brown rounded-4xl py-20 px-4 md:px-8 ">
+      <div className=" w-[80%] mx-auto bg-primary-brown rounded-4xl py-20 px-4 md:px-8 ">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6 lg:gap-[18px]">
           {/* Left Header Block (Figma node 4604:915) */}
           <div className="flex flex-col justify-between py-2 lg:py-6 lg:pl-4 w-full lg:w-[310px] shrink-0 gap-6">
@@ -53,14 +53,14 @@ const Blogs = () => {
 
             <Link
               to="/blogs"
-              className="inline-flex group items-center justify-center h-[44px] px-5 rounded-lg bg-primary-bleach text-primary-brown text-[14px] font-normal hover:opacity-90 transition-opacity w-fit"
+              className="hidden md:inline-flex group items-center justify-center h-[44px] px-5 rounded-lg bg-primary-bleach text-primary-brown text-[14px] font-normal hover:opacity-90 transition-opacity w-fit"
             >
               <p>View All Articles</p>
             </Link>
           </div>
 
           {/* Cards Row (Figma nodes 4604:919, 4604:926, 4604:933) */}
-          <div className="flex gap-[18px] overflow-x-auto pb-4 pt-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex min-w-0 flex-1 gap-[18px] overflow-x-auto pb-4 pt-1 justify-end [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {blogCards.map((card) => {
               const imageElement = (
                 <img
@@ -111,6 +111,15 @@ const Blogs = () => {
                 </Link>
               );
             })}
+          </div>
+
+          <div className="flex justify-center md:hidden">
+            <Link
+              to="/blogs"
+              className="inline-flex h-[2.5rem] items-center justify-center rounded-full border border-[#E8E2DC] bg-white px-[1.5rem] text-[0.875rem] font-medium text-primary-brown shadow-[0_0.0625rem_0.25rem_rgba(52,37,17,0.04)]"
+            >
+              View all articles
+            </Link>
           </div>
         </div>
       </div>

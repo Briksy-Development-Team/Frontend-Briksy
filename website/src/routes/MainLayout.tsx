@@ -61,7 +61,7 @@ const MainLayout = () => {
     }
 
     return (
-        <div className="min-h-screen w-full flex flex-col">
+        <div className="min-h-screen w-full overflow-x-clip flex flex-col">
             <div className="h-7 shrink-0 bg-[#E2CBB3] px-4 text-center text-xs leading-7 text-[#342511]">
                 Meet the new way to discover property
             </div>

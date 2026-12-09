@@ -28,8 +28,8 @@ export default function PricingHero({ onExplorePlans, onTalkToTeam }: PricingHer
       />
 
       <div className="relative z-10 mx-auto w-full max-w-[1920px] px-4 py-12 sm:px-8 md:py-20 lg:px-[110px]">
-        <div className="flex max-w-[486px] flex-col gap-6">
-          <div className="flex flex-col gap-3">
+        <div className="flex max-w-[486px] flex-col  gap-6">
+          <div className="flex flex-col  items-center md:items-start text-center md:text-start gap-3">
             <span className="w-fit rounded-full bg-primary-bleach px-2.5 py-1 text-sm uppercase tracking-[0.03em] text-primary-brown">
               Briksy for Business
             </span>
@@ -46,9 +46,9 @@ export default function PricingHero({ onExplorePlans, onTalkToTeam }: PricingHer
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div className="flex flex-wrap items-center justify-center md:justify-start  gap-x-6 gap-y-3">
             {HERO_HIGHLIGHTS.map((label) => (
-              <div key={label} className="flex items-center gap-2 text-sm tracking-[0.03em] text-primary-brown">
+              <div key={label} className="flex items-center gap-2 text-sm  tracking-[0.03em] text-primary-brown">
                 <span className="flex size-[22px] shrink-0 items-center justify-center rounded-full bg-primary-bleach">
                   <Check size={14} strokeWidth={2.5} />
                 </span>
@@ -57,7 +57,7 @@ export default function PricingHero({ onExplorePlans, onTalkToTeam }: PricingHer
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-4">
             <button
               type="button"
               onClick={onExplorePlans}
