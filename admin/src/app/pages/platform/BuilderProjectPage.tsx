@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { buildApiParams } from "../../services/utils/buildApiParams";
+import { listingSummaries } from "../../modules/apps/shared_table/listingSummaries";
+import { useCallback, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import axiosInstance from "../../services/api/axiosInstance";
 import { EntityList } from "../../modules/apps/shared_table/entity-list/EntityList";
@@ -12,6 +14,7 @@ import {
   type ProjectFormValues,
 } from "../../services/features/builder_projects/component/BuilderProjectModal";
 import { useEntityTable } from "../../modules/apps/shared_table/hooks/useEntityTable";
+import { uploadMarketingReelsApi, deleteMarketingReelApi } from "../../services/features/marketing/marketingReels.api";
 
 export default function BuilderProjectPage() {
   const location = useLocation();
@@ -25,29 +28,29 @@ export default function BuilderProjectPage() {
   const [data, setData] = useState<BuilderProject[]>([]);
   const [total, setTotal] = useState(0);
 
+  const listRequest = useRef(0);
   const fetchProjects = useCallback(async (params?: any) => {
+    const request = ++listRequest.current;
     setError(null);
     try {
-      const response = await axiosInstance.get<{ data: { data: BuilderProject[]; total?: number } }>(
+      const response = await axiosInstance.get<{ data: { data: BuilderProject[]; total?: number }; meta?: { pagination?: { total: number } } }>(
         reviewMode ? "/super-admin/builder-projects" : "/admin/builder-projects",
-        { params }
+        { params: reviewMode ? buildApiParams(params ?? {}) : params }
       );
+      if (request !== listRequest.current) return;
       const payload: any = response.data.data;
       const items = Array.isArray(payload)
         ? payload
         : payload?.data ?? payload?.items ?? [];
       setData(items);
-      setTotal(payload?.total ?? items.length);
+      setTotal(response.data.meta?.pagination?.total ?? payload?.total ?? items.length);
     } catch {
-      setError("Builder projects could not be loaded.");
+      if (request === listRequest.current) setError("Builder projects could not be loaded.");
     }
   }, [reviewMode]);
 
   const { params, handleParamsChange } = useEntityTable(fetchProjects);
 
-  useEffect(() => {
-    void fetchProjects(params);
-  }, [fetchProjects, params]);
 
   const saveProject = async (values: ProjectFormValues) => {
     setSavingProject(true);
@@ -56,8 +59,11 @@ export default function BuilderProjectPage() {
     try {
       if (editingProject) {
         await axiosInstance.post(`/admin/builder-projects/${editingProject.id}`, toProjectFormData(values, true));
+        if (values.marketing_reels.length) await uploadMarketingReelsApi("builder-project", editingProject.id, values.marketing_reels);
       } else {
-        await axiosInstance.post("/admin/builder-projects", toProjectFormData(values));
+        const response = await axiosInstance.post<{ data?: { id?: string } }>("/admin/builder-projects", toProjectFormData(values));
+        const id = response.data?.data?.id;
+        if (id && values.marketing_reels.length) await uploadMarketingReelsApi("builder-project", id, values.marketing_reels);
       }
       setShowProjectModal(false);
       setEditingProject(null);
@@ -94,6 +100,11 @@ export default function BuilderProjectPage() {
       images: current.images?.filter((media) => media.id !== mediaId),
       videos: current.videos?.filter((media) => media.id !== mediaId),
     } : current);
+  };
+
+  const deleteProjectReel = async (mediaId: string) => {
+    await deleteMarketingReelApi(mediaId);
+    setEditingProject((current) => current ? { ...current, shorts: current.shorts?.filter((media) => media.id !== mediaId) } : current);
   };
 
   const reviewProject = async (id: string, action: "approve" | "reject") => {
@@ -158,6 +169,7 @@ export default function BuilderProjectPage() {
             }}
             onSubmit={saveProject}
             onDeleteMedia={deleteProjectMedia}
+            onDeleteReel={deleteProjectReel}
           />
         )}
       </>
@@ -172,6 +184,8 @@ export default function BuilderProjectPage() {
       />
 
       <EntityList
+        listingSummary={reviewMode ? listingSummaries.projects : undefined}
+        entityName="projects"
         data={data}
         total={total}
         params={params}
@@ -232,6 +246,7 @@ export default function BuilderProjectPage() {
           }}
           onSubmit={saveProject}
           onDeleteMedia={deleteProjectMedia}
+          onDeleteReel={deleteProjectReel}
         />
       )}
     </Content>

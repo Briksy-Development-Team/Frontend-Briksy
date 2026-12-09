@@ -1,78 +1,125 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Star } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import Approves from "../../../assets/logo/apprrove.svg";
 import Verify from "../../../assets/icons/verify.svg";
+import BusinessPlaceholder from "../../../assets/place holder/bussinessholder.svg";
+import { SafeImage } from "../../../components/custom/SafeImage";
 
-export interface NeedHelpItem {
-  label: string;
-  href?: string;
-  onClick?: () => void;
-}
+const CARD = "w-full bg-white rounded-[16px] border border-[#EDE8E4] p-4 sm:p-5 flex flex-col gap-3.5 shadow-xs";
+const LIST_CARD = "w-full bg-white rounded-[14px] border border-[#EDE8E4] overflow-hidden shadow-xs";
+const PRIMARY_BTN = "w-full h-10 rounded-full bg-[#342511] text-[#F8F4EE] text-[14px] font-medium hover:bg-[#251a0b] active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center";
+const OUTLINE_BTN = "h-10 rounded-full border border-[#EDE8E4] bg-white text-[#342511] text-[14px] font-medium hover:bg-neutral-50 active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center";
 
-const DEFAULT_NEED_HELP_ITEMS: NeedHelpItem[] = [
-  { label: "Find a Buyer's Agent", href: "/agents?tab=buyers-agent" },
-  { label: "Find a Mortgage Broker", href: "/professionals?tab=mortgage-brokers&service_slug=mortgage-brokers" },
-  { label: "Find a Conveyancer", href: "/professionals?tab=conveyancers&service_slug=conveyancers" },
-];
+const NEED_HELP = [
+  ["Find a Buyer's Agent", "/agents?tab=buyers-agent"],
+  ["Find a Mortgage Broker", "/professionals?tab=mortgage-brokers&service_slug=mortgage-brokers"],
+  ["Find a Conveyancer", "/professionals?tab=conveyancers&service_slug=conveyancers"],
+] as const;
 
-/**
- * Top "Verified by Briksy" badge
- */
-export function VerifiedBadge({ className = "" }: { className?: string }) {
+type OpeningHours = Record<string, { closed?: boolean; intervals?: Array<{ open: string; close: string }> }>;
+
+const callOrEnquiry = (phone?: string | null, onEnquiry?: () => void) => {
+  if (phone) window.location.href = `tel:${phone}`;
+  else onEnquiry?.();
+};
+
+export const OrganizationVerifiedBadge = () => (
+  <div
+    className="w-full bg-white rounded-xl py-3 px-6 flex justify-center items-center gap-2.5"
+    style={{ boxShadow: "0px 0px 13px 0px rgba(0, 0, 0, 0.12)" }}
+  >
+    <img src={Verify} alt="Verified by Briksy" className="w-[51px] h-[34px] object-contain" />
+    <span className="font-medium text-[0.875rem] text-[#342511]">Verified by Briksy</span>
+  </div>
+);
+
+export function OrganizationContactCard({
+  name,
+  address,
+  contactPhone,
+  website,
+  onEnquiry,
+}: {
+  name?: string;
+  address?: string | null;
+  contactPhone?: string | null;
+  website?: string | null;
+  openingHours?: OpeningHours | null;
+  onEnquiry?: () => void;
+}) {
+  const displayName = name || "this organisation";
+  const rows = [
+    ["Address", address],
+    ["Contact Details", contactPhone],
+    ["Website", website],
+  ].filter((row): row is [string, string] => Boolean(row[1]));
+
   return (
-    <div
-      className={`w-full bg-white rounded-xl py-3 px-6 flex justify-center items-center gap-2.5 ${className}`}
-      style={{ boxShadow: "0px 0px 13px 0px rgba(0, 0, 0, 0.12)" }}
-    >
-      <img src={Verify} alt="Verified by Briksy" className="w-[51px] h-[34px] object-contain" />
-      <span className="font-medium text-[0.875rem] text-[#342511]">Verified by Briksy</span>
+    <div className="flex flex-col gap-2 w-full">
+      <h3 className="lg:hidden text-[18px] font-medium leading-[28px] text-[#222222]">
+        Contact details
+      </h3>
+      <div className={CARD}>
+        <h3 className="hidden lg:block text-[20px] font-medium leading-[28px] tracking-[-0.005em] text-[#342511]">
+          Contact Details
+        </h3>
+
+        <div className="lg:border lg:border-[#E7E7E4] lg:rounded-[10px] lg:p-3 flex flex-col divide-y divide-[#EDE8E4] lg:divide-y-0 lg:gap-1.5">
+          {rows.map(([label, value], i) => (
+            <div key={label} className={i > 0 ? "pt-3 lg:pt-0" : ""}>
+              {i > 0 && <div className="hidden lg:block h-[1px] bg-[#E7E7E4] w-full my-1" />}
+              <div className={`flex items-center gap-3 lg:flex-col lg:items-start lg:gap-0.5 ${i < rows.length - 1 ? "pb-3 lg:pb-0" : ""}`}>
+                <div className="min-w-0 flex flex-col gap-0.5">
+                  <span className="text-[12px] font-normal text-[#8B6F54]">{label}</span>
+                  <span className="text-[14px] font-medium text-primary-brown lg:text-black leading-tight break-words">{value}</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="hidden lg:flex flex-col gap-2.5">
+          <button type="button" onClick={onEnquiry} className={PRIMARY_BTN}>
+            Request a free consultation
+          </button>
+          <div className="flex items-center gap-3">
+            <button type="button" onClick={onEnquiry} className={`flex-1 ${OUTLINE_BTN}`}>
+              Enquiry
+            </button>
+            <button type="button" onClick={() => callOrEnquiry(contactPhone, onEnquiry)} className={`flex-1 ${OUTLINE_BTN}`}>
+              Call Agency
+            </button>
+          </div>
+        </div>
+
+        <p className="hidden lg:block text-[13px] font-normal leading-[19px] text-black">
+          Enquiries go directly to {displayName}. BRIKSY never charges buyers.
+        </p>
+      </div>
     </div>
   );
 }
 
-/**
- * Dynamic "Need Help with ?" card (Figma node 4503-6446)
- */
-export function NeedHelpCard({
-  title = "Need Help with ?",
-  items = DEFAULT_NEED_HELP_ITEMS,
-  className = "",
-}: {
-  title?: string;
-  items?: NeedHelpItem[];
-  className?: string;
-}) {
+export function OrganizationNeedHelpCard() {
   const navigate = useNavigate();
 
-  const handleClick = (item: NeedHelpItem) => {
-    if (item.onClick) {
-      item.onClick();
-    } else if (item.href) {
-      navigate(item.href);
-    }
-  };
-
   return (
-    <div className={`flex flex-col gap-1.5 w-full ${className}`}>
-      <div className="px-1.5">
-        <h3 className="text-[20px] font-medium leading-[28px] tracking-[-0.005em] text-[#222222]">
-          {title}
-        </h3>
-      </div>
-
-      <div className="w-full bg-white rounded-[14px] border border-[#EDE8E4] overflow-hidden shadow-xs">
-        {items.map((item, index) => (
-          <div key={`${item.label}-${index}`}>
+    <div className="flex flex-col gap-1.5 w-full">
+      <h3 className="px-1.5 text-[20px] font-medium leading-[28px] tracking-[-0.005em] text-[#222222]">
+        Need Help with ?
+      </h3>
+      <div className={LIST_CARD}>
+        {NEED_HELP.map(([label, href], i) => (
+          <div key={label}>
+            {i > 0 && <div className="h-[1px] bg-[#EDE8E4] w-full" />}
             <button
               type="button"
-              onClick={() => handleClick(item)}
+              onClick={() => navigate(href)}
               className="w-full p-4 flex items-center justify-between text-left transition-colors hover:bg-[#F8F4EE] active:bg-[#EDE8E4]/50 cursor-pointer"
             >
-              <span className="text-[14px] font-medium leading-[20px] text-[#342511]">
-                {item.label}
-              </span>
+              <span className="text-[14px] font-medium leading-[20px] text-[#342511]">{label}</span>
               <ChevronRight size={18} className="text-[#342511] shrink-0" />
             </button>
-            {index < items.length - 1 && <div className="h-[1px] bg-[#EDE8E4] w-full" />}
           </div>
         ))}
       </div>
@@ -80,534 +127,133 @@ export function NeedHelpCard({
   );
 }
 
-/**
- * 1. REAL ESTATE & COMMERCIAL - Above Part (Figma node 4503-6432)
- */
-export interface RealEstateAboveProps {
-  statusTag?: string;
-  statusDate?: string;
-  price?: string | number;
-  priceLabel?: string;
-  address?: string;
-  organizationName?: string;
-  buttonText?: string;
-  onEnquiry?: () => void;
-  className?: string;
-}
-
-export function RealEstateAboveCard({
-  statusTag,
-  statusDate,
-  price,
-  priceLabel,
-  address,
-  organizationName,
-  buttonText = "Send a enquiry",
-  onEnquiry,
-  className = "",
-}: RealEstateAboveProps) {
-  const formattedPrice =
-    typeof price === "number"
-      ? `$${price.toLocaleString()}`
-      : price || undefined;
-
-  const disclaimerOrg = organizationName || "Harkaway Homes";
-
-  return (
-    <div
-      className={`w-full bg-white rounded-[16px] border border-[#EDE8E4] p-5 flex flex-col gap-3 shadow-xs ${className}`}
-    >
-      <div className="flex flex-col gap-3">
-        {/* Status tag and date */}
-        {(statusTag || statusDate) && (
-          <div className="flex items-center justify-between gap-2">
-            {statusTag && (
-              <span className="inline-flex items-center px-3 h-[26px] rounded-[14px] bg-[#EDE8E4] text-[#222222] text-[13px] font-medium uppercase tracking-wide">
-                {statusTag}
-              </span>
-            )}
-            {statusDate && (
-              <span className="text-[14px] text-black font-normal">{statusDate}</span>
-            )}
-          </div>
-        )}
-
-        {/* Price */}
-        {formattedPrice && (
-          <div className="flex items-baseline gap-2">
-            <span className="text-[24px] font-medium leading-[32px] tracking-[-0.006em] text-[#342511]">
-              {formattedPrice}
-            </span>
-            {priceLabel && (
-              <span className="text-[14px] font-normal text-black">{priceLabel}</span>
-            )}
-          </div>
-        )}
-
-        {/* Address */}
-        {address && (
-          <p className="text-[14px] font-normal leading-[20px] text-black line-clamp-3">
-            {address}
-          </p>
-        )}
-      </div>
-
-      {/* Button */}
-      <button
-        type="button"
-        onClick={onEnquiry}
-        className="w-full h-10 rounded-full bg-[#342511] text-[#F8F4EE] text-[14px] font-normal hover:bg-[#251a0b] active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center mt-1"
-      >
-        {buttonText}
-      </button>
-
-      {/* Disclaimer */}
-      <p className="text-[13px] font-normal leading-[19px] text-black">
-        Enquiries go directly to {disclaimerOrg}. BRIKSY never charges buyers.
-      </p>
-    </div>
-  );
-}
-
-export const CommercialAboveCard = RealEstateAboveCard;
-
-/**
- * 2. AUCTION - Above Part (Figma node 4322-24361)
- */
-export interface AuctionAboveProps {
-  title?: string;
-  venueAddress?: string;
-  auctionDate?: string;
-  auctionTime?: string;
-  auctioneer?: string;
-  auctionContact?: string;
-  auctionDescription?: string;
-  organizationName?: string;
-  buttonText?: string;
-  onEnquiry?: () => void;
-  className?: string;
-}
-
-export function AuctionAboveCard({
-  title = "Auction details",
-  venueAddress,
-  auctionDate,
-  auctionTime,
-  auctioneer,
-  auctionContact,
-  auctionDescription,
-  organizationName,
-  buttonText = "Send a enquiry",
-  onEnquiry,
-  className = "",
-}: AuctionAboveProps) {
-  const disclaimerOrg = organizationName || "Harkaway Homes";
-
-  return (
-    <div
-      className={`w-full bg-white rounded-[16px] border border-[#EDE8E4] p-5 flex flex-col gap-3 shadow-xs ${className}`}
-    >
-      <div className="flex flex-col gap-3">
-        <h3 className="text-[20px] font-medium leading-[28px] tracking-[-0.005em] text-[#342511]">
-          {title}
-        </h3>
-
-        {/* Inset auction details box */}
-        <div className="border border-[#E7E7E4] rounded-[10px] p-3 flex flex-col gap-1.5">
-          {venueAddress && (
-            <div className="flex flex-col gap-0.5">
-              <span className="text-[12px] font-normal text-[#98928E]">Venue Address</span>
-              <span className="text-[14px] font-medium text-black leading-tight">
-                {venueAddress}
-              </span>
-            </div>
-          )}
-
-          {venueAddress && (auctionDate || auctionTime) && (
-            <div className="h-[1px] bg-[#E7E7E4] w-full my-0.5" />
-          )}
-
-          {auctionDate && (
-            <div className="flex flex-col gap-0.5">
-              <span className="text-[12px] font-normal text-[#98928E]">Date</span>
-              <span className="text-[14px] font-medium text-black leading-tight">
-                {auctionDate}
-              </span>
-            </div>
-          )}
-
-          {auctionDate && auctionTime && (
-            <div className="h-[1px] bg-[#E7E7E4] w-full my-0.5" />
-          )}
-
-          {auctionTime && (
-            <div className="flex flex-col gap-0.5">
-              <span className="text-[12px] font-normal text-[#98928E]">Starting Time</span>
-              <span className="text-[14px] font-medium text-black leading-tight">
-                {auctionTime}
-              </span>
-            </div>
-          )}
-
-          {auctioneer && (
-            <div className="flex flex-col gap-0.5">
-              <span className="text-[12px] font-normal text-[#98928E]">Auctioneer</span>
-              <span className="text-[14px] font-medium text-black leading-tight">{auctioneer}</span>
-            </div>
-          )}
-
-          {auctionContact && (
-            <div className="flex flex-col gap-0.5">
-              <span className="text-[12px] font-normal text-[#98928E]">Auction Contact</span>
-              <span className="text-[14px] font-medium text-black leading-tight">{auctionContact}</span>
-            </div>
-          )}
-        </div>
-
-        {auctionDescription && (
-          <p className="text-[13px] leading-[19px] text-[#342511]">{auctionDescription}</p>
-        )}
-      </div>
-
-      <button
-        type="button"
-        onClick={onEnquiry}
-        className="w-full h-10 rounded-full bg-[#342511] text-[#F8F4EE] text-[14px] font-normal hover:bg-[#251a0b] active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center mt-1"
-      >
-        {buttonText}
-      </button>
-
-      <p className="text-[13px] font-normal leading-[19px] text-black">
-        Enquiries go directly to {disclaimerOrg}. BRIKSY never charges buyers.
-      </p>
-    </div>
-  );
-}
-
-/**
- * 3. BUILDER - Above Part (Figma node 4503-6879)
- */
-export interface BuilderAboveProps {
-  title?: string;
+/** Builder / organization detail sidebar (Figma 589-1662). */
+export function OrganizationSidebar(props: {
+  name?: string;
   address?: string | null;
-  time?: string | null;
-  phone?: string | null;
+  contactPhone?: string | null;
   website?: string | null;
-  organizationName?: string;
-  primaryButtonText?: string;
-  onPrimaryAction?: () => void;
+  openingHours?: OpeningHours | null;
   onEnquiry?: () => void;
-  onCall?: () => void;
-  className?: string;
+}) {
+  return (
+    <div className="flex flex-col gap-4 w-full">
+      <OrganizationVerifiedBadge />
+      <OrganizationContactCard {...props} />
+      <OrganizationNeedHelpCard />
+    </div>
+  );
 }
 
-export function BuilderAboveCard({
-  title = "Contact Details",
-  address,
-  time,
+export interface AgentProfileCardProps {
+  name?: string;
+  profession?: string | null;
+  avatar?: string | null;
+  rating?: number;
+  reviewsCount?: number;
+  phone?: string | null;
+  openingHours?: OpeningHours | null;
+  isVerified?: boolean;
+  onEnquiry?: () => void;
+}
+
+export function AgentProfileCard({
+  name,
+  profession,
+  avatar,
+  rating = 0,
+  reviewsCount = 0,
   phone,
-  website,
-  organizationName,
-  primaryButtonText = "Request a free consultation",
-  onPrimaryAction,
+  isVerified = false,
   onEnquiry,
-  onCall,
-  className = "",
-}: BuilderAboveProps) {
-  const disclaimerOrg = organizationName || "Harkaway Homes";
+}: AgentProfileCardProps) {
+  const displayName = name || "Briksy Professional";
 
   return (
-    <div
-      className={`w-full bg-white rounded-[16px] border border-[#EDE8E4] p-5 flex flex-col gap-3 shadow-xs ${className}`}
-    >
-      <div className="flex flex-col gap-3">
-        <h3 className="text-[20px] font-medium leading-[28px] tracking-[-0.005em] text-[#342511]">
-          {title}
-        </h3>
-
-        {/* Inset contact box */}
-        <div className="border border-[#E7E7E4] rounded-[10px] p-3 flex flex-col gap-1.5">
-          {address && (
-            <div className="flex flex-col gap-0.5">
-              <span className="text-[12px] font-normal text-[#8B6F54]">Address</span>
-              <span className="text-[14px] font-medium text-black leading-tight">{address}</span>
-            </div>
+    <div className={CARD}>
+      <div className="flex items-center gap-4">
+        <div className="relative shrink-0">
+          <SafeImage
+            src={avatar || BusinessPlaceholder}
+            fallback={BusinessPlaceholder}
+            alt={displayName}
+            className="w-[72px] h-[72px] rounded-full object-cover border border-[#EDE8E4] bg-[#F8F4EE]"
+          />
+          {isVerified && (
+            <img
+              src={Approves}
+              alt="Verified"
+              className="absolute -bottom-2 left-1/2 -translate-x-1/2 h-[26px] w-[26px] rounded-full border border-[#F8F4EE] bg-[#E2CBB3] object-cover shadow-2xs"
+            />
           )}
+        </div>
 
-          {address && (time || phone || website) && (
-            <div className="h-[1px] bg-[#E7E7E4] w-full my-0.5" />
-          )}
-
-          {time && (
-            <div className="flex flex-col gap-0.5">
-              <span className="text-[12px] font-normal text-[#8B6F54]">Time</span>
-              <span className="text-[14px] font-medium text-black leading-tight">{time}</span>
-            </div>
-          )}
-
-          {time && (phone || website) && <div className="h-[1px] bg-[#E7E7E4] w-full my-0.5" />}
-
-          {phone && (
-            <div className="flex flex-col gap-0.5">
-              <span className="text-[12px] font-normal text-[#8B6F54]">Contact Details</span>
-              <span className="text-[14px] font-medium text-black leading-tight">{phone}</span>
-            </div>
-          )}
-
-          {phone && website && <div className="h-[1px] bg-[#E7E7E4] w-full my-0.5" />}
-
-          {website && (
-            <div className="flex flex-col gap-0.5">
-              <span className="text-[12px] font-normal text-[#8B6F54]">Website</span>
-              <span className="text-[14px] font-medium text-black leading-tight">{website}</span>
-            </div>
-          )}
+        <div className="min-w-0 flex-1 flex flex-col gap-0.5">
+          <h3 className="text-[20px] font-medium leading-[26px] tracking-[-0.005em] text-[#342511] break-words">
+            {displayName}
+          </h3>
+          <p className="text-[13px] font-normal leading-[18px] text-[#8B6F54] truncate">
+            {profession || "Profession"}
+          </p>
+          <div className="flex items-center gap-1.5 mt-1 text-[13px] text-[#342511]">
+            <Star size={14} className="fill-[#FF8200] text-[#FF8200] shrink-0" />
+            <span className="font-medium">{Number(rating) > 0 ? Number(rating).toFixed(1) : "New"}</span>
+            {reviewsCount > 0 && (
+              <span className="text-[#8B6F54]">
+                ({reviewsCount} {reviewsCount === 1 ? "review" : "reviews"})
+              </span>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Buttons */}
-      <div className="flex flex-col gap-3 mt-1">
-        <button
-          type="button"
-          onClick={onPrimaryAction || onEnquiry}
-          className="w-full h-10 rounded-full bg-[#342511] text-[#F8F4EE] text-[14px] font-medium hover:bg-[#251a0b] active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center"
-        >
-          {primaryButtonText}
+      <div className="flex flex-col gap-2.5 mt-1">
+        <button type="button" onClick={onEnquiry} className={PRIMARY_BTN}>
+          Send a enquiry
         </button>
-
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onEnquiry}
-            className="flex-1 h-10 rounded-full border border-[#EDE8E4] bg-white text-[#342511] text-[14px] font-medium hover:bg-neutral-50 active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center"
-          >
-            Enquiry
-          </button>
-          <button
-            type="button"
-            onClick={onCall || onEnquiry}
-            className="flex-1 h-10 rounded-full border border-[#EDE8E4] bg-white text-[#342511] text-[14px] font-medium hover:bg-neutral-50 active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center"
-          >
-            Call Agency
-          </button>
-        </div>
-      </div>
-
-      <p className="text-[13px] font-normal leading-[19px] text-black">
-        Enquiries go directly to {disclaimerOrg}. BRIKSY never charges buyers.
-      </p>
-    </div>
-  );
-}
-
-/**
- * 4. TRADER / SERVICE - Above Part (Figma node 4322-25715)
- */
-export interface TraderAboveProps {
-  price?: string | number | null;
-  pricePrefix?: string;
-  priceLabel?: string;
-  buttonText?: string;
-  onEnquiry?: () => void;
-  className?: string;
-}
-
-export function TraderAboveCard({
-  price = "$850k",
-  pricePrefix = "From ",
-  priceLabel = "fixed price",
-  buttonText = "Send a enquiry",
-  onEnquiry,
-  className = "",
-}: TraderAboveProps) {
-  const formattedPrice =
-    typeof price === "number"
-      ? `$${(price / 1000).toFixed(0)}k`
-      : price || "$850k";
-
-  return (
-    <div
-      className={`w-full bg-white rounded-[16px] border border-[#EDE8E4] p-[26px] flex flex-col gap-3.5 shadow-xs ${className}`}
-    >
-      <div className="flex items-baseline gap-1.5">
-        <span className="text-[14px] font-medium text-[#342511]">{pricePrefix}</span>
-        <span className="text-[24px] font-medium leading-[32px] tracking-[-0.006em] text-[#342511]">
-          {formattedPrice}
-        </span>
-        {priceLabel && (
-          <span className="text-[14px] font-normal text-black ml-1">{priceLabel}</span>
-        )}
-      </div>
-
-      <button
-        type="button"
-        onClick={onEnquiry}
-        className="w-full h-10 rounded-full bg-[#342511] text-[#F8F4EE] text-[14px] font-normal hover:bg-[#251a0b] active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center"
-      >
-        {buttonText}
-      </button>
-    </div>
-  );
-}
-
-/**
- * 5. AGENT - Above Part (Figma node 4359-2102)
- */
-export interface AgentAboveProps {
-  primaryButtonText?: string;
-  onPrimaryAction?: () => void;
-  onEnquiry?: () => void;
-  onCall?: () => void;
-  className?: string;
-}
-
-export function AgentAboveCard({
-  primaryButtonText = "Request a free appraisal",
-  onPrimaryAction,
-  onEnquiry,
-  onCall,
-  className = "",
-}: AgentAboveProps) {
-  return (
-    <div
-      className={`w-full bg-white rounded-[16px] border border-[#EDE8E4] p-6 flex flex-col gap-3.5 shadow-xs ${className}`}
-    >
-      <button
-        type="button"
-        onClick={onPrimaryAction || onEnquiry}
-        className="w-full h-10 rounded-full bg-[#342511] text-[#F8F4EE] text-[14px] font-medium hover:bg-[#251a0b] active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center"
-      >
-        {primaryButtonText}
-      </button>
-
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={onEnquiry}
-          className="flex-1 h-10 rounded-full border border-[#EDE8E4] bg-white text-[#342511] text-[14px] font-medium hover:bg-neutral-50 active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center"
-        >
-          Enquiry
-        </button>
-        <button
-          type="button"
-          onClick={onCall || onEnquiry}
-          className="flex-1 h-10 rounded-full border border-[#EDE8E4] bg-white text-[#342511] text-[14px] font-medium hover:bg-neutral-50 active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center"
-        >
-          Call Agency
+        <button type="button" onClick={() => callOrEnquiry(phone, onEnquiry)} className={`w-full ${OUTLINE_BTN}`}>
+          Call
         </button>
       </div>
+
+      {/* Opening hours are intentionally hidden on the website for now.
+          Keep the Admin Panel/API data intact so this section can be restored later. */}
+      {/*
+      <div className="flex flex-col gap-2 w-full">
+        <h4 className="px-1 text-[13px] font-semibold uppercase tracking-[0.02em] text-[#342511]">
+          OPENING HOURS
+        </h4>
+        <div className={LIST_CARD}>
+          {DAYS.map((day, i) => (
+            <div key={day}>
+              {i > 0 && <div className="h-[1px] bg-[#EDE8E4] w-full" />}
+              <div className="px-4 py-3.5 flex items-center justify-between gap-3 text-[14px]">
+                <span className="flex items-center gap-2.5 font-medium text-[#342511]">
+                  <Calendar size={16} className="shrink-0" />
+                  {day}
+                  {day === today && (
+                    <span className="lg:hidden font-normal text-[#7C5F42]"> · Today</span>
+                  )}
+                </span>
+                <span className="text-[13px] text-[#8B6F54] shrink-0">
+                  {formatDayHours(openingHours, day)}
+                </span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      */}
     </div>
   );
 }
 
-/**
- * COMPLETE SIDEBARS (combining VerifiedBadge + AboveCard + NeedHelpCard)
- */
-
-export function RealEstateSidebar({
-  showVerifiedBadge = true,
-  showNeedHelp = true,
-  needHelpItems,
-  ...props
-}: RealEstateAboveProps & {
-  showVerifiedBadge?: boolean;
-  showNeedHelp?: boolean;
-  needHelpItems?: NeedHelpItem[];
-}) {
+/** Agent / service detail sidebar (Figma 589-2095). */
+export function AgentServiceSidebar(props: AgentProfileCardProps) {
   return (
     <div className="flex flex-col gap-4 w-full">
-      {showVerifiedBadge && <VerifiedBadge />}
-      <RealEstateAboveCard {...props} />
-      {showNeedHelp && <NeedHelpCard items={needHelpItems} />}
+      <OrganizationVerifiedBadge />
+      <AgentProfileCard {...props} />
     </div>
   );
 }
-
-export const CommercialSidebar = RealEstateSidebar;
-
-export function AuctionSidebar({
-  showVerifiedBadge = true,
-  showNeedHelp = true,
-  needHelpItems,
-  ...props
-}: AuctionAboveProps & {
-  showVerifiedBadge?: boolean;
-  showNeedHelp?: boolean;
-  needHelpItems?: NeedHelpItem[];
-}) {
-  return (
-    <div className="flex flex-col gap-4 w-full">
-      {showVerifiedBadge && <VerifiedBadge />}
-      <AuctionAboveCard {...props} />
-      {showNeedHelp && <NeedHelpCard items={needHelpItems} />}
-    </div>
-  );
-}
-
-export function BuilderSidebar({
-  showVerifiedBadge = true,
-  showNeedHelp = true,
-  needHelpItems,
-  ...props
-}: BuilderAboveProps & {
-  showVerifiedBadge?: boolean;
-  showNeedHelp?: boolean;
-  needHelpItems?: NeedHelpItem[];
-}) {
-  return (
-    <div className="flex flex-col gap-4 w-full">
-      {showVerifiedBadge && <VerifiedBadge />}
-      <BuilderAboveCard {...props} />
-      {showNeedHelp && <NeedHelpCard items={needHelpItems} />}
-    </div>
-  );
-}
-
-export function TraderSidebar({
-  showVerifiedBadge = true,
-  showNeedHelp = false,
-  needHelpItems,
-  ...props
-}: TraderAboveProps & {
-  showVerifiedBadge?: boolean;
-  showNeedHelp?: boolean;
-  needHelpItems?: NeedHelpItem[];
-}) {
-  return (
-    <div className="flex flex-col gap-4 w-full">
-      {showVerifiedBadge && <VerifiedBadge />}
-      <TraderAboveCard {...props} />
-      {showNeedHelp && <NeedHelpCard items={needHelpItems} />}
-    </div>
-  );
-}
-
-export const ServiceSidebar = TraderSidebar;
-
-export function AgentSidebar({
-  showVerifiedBadge = true,
-  showNeedHelp = true,
-  needHelpItems,
-  ...props
-}: AgentAboveProps & {
-  showVerifiedBadge?: boolean;
-  showNeedHelp?: boolean;
-  needHelpItems?: NeedHelpItem[];
-}) {
-  return (
-    <div className="flex flex-col gap-4 w-full">
-      {showVerifiedBadge && <VerifiedBadge />}
-      <AgentAboveCard {...props} />
-      {showNeedHelp && <NeedHelpCard items={needHelpItems} />}
-    </div>
-  );
-}
-
-/**
- * Backward compatibility wrapper
- */
-export function DetailSidebar(props: any) {
-  return <RealEstateSidebar {...props} />;
-}
-
-export default DetailSidebar;

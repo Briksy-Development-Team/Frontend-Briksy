@@ -4,12 +4,14 @@ import type { ApiPage } from "../clients.api";
 export type PublicProperty = {
   id: string;
   generated_id?: string;
+  display_id?: string;
   title: string;
   description: string | null;
   address: string | null;
   full_address: string | null;
   status: string | null;
   is_favourite?: boolean;
+  is_briksy_exclusive?: boolean;
   listing_purpose?: "SELL" | "RENT" | "BOTH" | null;
   transaction_status?: "BUY" | "LEASE" | "SOLD" | "LEASED" | null;
   is_auction?: boolean;
@@ -34,11 +36,15 @@ export type PublicProperty = {
   } | null;
 
   land_area_sqm?: number | null;
+  land_area_unit?: "sqm" | "sqft" | null;
   car_space_option?: string | null;
 
   features?: {
     name: string;
     slug: string;
+    id?: string;
+    value_type?: "boolean" | "number";
+    quantity?: number | null;
     category?: string | null;
     category_slug?: string | null;
   }[];
@@ -48,6 +54,9 @@ export type PublicProperty = {
   bedroom_option?: string | null;
   bathroom_option?: string | null;
   floor_area_sqm?: number | null;
+  floor_area_unit?: "sqm" | "sqft" | null;
+  carpet_area?: number | null;
+  carpet_area_unit?: "sqm" | "sqft" | null;
 
   location: {
     suburb: string | null;
@@ -64,6 +73,7 @@ export type PublicProperty = {
     logo_url?: string | null;
     banner_url?: string | null;
     is_verified: boolean;
+    established_year?: number | null;
   } | null;
   creator?: {
     id: string;
@@ -88,6 +98,7 @@ export type PublicProperty = {
     url: string | null;
     is_primary: boolean;
   }[];
+  shorts?: { id?: string; url: string; sort_order?: number }[];
   floorplan?: { id?: string; url: string | null } | null;
 };
 
@@ -110,14 +121,29 @@ export const getProperties = async (
     );
   }
 
-  return response.data;
+  return {
+    ...response.data,
+    // Older API responses may omit the UUID while still returning the public
+    // generated/display identifier. Keep cards navigable in either format.
+    data: response.data.data
+      .map((property) => ({
+        ...property,
+        id: property.id || property.generated_id || property.display_id,
+      }))
+      .filter((property): property is PublicProperty => Boolean(property.id)),
+  };
 };
 
 export const getProperty = async (
   id: string,
 ): Promise<{ data: PublicProperty }> => {
+  const safeId = id?.trim();
+  if (!safeId || safeId === "null" || safeId === "undefined") {
+    throw new Error("A property identifier is required.");
+  }
+
   const response = await api.get<{ data: PublicProperty }>(
-    `/seeker/properties/${id}`,
+    `/seeker/properties/${encodeURIComponent(safeId)}`,
   );
 
 

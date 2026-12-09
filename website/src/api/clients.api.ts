@@ -125,4 +125,28 @@ export const testConnection = async () => {
   }
 };
 
+export type AiRecommendation = {
+  type: "property" | "service";
+  id: string;
+  title?: string;
+  name?: string;
+  description?: string | null;
+  suburb?: string;
+  state?: string;
+  price?: number | string | null;
+  category?: string;
+  organization?: string | null;
+  [key: string]: unknown;
+  amenities?: Array<{ name: string; slug?: string; quantity?: number | null; value_type?: "boolean" | "number" }>;
+};
+
+export const askBriksyAi = async (question: string, signal?: AbortSignal) => {
+  const response = await api.post<{ success: boolean; data: { answer: string; recommendations: AiRecommendation[] } }>(
+    "/seeker/ai/search",
+    { question },
+    { signal },
+  );
+  return response.data.data;
+};
+
 export default api;

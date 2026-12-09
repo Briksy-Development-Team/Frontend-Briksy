@@ -58,10 +58,9 @@ export const LoginScreen = ({ go }: LoginScreenProps) => {
   };
 
   return (
-    <ScreenWrapper showBack={false} className="w-full pb-8 flex flex-col mx-auto text-primary-brown">
-      <img src={LogoM} alt="Briksy" className="block lg:hidden h-[3.5rem] mx-auto w-auto mb-1" />
-
-      <div className="flex flex-col gap-[26px] text-[#342511]">
+    <ScreenWrapper showBack={false} className="w-full flex flex-col mx-auto text-primary-brown">
+      <div className="my-auto py-[1rem] flex flex-col gap-[1.625rem] text-[#342511]">
+        <img src={LogoM} alt="Briksy" className="block lg:hidden h-[3.5rem] mx-auto w-auto mb-1" />
         <h2 className="text-[1.875rem] font-medium leading-[2.25rem] tracking-[-0.03em]">Log in</h2>
 
         <div className="flex flex-col gap-4">

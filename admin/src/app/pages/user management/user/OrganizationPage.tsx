@@ -1,3 +1,4 @@
+import { listingSummaries } from "../../../modules/apps/shared_table/listingSummaries";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { fetchOrganization } from "../../../services/features/organization/organization.slice";
@@ -82,10 +83,18 @@ const OrganizationPage = ({
         </Content>
     );
 
+    const isTradesProfessional = typeSlugs?.includes("trades-professionals") || businessTypes?.includes("solo_trader");
+    const entityName = addonFeature ? "organisations" : isTradesProfessional ? "professionals" : typeSlugs?.includes("builders") ? "builders" : "agencies";
+
     return (
         <Content>
-            <PageHeader title={resolvedTitle} subtitle={resolvedSubtitle} />
             <EntityList
+                listingSummary={isSuperAdmin ? listingSummaries.organizations : undefined}
+                title={resolvedTitle}
+                subtitle={resolvedSubtitle}
+                breadcrumbs={["Organisations", "Agents", resolvedTitle]}
+                entityName={entityName}
+                profileType={isTradesProfessional ? "avatar" : "duo"}
                 data={data}
                 total={total}
                 params={params}

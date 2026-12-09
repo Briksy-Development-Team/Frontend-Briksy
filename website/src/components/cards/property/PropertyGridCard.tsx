@@ -7,10 +7,11 @@ import { propertyStatusLabel } from "../../../utils/propertyStatus";
 import { formatPropertyPrice } from "../../../utils/propertyPrice";
 
 type Props = {
-  item: Property
+  item: Property;
+  targetUrl?: string;
 }
 
-const PropertyGridCard = ({ item }: Props) => {
+const PropertyGridCard = ({ item, targetUrl: suppliedTargetUrl }: Props) => {
   const location = useLocation();
   const isAuction =
     location.pathname.includes("/auction") ||
@@ -18,15 +19,17 @@ const PropertyGridCard = ({ item }: Props) => {
     item.purpose?.toUpperCase() === "AUCTION" ||
     item.propertyCategory === "auction";
 
-  const targetUrl = isAuction ? `/auction/${item.id}` : `/property/${item.id}`;
+  const targetUrl = suppliedTargetUrl || (isAuction ? `/auction/${item.id}` : `/property/${item.id}`);
 
-  const truncateText = (text: string, maxLength = 30) =>
-    text.length > maxLength ? `${text.slice(0, maxLength)}...` : text;
+  const truncateText = (text: string | null | undefined, maxLength = 30) => {
+    const safeText = text ?? "Untitled property";
+    return safeText.length > maxLength ? `${safeText.slice(0, maxLength)}...` : safeText;
+  };
   return (
     <>
     <Link
       to={targetUrl}
-      className="flex h-[28rem] w-[19.6667rem] flex-col border border-transparent transition-colors duration-200 overflow-hidden rounded-3xl bg-white text-left text-primary-brown mx-auto hover:border-primary"
+      className="flex h-[28rem] w-[19.6667rem] flex-col border border-[#EBEBEB] transition-colors duration-200 overflow-hidden rounded-3xl bg-white text-left text-primary-brown mx-auto hover:border-primary"
     >
       <div className="relative h-[60%] shrink-0 overflow-hidden">
         <SafeImage
@@ -35,6 +38,12 @@ const PropertyGridCard = ({ item }: Props) => {
           alt={item.title}
           className="h-full w-full object-cover"
         />
+
+        {item.isBriksyExclusive && (
+          <span className="absolute right-3 top-3 z-10 rounded-full bg-[#342511] px-3 py-1 text-[0.7rem] font-semibold tracking-wide text-white shadow-md">
+            Briksy Exclusive
+          </span>
+        )}
 
           {(item.purpose || item.badge || item.isAuction) && (
             <span className="absolute left-3 top-3 rounded-full bg-white/60 px-3 py-1 text-[0.75rem] font-medium">
@@ -46,7 +55,7 @@ const PropertyGridCard = ({ item }: Props) => {
           initialIsFavourite={item.isFavourite}
           targetId={item.id}
           targetType="property"
-          className="absolute right-4 top-3"
+          className={`absolute right-4 ${item.isBriksyExclusive ? "top-12" : "top-3"}`}
           variant="overlay"
         />
       </div>

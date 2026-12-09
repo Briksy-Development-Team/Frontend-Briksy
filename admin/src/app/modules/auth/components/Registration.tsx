@@ -39,7 +39,7 @@ const registrationSchema = Yup.object().shape({
   business_name: Yup.string().min(2, 'Minimum 2 symbols').max(200, 'Maximum 200 symbols').required('Business name is required'),
   trading_name: Yup.string().max(200, 'Maximum 200 symbols'),
   business_type: Yup.string().oneOf(['organisation', 'company', 'solo_trader']).required('Business type is required'),
-  abn_number: Yup.string().matches(/^(?:\d{9}|\d{11})$/, 'ABN/ACN must be 9 or 11 digits').required('ABN or ACN is required'),
+  abn_number: Yup.string().matches(/^\d{11}$/, 'ABN must be 11 digits').required('ABN is required'),
   contact_phone: Yup.string().max(30, 'Maximum 30 symbols'),
   address: Yup.string().max(500, 'Maximum 500 symbols'),
   state: Yup.string().max(50, 'Maximum 50 symbols'),
@@ -89,8 +89,8 @@ export function Registration() {
       try {
         const normalizedAbn = normalizeAbn(values.abn_number)
 
-        if (normalizedAbn.length !== 9 && normalizedAbn.length !== 11) {
-          const message = 'ABN/ACN must be 9 or 11 digits.'
+        if (normalizedAbn.length !== 11) {
+          const message = 'ABN must be 11 digits.'
           setStatus(message)
           formik.setFieldError('abn_number', message)
           setSubmitting(false)
@@ -100,15 +100,12 @@ export function Registration() {
         setAbnVerificationState('loading')
         setAbnVerificationMessage(null)
 
-        const isAbn = normalizedAbn.length === 11
-        const verification = isAbn
-          ? await verifyAbnRequest({
-              abn: normalizedAbn,
-              business_type: values.business_type,
-            })
-          : null
+        const verification = await verifyAbnRequest({
+          abn: normalizedAbn,
+          business_type: values.business_type,
+        })
 
-        if (isAbn && !verification?.valid) {
+        if (!verification?.valid) {
           const message = verification?.message ?? 'Invalid ABN. Please enter a valid Australian Business Number.'
           verifiedSignatureRef.current = ''
           setAbnVerificationState('error')
@@ -122,9 +119,9 @@ export function Registration() {
         const signature = `${normalizedAbn}:${values.business_type}`
         verifiedSignatureRef.current = signature
         setAbnVerificationState('success')
-        setAbnVerificationMessage(isAbn ? null : 'ACN accepted. Business details can be entered manually.')
+        setAbnVerificationMessage(null)
 
-        void formik.setFieldValue('abn_verified', isAbn, false)
+        void formik.setFieldValue('abn_verified', true, false)
         void formik.setFieldValue('entity_type', verification?.entityType ?? values.entity_type, false)
         // void formik.setFieldValue('gst_registered', verification ? (verification.gstRegistered ? 'yes' : 'no') : values.gst_registered, false)
         void formik.setFieldValue('business_name', verification?.entityName ?? values.business_name, false)
@@ -155,6 +152,11 @@ export function Registration() {
             ? (error.response?.data as { message?: string })?.message ?? 'The registration details are incorrect'
             : 'The registration details are incorrect'
 
+        if (error instanceof AxiosError && error.config?.url?.includes('/auth/verify-abn')) {
+          setAbnVerificationState('error')
+          setAbnVerificationMessage(message)
+          formik.setFieldError('abn_number', message)
+        }
         setStatus(message)
         setSubmitting(false)
       } finally {
@@ -166,8 +168,6 @@ export function Registration() {
   const currentAbn = normalizeAbn(formik.values.abn_number)
   const currentSignature = `${currentAbn}:${formik.values.business_type}`
   const isAbnVerified = formik.values.abn_verified && verifiedSignatureRef.current === currentSignature
-  const isAcnEntry = currentAbn.length === 9
-
   useEffect(() => {
     if (referralCodeFromUrl && !formik.values.referral_code) {
       void formik.setFieldValue('referral_code', referralCodeFromUrl)
@@ -234,7 +234,8 @@ export function Registration() {
         <label className='form-label fw-bolder text-gray-900 fs-6'>Business name</label>
         <input
           placeholder='Registered business name'
-          type='text'
+          type='number'
+          inputMode='numeric'
           autoComplete='off'
           {...formik.getFieldProps('business_name')}
           readOnly={isAbnVerified}
@@ -290,11 +291,11 @@ export function Registration() {
             { 'is-valid': formik.touched.abn_number && !formik.errors.abn_number }
           )}
         />
-        <div className='form-text'>Enter either your 11-digit ABN or 9-digit ACN.</div>
+        <div className='form-text'>Enter your 11-digit ABN. It will be checked with the Australian Business Register.</div>
         {abnVerificationState === 'loading' && (
           <div className='text-primary fw-semibold mt-2 d-flex align-items-center gap-2'>
             <span className='spinner-border spinner-border-sm'></span>
-            {isAcnEntry ? 'ACN accepted, skipping ABR verification...' : 'Verifying ABN with the Australian Business Register...'}
+            Verifying ABN with the Australian Business Register...
           </div>
         )}
         {abnVerificationState === 'success' && isAbnVerified && (
@@ -588,6 +589,9 @@ export function Registration() {
             </span>
           )}
         </button>
+        <a href='/subs' className='btn btn-lg btn-light-primary w-100 mb-5'>
+          View pricing plans
+        </a>
         <Link to='/auth/login'>
           <button type='button' id='kt_login_signup_form_cancel_button' className='btn btn-lg btn-light-primary w-100 mb-5'>
             Cancel

@@ -12,7 +12,8 @@ import {
   updateCompanySettingsApi,
   updatePlatformSettingsApi,
 } from "../../services/features/settings/settings.api";
-import { fetchCurrentOrganizationApi, uploadOrganizationMediaApi } from "../../services/features/organization/organization.api";
+import { fetchCurrentOrganizationApi, updateOrganizationApi, uploadOrganizationMediaApi } from "../../services/features/organization/organization.api";
+import OpeningHoursEditor, { type OpeningHours } from "../../components/organization/OpeningHoursEditor";
 
 const SettingsPage = () => {
   const { isSuperAdmin } = useRoleAccess();
@@ -22,6 +23,7 @@ const SettingsPage = () => {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [organization, setOrganization] = useState<Organization | null>(null);
+  const [openingHours, setOpeningHours] = useState<OpeningHours | null>(null);
   const [profileImage, setProfileImage] = useState<File | null>(null);
   const [bannerImage, setBannerImage] = useState<File | null>(null);
   const [mediaLoading, setMediaLoading] = useState(false);
@@ -50,7 +52,10 @@ const SettingsPage = () => {
     let active = true;
     void fetchCurrentOrganizationApi()
       .then((data) => {
-        if (active) setOrganization(data);
+        if (active) {
+          setOrganization(data);
+          setOpeningHours(data?.opening_hours ?? null);
+        }
       })
       .catch(() => {
         if (active) setOrganization(null);
@@ -80,6 +85,10 @@ const SettingsPage = () => {
       const saver = isSuperAdmin ? updatePlatformSettingsApi : updateCompanySettingsApi;
       const updated = await saver(items);
       setItems(updated);
+      if (!isSuperAdmin && organization) {
+        const updatedOrganization = await updateOrganizationApi(organization.id, { opening_hours: openingHours });
+        setOrganization(updatedOrganization);
+      }
     } finally {
       setSaving(false);
     }
@@ -219,6 +228,19 @@ const SettingsPage = () => {
           )}
         </div>
       </KTCard>
+
+      {!isSuperAdmin && organization && (
+        <KTCard className="mt-5">
+          <div className="card-body">
+            <h3 className="fw-bold mb-2">Opening hours</h3>
+            <p className="text-muted mb-5">Manage the hours shown on your public Builder or Buyer Agent profile.</p>
+            <OpeningHoursEditor value={openingHours} onChange={setOpeningHours} />
+            <div className="d-flex justify-content-end mt-5">
+              <button className="btn btn-primary" onClick={save} disabled={saving}>{saving ? "Saving..." : "Save Opening Hours"}</button>
+            </div>
+          </div>
+        </KTCard>
+      )}
 
       <div className="mt-5">
         <NotificationPreferences />

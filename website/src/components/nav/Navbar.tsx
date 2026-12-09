@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Bell, ChevronDown, Globe, Menu, X } from "lucide-react";
+import { ChevronDown, Globe, Menu, X } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { NavSearchButton, SearchOverlay } from "./NavSearchBar";
 import LanguageModal from "./LanguageModal.tsx";
@@ -8,7 +8,6 @@ import Briskybrown from "../../assets/logo/briskybrown.svg";
 import { useAuth } from "../../auth/AuthContext";
 import NavDropdown from "./NavDropdown";
 import { useNavMenu } from "../../hooks/useNavMenu";
-import { getSeekerNotificationUnreadCount } from "../../api/seeker/seeker.api";
 
 type NavbarProps = {
   mode: "collapsed" | "search" | "ai";
@@ -16,11 +15,12 @@ type NavbarProps = {
   hasHero?: boolean;
   hideOnMobile?: boolean;
   visibilityClass?: string;
+  announcementVisible?: boolean;
 };
 
 type Lang = { label: string; region: string };
 
-const Navbar = ({ mode, setMode, hideOnMobile = false, visibilityClass }: NavbarProps) => {
+const Navbar = ({ mode, setMode, hideOnMobile = false, visibilityClass, announcementVisible = false }: NavbarProps) => {
   const [langModalOpen, setLangModalOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
@@ -34,10 +34,8 @@ const Navbar = ({ mode, setMode, hideOnMobile = false, visibilityClass }: Navbar
   const location = useLocation();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
-  const [unreadNotifications, setUnreadNotifications] = useState(0);
-  const isSearchOpen = mode !== "collapsed";
+  const isSearchOpen = mode === "search";
 
-  // Hover helpers: small delay so the dropdown doesn't flicker when the mouse moves between tab and panel
   const cancelClose = () => clearTimeout(closeTimer.current);
   const openMenu = (label: string | null) => {
     cancelClose();
@@ -60,16 +58,6 @@ const Navbar = ({ mode, setMode, hideOnMobile = false, visibilityClass }: Navbar
     };
   }, [mobileOpen]);
 
-  useEffect(() => {
-    if (!isAuthenticated) {
-      setUnreadNotifications(0);
-      return;
-    }
-    getSeekerNotificationUnreadCount()
-      .then((response) => setUnreadNotifications(response.data?.count ?? 0))
-      .catch(() => setUnreadNotifications(0));
-  }, [isAuthenticated, location.pathname]);
-
   const isNavItemActive = (to: string) => {
     const url = new URL(to, window.location.origin);
     if (location.pathname !== url.pathname) return false;
@@ -88,10 +76,10 @@ const Navbar = ({ mode, setMode, hideOnMobile = false, visibilityClass }: Navbar
   return (
     <>
       <nav
-        className={`fixed left-0 right-0 top-0 z-50 h-20 border-b max-w-[2000px] mx-auto border-[#d8d8d8] bg-primary-brown text-white ${visibilityClass ?? (hideOnMobile ? "hidden md:block" : "")
+        className={`fixed left-0 right-0 ${announcementVisible ? "top-7" : "top-0"} z-50 h-20 border-b w-full border-[#d8d8d8] bg-primary-brown text-white transition-[top] duration-200 ${visibilityClass ?? (hideOnMobile ? "hidden md:block" : "")
           }`}
       >
-        <div className="flex h-20 items-center justify-between px-2 sm:px-4 lg:px-6">
+        <div className="mx-auto flex h-20 w-full max-w-[1920px]  items-center justify-between px-2 sm:px-4 lg:px-6">
           <Link to="/" onClick={() => openMenu(null)} className="shrink-0 lg:w-[13.75rem]">
             <img loading="eager" src={Briskybrown} alt="Briksy" className="h-12 w-auto" />
           </Link>
@@ -157,12 +145,12 @@ const Navbar = ({ mode, setMode, hideOnMobile = false, visibilityClass }: Navbar
             <div className="hidden lg:block">
               <ProfileDropdown />
             </div>
-            {isAuthenticated && (
+            {/* {isAuthenticated && (
               <button type="button" onClick={() => navigate("/profile/notifications")} className="relative hidden lg:block text-white transition hover:opacity-70" aria-label="Notifications">
                 <Bell size={18} />
                 {unreadNotifications > 0 && <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E86749] px-1 text-[10px] font-bold text-white">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}
               </button>
-            )}
+            )} */}
             <button
               onClick={() => setMobileOpen((v) => !v)}
               className="p-1.5 text-white transition hover:opacity-70 lg:hidden"
@@ -283,7 +271,7 @@ const Navbar = ({ mode, setMode, hideOnMobile = false, visibilityClass }: Navbar
         </nav>
       </div>
 
-      <SearchOverlay open={isSearchOpen} onClose={() => setMode("collapsed")} />
+      <SearchOverlay open={isSearchOpen} onClose={() => setMode("collapsed")} onAskAi={() => setMode("ai")} />
       <LanguageModal
         isOpen={langModalOpen}
         onClose={() => setLangModalOpen(false)}

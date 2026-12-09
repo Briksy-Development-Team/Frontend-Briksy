@@ -1,222 +1,323 @@
 import { useState } from "react";
-import { ShieldCheck, ListTree, Star } from "lucide-react";
-import Approves from "../../../../assets/logo/apprrove.svg";
-import { SafeImage } from "../../../../components/custom/SafeImage";
-import NearbySchools from "../../shared/NearbySchools";
+import { Check, ChevronDown, MapPin, Navigation } from "lucide-react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Bathtub01Icon,
   BedDoubleIcon,
   Car01Icon,
+  Home03Icon,
   House01Icon,
+  KitchenUtensilsIcon,
+  MetroIcon,
+  Sun03Icon,
 } from "@hugeicons/core-free-icons";
+import NearbySchools from "../../shared/NearbySchools";
 
-export const PropertyTitle = ({
-  title,
-  beds,
-  baths,
-  car,
-  sqm,
-  rating,
-  ratingCount,
-  reviewsCount,
-  organizationName,
-}: {
+export type PropertyAmenity = {
+  name: string;
+  slug?: string;
+  quantity?: number | string | null;
+  value_type?: "boolean" | "number";
+};
+
+const formatSpecNumber = (
+  val: string | number | null | undefined,
+  fallback: string = "02",
+) => {
+  if (val == null || val === "" || val === "0") return fallback;
+  if (val === "studio") return "00";
+  const cleaned = String(val).replace("_plus", "+");
+  return cleaned.length === 1 ? `0${cleaned}` : cleaned;
+};
+
+// ─── 1. PROPERTY HEADER (Status Tag + Title + Address + Price + Specs) ───────
+export interface PropertyHeaderProps {
   title: string;
+  price?: string | null;
+  pricingType?: "fixed" | "estimated" | null;
+  propertyType?: string | null;
+  address?: string | null;
+  statusLabel?: string | null;
+  isAuction?: boolean;
   beds?: string | number | null;
   baths?: string | number | null;
   car?: string | number | null;
   sqm?: string | number | null;
+  carpetArea?: number | null;
+  carpetAreaUnit?: "sqm" | "sqft" | null;
+  landArea?: number | null;
+  landAreaUnit?: "sqm" | "sqft" | null;
+  floorAreaUnit?: "sqm" | "sqft" | null;
   rating?: number | null;
   ratingCount?: number | null;
   reviewsCount?: number | null;
   organizationName?: string | null;
-}) => {
-  const specs = [
-    { icon: Bathtub01Icon, value: baths },
-    { icon: BedDoubleIcon, value: beds },
-    { icon: Car01Icon, value: car },
-    { icon: House01Icon, value: sqm ? `${sqm}m²` : null },
-  ].filter(({ value }) => value != null && value !== "" && value !== 0);
+}
+
+export const PropertyHeader = ({
+  title,
+  price,
+  pricingType,
+  propertyType,
+  address,
+  statusLabel,
+  isAuction,
+  baths,
+  beds,
+  car,
+  sqm,
+  floorAreaUnit,
+}: PropertyHeaderProps) => {
+  const displayStatus = statusLabel || (isAuction ? "AUCTION" : "FOR SALE");
+  const priceSublabel =
+    pricingType === "estimated"
+      ? "Guide price"
+      : pricingType === "fixed"
+        ? "Fixed price"
+        : null;
+  const unitLabel = floorAreaUnit === "sqft" ? "ft²" : "m²";
+  const stats = [
+    { icon: BedDoubleIcon, value: formatSpecNumber(beds, "02"), label: "Bedrooms" },
+    { icon: Bathtub01Icon, value: formatSpecNumber(baths, "02"), label: "Bathrooms" },
+    { icon: Car01Icon, value: formatSpecNumber(car, "02"), label: "Parking" },
+    { icon: House01Icon, value: sqm ? `${sqm}${unitLabel}` : "103m²", label: "Size" },
+  ];
 
   return (
-    <div className="flex flex-col gap-1 w-full">
-      <h1 className="text-[24px] md:text-[30px] font-medium leading-[34px] md:leading-[38px] tracking-[-0.03em] text-primary-brown">
+    <div className="flex flex-col gap-2.5 w-full font-helvetica">
+      <div className="flex flex-wrap items-center gap-2">
+        {displayStatus && (
+          <span className="inline-flex w-fit items-center px-3 py-1 rounded-full bg-primary-brown text-[#E7E7E4] text-[12px] sm:text-[0.875rem] font-medium tracking-wide uppercase">
+            {displayStatus}
+          </span>
+        )}
+        {propertyType && (
+          <span className="inline-flex w-fit items-center px-3 py-1 rounded-full bg-[#EFECE6] border border-[#E5DEC9] text-primary-brown text-[12px] sm:text-[0.875rem] font-medium">
+            {propertyType}
+          </span>
+        )}
+      </div>
+
+      <h1 className="text-[24px] sm:text-[1.875rem] font-medium leading-[30px] sm:leading-[36px] tracking-[-0.03em] text-primary-brown">
         {title}
       </h1>
 
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-primary-brown">
-        {specs.map(({ icon, value }, index) => (
-          <div key={index} className="flex items-center gap-2">
-            <HugeiconsIcon icon={icon} size={23} strokeWidth={1.7} />
-            <span className="text-base font-medium">{value}</span>
-          </div>
-        ))}
+      {address && (
+        <p className="flex items-center gap-1.5 text-[13px] text-[#7C5F42] lg:hidden">
+          <MapPin size={14} className="shrink-0" />
+          <span>{address}</span>
+        </p>
+      )}
 
-        {/* {openHouse && (
-          <>
-            <span className="text-[#8C8370]">•</span>
-            <span className="text-base font-medium">Open House</span>
-          </>
-        )} */}
-      </div>
+      {price && (
+        <div className="flex flex-col">
+          <p className="text-[20px] sm:text-[1.5rem] font-medium leading-[28px] sm:leading-[32px] tracking-[-0.006em] text-primary-brown lg:text-[#8B6F54]">
+            {price}
+          </p>
+          {priceSublabel && (
+            <span className="text-[12px] text-[#7C5F42] lg:hidden">{priceSublabel}</span>
+          )}
+        </div>
+      )}
 
-      {(rating || organizationName) && (
-        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[0.875rem] text-[#8C8370] font-medium">
-          {rating ? (
-            <div className="flex items-center gap-1 text-primary-brown">
-              <Star
-                className="text-[#F05537] fill-[#F05537] -mt-0.5"
-                size={14}
-              />
-              <span className="font-semibold text-primary-brown">{rating}</span>
-              <span className="text-[#8C8370] font-normal">
-                ({ratingCount || reviewsCount || 0} reviews)
+      <div className="grid grid-cols-4 divide-x divide-[#EDE8E4] rounded-2xl border border-[#EDE8E4] bg-white py-3 mt-1 lg:mt-0 lg:flex lg:flex-wrap lg:items-center lg:gap-x-6 lg:gap-y-2 lg:divide-x-0 lg:rounded-none lg:border-0 lg:bg-transparent lg:py-1 text-primary-brown">
+        {stats.map(({ icon, value, label }) => (
+          <div
+            key={label}
+            className="flex flex-col items-center justify-center gap-1 px-1 text-center lg:flex-row lg:gap-2 lg:px-0 lg:text-left"
+          >
+            <HugeiconsIcon icon={icon} size={18} className="text-primary-brown shrink-0" />
+            <div className="flex flex-col leading-tight lg:flex-row lg:items-center lg:gap-1.5">
+              <strong className="text-[13px] lg:text-[0.9375rem] font-bold">{value}</strong>
+              <span className="text-[11px] text-[#7C5F42] lg:text-[0.9375rem] lg:text-primary-brown">
+                {label}
               </span>
             </div>
-          ) : null}
-
-          {rating && organizationName && <span className="mx-1 text-[#BF9F7D]">•</span>}
-
-          {organizationName && (
-            <span className="font-normal text-[#6B6560]">Listed by {organizationName}</span>
-          )}
-        </div>
-      )}
-    </div>
-  );
-};
-
-export const PropertyAgentCard = ({ agent }: { agent: any }) => {
-  if (!agent || !agent.name) return null;
-
-  return (
-    <div className="w-full bg-white rounded-xl p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-[#EDE8E4] shadow-xs">
-      <div className="flex items-center gap-3 min-w-0">
-        <div className="relative shrink-0">
-          <SafeImage
-            src={agent.avatar}
-            className="w-12 h-12 rounded-full object-cover border border-[#EDE8E4]"
-            alt={agent.name}
-          />
-          {agent.verified && (
-            <div className="absolute -bottom-1 -right-1 bg-white rounded-full p-[1px]">
-              <img
-                loading="lazy"
-                src={Approves}
-                alt="Verified"
-                className="w-4 h-4 object-contain"
-              />
-            </div>
-          )}
-        </div>
-        <div className="flex flex-col min-w-0">
-          <h4 className="text-[16px] font-bold text-primary-brown leading-tight truncate">
-            {agent.name}
-          </h4>
-          <div className="flex items-center gap-1.5 text-[14px] text-primary-brown0 font-normal mt-0.5">
-            <span>{agent.role || "Property Management"}</span>
-            {agent.since && (
-              <>
-                <span className="text-[#BF9F7D] font-medium">•</span>
-                <span>Since {agent.since}</span>
-              </>
-            )}
           </div>
-        </div>
+        ))}
       </div>
-
-      {agent.verified && (
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#FAF8F5] border border-[#EDE8E4] text-[#342511] text-[13px] font-medium shrink-0 self-start sm:self-auto">
-          <ShieldCheck size={18} className="text-primary-brown" />
-          <span>Verified [ Builder / Org. ]</span>
-        </div>
-      )}
     </div>
   );
 };
 
-export const PropertyAbout = ({ about }: { about?: string | null }) => {
-  const [expanded, setExpanded] = useState(false);
+// ─── 2. BRIKSY QUICK VIEW ───────────────────────────────────────────────────
+export interface QuickViewItem {
+  icon?: React.ReactNode;
+  title: string;
+  description: string;
+}
 
-  if (!about || !about.trim() || about.trim() === "No description provided.") {
-    return null;
-  }
+const DEFAULT_QUICK_VIEW: QuickViewItem[] = [
+  {
+    title: "Family-friendly layout",
+    description: "Functional space for modern families",
+  },
+  {
+    title: "Renovated kitchen",
+    description: "Modern finishes and quality appliances",
+  },
+  {
+    title: "Walk to transport",
+    description: "Easy access to shops and transport",
+  },
+  {
+    title: "North-facing backyard",
+    description: "Bright outdoor entertaining space",
+  },
+];
 
-  const isLong = about.length > 280;
+export const BriksyQuickView = ({
+  items = DEFAULT_QUICK_VIEW,
+}: {
+  items?: QuickViewItem[];
+}) => {
+  if (!items.length) return null;
+
+  const defaultIcons = [
+    <HugeiconsIcon icon={Home03Icon} size={24} className="text-primary-light-brown shrink-0" />,
+    <HugeiconsIcon icon={KitchenUtensilsIcon} size={24} className="text-primary-light-brown shrink-0" />,
+    <HugeiconsIcon icon={MetroIcon} size={24} className="text-primary-light-brown shrink-0" />,
+    <HugeiconsIcon icon={Sun03Icon} size={24} className="text-primary-light-brown shrink-0" />,
+  ];
+
+  const gridCols =
+    items.length === 1
+      ? "grid-cols-1"
+      : items.length === 2
+        ? "grid-cols-1 sm:grid-cols-2"
+        : items.length === 3
+          ? "grid-cols-1 sm:grid-cols-3"
+          : "grid-cols-1 sm:grid-cols-2 xl:grid-cols-4";
 
   return (
-    <div className="flex flex-col gap-3 w-full">
-      <h2 className="text-[20px] font-medium leading-[28px] tracking-[-0.005em] text-[#222222]">
+    <div className="flex flex-col gap-2 w-full rounded-2xl bg-primary-bleach p-2 pt-2.5 font-helvetica">
+      <h2 className="px-1.5 text-[18px] sm:text-[1.25rem] font-medium leading-[28px] tracking-[-0.005em] text-primary-brown">
+        Briksy Quick View
+      </h2>
+      <div className={`flex overflow-x-auto no-scrollbar gap-2.5 lg:grid ${gridCols} lg:gap-2 lg:overflow-visible w-full`}>
+        {items.map((item, idx) => (
+          <div
+            key={idx}
+            className="min-w-[175px] sm:min-w-[205px] lg:min-w-0 shrink-0 bg-white rounded-[12px] p-3.5 lg:p-4 flex flex-col lg:flex-row items-start gap-2.5"
+          >
+            <div className="shrink-0 rounded-lg bg-[#EFE4D6]/60 p-1.5 lg:p-0 lg:bg-transparent text-primary-light-brown">
+              {item.icon || defaultIcons[idx % defaultIcons.length]}
+            </div>
+            <div className="flex flex-col gap-1 min-w-0">
+              <span className="text-[0.875rem] font-medium leading-[20px] text-primary-brown">
+                {item.title}
+              </span>
+              <span className="text-[12.5px] sm:text-[0.875rem] font-normal leading-[18px] sm:leading-[20px] text-primary-light-brown">
+                {item.description}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ─── 3. ABOUT THIS PROPERTY ─────────────────────────────────────────────────
+const DEFAULT_ABOUT =
+  "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed risus. Maecenas eget condimentum velit, sit amet feugiat lectus. Class aptent taciti sociosqu ad litora torquent per conubia nostra, per inceptos himenaeos. Praesent auctor purus luctus enim egestas, ac scelerisque ante pulvinar. Donec ut rhoncus ex. Suspendisse ac rhoncus nisl, eu tempor urna. Curabitur vel bibendum lorem. Morbi convallis convallis diam sit amet lacinia. Aliquam in elementum tellus.\n\nCurabitur tempor quis eros tempus lacinia. Nam bibendum pellentesque quam a convallis. Sed ut vulputate nisi. Integer in felis sed leo vestibulum venenatis. Suspendisse quis arcu sem. Aenean feugiat ex eu vestibulum vestibulum. Morbi a eleifend magna. Nam metus lacus, porttitor eu mauris a, blandit ultrices nibh. Mauris sit amet magna non ligula vestibulum eleifend. Nulla varius volutpat turpis sed lacinia. Nam eget mi in purus lobortis eleifend. Sed nec ante dictum sem condimentum ullamcorper quis venenatis nisi. Proin vitae facilisis nisi, ac posuere leo.";
+
+export interface PropertyAboutAndSpecsProps {
+  about?: string | null;
+}
+
+export const PropertyAboutAndSpecs = ({
+  about,
+}: PropertyAboutAndSpecsProps) => {
+  const [expanded, setExpanded] = useState(false);
+  const text =
+    about && about.trim() && about.trim() !== "No description provided."
+      ? about
+      : DEFAULT_ABOUT;
+
+  return (
+    <div className="flex flex-col gap-2.5 w-full font-helvetica">
+      <h2 className="text-[18px] sm:text-[1.25rem] font-medium leading-[28px] text-primary-brown">
         About this property
       </h2>
       <p
-        className={`text-[15px] font-normal leading-[26px] text-[#222222] whitespace-pre-line ${!expanded && isLong ? "line-clamp-4" : ""
+        className={`text-[14.5px] sm:text-[0.875rem] font-normal leading-[24px] sm:leading-[26px] text-primary-brown/90 whitespace-pre-line ${!expanded ? "line-clamp-6" : ""
           }`}
       >
-        {about}
+        {text}
       </p>
-      {isLong && (
-        <button
-          type="button"
-          onClick={() => setExpanded(!expanded)}
-          className="w-fit text-[14px] font-medium text-[#222222] hover:opacity-75 transition-opacity flex items-center gap-1 mt-0.5 cursor-pointer"
-        >
-          {expanded ? "Show Less" : "Show More"}
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={() => setExpanded(!expanded)}
+        className="w-fit flex items-center gap-1.5 text-[14px] font-medium text-[#8B6F54] hover:opacity-80 transition cursor-pointer mt-1"
+      >
+        <span>{expanded ? "read less" : "read more"}</span>
+        <ChevronDown
+          size={16}
+          className={`transition-transform duration-200 ${expanded ? "rotate-180" : ""
+            }`}
+        />
+      </button>
     </div>
   );
 };
 
-export const PropertyAmenities = ({ amenities }: { amenities?: any[] }) => {
+export const PropertyAmenities = ({
+  amenities,
+}: {
+  amenities?: PropertyAmenity[];
+}) => {
   const [showAll, setShowAll] = useState(false);
+  const items = (amenities ?? [])
+    .filter((item) => item.quantity == null || Number(item.quantity) > 0)
+    .map((a) => a.name);
 
-  if (!amenities || amenities.length === 0) {
-    return null;
-  }
+  if (!items.length) return null;
 
-  const displayed = showAll ? amenities : amenities.slice(0, 12);
+  const visible = items.length > 6 && !showAll ? items.slice(0, 6) : items;
 
   return (
-    <div className="flex flex-col gap-3.5 w-full">
-      <h2 className="text-[20px] font-medium leading-[28px] tracking-[-0.005em] text-[#222222]">
+    <div className="flex flex-col gap-3 w-full font-helvetica">
+      <h2 className="text-[18px] sm:text-[1.25rem] font-medium leading-[28px] text-primary-brown">
         What this place offers
       </h2>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-y-3.5 gap-x-6">
-        {displayed.map((item, idx) => (
+      <div className="flex flex-wrap gap-2 sm:gap-3">
+        {visible.map((name, idx) => (
           <div
-            key={`${item.name}-${idx}`}
-            className="flex items-center gap-2.5 text-[#000000] text-[14px] font-medium"
+            key={`${name}-${idx}`}
+            className="bg-white border border-white-100 rounded-xl px-3.5 py-2 flex items-center gap-2 text-[13px] sm:text-[0.875rem] text-primary-brown shadow-2xs"
           >
-            <ListTree size={16} className="text-[#342511] shrink-0" />
-            <span className="truncate">{item.name}</span>
+            <Check size={14} className="text-[#8B6F54] shrink-0" />
+            <span>{name}</span>
           </div>
         ))}
       </div>
 
-      {amenities.length > 12 && (
+      {items.length > 6 && (
         <button
           type="button"
-          onClick={() => setShowAll(!showAll)}
-          className="w-fit mt-1 px-4 py-2 rounded-lg border border-[#EDE8E4] bg-white text-[14px] font-medium text-[#222222] hover:bg-[#F8F4EE] transition-colors cursor-pointer"
+          onClick={() => setShowAll((prev) => !prev)}
+          className="w-full lg:w-fit rounded-xl border border-[#EDE8E4] bg-white px-4 py-2.5 text-[13px] font-medium text-primary-brown hover:bg-white-50 transition cursor-pointer"
         >
-          {showAll ? "Show Less Amenities" : "Show All Amenities"}
+          {showAll ? "Show fewer features" : `Show all ${items.length} features`}
         </button>
       )}
     </div>
   );
 };
 
+// ─── 5. WHERE YOU'LL BE (Map + Nearby) ──────────────────────────────────────
 export interface PropertyMapProps {
   mapSrc?: string | null;
+  address?: string | null;
   nearby?: boolean;
   showNearby?: boolean;
 }
 
 export const PropertyMap = ({
   mapSrc,
+  address,
   nearby = true,
   showNearby = true,
 }: PropertyMapProps) => {
@@ -225,12 +326,12 @@ export const PropertyMap = ({
   const displayNearby = nearby && showNearby;
 
   return (
-    <div className="flex flex-col gap-8 w-full">
+    <div className="flex flex-col gap-8 w-full font-helvetica">
       <div className="flex flex-col gap-3 w-full">
-        <h2 className="text-[20px] font-medium leading-[28px] tracking-[-0.005em] text-[#222222]">
-          Where you’ll be
+        <h2 className="text-[18px] sm:text-[1.25rem] font-medium leading-[28px] text-primary-brown">
+          Location
         </h2>
-        <div className="w-full h-[280px] sm:h-[321px] rounded-xl overflow-hidden border border-[#EDE8E4] bg-[#F8F4EE]">
+        <div className="w-full h-[220px] sm:h-[321px] rounded-xl overflow-hidden border border-[#EDE8E4] bg-[#F8F4EE]">
           <iframe
             title="Property location map"
             src={mapSrc}
@@ -242,9 +343,23 @@ export const PropertyMap = ({
             referrerPolicy="no-referrer-when-downgrade"
           />
         </div>
+        {address && (
+          <div className="flex items-center justify-between gap-3 pt-1">
+            <span className="text-[13px] text-[#7C5F42] truncate">{address}</span>
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#EDE8E4] bg-white px-3 py-1.5 text-[12px] font-medium text-primary-brown hover:bg-white-50 transition"
+            >
+              <Navigation size={13} />
+              <span>Directions</span>
+            </a>
+          </div>
+        )}
       </div>
 
-      {displayNearby && <NearbySchools />}
+      {displayNearby && <NearbySchools title="Nearby schools" />}
     </div>
   );
 };

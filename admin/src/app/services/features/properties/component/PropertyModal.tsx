@@ -10,6 +10,8 @@ import { fetchOrganizationApi, fetchOrganizationByIdApi } from "../../organizati
 import { mapOrganization } from "../../organization/organization.mapper";
 import type { Organization } from "../../organization/organization.types";
 import type { PropertyFeatureGroup } from "../property.types";
+import MarketingReelsSection from "../../../../components/marketing/MarketingReelsSection";
+import { deleteMarketingReelApi } from "../../marketing/marketingReels.api";
 
 type Props = {
     initialValues?: Property | null;
@@ -17,6 +19,16 @@ type Props = {
     onClose: () => void;
     onSubmit: (values: PropertyFormValues) => void;
 };
+
+const countInputValue = (value?: string | null) => value === "studio" ? "0" : (value ?? "").replace("_plus", "");
+type MeasurementField = "bedroom_option" | "bathroom_option" | "car_space_option" | "land_area_sqm" | "floor_area_sqm";
+const measurementFields: Array<[MeasurementField, string, string]> = [
+    ["bedroom_option", "Bedrooms", "0"],
+    ["bathroom_option", "Bathrooms", "0"],
+    ["car_space_option", "Car spaces", "0"],
+    ["land_area_sqm", "Land area (sqm)", "0.01"],
+    ["floor_area_sqm", "Building / floor area (sqm)", "0.01"],
+];
 
 const PropertyModal = ({
     initialValues,
@@ -57,6 +69,15 @@ const PropertyModal = ({
         pricing_type: initialValues?.pricing_type ?? "fixed",
         price_min: initialValues?.price_min ?? "",
         price_max: initialValues?.price_max ?? "",
+        land_area_sqm: initialValues?.land_area_sqm ?? "",
+        land_area_unit: initialValues?.land_area_unit ?? "sqm",
+        floor_area_sqm: initialValues?.floor_area_sqm ?? "",
+        floor_area_unit: initialValues?.floor_area_unit ?? "sqm",
+        carpet_area: initialValues?.carpet_area ?? "",
+        carpet_area_unit: initialValues?.carpet_area_unit ?? "sqm",
+        bedroom_option: countInputValue(initialValues?.bedroom_option),
+        bathroom_option: countInputValue(initialValues?.bathroom_option),
+        car_space_option: countInputValue(initialValues?.car_space_option),
         address: initialValues?.address ?? "",
         address_line_1: initialValues?.address_line_1 ?? initialValues?.address ?? "",
         address_line_2: initialValues?.address_line_2 ?? "",
@@ -72,14 +93,17 @@ const PropertyModal = ({
         property_type_id: initialValues?.property_type_id ?? "",
         location_verified: initialValues?.location_verified ?? false,
         features: initialValues?.features?.map((feature) => feature.id) ?? [],
+        feature_values: Object.fromEntries((initialValues?.features ?? []).filter((feature) => feature.value_type === "number" && feature.quantity !== null && feature.quantity !== undefined).map((feature) => [feature.id, feature.quantity as number])),
         images: [],
         videos: [],
     });
 
     const [images, setImages] = useState<File[]>([]);
     const [videos, setVideos] = useState<File[]>([]);
+    const [marketingReels, setMarketingReels] = useState<File[]>([]);
     const [existingImages, setExistingImages] = useState<PropertyImage[]>(initialValues?.images ?? []);
     const [existingVideos, setExistingVideos] = useState<PropertyVideo[]>(initialValues?.videos ?? []);
+    const [existingReels, setExistingReels] = useState<PropertyVideo[]>(initialValues?.shorts ?? []);
     const [existingFloorplan, setExistingFloorplan] = useState<PropertyImage | null>(initialValues?.floorplan ?? null);
     const [floorplan, setFloorplan] = useState<File | null>(null);
     const [deletingImageIds, setDeletingImageIds] = useState<string[]>([]);
@@ -92,8 +116,6 @@ const PropertyModal = ({
         const invalidVideo = files.find((file) => file.type.startsWith("video/") && (!ALLOWED_VIDEO_TYPES.has(file.type) || file.size > MAX_VIDEO_SIZE));
         if (invalidVideo) {
             setMediaError(`${invalidVideo.name} must be an MP4, MOV, AVI, MKV, or WebM video smaller than 1 GB.`);
-            setImages([]);
-            setVideos([]);
             return;
         }
         const nextImages = files.filter((file) => file.type.startsWith("image/"));
@@ -102,7 +124,7 @@ const PropertyModal = ({
             setMediaError("Image uploads are not included in your current plan.");
             return;
         }
-        if (allowance.imagesConfigured && allowance.images !== null && existingImages.length + nextImages.length > allowance.images) {
+        if (allowance.imagesConfigured && allowance.images !== null && existingImages.length + images.length + nextImages.length > allowance.images) {
             setMediaError(`Your ${allowance.planName} plan allows a maximum of ${allowance.images} images. Remove an image or upgrade your plan.`);
             return;
         }
@@ -110,13 +132,21 @@ const PropertyModal = ({
             setMediaError("Video uploads are not included in your current plan.");
             return;
         }
-        if (allowance.videosConfigured && allowance.videos !== null && existingVideos.length + nextVideos.length > allowance.videos) {
+        if (allowance.videosConfigured && allowance.videos !== null && existingVideos.length + videos.length + nextVideos.length > allowance.videos) {
             setMediaError(`Your ${allowance.planName} plan allows a maximum of ${allowance.videos} videos. Remove a video or upgrade your plan.`);
             return;
         }
         setMediaError(null);
-        setImages(nextImages);
-        setVideos(nextVideos);
+        setImages((current) => [...current, ...nextImages]);
+        setVideos((current) => [...current, ...nextVideos]);
+    };
+
+    const removeSelectedImage = (index: number) => {
+        setImages((current) => current.filter((_, itemIndex) => itemIndex !== index));
+    };
+
+    const removeSelectedVideo = (index: number) => {
+        setVideos((current) => current.filter((_, itemIndex) => itemIndex !== index));
     };
 
     useEffect(() => {
@@ -157,6 +187,15 @@ const PropertyModal = ({
                 pricing_type: "fixed",
                 price_min: "",
                 price_max: "",
+                land_area_sqm: "",
+                land_area_unit: "sqm",
+                floor_area_sqm: "",
+                floor_area_unit: "sqm",
+                carpet_area: "",
+                carpet_area_unit: "sqm",
+                bedroom_option: "",
+                bathroom_option: "",
+                car_space_option: "",
                 address: "",
                 address_line_1: "",
                 address_line_2: "",
@@ -172,13 +211,17 @@ const PropertyModal = ({
                 property_type_id: "",
                 location_verified: false,
                 features: [],
+                feature_values: {},
                 images: [],
                 videos: [],
+        marketing_reels: [],
             });
             setImages([]);
             setVideos([]);
+            setMarketingReels([]);
             setExistingImages([]);
             setExistingVideos([]);
+            setExistingReels([]);
             setExistingFloorplan(null);
             setFloorplan(null);
             setPropertyCategory("residential");
@@ -203,6 +246,15 @@ const PropertyModal = ({
             pricing_type: initialValues.pricing_type ?? "fixed",
             price_min: initialValues.price_min ?? "",
             price_max: initialValues.price_max ?? "",
+            land_area_sqm: initialValues.land_area_sqm ?? "",
+            land_area_unit: initialValues.land_area_unit ?? "sqm",
+            floor_area_sqm: initialValues.floor_area_sqm ?? "",
+            floor_area_unit: initialValues.floor_area_unit ?? "sqm",
+            carpet_area: initialValues.carpet_area ?? "",
+            carpet_area_unit: initialValues.carpet_area_unit ?? "sqm",
+            bedroom_option: countInputValue(initialValues.bedroom_option),
+            bathroom_option: countInputValue(initialValues.bathroom_option),
+            car_space_option: countInputValue(initialValues.car_space_option),
             address: initialValues.address ?? "",
             address_line_1: initialValues.address_line_1 ?? initialValues.address ?? "",
             address_line_2: initialValues.address_line_2 ?? "",
@@ -218,13 +270,16 @@ const PropertyModal = ({
             property_type_id: initialValues.property_type_id ?? "",
             location_verified: initialValues.location_verified ?? false,
             features: initialValues.features?.map((feature) => feature.id) ?? [],
+            feature_values: Object.fromEntries((initialValues.features ?? []).filter((feature) => feature.value_type === "number" && feature.quantity !== null && feature.quantity !== undefined).map((feature) => [feature.id, feature.quantity as number])),
             images: [],
             videos: [],
         });
         setImages([]);
         setVideos([]);
+        setMarketingReels([]);
         setExistingImages(initialValues.images ?? []);
         setExistingVideos(initialValues.videos ?? []);
+        setExistingReels(initialValues.shorts ?? []);
         setExistingFloorplan(initialValues.floorplan ?? null);
         setFloorplan(null);
         setPropertyCategory(
@@ -294,6 +349,10 @@ const PropertyModal = ({
     const handleSubmit = () => {
         onSubmit({
             ...form,
+            address: form.address || form.address_line_1 || form.full_address,
+            address_line_1: form.address_line_1 || form.address || form.full_address,
+            full_address: form.full_address || form.address || form.address_line_1,
+            formatted_address: form.formatted_address || form.full_address || form.address,
             country: form.country || "Australia",
             listing_purpose: propertyCategory === "commercial" || !!form.transaction_status
                 ? (["LEASE", "LEASED"].includes(form.transaction_status ?? "") ? "RENT" : "SELL")
@@ -305,6 +364,7 @@ const PropertyModal = ({
             location_verified: undefined,
             images,
             videos,
+            marketing_reels: marketingReels,
             floorplan: floorplan ?? undefined,
         });
     };
@@ -378,6 +438,10 @@ const PropertyModal = ({
                 ? prev.features.filter((id) => id !== featureId)
                 : [...(prev.features ?? []), featureId],
         }));
+    };
+
+    const updateFeatureQuantity = (featureId: string, value: string) => {
+        setForm((prev) => ({ ...prev, feature_values: { ...(prev.feature_values ?? {}), [featureId]: value } }));
     };
 
     return (
@@ -489,6 +553,29 @@ const PropertyModal = ({
                 />
             </div>
 
+            <div className="fv-row mb-7">
+                <label className="form-label">Property measurements</label>
+                <div className="row g-3">
+                    {measurementFields.map(([field, label, step]) => (
+                        <div className="col-md-4" key={field}>
+                            <label className="form-label fs-7">{label}</label>
+                            <input type="number" min="0" step={step} className="form-control form-control-solid" value={form[field] ?? ""} onChange={(e) => setForm((prev) => ({ ...prev, [field]: e.target.value }))} />
+                            {(field === "land_area_sqm" || field === "floor_area_sqm") ? <select className="form-select form-select-solid mt-2" value={form[field === "land_area_sqm" ? "land_area_unit" : "floor_area_unit"] ?? "sqm"} onChange={(e) => setForm((prev) => ({ ...prev, [field === "land_area_sqm" ? "land_area_unit" : "floor_area_unit"]: e.target.value as "sqm" | "sqft" }))}><option value="sqm">sqm</option><option value="sqft">sqft</option></select> : null}
+                        </div>
+                    ))}
+                    <div className="col-md-4">
+                        <label className="form-label fs-7">Carpet area</label>
+                        <div className="input-group">
+                            <input type="number" min="0" step="0.01" className="form-control form-control-solid" value={form.carpet_area ?? ""} onChange={(e) => setForm((prev) => ({ ...prev, carpet_area: e.target.value }))} />
+                            <select className="form-select form-select-solid" value={form.carpet_area_unit ?? "sqm"} onChange={(e) => setForm((prev) => ({ ...prev, carpet_area_unit: e.target.value as "sqm" | "sqft" }))}>
+                                <option value="sqm">sqm</option>
+                                <option value="sqft">sqft</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div className="row">
                 <div className="col-md-6 fv-row mb-7">
                     <label className={`${propertyCategory === "commercial" ? "required " : ""}form-label`}>
@@ -579,8 +666,10 @@ const PropertyModal = ({
                             <div className="fw-semibold mb-2">{group.name}</div>
                             <div className="row g-2">
                                 {group.features.map((feature) => (
+                                    ['bedrooms', 'bathrooms', 'car_spaces'].includes(feature.slug) ? null :
                                     <div className="col-md-6" key={feature.id}>
-                                        <label className="form-check form-check-custom form-check-solid">
+                                        <div className="d-flex align-items-center gap-3">
+                                        <label className="form-check form-check-custom form-check-solid flex-grow-1">
                                             <input
                                                 className="form-check-input"
                                                 type="checkbox"
@@ -589,6 +678,8 @@ const PropertyModal = ({
                                             />
                                             <span className="form-check-label">{feature.name}</span>
                                         </label>
+                                        {feature.value_type === "number" && form.features?.includes(feature.id) ? <input type="number" min="0" step="1" className="form-control form-control-solid" style={{ maxWidth: 110 }} value={form.feature_values?.[feature.id] ?? ""} onChange={(e) => updateFeatureQuantity(feature.id, e.target.value)} aria-label={`${feature.name} quantity`} /> : null}
+                                        </div>
                                     </div>
                                 ))}
                             </div>
@@ -621,206 +712,103 @@ const PropertyModal = ({
                 </div>
             ) : null}
 
-            {/* Address */}
-            <LocationAutocomplete
-                value={form.full_address ?? form.address ?? ""}
-                onChange={(value) =>
-                    setForm((prev) => ({
-                        ...prev,
-                        full_address: value,
-                        formatted_address: value,
-                    }))
-                }
-                onSelect={handleLocationSelect}
-                label="Address search"
-                placeholder="Start typing an Australian address"
-            />
-
-            <div className="row">
-                <div className="col-md-6">
-                    <div className="fv-row mb-7">
-                        <label className="form-label">Address Line 1</label>
-
-                        <input
-                            className="form-control form-control-solid"
-                            value={form.address_line_1}
-                            onChange={(e) =>
-                                setForm((prev) => ({
-                                    ...prev,
-                                    address_line_1: e.target.value,
-                                    address: e.target.value,
-                                }))
-                            }
-                        />
+            {/* Location */}
+            <div className="border rounded-3 p-4 mb-7">
+                <div className="d-flex align-items-start justify-content-between gap-3 mb-3">
+                    <div>
+                        <h5 className="mb-1">Property location</h5>
+                        <div className="text-muted fs-7">Search and select the address. The suburb, postcode and map coordinates will be filled automatically.</div>
                     </div>
+                    {form.latitude && form.longitude ? <span className="badge badge-light-success">Location set</span> : null}
                 </div>
 
-                <div className="col-md-6">
-                    <div className="fv-row mb-7">
-                        <label className="form-label">Address Line 2</label>
-
-                        <input
-                            className="form-control form-control-solid"
-                            value={form.address_line_2}
-                            onChange={(e) =>
-                                setForm((prev) => ({
-                                    ...prev,
-                                    address_line_2: e.target.value,
-                                }))
-                            }
-                        />
-                    </div>
-                </div>
-
-                <div className="col-md-6">
-                    <div className="fv-row mb-7">
-                        <label className="form-label">Property Rating</label>
-                        <input className="form-control form-control-solid" value={initialValues?.rating ?? 0} readOnly disabled />
-                        <div className="form-text">Calculated from property reviews.</div>
-                    </div>
-                </div>
-            </div>
-
-            <div className="fv-row mb-7">
-                <label className="form-label">Full Address</label>
-
-                <textarea
-                    rows={3}
-                    className="form-control form-control-solid"
-                    value={form.full_address ?? ""}
-                    onChange={(e) =>
+                <LocationAutocomplete
+                    value={form.full_address ?? form.address ?? ""}
+                    onChange={(value) =>
                         setForm((prev) => ({
                             ...prev,
-                            full_address: e.target.value,
+                            address: value,
+                            address_line_1: value,
+                            full_address: value,
+                            formatted_address: value,
                         }))
                     }
+                    onSelect={handleLocationSelect}
+                    label="Address"
+                    placeholder="Start typing an Australian address"
                 />
-            </div>
 
-            <div className="row">
-                <div className="col-md-6">
-                    <div className="fv-row mb-7">
-                        <label className="form-label">Suburb</label>
-
-                        <input
-                            className="form-control form-control-solid"
-                            value={form.suburb}
-                            onChange={(e) =>
-                                setForm((prev) => ({
-                                    ...prev,
-                                    suburb: e.target.value,
-                                }))
-                            }
-                        />
+                <details className="mt-2">
+                    <summary className="cursor-pointer text-primary fw-semibold">Edit address details (optional)</summary>
+                    <div className="pt-4">
+                        <div className="row">
+                            <div className="col-md-6">
+                                <div className="fv-row mb-5">
+                                    <label className="form-label">Address Line 1</label>
+                                    <input className="form-control form-control-solid" value={form.address_line_1} onChange={(e) => setForm((prev) => ({ ...prev, address_line_1: e.target.value, address: e.target.value }))} />
+                                </div>
+                            </div>
+                            <div className="col-md-6">
+                                <div className="fv-row mb-5">
+                                    <label className="form-label">Address Line 2</label>
+                                    <input className="form-control form-control-solid" placeholder="Unit, suite or level (optional)" value={form.address_line_2} onChange={(e) => setForm((prev) => ({ ...prev, address_line_2: e.target.value }))} />
+                                </div>
+                            </div>
+                            <div className="col-md-6">
+                                <div className="fv-row mb-5">
+                                    <label className="form-label">Suburb</label>
+                                    <input className="form-control form-control-solid" value={form.suburb} onChange={(e) => setForm((prev) => ({ ...prev, suburb: e.target.value }))} />
+                                </div>
+                            </div>
+                            <div className="col-md-6">
+                                <div className="fv-row mb-5">
+                                    <label className="form-label">State</label>
+                                    <input className="form-control form-control-solid" value={form.state} onChange={(e) => setForm((prev) => ({ ...prev, state: e.target.value }))} />
+                                </div>
+                            </div>
+                            <div className="col-md-6">
+                                <div className="fv-row mb-5">
+                                    <label className="form-label">Postcode</label>
+                                    <input className="form-control form-control-solid" value={form.postcode} onChange={(e) => setForm((prev) => ({ ...prev, postcode: e.target.value }))} />
+                                </div>
+                            </div>
+                            <div className="col-md-6">
+                                <div className="fv-row mb-5">
+                                    <label className="form-label">Country</label>
+                                    <input className="form-control form-control-solid" value={form.country} onChange={(e) => setForm((prev) => ({ ...prev, country: e.target.value }))} />
+                                </div>
+                            </div>
+                        </div>
+                        <div className="fv-row">
+                            <label className="form-label">Full Address</label>
+                            <textarea rows={2} className="form-control form-control-solid" value={form.full_address ?? ""} onChange={(e) => setForm((prev) => ({ ...prev, full_address: e.target.value, formatted_address: e.target.value }))} />
+                        </div>
                     </div>
-                </div>
+                </details>
 
-                <div className="col-md-6">
-                    <div className="fv-row mb-7">
-                        <label className="form-label">State</label>
-
-                        <input
-                            className="form-control form-control-solid"
-                            value={form.state}
-                            onChange={(e) =>
-                                setForm((prev) => ({
-                                    ...prev,
-                                    state: e.target.value,
-                                }))
-                            }
+                <details className="mt-4">
+                    <summary className="cursor-pointer text-primary fw-semibold">Adjust map position (optional)</summary>
+                    <div className="pt-4">
+                        <LocationMapPreview
+                            latitude={form.latitude ?? null}
+                            longitude={form.longitude ?? null}
+                            address={form.formatted_address ?? form.full_address ?? form.address}
+                            onChange={handleLocationSelect}
+                            height={260}
                         />
+                        <div className="text-muted fs-7 mt-2">Coordinates are filled automatically after selecting an address. Drag the marker or click the map only when the pin needs adjusting.</div>
+                        <div className="row mt-4">
+                            <div className="col-md-6">
+                                <label className="form-label">Latitude</label>
+                                <input type="number" step="any" className="form-control form-control-solid" placeholder="Auto-filled from address" value={form.latitude ?? ""} onChange={(e) => setForm((prev) => ({ ...prev, latitude: e.target.value }))} />
+                            </div>
+                            <div className="col-md-6">
+                                <label className="form-label">Longitude</label>
+                                <input type="number" step="any" className="form-control form-control-solid" placeholder="Auto-filled from address" value={form.longitude ?? ""} onChange={(e) => setForm((prev) => ({ ...prev, longitude: e.target.value }))} />
+                            </div>
+                        </div>
                     </div>
-                </div>
-            </div>
-
-            <div className="fv-row mb-7">
-                <label className="form-label">Map Preview</label>
-                <LocationMapPreview
-                    latitude={form.latitude ?? null}
-                    longitude={form.longitude ?? null}
-                    address={form.formatted_address ?? form.full_address ?? form.address}
-                    onChange={handleLocationSelect}
-                    height={260}
-                />
-                <div className="text-muted fs-7 mt-2">
-                    Drag the marker or click on the map to reverse geocode the address.
-                </div>
-            </div>
-
-            <div className="row">
-                <div className="col-md-6">
-                    <div className="fv-row mb-7">
-                        <label className="form-label">Postcode</label>
-
-                        <input
-                            className="form-control form-control-solid"
-                            value={form.postcode}
-                            onChange={(e) =>
-                                setForm((prev) => ({
-                                    ...prev,
-                                    postcode: e.target.value,
-                                }))
-                            }
-                        />
-                    </div>
-                </div>
-
-                <div className="col-md-6">
-                    <div className="fv-row mb-7">
-                        <label className="form-label">Country</label>
-
-                        <input
-                            className="form-control form-control-solid"
-                            value={form.country}
-                            onChange={(e) =>
-                                setForm((prev) => ({
-                                    ...prev,
-                                    country: e.target.value,
-                                }))
-                            }
-                        />
-                    </div>
-                </div>
-            </div>
-
-            <div className="row">
-                <div className="col-md-6">
-                    <div className="fv-row mb-7">
-                        <label className="form-label">Latitude</label>
-
-                        <input
-                            type="number"
-                            step="any"
-                            className="form-control form-control-solid"
-                            value={form.latitude ?? ""}
-                            onChange={(e) =>
-                                setForm((prev) => ({
-                                    ...prev,
-                                    latitude: e.target.value,
-                                }))
-                            }
-                        />
-                    </div>
-                </div>
-
-                <div className="col-md-6">
-                    <div className="fv-row mb-7">
-                        <label className="form-label">Longitude</label>
-
-                        <input
-                            type="number"
-                            step="any"
-                            className="form-control form-control-solid"
-                            value={form.longitude ?? ""}
-                            onChange={(e) =>
-                                setForm((prev) => ({
-                                    ...prev,
-                                    longitude: e.target.value,
-                                }))
-                            }
-                        />
-                    </div>
-                </div>
+                </details>
             </div>
 
             <div className="row">
@@ -922,14 +910,12 @@ const PropertyModal = ({
                 <div className="row g-3 mb-7">
                     {imagePreviews.map((preview, index) => (
                         <div key={index} className="col-md-3">
-                            <img
-                                src={preview}
-                                className="w-100 rounded border"
-                                style={{
-                                    height: 150,
-                                    objectFit: "cover",
-                                }}
-                            />
+                            <div className="position-relative">
+                                <img src={preview} className="w-100 rounded border" style={{ height: 150, objectFit: "cover" }} />
+                                <button type="button" className="btn btn-sm btn-light-danger btn-icon position-absolute top-0 end-0 m-2 shadow-sm" onClick={() => removeSelectedImage(index)} aria-label="Remove selected image">
+                                    <span className="fw-bold fs-3" aria-hidden="true">×</span>
+                                </button>
+                            </div>
                         </div>
                     ))}
                 </div>
@@ -938,7 +924,7 @@ const PropertyModal = ({
             {/* Existing Videos */}
             {existingVideos.length ? (
                 <>
-                    <label className="form-label">Existing Videos</label>
+                    <label className="form-label">Property Videos</label>
 
                     <div className="row g-3 mb-7">
                         {existingVideos.map((video) => (
@@ -959,11 +945,18 @@ const PropertyModal = ({
                 <div className="row g-3">
                     {videoPreviews.map((preview, index) => (
                         <div key={index} className="col-md-6">
-                            <video src={preview} controls className="w-100 rounded border" />
+                            <div className="position-relative">
+                                <video src={preview} controls className="w-100 rounded border" />
+                                <button type="button" className="btn btn-sm btn-light-danger btn-icon position-absolute top-0 end-0 m-2 shadow-sm" onClick={() => removeSelectedVideo(index)} aria-label="Remove selected video">
+                                    <span className="fw-bold fs-3" aria-hidden="true">×</span>
+                                </button>
+                            </div>
                         </div>
                     ))}
                 </div>
             )}
+
+            <MarketingReelsSection existing={existingReels} selected={marketingReels} limit={allowance.reels} included={allowance.reelsIncluded} onChange={setMarketingReels} onDelete={async (id) => { await deleteMarketingReelApi(id); setExistingReels((items) => items.filter((item) => item.id !== id)); }} />
         </ModalShell>
     );
 };

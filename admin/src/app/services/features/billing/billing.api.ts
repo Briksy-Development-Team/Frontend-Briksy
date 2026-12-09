@@ -8,6 +8,7 @@ import type {
   BillingCheckoutVerificationResponse,
   DynamicIdSetting,
   SubscriptionPlanBilling,
+  BillingInvoice,
 } from "./billing.types";
 import { buildApiParams } from "../../utils/buildApiParams";
 
@@ -15,7 +16,7 @@ const getBasePath = () => {
   const auth = getAuth();
   const abilities = auth?.abilities ?? [];
 
-  return abilities.includes("super_admin") ? "/super-admin" : "/admin";
+  return abilities.some((role) => role === "super_admin" || role === "super_admin_employee") ? "/super-admin" : "/admin";
 };
 
 export const fetchSuperAdminDynamicIdSettingsApi = async (): Promise<DynamicIdSetting[]> => {
@@ -114,6 +115,16 @@ export const fetchBillingAddonsApi = async (): Promise<Addon[]> => {
 export const fetchBillingSubscriptionsApi = async (): Promise<CompanySubscription[]> => {
   const response = await axiosInstance.get("/admin/billing/subscriptions");
   return response.data.data?.subscriptions ?? [];
+};
+
+export const fetchBillingInvoicesApi = async (): Promise<BillingInvoice[]> => {
+  const response = await axiosInstance.get("/admin/billing/invoices");
+  return response.data.data?.invoices ?? [];
+};
+
+export const purchaseBillingAddonsApi = async (addons: BillingCheckoutAddonSelection[]): Promise<{ checkout_url?: string | null }> => {
+  const response = await axiosInstance.post("/admin/billing/addons/purchase", { addons });
+  return response.data.data ?? {};
 };
 
 export const createBillingCheckoutApi = async (payload: {

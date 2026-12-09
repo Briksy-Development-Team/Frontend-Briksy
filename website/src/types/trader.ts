@@ -12,4 +12,5 @@ export interface Trader {
   isFavourite?: boolean;
   favoriteId?: string;
   category?: string;
+  isBriksyExclusive?: boolean;
 }

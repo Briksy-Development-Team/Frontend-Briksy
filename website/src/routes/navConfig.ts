@@ -47,6 +47,8 @@ export const NAV_VISIBILITY_CONFIG: NavVisibilityRules = {
 
 export const BOTTOM_NAV_CONFIG: BottomNavVisibilityRules = {
   hiddenRoutes: [
+    "/login",
+    "/register",
     "/checkout",
     "/profile/",
 

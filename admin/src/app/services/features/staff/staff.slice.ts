@@ -9,6 +9,7 @@ import {
   createStaffApi,
   updateStaffApi,
   deleteStaffApi,
+  bulkDeleteStaffApi,
 } from "./staff.api";
 
 import { mapStaff } from "./staff.mapper";
@@ -20,6 +21,7 @@ type StaffState = {
   data: Staff[];
   total: number;
   loading: boolean;
+  listRequestId?: string;
   error: string | null;
 
   isModalOpen: boolean;
@@ -85,6 +87,19 @@ export const deleteStaff = createAsyncThunk(
   },
 );
 
+export const bulkDeleteStaff = createAsyncThunk(
+  "staff/bulkDelete",
+  async (ids: string[]) => {
+    try {
+      await bulkDeleteStaffApi(ids);
+      return ids;
+    } catch (error) {
+      const message = axios.isAxiosError(error) ? error.response?.data?.message : undefined;
+      throw new Error(message || "Unable to delete the selected staff members.");
+    }
+  },
+);
+
 const staffSlice = createSlice({
   name: "staff",
 
@@ -114,18 +129,23 @@ const staffSlice = createSlice({
 
   extraReducers: (builder) => {
     builder
-      .addCase(fetchStaff.pending, (state) => {
+      .addCase(fetchStaff.pending, (state, action) => {
+        state.listRequestId = action.meta.requestId;
         state.loading = true;
         state.error = null;
       })
 
       .addCase(fetchStaff.fulfilled, (state, action) => {
+        if (state.listRequestId !== action.meta.requestId) return;
+        state.listRequestId = undefined;
         state.loading = false;
         state.data = action.payload.data;
         state.total = action.payload.total;
       })
 
       .addCase(fetchStaff.rejected, (state, action) => {
+        if (state.listRequestId !== action.meta.requestId) return;
+        state.listRequestId = undefined;
         state.loading = false;
         state.error = action.error.message ?? "Failed to fetch staff";
       })
@@ -164,6 +184,11 @@ const staffSlice = createSlice({
 
         state.deleteModalOpen = false;
         state.deletingStaff = null;
+      })
+      .addCase(bulkDeleteStaff.fulfilled, (state, action) => {
+        const deletedIds = new Set(action.payload);
+        state.data = state.data.filter((staff) => !deletedIds.has(staff.id));
+        state.total = Math.max(0, state.total - action.payload.length);
       });
   },
 });

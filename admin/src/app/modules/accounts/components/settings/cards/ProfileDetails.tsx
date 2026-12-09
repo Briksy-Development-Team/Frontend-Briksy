@@ -211,7 +211,8 @@ const ProfileDetails: FC = () => {
 
               <div className='col-lg-8 fv-row'>
                 <input
-                  type='tel'
+                  type='number'
+                  inputMode='numeric'
                   className='form-control form-control-lg form-control-solid'
                   placeholder='Phone number'
                   {...formik.getFieldProps('contactPhone')}

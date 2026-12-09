@@ -7,11 +7,12 @@ import {
   PropertyListSection,
   AgentListSection,
   ServiceListSection,
-} from "../v2/HomeListSwiper";
+} from "./FeaturedSections";
 import AppPreview from "../../components/app-preview/AppPreview";
 import Heroone from "../../components/hero/Heroone";
 import { useIsMobileApp } from "../../utils/platform";
 import AppHome from "../../mobile_app/pages/home/AppHome";
+import { ShortsSection } from "../../components/shorts";
 
 const Home = () => {
   const isApp = useIsMobileApp();
@@ -21,19 +22,32 @@ const Home = () => {
   }
 
   return (
-    <div className="min-h-screen overflow-hidden  space-y-20 ">
+    <div className="min-h-screen  overflow-hidden   ">
       <Heroone />
 
       <ImageAnimation />
 
       <Community />
-      <BuilderListSection />
-      <PropertyListSection />
-      <AgentListSection />
-      <ServiceListSection />
-      <Blogs />
-      <Contact />
-      <AppPreview />
+      <div className="w-full  py-10 bg-white">
+        <PropertyListSection fadeColor="#ffffff" />
+      </div>
+      <div className="w-full  py-10 bg-[#F8F4EE]">
+        <AgentListSection fadeColor="#F8F4EE" />
+      </div>
+      <div className="w-full  py-10 bg-white">
+        <BuilderListSection fadeColor="#ffffff" />
+      </div>
+      <div className="w-full  py-10 bg-[#F8F4EE]">
+        <ServiceListSection fadeColor="#F8F4EE" />
+      </div>
+      <ShortsSection />
+      <div className="w-full mt-10 py-10 bg-[#F0ECE5]">
+        <Blogs />
+        <Contact />
+      </div>
+      <div className="w-full py-10 bg-white">
+        <AppPreview />
+      </div>
     </div>
   );
 };

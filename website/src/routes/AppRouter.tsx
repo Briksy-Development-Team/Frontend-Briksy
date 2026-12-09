@@ -2,9 +2,8 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import Home from '../pages/home/Home'
 import MainLayout from './MainLayout'
 import Register from '../pages/auth/register/Register'
-
-
 import Terms from "../pages/home/terms/Terms";
+import PrivacyPolicy from "../pages/home/privacy/PrivacyPolicy";
 import Pricing from "../pages/home/subscription/Pricing";
 import CheckoutInvitationPage from "../pages/checkout/CheckoutInvitationPage";
 import SearchPage from "../pages/search/SearchPage";
@@ -30,14 +29,15 @@ import CollectionsPage from "../components/profile-options/collections/Collectio
 import CollectionDetailPage from "../components/profile-options/collections/CollectionDetailPage";
 import MyCalendar from "../components/profile-options/calendar/MyCalendar";
 import AppEnquiries from "../mobile_app/pages/enquiries/AppEnquiries";
+
 const AppRouter = () => {
   return (
     <Routes>
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route path="/reset-password" element={<Navigate to="/login" replace />} />
-
       <Route element={<MainLayout />}>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/auth/registration" element={<Register />} />
+        <Route path="/reset-password" element={<Navigate to="/login" replace />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/subs" element={<Pricing />} />
         <Route path="/checkout/invite/:token" element={<CheckoutInvitationPage />} />
@@ -61,14 +61,14 @@ const AppRouter = () => {
         <Route path="/calendar" element={<Navigate to="/profile/calendar" replace />} />
         <Route path="/collections" element={<Navigate to="/profile/collections" replace />} />
 
-        <Route path="/privacy-policy" element={<Myprivacy />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+        <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
 
         <Route path="/notification" element={<Notification />} />
         <Route path="/help-support" element={<Help />} />
         <Route path="/help" element={<Help />} />
         <Route path="/company-details" element={<PublicInfoPage kind="about" />} />
         <Route path="/how-we-verify" element={<PublicInfoPage kind="verification" />} />
-        <Route path="/privacy-policy" element={<PublicInfoPage kind="privacy" />} />
         <Route path="/cookie-policy" element={<PublicInfoPage kind="cookies" />} />
         <Route path="/list-your-business" element={<Navigate to="/register" replace />} />
 
@@ -96,9 +96,6 @@ const AppRouter = () => {
       </Route>
       <Route path="/error" element={<Error />} />
       <Route path="/coming-soon" element={<Coming />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route path="/reset-password" element={<Navigate to="/login" replace />} />
     </Routes>
   )
 }

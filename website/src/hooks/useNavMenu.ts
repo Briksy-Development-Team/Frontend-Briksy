@@ -1,7 +1,12 @@
-import Randomone from "../assets/navbar/randomone.svg";
-import Randomtwo from "../assets/navbar/Randomtwo.svg";
+import Imagereal from "../assets/navbar/realestate/imageone.svg";
+import Pricings from "../assets/navbar/pricings.svg";
+import Imagecom from "../assets/navbar/comercail/imagecomercail.svg";
+import Imagerservice from "../assets/navbar/service/imageservice.svg";
+import Imageragents from "../assets/navbar/agent/imageagent.svg";
+
+
 import { useAgentTypes, useServiceCategories } from "./useTaxonomy";
-import { SEARCH_CATEGORIES } from "../constants/searchCategories";
+import { SEARCH_CATEGORIES } from "../constants/categories";
 
 export type NavLink = { label: string; to: string };
 export type NavCard = NavLink & { bg: string };
@@ -11,8 +16,6 @@ const realEstateLinks: NavLink[] = (SEARCH_CATEGORIES.find((c) => c.id === "real
   label: p.label,
   to: p.id === "all" ? "/result?type=real-estate" : `/${encodeURIComponent(p.id)}`,
 }));
-realEstateLinks.push({ label: "Auction", to: "/auctions" });
-
 const commercialLinks: NavLink[] = (SEARCH_CATEGORIES.find((c) => c.id === "commercial")?.propTypes ?? []).map((p) => ({
   label: p.label,
   to: p.id === "all" ? "/commercials" : `/commercials?tab=${encodeURIComponent(p.id)}`,
@@ -31,8 +34,8 @@ export const useNavMenu = (): NavItem[] => {
 
   return [
     item("Real Estate", "/result?type=real-estate", realEstateLinks, [
-      { label: "Find Real Estate", to: "/result?type=real-estate", bg: Randomone },
-      { label: "List Your Property", to: "/subs", bg: Randomtwo },
+      { label: "Find Your Next Home", to: "/result?type=real-estate", bg: Imagereal },
+      { label: "View Subscription Plan", to: "/subs", bg: Pricings },
     ]),
     item(
       "Agents",
@@ -42,8 +45,8 @@ export const useNavMenu = (): NavItem[] => {
         ...agentTypes.map((t) => ({ label: t.label, to: `/agents?tab=${encodeURIComponent(t.slug)}` })),
       ],
       [
-        { label: "Find an Agent", to: "/agents", bg: Randomone },
-        { label: "List Your Business", to: "/subs", bg: Randomtwo },
+        { label: "Connect With Experts", to: "/agents", bg: Imageragents },
+        { label: "View Subscription Plan", to: "/subs", bg: Pricings },
       ],
     ),
     item("Builders", "/builders"),
@@ -58,13 +61,13 @@ export const useNavMenu = (): NavItem[] => {
         })),
       ],
       [
-        { label: "Find a Professional", to: "/professionals", bg: Randomone },
-        { label: "List Your Business", to: "/subs", bg: Randomtwo },
+        { label: "Connect With Experts", to: "/professionals", bg: Imagerservice },
+        { label: "View Subscription Plan", to: "/subs", bg: Pricings },
       ],
     ),
-    item("Commercials", "/commercials", commercialLinks, [
-      { label: "Find Commercial Property", to: "/commercials", bg: Randomone },
-      { label: "List Your Property", to: "/subs", bg: Randomtwo },
+    item("Commercial", "/commercials", commercialLinks, [
+      { label: "Find the Right Talent", to: "/commercials", bg: Imagecom },
+      { label: "View Subscription Plan", to: "/subs", bg: Pricings },
     ]),
   ];
 };

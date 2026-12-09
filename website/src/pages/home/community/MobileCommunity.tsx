@@ -1,113 +1,135 @@
 import { useRef } from "react";
+import { useOutletContext } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 
-import { CARDS } from "./communityData";
+import { CARDS, FRAME_COUNT, SCROLL_PER_CARD, initCommunityCanvas } from "./communityData";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const MobileCommunity = () => {
-  const container = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const currentFrameRef = useRef(0);
+  const outletContext = useOutletContext<{ isApp?: boolean } | null>();
+  const isApp = Boolean(outletContext?.isApp);
 
   useGSAP(
     () => {
-      const cards = cardRefs.current.filter(Boolean);
-      if (!cards.length) return;
+      if (!sectionRef.current || !canvasRef.current || !stageRef.current) return;
 
-      gsap.set(cards, {
-        transformOrigin: "center center",
-        y: (i) => (i === 0 ? 0 : window.innerHeight),
-        scale: 1,
-        rotationZ: 0,
-        zIndex: (i) => i + 1,
+      const { draw, cleanup } = initCommunityCanvas(
+        canvasRef.current,
+        () => currentFrameRef.current,
+        () => ScrollTrigger.refresh()
+      );
+
+      const stackedCards = cardRefs.current
+        .slice(1)
+        .filter((card): card is HTMLDivElement => Boolean(card));
+      const getStartY = () => (stageRef.current?.clientHeight ?? 480) + 24;
+
+      const totalScroll = SCROLL_PER_CARD * Math.max(stackedCards.length, 1);
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top top",
+          end: `+=${totalScroll}`,
+          pin: true,
+          scrub: 0.3,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            const frame = Math.round(self.progress * (FRAME_COUNT - 1));
+            if (frame !== currentFrameRef.current) {
+              currentFrameRef.current = frame;
+              draw(frame);
+            }
+          },
+        },
       });
 
-      const tl = gsap.timeline();
-
-      // 1. Build the scroll timeline for cards
-      cards.forEach((card, i) => {
-        if (i === 0) return;
-
-        const prevCard = cards[i - 1];
-        const rotationAngle = i % 2 === 0 ? -3 : 3;
-
-        tl.to(
-          prevCard,
-          {
-            scale: 0.9,
-            rotationZ: rotationAngle,
-            opacity: 0.8,
-            ease: "none",
-          },
-          i
-        ).to(
+      stackedCards.forEach((card, idx) => {
+        tl.fromTo(
           card,
-          {
-            y: 0,
-            ease: "none",
-          },
-          i
+          { y: getStartY },
+          { y: 0, ease: "none", duration: 1, immediateRender: true },
+          idx
         );
       });
 
-      // 2. Pin the section in the center of the screen
-      ScrollTrigger.create({
-        trigger: container.current,
-        start: "center center", // Changed from "top top" to center the 70vh section
-        end: `+=${(CARDS.length - 1) * 60}%`,
-        pin: true,
-        scrub: 2,
-        animation: tl,
-      });
+      return () => {
+        cleanup();
+      };
     },
-    { scope: container }
+    { scope: sectionRef }
   );
 
   return (
     <section
-      ref={container}
-      // Changed h-[100vh] to h-[70vh] (or h-[75vh] if you need slightly more breathing room)
-      className="relative w-full h-[100vh] mt-28  overflow-hidden flex flex-col justify-center items-center font-helvetica"
+      ref={sectionRef}
+      className={`flex h-[100vh] w-full flex-col overflow-hidden bg-[#F4EEE8] font-helvetica ${
+        isApp ? "pt-[1rem] pb-[4rem]" : "pt-[5rem]"
+      }`}
     >
-      {CARDS.map((card, index) => (
-        <div
-          key={card.title}
-          ref={(el) => {
-            cardRefs.current[index] = el;
-          }}
-          className="absolute inset-0 m-auto h-fit w-[calc(100%-2rem)] max-w-[26rem] flex flex-col gap-6 rounded-[1.25rem] bg-white p-5 shadow-[0_8px_30px_rgba(0,0,0,0.12)] will-change-transform"
-        >
-          <div className="flex items-start justify-between">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center md:h-12 md:w-12">
-              <img src={card.icon} alt="" className="h-full w-full" />
-            </span>
+      <div className="flex h-1/2 w-full flex-col items-center px-[1.25rem] pt-[0.75rem] pb-[0.25rem]">
+        <p className="text-center text-[0.75rem] font-medium uppercase tracking-[0.06em] text-primary-light-brown">
+          FOR THE INDUSTRY
+        </p>
+        <h2 className="mt-[0.375rem] max-w-[20.5rem] text-center text-[1.375rem] font-medium leading-[1.18] tracking-[-0.025em] text-primary-brown sm:text-[1.5rem]">
+          One platform for every trade, agent and broker
+        </h2>
 
-            <img
-              src={card.img}
-              alt={card.title}
-              className="h-[9.25rem] w-[12.75rem] shrink-0 rounded-[0.375rem] object-cover"
-            />
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <p className="text-base font-bold leading-6 text-primary-brown">
-              {card.title}
-            </p>
-
-            <p
-              className="text-sm text-primary-light-brown"
-              style={{
-                lineHeight: "1.25rem",
-                letterSpacing: "0.02625rem",
-              }}
-            >
-              {card.desc}
-            </p>
-          </div>
+        <div className="mt-[0.5rem] flex min-h-0 w-full flex-1 items-center justify-center mix-blend-darken [container-type:size]">
+          <canvas
+            ref={canvasRef}
+            className="h-[min(100cqh,56.25cqw)] w-[min(100cqw,177.78cqh)] brightness-[1.03]"
+          />
         </div>
-      ))}
+      </div>
+
+      <div
+        ref={stageRef}
+        className="relative h-1/2 w-full overflow-hidden px-[1.25rem] pt-[0.375rem]"
+      >
+        <div className="relative mx-auto h-full w-full max-w-[24rem]">
+          {CARDS.map((card, index) => (
+            <div
+              key={card.title}
+              ref={(el) => {
+                cardRefs.current[index] = el;
+              }}
+              style={{ zIndex: index + 1, top: `${index * 0.375}rem` }}
+              className="absolute inset-x-0 flex min-h-[13.75rem] flex-col justify-between rounded-[1.25rem] border border-[#E8E2DC] bg-white p-[1rem] shadow-[0_0.375rem_1.25rem_rgba(52,37,17,0.06)] will-change-transform"
+            >
+              <div className="flex items-start justify-between gap-[1rem]">
+                <img
+                  src={card.icon}
+                  alt=""
+                  className="h-[2.5rem] w-[2.5rem] shrink-0 object-contain"
+                />
+                <img
+                  src={card.img}
+                  alt={card.title}
+                  className="h-[4.75rem] w-[6.75rem] shrink-0 rounded-[0.5rem] object-cover"
+                />
+              </div>
+
+              <div className="mt-[0.75rem] flex flex-col gap-[0.375rem]">
+                <p className="text-[1rem] font-medium leading-[1.28] text-primary-brown">
+                  {card.title}
+                </p>
+                <p className="text-[0.8125rem] leading-[1.35] tracking-[0.015em] text-primary-light-brown">
+                  {card.desc}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
   );
 };

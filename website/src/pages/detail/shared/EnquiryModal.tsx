@@ -23,6 +23,7 @@ const INTEREST_OPTIONS = [
   { value: "making_an_offer", label: "Making an offer" },
   { value: "other", label: "Other" },
 ] as const;
+const EMPTY_INTERESTS: string[] = [];
 
 type Props = {
   open: boolean;
@@ -51,7 +52,7 @@ export function EnquiryModal({
   title = "Send an Enquiry",
   companyName,
   initialSubject = "Property enquiry",
-  initialInterestedIn = [],
+  initialInterestedIn = EMPTY_INTERESTS,
   submitting = false,
   error,
   success,
@@ -71,6 +72,9 @@ export function EnquiryModal({
 
   useEffect(() => {
     if (open) {
+      // The modal is intentionally reset from the parent-selected enquiry type when opened.
+      // The default array is stable so this does not create a render loop.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setValues((current) => ({
         ...current,
         interested_in: initialInterestedIn,
@@ -102,12 +106,11 @@ export function EnquiryModal({
   const shownError = formError || error;
 
   return (
-    <ModalWrapper isOpen={open}>
-      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 px-4">
-        <div
-          className="max-h-[95vh] w-full max-w-[55rem] flex flex-col rounded-3xl bg-white p-4 shadow-2xl"
-          data-lenis-prevent
-        >
+    <ModalWrapper isOpen={open} onClose={onClose}>
+      <div
+        className="max-h-[95vh] w-full max-w-[55rem] flex flex-col rounded-3xl bg-white p-4 shadow-2xl my-auto"
+        data-lenis-prevent
+      >
           <button
             type="button"
             onClick={onClose}
@@ -184,7 +187,8 @@ export function EnquiryModal({
               <Field label="Phone *">
                 <input
                   required
-                  type="tel"
+                  type="number"
+                  inputMode="numeric"
                   value={values.seeker_phone}
                   onChange={(e) => update("seeker_phone", e.target.value)}
                   className={inputClass}
@@ -239,7 +243,6 @@ export function EnquiryModal({
             </form>
           </div>
         </div>
-      </div>
     </ModalWrapper>
   );
 }

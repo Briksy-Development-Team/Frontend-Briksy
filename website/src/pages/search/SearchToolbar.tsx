@@ -5,7 +5,7 @@ import Filter from "../../components/filter/Filter";
 import type { SortType } from "../../types/search";
 import type { FilterTab } from "../../components/filter/filterTypes";
 import MapIcon from "../../assets/icons/search/map.svg?react";
-import { SEARCH_CATEGORIES } from "../../constants/searchCategories";
+import { SEARCH_CATEGORIES } from "../../constants/categories";
 
 const SORT_OPTIONS = [
   { label: "Recommended", value: "featured" },
@@ -26,6 +26,7 @@ const SORT_LABELS = SORT_OPTIONS.reduce<Record<string, string>>(
 export default function SearchToolbar({
   activeCategoryId,
   activeTab,
+  propTypes,
   onTabChange,
   sort,
   onSortChange,
@@ -37,6 +38,7 @@ export default function SearchToolbar({
 }: {
   activeCategoryId: string;
   activeTab: FilterTab | null;
+  propTypes?: { id: string; label: string }[];
   onTabChange: (tab: FilterTab | null) => void;
   sort: SortType;
   onSortChange: (sort: SortType) => void;
@@ -52,15 +54,17 @@ export default function SearchToolbar({
     SEARCH_CATEGORIES.find((c) => c.id === activeCategoryId) ||
     SEARCH_CATEGORIES[0];
 
+  const tabs = propTypes ?? activeCategory.propTypes;
+
   return (
     <div className="flex flex-col gap-3">
       {/* Top Row: Search Input on Left, Action Controls (Filters, Sort, Map) on Right */}
       <div className="flex flex-col lg:items-center lg:flex-row gap-y-2 justify-between flex-wrap py-1">
         <div
-          className="flex-1 max-w-[30rem] pr-[3%] gap-x-2 md:gap-x-0 h-12 md:bg-white rounded-xl md:border md:border-[#EDE8E4] md:pl-8 md:pr-2 
+          className="flex-1 max-w-[30rem] pr-[3%] gap-x-2 md:gap-x-0 h-12 md:bg-white rounded-xl md:border md:border-[#EDE8E4] md:pl-2 md:pr-2 
          flex items-center justify-between text-left transition-colors shrink-0"
         >
-          <div className="flex items-center w-full bg-white h-full rounded-[6.25rem] px-2 gap-x-[6px] overflow-hidden">
+          <div className="flex items-center w-full bg-white h-full rounded-[6.25rem] px-2 gap-x-3 overflow-hidden">
             <Search className="md:w-5 md:h-5 h-4 w-4 text-gray-100 shrink-0" />
             <input
               type="text"
@@ -75,7 +79,10 @@ export default function SearchToolbar({
             <div className="w-px h-4 hidden md:block bg-[#EDE8E4]" />
             <button
               type="button"
-              onClick={onAskAi}
+              onClick={() => {
+                onAskAi?.();
+                window.dispatchEvent(new CustomEvent("briksy:ai-ask", { detail: query.trim() }));
+              }}
               className="flex items-center justify-center gap-2 px-0 md:px-2 h-full text-[0.875rem]"
             >
               <Sparkles className="w-4 h-4" />
@@ -114,9 +121,9 @@ export default function SearchToolbar({
         </div>
       </div>
 
-      {activeCategory.propTypes.length > 0 && (
+      {tabs.length > 0 && (
         <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide py-1 shrink-0">
-          {activeCategory.propTypes.map((propType) => {
+          {tabs.map((propType) => {
             const tab = propType.label as FilterTab;
             const isSelected = activeTab === tab;
             return (

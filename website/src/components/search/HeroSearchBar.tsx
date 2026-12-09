@@ -11,9 +11,7 @@ import { useNavigate } from "react-router-dom";
 import Filter from "../filter/Filter";
 import { useScrollFade } from "./FloatingSearch";
 
-import { SEARCH_CATEGORIES, type Category, type PropType } from "../../constants/searchCategories";
-
-
+import { SEARCH_TAB_CATEGORIES, type Category, type PropType } from "../../constants/categories";
 
 type Mode = "collapsed" | "search" | "ai";
 type Props = { mode: Mode; setMode: (m: Mode) => void };
@@ -23,17 +21,15 @@ const LIST_MAX_HEIGHT = 172;
 
 const HeroSearchBar = ({ mode, setMode }: Props) => {
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState(SEARCH_CATEGORIES[0]);
+  const [selected, setSelected] = useState(SEARCH_TAB_CATEGORIES[0]);
   const [propType, setPropType] = useState<PropType | undefined>(
-    SEARCH_CATEGORIES[0].propTypes[0],
+    SEARCH_TAB_CATEGORIES[0].propTypes[0],
   );
   const [typeOpen, setTypeOpen] = useState(false);
-  const [dropdownOpen, setDropdownOpen] = useState(false); // mobile category picker
   const [filterOpen, setFilterOpen] = useState(false);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const typeRef = useRef<HTMLDivElement>(null);
-  const dropdownRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
 
   useScrollFade(rootRef, "out");
@@ -41,14 +37,8 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
   useEffect(() => {
     const close = (e: Event) => {
       if (e instanceof KeyboardEvent && e.key !== "Escape") return;
-      if (
-        e instanceof MouseEvent &&
-        (typeRef.current?.contains(e.target as Node) ||
-          dropdownRef.current?.contains(e.target as Node))
-      )
-        return;
+      if (e instanceof MouseEvent && typeRef.current?.contains(e.target as Node)) return;
       setTypeOpen(false);
-      setDropdownOpen(false);
     };
     document.addEventListener("mousedown", close);
     document.addEventListener("keydown", close);
@@ -62,7 +52,6 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
   const selectCategory = (cat: Category) => {
     setSelected(cat);
     setPropType(cat.propTypes[0]); // undefined when the category has no types
-    setDropdownOpen(false);
     setTypeOpen(false);
   };
 
@@ -72,82 +61,37 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
     // Address search requires input
     if (selected.id === "address" && !query.trim()) return;
 
-    const params = new URLSearchParams({ type: selected.id });
+    const targetType = selected.defaultTab ? "real-estate" : selected.id;
+    const params = new URLSearchParams({ type: targetType });
 
     if (query) {
-      if (selected.id === "address") {
-        params.set("location", query);
-      } else {
-        params.set("q", query);
-      }
+      params.set(selected.id === "address" ? "location" : "q", query);
     }
 
     const activePropType = overridePropType || propType;
-    if (activePropType && activePropType.id !== "all")
+    if (selected.defaultTab) {
+      params.set("tab", selected.defaultTab);
+    } else if (activePropType && activePropType.id !== "all") {
       params.set("tab", activePropType.id);
+    }
 
     navigate(`/result?${params.toString()}`);
   };
 
-  // ── Mobile category dropdown ─────────────────────────────────────────────────
-  const mobileDropdown = (
-    <div ref={dropdownRef} className="relative">
-      <button
-        type="button"
-        onClick={() => setDropdownOpen((v) => !v)}
-        className="flex items-center gap-2 text-gray-500 text-[15px] hover:text-gray-700 transition w-[130px]"
-      >
-        <span className="truncate">{selected.label}</span>
-      </button>
-
-      {dropdownOpen && (
-        <div className="absolute left-0 bottom-full mb-4 w-[70vw] sm:w-[25rem] max-w-[28rem] bg-white rounded-3xl shadow-2xl border border-gray-100 p-4 z-50">
-          <h3 className="text-[0.875rem] font-medium text-primary-brown mb-3 px-2">
-            Categories options
-          </h3>
-          <div className="flex flex-col gap-1">
-            {SEARCH_CATEGORIES.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => selectCategory(cat)}
-                className={`flex items-center gap-4 p-2 rounded-xl text-left border transition hover:bg-[#F3F4F3] ${selected.id === cat.id
-                  ? "border-primary-brown"
-                  : "border-white"
-                  }`}
-              >
-                <div className="w-14 h-14 shrink-0 rounded-lg flex items-center justify-center bg-[#EDE8E4]">
-                  <img src={cat.icon} alt="" className="w-7 h-7" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-xs lg:text-sm font-medium text-primary-brown tracking-wide uppercase">
-                    {cat.title}
-                  </div>
-                  <div className="text-[0.6rem] lg:text-xs text-gray-500 mt-0.5">
-                    {cat.desc}
-                  </div>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-
-  const desktopTabs = (
+  // ── Category tabs (shared by mobile + desktop) ───────────────────────────────
+  const tabs = (list: Category[], className: string) => (
     <div className="flex items-center gap-1 w-full">
-      {SEARCH_CATEGORIES.map((cat) => (
+      {list.map((cat) => (
         <button
           key={cat.id}
           type="button"
           onClick={() => selectCategory(cat)}
-          className={`flex-1 flex items-center justify-center py-2 rounded-xl text-[0.9rem] font-medium whitespace-nowrap transition-all duration-200 ${selected.id === cat.id
-            ? "bg-[#342511] text-white shadow-sm"
-            : "text-[#342511] bg-[#f0ebe4] hover:bg-[#e8e0d8]"
+          className={`group flex-1 min-w-0 flex items-center justify-center rounded-xl font-medium whitespace-nowrap transition-all duration-200 ${className} ${selected.id === cat.id
+            ? "bg-primary-bleach text-primary-brown shadow-sm"
+            : "bg-transparent text-white hover:bg-white/10"
             }`}
         >
-          {cat.label}
+          <p>{cat.label}</p>
         </button>
       ))}
     </div>
@@ -161,9 +105,7 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
         onClick={() => setTypeOpen((v) => !v)}
         className="flex w-full items-center justify-between gap-2 text-[#6B7280] text-[15px] hover:text-[#342511] transition"
       >
-        <span className="truncate">
-          {propType.label}
-        </span>
+        <span className="truncate">{propType.label}</span>
         <ChevronDown
           size={15}
           className={`shrink-0 transition-transform duration-200 ${typeOpen ? "rotate-180" : ""}`}
@@ -194,9 +136,7 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
                     }`}
                 >
                   <span className="truncate">{pt.label}</span>
-                  {active && (
-                    <Check size={16} className="shrink-0 text-[#562F00]" />
-                  )}
+                  {active && <Check size={16} className="shrink-0 text-[#562F00]" />}
                 </button>
               );
             })}
@@ -206,8 +146,15 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
     </div>
   );
 
+  const openAi = () => {
+    setMode("ai");
+    window.dispatchEvent(new CustomEvent("briksy:ai-ask", { detail: query.trim() }));
+  };
+
   // ── Desktop input row ────────────────────────────────────────────────────────
   const divider = <div className="w-px h-8 bg-[#EDE8E4] shrink-0" />;
+  const aiButtonColors =
+    "bg-white border-[1.5px] border-[#F55620] shadow-[inset_0_0_20px_rgba(245,86,32,0.4)] text-[#F55620] hover:opacity-90 transition";
 
   const inputRow = (
     <div className="flex items-center gap-3">
@@ -253,64 +200,81 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
       {/* Ask AI — orange glow button */}
       <button
         type="button"
-        onClick={() => setMode("ai")}
-        className="flex shrink-0 items-center gap-2 px-5 py-3 rounded-full bg-white border border-[#F5551A]/40 shadow-[inset_0_0_20px_rgba(245,85,26,0.35)] text-[15px] text-[#F5551A] whitespace-nowrap transition hover:opacity-90"
+        onClick={openAi}
+        className={`group flex shrink-0 items-center gap-2 px-5 py-3 rounded-full text-[15px] whitespace-nowrap hover:scale-105 ${aiButtonColors}`}
       >
-        <Sparkles size={17} />
-        Ask AI
+        <Sparkles size={17} fill="currentColor" />
+        <p>Ask AI</p>
       </button>
     </div>
   );
 
+  useEffect(() => {
+    const handleSelectTab = (e: Event) => {
+      const targetId = (e as CustomEvent<{ categoryId: string }>).detail?.categoryId;
+      const cat = SEARCH_TAB_CATEGORIES.find(
+        (c) => c.id === targetId || (targetId === "real-estate" && c.id === "buy")
+      );
+      if (cat) selectCategory(cat);
+    };
+    window.addEventListener("briksy:select-hero-tab", handleSelectTab);
+    return () => window.removeEventListener("briksy:select-hero-tab", handleSelectTab);
+  }, []);
+
+  const glass = "w-full rounded-2xl border border-white/10 bg-[#342511]/88 backdrop-blur-md shadow-lg overflow-visible";
+
   return (
-    <div ref={rootRef} className="mx-auto w-full max-w-5xl relative">
+    <div ref={rootRef} id="hero-search-bar" className="mx-auto w-full max-w-5xl relative">
       {/* ── Mobile layout (< md) ── */}
-      <div className="md:hidden bg-white border border-[#ede8e4] rounded-xl shadow-lg overflow-visible">
-        <div className="flex items-center gap-2 px-4 py-[18px]">
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && goToResults()}
-            placeholder={selected.placeholder}
-            className="flex-1 min-w-0 bg-transparent outline-none text-gray-700 placeholder:text-gray-500 text-[15px]"
-          />
-          {selected.id !== "address" && (
-            <button
-              type="button"
-              onClick={() => setFilterOpen(true)}
-              className="text-gray-500 hover:text-gray-800 transition"
-            >
-              <SlidersHorizontal size={20} />
-            </button>
-          )}
+      <div className={`md:hidden ${glass}`}>
+        <div className="px-3 pt-3 pb-2">
+          {tabs(SEARCH_TAB_CATEGORIES.slice(0, 5), "py-1.5 text-xs px-1")}
         </div>
 
-        <div className="border-t border-[#ede8e4] w-full px-2 flex justify-between h-[49px]">
-          <div className="flex items-center pl-2">{mobileDropdown}</div>
-          <button
-            type="button"
-            onClick={() => setMode("ai")}
-            className="flex shrink-0 items-center justify-center gap-2 h-10 px-2 mt-1 rounded-md border-[3px] border-transparent
-              [background:linear-gradient(110.61deg,#79241D_22.989%,#DF4235_86.442%)_padding-box,linear-gradient(290deg,#DF4235,#79241D)_border-box]
-              text-[#FBF8F3] font-medium shadow-md shadow-red-900/20 hover:opacity-90 transition"
-          >
-            <Sparkles size={18} fill="#FBF8F3" />
-            Ask AI
-          </button>
+        <div className=" pb-3 px-3 flex justify-between items-center space-x-2">
+          <div className="flex items-center gap-2 w-full bg-white border border-[#EDE8E4] rounded-xl px-4 py-[18px] shadow-sm">
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && goToResults()}
+              placeholder={selected.placeholder}
+              className="flex-1 min-w-0 bg-transparent outline-none text-gray-700 placeholder:text-gray-500 text-[15px]"
+            />
+            {selected.id !== "address" && (
+              <button
+                type="button"
+                onClick={() => setFilterOpen(true)}
+                className="text-gray-500 hover:text-gray-800 transition"
+                aria-label="Open filters"
+              >
+                <SlidersHorizontal size={20} />
+              </button>
+            )}
+          </div>
+
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={openAi}
+              className={`flex shrink-0 items-center justify-center gap-2 h-10 px-3 rounded-3xl font-medium ${aiButtonColors}`}
+            >
+              <Sparkles size={18} fill="currentColor" />
+            </button>
+          </div>
         </div>
       </div>
 
       {/* ── Desktop layout (≥ md) ── */}
-      <div className="hidden md:block w-full rounded-2xl border border-white/40 bg-white/30 backdrop-blur-md shadow-lg overflow-visible">
-        <div className="px-3 pt-3 pb-2">{desktopTabs}</div>
+      <div className={`hidden md:block ${glass}`}>
+        <div className="px-3 pt-3 pb-2">{tabs(SEARCH_TAB_CATEGORIES, "py-2 text-[0.9rem]")}</div>
         <div className="px-3 pb-3">{inputRow}</div>
       </div>
 
       <Filter
         isOpen={filterOpen}
         onClose={() => setFilterOpen(false)}
-        category={selected.id}
-        initialTab={propType?.label || "All"}
+        category={selected.defaultTab ? "real-estate" : selected.id}
+        initialTab={selected.defaultTab ? selected.label : (propType?.label || "All")}
       />
     </div>
   );

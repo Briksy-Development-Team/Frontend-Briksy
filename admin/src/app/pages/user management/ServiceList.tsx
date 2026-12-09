@@ -1,3 +1,4 @@
+import { listingSummaries } from "../../modules/apps/shared_table/listingSummaries";
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -16,6 +17,8 @@ import ServiceModal from "../../services/features/service/component/ServiceModal
 import { DeleteConfirmModal } from "../../modules/apps/component/DeleteConfirmModal";
 import { serviceListConfig } from "../../services/features/service/service_list.config";
 import type { RootState, AppDispatch } from "../../services/store";
+import type { ServiceList } from "../../services/features/service/service_list.types";
+import type { RowAction } from "../../modules/apps/shared_table/entity-list/EntityList";
 
 import { useEntityTable } from "../../modules/apps/shared_table/hooks/useEntityTable";
 import { EntityList } from "../../modules/apps/shared_table/entity-list/EntityList";
@@ -25,7 +28,11 @@ import { getRolePortalBaseRoute, useRoleAccess } from "../../modules/auth";
 import ServiceMapPage from "../platform/ServiceMapPage";
 import { useToast } from "../../services/ui/toast/useToast";
 
-const ServiceListPage = ({ rowActions, onBulkDelete }: { rowActions?: any[]; onBulkDelete?: (ids: string[]) => void }) => {
+const ServiceListPage = ({ rowActions, onBulkDelete, revision }: {
+    rowActions?: RowAction<ServiceList>[];
+    onBulkDelete?: (ids: string[]) => void;
+    revision: number;
+}) => {
   const dispatch = useDispatch<AppDispatch>();
   const { isSuperAdmin } = useRoleAccess();
   const portalBase = getRolePortalBaseRoute(isSuperAdmin ? ["super_admin"] : ["admin"]);
@@ -35,12 +42,10 @@ const ServiceListPage = ({ rowActions, onBulkDelete }: { rowActions?: any[]; onB
         total,
         error,
         loading,
-        isModalOpen,
-        saving,
     } = useSelector((s: RootState) => s.services);
 
     const { params, handleParamsChange } = useEntityTable((p) =>
-        dispatch(fetchServiceList(p)),
+        dispatch(fetchServiceList(p)), undefined, isSuperAdmin ? revision : undefined,
     );
 
     const title = "Services";
@@ -59,19 +64,22 @@ const ServiceListPage = ({ rowActions, onBulkDelete }: { rowActions?: any[]; onB
 
     return (
         <Content>
-            <PageHeader title={title} subtitle={subtitle} />
-
             {loading && <div className="alert alert-light py-2">Loading services...</div>}
 
-        <EntityList
-            data={data}
-            total={total}
-            params={params}
-            onParamsChange={handleParamsChange}
+            <EntityList
+                listingSummary={isSuperAdmin ? listingSummaries.services : undefined}
+                title={title}
+                subtitle={subtitle}
+                entityName="services"
+                profileType="avatar"
+                data={data}
+                total={total}
+                params={params}
+                onParamsChange={handleParamsChange}
                 columns={serviceListConfig.columns}
                 filtersConfig={serviceListConfig.filters}
-        enableRowClick={true}
-        getRowLink={(row) => `${portalBase}/services/detail/${row.id}`}
+                enableRowClick={true}
+                getRowLink={(row) => `${portalBase}/services/detail/${row.id}`}
         headerActions={canManage ? [
             {
                 label: "Add Service",
@@ -94,7 +102,6 @@ const ServiceListPage = ({ rowActions, onBulkDelete }: { rowActions?: any[]; onB
 const ServiceListPageWrapper = () => {
     const dispatch = useDispatch<AppDispatch>();
     const toast = useToast();
-    const { isSuperAdmin } = useRoleAccess();
     const canManage = true;
     const {
         saving,
@@ -104,20 +111,22 @@ const ServiceListPageWrapper = () => {
         deletingService,
     } = useSelector((s: RootState) => s.services);
     const [bulkDeleteIds, setBulkDeleteIds] = useState<string[]>([]);
-    const [savedService, setSavedService] = useState<any>(null);
+    const [savedService, setSavedService] = useState<unknown>(null);
+    const [revision, setRevision] = useState(0);
+    const refreshList = () => setRevision((value) => value + 1);
 
-    const rowActions = canManage
+    const rowActions: RowAction<ServiceList>[] = canManage
         ? [
             {
                 label: "Edit",
                 permission: "service.update",
-                onClick: (row: any) => dispatch(openServiceModal(row)),
+                onClick: (row: ServiceList) => dispatch(openServiceModal(row)),
             },
             {
                 label: "Delete",
                 className: "text-danger",
                 permission: "service.delete",
-                onClick: (row: any) => dispatch(openDeleteServiceModal(row)),
+                onClick: (row: ServiceList) => dispatch(openDeleteServiceModal(row)),
             },
         ]
         : [];
@@ -125,7 +134,7 @@ const ServiceListPageWrapper = () => {
     return (
         <>
             <Routes>
-                <Route index element={<ServiceListPage rowActions={rowActions} onBulkDelete={setBulkDeleteIds} />} />
+                <Route index element={<ServiceListPage rowActions={rowActions} onBulkDelete={setBulkDeleteIds} revision={revision} />} />
                 <Route path="map" element={<ServiceMapPage />} />
                 <Route path="detail/:id" element={<GenericDetailPage rowActions={rowActions} dataPatch={savedService} />} />
                 <Route path=":id" element={<GenericDetailPage rowActions={rowActions} dataPatch={savedService} />} />
@@ -139,9 +148,13 @@ const ServiceListPageWrapper = () => {
                     onSubmit={(values) =>
                         dispatch(saveService({ id: editingService?.id, values }))
                             .unwrap()
-                            .then((saved) => setSavedService(saved))
-                            .catch((error: any) => {
-                                toast.danger(error?.response?.data?.message ?? error?.message ?? "Unable to save service.");
+                            .then((saved) => {
+                                setSavedService(saved);
+                                refreshList();
+                            })
+                            .catch((error: unknown) => {
+                                const err = error as { response?: { data?: { message?: string } }; message?: string };
+                                toast.danger(err?.response?.data?.message ?? err?.message ?? "Unable to save service.");
                             })
                     }
                 />
@@ -152,7 +165,10 @@ const ServiceListPageWrapper = () => {
                     title="Delete Service"
                     message={`Are you sure you want to delete "${deletingService.name}"?`}
                     onClose={() => dispatch(closeDeleteServiceModal())}
-                    onConfirm={() => dispatch(deleteService(deletingService.id))}
+                    onConfirm={async () => {
+                        const action = await dispatch(deleteService(deletingService.id));
+                        if (deleteService.fulfilled.match(action)) refreshList();
+                    }}
                     isSubmitting={saving}
                 />
             )}
@@ -163,8 +179,12 @@ const ServiceListPageWrapper = () => {
                     message={`Are you sure you want to delete ${bulkDeleteIds.length} selected service${bulkDeleteIds.length === 1 ? "" : "s"}?`}
                     onClose={() => setBulkDeleteIds([])}
                     onConfirm={async () => {
-                        await Promise.all(bulkDeleteIds.map((id) => dispatch(deleteService(id)).unwrap()));
+                        const results = await Promise.all(bulkDeleteIds.map((id) => dispatch(deleteService(id))));
                         setBulkDeleteIds([]);
+                        refreshList();
+                        if (results.some(deleteService.rejected.match)) {
+                            toast.danger("Some services could not be deleted.");
+                        }
                     }}
                     isSubmitting={saving}
                 />

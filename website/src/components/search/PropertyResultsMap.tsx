@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import type { Property } from "../../types/property";
 import PropertyListCard from "../cards/property/PropertyListCard";
 import { loadGoogleMapsScript } from "../../utils/googleMapsLoader";
+import { buildGoogleMapsEmbedUrl } from "../../utils/googleMaps";
 
 type Props = {
   properties: Property[];
@@ -99,7 +100,21 @@ const PropertyResultsMap = ({ properties }: Props) => {
   }, [locatedProperties, mapReady]);
 
   if (error) {
-    return <div className="flex h-full items-center justify-center bg-[#F0EBE4] p-6 text-center text-sm text-[#8B6F54]">{error}</div>;
+    const fallbackProperty = locatedProperties[0];
+    return (
+      <iframe
+        src={buildGoogleMapsEmbedUrl({
+          lat: fallbackProperty?.lat,
+          lng: fallbackProperty?.lng,
+          address: fallbackProperty?.address,
+        })}
+        title="Property locations map"
+        className="h-full w-full border-0"
+        loading="lazy"
+        allowFullScreen
+        referrerPolicy="no-referrer-when-downgrade"
+      />
+    );
   }
 
   return (

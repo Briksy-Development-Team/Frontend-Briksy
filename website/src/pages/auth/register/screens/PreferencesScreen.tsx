@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Search, MapPin } from 'lucide-react';
 import { StepIndicator, AuthHeader, Btn, ScreenWrapper } from '../../shared';
-import { type RegisterStep } from '../Register';
+import { type RegisterStep } from '../PersonalRegister';
 
 const PREFS = ['Buying a home', 'Renting', 'Building new', 'Renovating', 'Hiring a trade', 'Selling'];
 const NEARBY = ['Camden NSW', 'Footscray VIC', 'Oran Park NSW', 'Use my location'];

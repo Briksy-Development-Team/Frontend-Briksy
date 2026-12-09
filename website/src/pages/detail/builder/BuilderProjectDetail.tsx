@@ -3,7 +3,8 @@ import { useParams, Link } from "react-router-dom";
 import Breadcrumb from "../../../components/nav/Breadcrumb";
 import { PropertyGallery } from "../property/components/PropertyGallery";
 import { PropertyMap } from "../property/components/PropertyInfo";
-import { DetailShorts, HostProfileCard } from "../shared";
+import { DetailShorts, HostProfileCard, marketingReelsToItems } from "../shared";
+import DetailSkeleton from "../../../components/skeletons/DetailSkeleton";
 import { getBuilderProject, type PublicBuilderProject } from "../../../api/seeker/organization.api";
 import ProjectPlaceholder from "../../../assets/place holder/builderbg.svg";
 
@@ -23,7 +24,7 @@ export default function BuilderProjectDetail() {
     return () => { active = false; };
   }, [id]);
 
-  if (loading) return <p className="py-20 text-center text-primary-brown">Loading project...</p>;
+  if (loading) return <DetailSkeleton gallery={true} />;
   if (error || !project) return <p className="py-20 text-center text-primary-brown">{error || "This project is unavailable."}</p>;
 
   const media = [
@@ -33,7 +34,7 @@ export default function BuilderProjectDetail() {
   const location = [project.location, project.state, project.postcode].filter(Boolean).join(", ");
 
   return (
-    <div className="min-h-screen md:mt-20 font-helvetica pb-10 text-primary-brown">
+    <div className="min-h-screen md:mt-20 font-helvetica pb-10 bg-[#F8F4EE] text-primary-brown">
       <main className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-20 py-4 md:py-6">
         <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Builder", href: project.organization?.slug ? `/builder/${project.organization.slug}` : "/builders" }, { label: project.name }]} />
         <div className="mt-6">
@@ -57,7 +58,7 @@ export default function BuilderProjectDetail() {
               </div>
             )}
             <div id="shorts">
-              <DetailShorts />
+              <DetailShorts reels={marketingReelsToItems(project.shorts)} />
             </div>
             <section className="border-t border-[#EBE5D9] pt-8">
               <h2 className="mb-4 text-xl font-medium">Meet The Host</h2>

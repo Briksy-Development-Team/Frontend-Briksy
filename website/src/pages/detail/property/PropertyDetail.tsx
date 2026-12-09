@@ -2,43 +2,41 @@ import Breadcrumb from "../../../components/nav/Breadcrumb";
 import Reviews from "../../../components/reviews/Reviews";
 import { PropertyGallery } from "./components/PropertyGallery";
 import {
-  PropertyTitle,
-  PropertyAgentCard,
-  PropertyAbout,
+  PropertyHeader,
+  BriksyQuickView,
+  PropertyAboutAndSpecs,
   PropertyAmenities,
   PropertyMap,
 } from "./components/PropertyInfo";
-import { PropertyCompanyDetails } from "./components/PropertyHost";
-import { PropertySidebar } from "./components/PropertySidebar";
+import { formatPropertyPrice } from "../../../utils/propertyPrice";
+import { InspectionCard, ListedByCard, NeedHelpCard } from "./components/PropertySidebar";
 import AuctionSidebar from "./components/AuctionSidebar";
-// import StaffGrid from "../../../components/grids/StaffGrid";
-import { Share, ChevronLeft, FolderPlus } from "lucide-react";
+import { Share, ChevronLeft } from "lucide-react";
 import FavoriteButton from "../../../components/custom/FavoriteButton";
+import DetailSkeleton from "../../../components/skeletons/DetailSkeleton";
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   getProperty,
-  getProperties,
   type PublicProperty,
 } from "../../../api/property/property.api";
 import { createInquiry } from "../../../api/seeker/inquiry.api";
+
+const errorMessage = (reason: unknown): string | undefined => {
+  if (typeof reason !== "object" || reason === null) return undefined;
+  const response = (reason as { response?: { data?: { message?: unknown }; status?: number } }).response;
+  return typeof response?.data?.message === "string" ? response.data.message : undefined;
+};
+const errorStatus = (reason: unknown): number | undefined => {
+  if (typeof reason !== "object" || reason === null) return undefined;
+  return (reason as { response?: { status?: number } }).response?.status;
+};
 import { buildGoogleMapsEmbedUrl } from "../../../utils/googleMaps";
 import { EnquiryModal } from "../shared/EnquiryModal";
-import { DetailShorts, SimilarSection } from "../shared";
-import { SwiperSection } from "../../../components/swiper";
+import { DetailShorts, SimilarSection, marketingReelsToItems } from "../shared";
 import MobileStickyAction from "../../../components/custom/MobileStickyAction";
-import FraudBanner from "../../../components/custom/FraudBanner";
-import CollectionModal from "../../../components/collections/CollectionModal";
 import { propertyStatusLabel } from "../../../utils/propertyStatus";
-import TraderGridCard from "../../../components/cards/trader/TraderGridCard";
-import {
-  organizationToTrader,
-  propertyToCard,
-} from "../../../api/public.mappers";
-import type { Trader } from "../../../types/trader";
-import type { Property } from "../../../types/property";
-import ServicePlaceholder from "../../../assets/place holder/serviceholder.svg";
-import BuilderBackground from "../../../assets/place holder/builderbg.svg";
+import { resolveMediaUrl } from "../../../utils/mediaUrl";
 
 const PropertyDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -51,11 +49,14 @@ const PropertyDetail = () => {
   const [enquirySubmitting, setEnquirySubmitting] = useState(false);
   const [enquiryError, setEnquiryError] = useState<string | null>(null);
   const [enquirySuccess, setEnquirySuccess] = useState<string | null>(null);
-  const [collectionOpen, setCollectionOpen] = useState(false);
-  const [similarProperties, setSimilarProperties] = useState<Property[]>([]);
 
   const openGeneralEnquiry = () => {
     setInitialInterestedIn([]);
+    setIsEnquiryOpen(true);
+  };
+
+  const openInspectionEnquiry = () => {
+    setInitialInterestedIn(["inspection"]);
     setIsEnquiryOpen(true);
   };
 
@@ -67,10 +68,10 @@ const PropertyDetail = () => {
       .then(({ data }) => {
         if (active) setPropertyData(data);
       })
-      .catch((reason: any) => {
+      .catch((reason: unknown) => {
         if (active)
           setError(
-            reason?.response?.status === 404
+            errorStatus(reason) === 404
               ? "This property was not found."
               : "Unable to load this property.",
           );
@@ -83,24 +84,7 @@ const PropertyDetail = () => {
     };
   }, [id]);
 
-  useEffect(() => {
-    if (!id) return;
-    let active = true;
-    getProperties({ per_page: 8 })
-      .then((res) => {
-        if (!active) return;
-        const filtered = (res.data || [])
-          .filter((p) => String(p.id) !== String(id))
-          .map(propertyToCard);
-        setSimilarProperties(filtered);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [id]);
-
-  if (loading) return <p className="py-20 text-center">Loading property...</p>;
+  if (loading) return <DetailSkeleton gallery={true} />;
   if (error) return <p className="py-20 text-center text-red-700">{error}</p>;
   if (!propertyData)
     return <p className="py-20 text-center">This property is unavailable.</p>;
@@ -119,18 +103,18 @@ const PropertyDetail = () => {
       const media = propertyData.media?.length
         ? propertyData.media
         : [
-            ...(propertyData.images || []).map((item, index) => ({
-              ...item,
-              id: `image-${index}`,
-              type: "image" as const,
-            })),
-            ...(propertyData.videos || []).map((item, index) => ({
-              ...item,
-              id: `video-${index}`,
-              type: "video" as const,
-            })),
-          ];
-      let formattedMedia = media
+          ...(propertyData.images || []).map((item, index) => ({
+            ...item,
+            id: `image-${index}`,
+            type: "image" as const,
+          })),
+          ...(propertyData.videos || []).map((item, index) => ({
+            ...item,
+            id: `video-${index}`,
+            type: "video" as const,
+          })),
+        ];
+      const formattedMedia = media
         .filter(
           (item, index, all) =>
             item.url &&
@@ -142,52 +126,67 @@ const PropertyDetail = () => {
         )
         .map((item) => ({
           id: item.id,
-          src: item.url ?? undefined,
+          src: resolveMediaUrl(item.url),
           type: item.type,
-          videoSrc: item.type === "video" ? (item.url ?? undefined) : undefined,
+          videoSrc: item.type === "video" ? resolveMediaUrl(item.url) : undefined,
         }));
 
-      return formattedMedia;
+      const floorplanUrl = resolveMediaUrl(propertyData.floorplan?.url);
+      if (!floorplanUrl) return formattedMedia;
+
+      const floorplanMedia = {
+        id: propertyData.floorplan?.id || "floorplan",
+        src: floorplanUrl,
+        type: "image" as const,
+      };
+      const withoutDuplicateFloorplan = formattedMedia.filter((item) => item.id !== floorplanMedia.id && item.src !== floorplanMedia.src);
+
+      return withoutDuplicateFloorplan.length > 0
+        ? [withoutDuplicateFloorplan[0], floorplanMedia, ...withoutDuplicateFloorplan.slice(1)]
+        : [floorplanMedia];
     })(),
     agent: propertyData.organization
       ? {
-          name: propertyData.organization.name || "Property Management",
-          role: "Property Management",
-          verified: propertyData.organization.is_verified ? "Verified" : "",
-          avatar: propertyData.organization.logo_url || "",
-          since:
-            (propertyData.organization as any).established_year || undefined,
-        }
+        name: propertyData.organization.name || "Property Management",
+        role: "Property Management",
+        verified: propertyData.organization.is_verified ? "Verified" : "",
+        avatar: propertyData.organization.logo_url || "",
+        since:
+          propertyData.organization.established_year || undefined,
+      }
       : null,
     about: propertyData.description || "",
     amenities: (propertyData.features || []).map((feature) => ({
       name: feature.name,
+      slug: feature.slug,
+      quantity: feature.quantity,
+      value_type: feature.value_type,
     })),
     mapSrc:
       (propertyData.location?.latitude && propertyData.location?.longitude) ||
-      propertyData.full_address ||
-      propertyData.address
+        propertyData.full_address ||
+        propertyData.address
         ? buildGoogleMapsEmbedUrl({
-            lat: propertyData.location?.latitude,
-            lng: propertyData.location?.longitude,
-            address: propertyData.full_address || propertyData.address,
-          })
+          lat: propertyData.location?.latitude,
+          lng: propertyData.location?.longitude,
+          address: propertyData.full_address || propertyData.address,
+        })
         : null,
     company: propertyData.organization
       ? {
-          id:
-            propertyData.organization.slug ||
-            propertyData.organization.id ||
-            "",
-          name: propertyData.organization.name || "",
-          location: propertyData.address || "",
-          tags: [],
-          rating: propertyData.rating || 0,
-          reviews: 0,
-          since:
-            (propertyData.organization as any).established_year || undefined,
-          logo: propertyData.organization.logo_url || "",
-        }
+        id:
+          propertyData.organization.slug ||
+          propertyData.organization.id ||
+          "",
+        name: propertyData.organization.name || "",
+        location: propertyData.address || "",
+        tags: [],
+        rating: propertyData.rating || 0,
+        reviews: 0,
+        since:
+          propertyData.organization.established_year || undefined,
+        logo: propertyData.organization.logo_url || "",
+      }
       : null,
     reviews: {
       overall: propertyData.rating || 0,
@@ -207,29 +206,6 @@ const PropertyDetail = () => {
         undefined,
     },
   };
-
-  const traderHost: Trader | null = propertyData.organization
-    ? organizationToTrader({
-        ...propertyData.organization,
-        address: propertyData.full_address || propertyData.address,
-      } as any)
-    : propertyData.creator
-      ? {
-          id: propertyData.creator.id,
-          name: propertyData.creator.name,
-          tagLine: "Property Host",
-          role: "Host",
-          location:
-            propertyData.full_address || propertyData.address || "Australia",
-          avatar: ServicePlaceholder,
-          bannerImage: BuilderBackground,
-          rating: propertyData.rating || 0,
-          reviews: 0,
-          tags: [],
-          isFavourite: false,
-          favoriteId: propertyData.creator.id,
-        }
-      : null;
 
   const submitEnquiry = async (values: {
     seeker_name: string;
@@ -265,39 +241,59 @@ const PropertyDetail = () => {
           ? `${result.message} Our team can still view it.`
           : "Your enquiry has been sent successfully.",
       );
-    } catch (reason: any) {
+    } catch (reason: unknown) {
       setEnquiryError(
-        reason?.response?.data?.message ||
-          "Unable to send enquiry. Please try again.",
+        errorMessage(reason) ||
+        "Unable to send enquiry. Please try again.",
       );
     } finally {
       setEnquirySubmitting(false);
     }
   };
-  // The admin flag is the source of truth. Auction details can be incomplete
-  // while staff are still updating them, and past auctions should still retain
-  // their auction label/history on the property page.
+
   const isAuction = Boolean(propertyData.is_auction);
 
-  const addressParts = property.address.split(", ");
-  const suburbStateZip = addressParts[addressParts.length - 1].split(" ");
-  const state = suburbStateZip[suburbStateZip.length - 2] || "Victoria";
-  const suburb = suburbStateZip.slice(0, -2).join(" ") || "Toorak";
-
+  const categoryType = propertyData.property_category === "commercial" ? "commercial" : "real-estate";
+  const purpose = propertyData.listing_purpose;
+  const transactionStatus = propertyData.transaction_status;
+  const tab = isAuction
+    ? null
+    : transactionStatus === "SOLD"
+      ? "sold"
+      : transactionStatus === "LEASED"
+        ? "leased"
+        : purpose === "RENT"
+          ? "rent"
+          : "buy";
+  const baseSearchParams = new URLSearchParams({ type: isAuction ? "auction" : categoryType });
+  if (tab) baseSearchParams.set("tab", tab);
+  if (purpose === "RENT") baseSearchParams.set("purpose", "rent");
+  if (purpose === "SELL" || purpose === "BOTH") baseSearchParams.set("purpose", "sell");
+  if (transactionStatus && transactionStatus !== "BUY") baseSearchParams.set("transaction_status", transactionStatus);
+  const resultHref = `/result?${baseSearchParams.toString()}`;
+  const state = propertyData.location?.state?.trim() || "";
+  const suburb = propertyData.location?.suburb?.trim() || "";
+  const stateParams = new URLSearchParams(baseSearchParams);
+  if (state) stateParams.set("q", state);
+  const suburbParams = new URLSearchParams(stateParams);
+  if (suburb) {
+    suburbParams.set("q", suburb);
+    suburbParams.set("suburb", suburb);
+  }
   const breadcrumbs = [
     { label: "Home", href: "/" },
-    { label: isAuction ? "Auctions" : "Buy", isBack: true },
-    { label: isAuction ? "Auction property" : "New property" },
-    { label: state },
-    { label: suburb },
+    { label: isAuction ? "Auctions" : categoryType === "commercial" ? "Commercial" : "Real Estate", href: resultHref },
+    ...(tab ? [{ label: tab === "buy" ? "Buy" : tab.charAt(0).toUpperCase() + tab.slice(1), href: resultHref }] : []),
+    ...(state ? [{ label: state, href: `/result?${stateParams.toString()}` }] : []),
+    ...(suburb ? [{ label: suburb, href: `/result?${suburbParams.toString()}` }] : []),
     { label: property.title },
   ];
 
   return (
-    <div className="min-h-screen  md:mt-20 font-helvetica flex   md:pb-0 flex-col">
-      <main className="flex-1 max-w-[2000px] w-full mx-auto px-4 sm:px-8 lg:px-20 pb-12  md:py-6">
+    <div className="min-h-screen  md:mt-20 font-helvetica flex bg-[#F8F4EE]  md:pb-0 flex-col">
+      <main className="flex-1 w-full max-w-[1920px] mx-auto px-4 sm:px-8 lg:px-20 pb-12 md:py-6">
         {/* Desktop Header */}
-        <div className="hidden md:flex flex-col sm:flex-row justify-between sm:items-center mb-6 gap-4">
+        <div className="hidden md:flex flex-col sm:flex-row justify-between sm:items-center  mb-6 gap-4">
           <Breadcrumb items={breadcrumbs} />
 
           <div className="flex items-center gap-4 text-primary-brown text-[0.875rem] font-medium self-end sm:self-auto mb-6 sm:mb-0">
@@ -313,23 +309,10 @@ const PropertyDetail = () => {
               targetType="property"
               initialIsFavourite={Boolean(propertyData.is_favourite)}
             />
-            <button
-              type="button"
-              onClick={() => setCollectionOpen(true)}
-              className="flex items-center gap-2 hover:opacity-70 transition text-primary-brown cursor-pointer"
-            >
-              <FolderPlus size={18} /> Add to Collection
-            </button>
           </div>
         </div>
-        {collectionOpen && (
-          <CollectionModal
-            propertyId={property.id}
-            onClose={() => setCollectionOpen(false)}
-          />
-        )}
 
-        <div className="mb-10 w-full relative">
+        <div className="mb-5 md:mb-10 w-full relative">
           {/* Mobile Overlay Header */}
           <div className="md:hidden absolute top-4 left-0 right-0 z-10 flex justify-between items-center pointer-events-none px-2">
             <button
@@ -366,45 +349,80 @@ const PropertyDetail = () => {
           />
         </div>
 
-        {/* Main Body Grid matching Figma gap: 48px (gap-12) */}
-        <div className="flex flex-col lg:flex-row gap-12 items-start relative">
-          {/* Left Column matching Figma gap: 32px (gap-8) */}
-          <div className="flex-1 min-w-0 flex flex-col gap-8 w-full">
-            <PropertyTitle
-              title={property.title}
-              beds={propertyData.bedroom_option}
-              baths={propertyData.bathroom_option}
-              car={propertyData.car_space_option}
-              sqm={propertyData.floor_area_sqm || propertyData.land_area_sqm}
-              rating={property.company?.rating}
-              ratingCount={property.reviews?.count || 0}
-              reviewsCount={property.company?.reviews}
-              organizationName={property.company?.name}
-            />
+        {/* Single tree: contents dissolves column wrappers on < lg so sections reorder cleanly */}
+        <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-x-12 lg:items-start relative">
+          <div className="contents lg:flex lg:flex-col lg:gap-8 lg:col-start-1 min-w-0 w-full font-helvetica">
+            <div className="order-1 lg:order-none">
+              <PropertyHeader
+                title={property.title}
+                propertyType={propertyData.property_type?.name}
+                address={property.address}
+                price={formatPropertyPrice({
+                  pricing_type: propertyData.pricing_type,
+                  price: propertyData.price,
+                  price_min: propertyData.price_min,
+                  price_max: propertyData.price_max,
+                })}
+                pricingType={propertyData.pricing_type}
+                statusLabel={
+                  propertyData.transaction_status
+                    ? propertyStatusLabel(
+                      propertyData.listing_purpose,
+                      propertyData.transaction_status,
+                    )
+                    : "SOLD"
+                }
+                isAuction={isAuction}
+                baths={propertyData.bathroom_option}
+                beds={propertyData.bedroom_option}
+                car={propertyData.car_space_option}
+                sqm={propertyData.floor_area_sqm}
+                floorAreaUnit={propertyData.floor_area_unit}
+              />
+            </div>
 
-            {propertyData.transaction_status ? (
-              <span className="inline-flex w-fit rounded-full bg-primary-brown px-3 py-1 text-xs font-medium text-white">
-                {propertyStatusLabel(
-                  propertyData.listing_purpose,
-                  propertyData.transaction_status,
-                )}
-              </span>
-            ) : null}
-            {isAuction ? (
-              <span className="inline-flex w-fit rounded-full bg-[#8A5A2B] px-3 py-1 text-xs font-medium text-white">
-                Auction
-              </span>
-            ) : null}
+            <div className="order-3 lg:order-none">
+              <BriksyQuickView />
+            </div>
 
+            <div id="about" className="order-4 lg:order-none">
+              <PropertyAboutAndSpecs about={property.about} />
+            </div>
+
+            <div id="amenities" className="order-5 lg:order-none">
+              <PropertyAmenities amenities={property.amenities} />
+            </div>
+
+            {property.mapSrc && (
+              <div id="map" className="order-6 lg:order-none">
+                <PropertyMap mapSrc={property.mapSrc} address={property.address} />
+              </div>
+            )}
+
+            <div id="shorts" className="order-7 lg:order-none">
+              <DetailShorts reels={marketingReelsToItems(propertyData.shorts)} />
+            </div>
+
+            {property.reviews &&
+              (property.reviews.count > 0 ||
+                (property.reviews.list &&
+                  property.reviews.list.length > 0)) && (
+                <div id="reviews" className="order-10 lg:order-none">
+                  <Reviews
+                    data={property.reviews}
+                    name={property.agent?.name || property.title}
+                  />
+                </div>
+              )}
+          </div>
+
+          <aside className="contents lg:flex lg:flex-col lg:gap-6 lg:col-start-2 lg:row-start-1 lg:sticky lg:top-28 w-full">
             {isAuction ? (
-              <div className="md:hidden">
+              <div className="order-2 lg:order-none">
                 <AuctionSidebar
                   sidebar={property.sidebar}
                   venueAddress={
-                    propertyData.auction_details?.venue ||
-                    propertyData.full_address ||
-                    propertyData.address ||
-                    undefined
+                    propertyData.full_address || propertyData.address || undefined
                   }
                   auctionVenue={propertyData.auction_details?.venue}
                   auctionDate={propertyData.auction_details?.date}
@@ -418,160 +436,42 @@ const PropertyDetail = () => {
                   onEnquiry={openGeneralEnquiry}
                 />
               </div>
-            ) : null}
-
-            {isAuction ? (
-              <div className="md:hidden">
-                <AuctionSidebar
-                  sidebar={property.sidebar}
-                  venueAddress={propertyData.auction_details?.venue || propertyData.full_address || propertyData.address || undefined}
-                  auctionVenue={propertyData.auction_details?.venue}
-                  auctionDate={propertyData.auction_details?.date}
-                  auctionTime={propertyData.auction_details?.time}
-                  auctioneer={propertyData.auction_details?.auctioneer}
-                  auctionContact={propertyData.auction_details?.contact}
-                  auctionDescription={propertyData.auction_details?.description}
-                  propertyId={propertyData.id}
-                  propertyTitle={propertyData.title}
-                  organizationId={propertyData.organization?.id || undefined}
-                  onEnquiry={openGeneralEnquiry}
-                />
-              </div>
-            ) : null}
-
-            {property.agent && <PropertyAgentCard agent={property.agent} />}
-
-            {property.about && (
-              <div id="about">
-                <PropertyAbout about={property.about} />
-              </div>
-            )}
-            {propertyData.transaction_status !== "SOLD" &&
-              propertyData.transaction_status !== "LEASED" && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setInitialInterestedIn(["inspection"]);
-                    setIsEnquiryOpen(true);
-                  }}
-                  className="w-full rounded-full bg-primary-brown px-6 py-4 text-center text-sm font-medium text-white hover:opacity-90 transition-opacity cursor-pointer"
-                >
-                  Request an Inspection
-                </button>
-              )}
-
-            {property.amenities && property.amenities.length > 0 && (
-              <div id="amenities">
-                <PropertyAmenities amenities={property.amenities} />
-              </div>
-            )}
-
-            {property.mapSrc && (
-              <div id="map">
-                <PropertyMap mapSrc={property.mapSrc} />
-              </div>
-            )}
-
-            <div id="shorts">
-              <DetailShorts />
-            </div>
-
-            {property.company && (
-              <div id="company">
-                <PropertyCompanyDetails company={property.company} />
-              </div>
-            )}
-
-            {traderHost && (
-              <div id="host" className="w-full">
-                <SwiperSection
-                  title="Meet The Host"
-                  showViewAll={false}
-                  items={[traderHost]}
-                  spaceBetween={14}
-                  variant="detail"
-                  renderItem={(host) => <TraderGridCard item={host} />}
-                />
-              </div>
-            )}
-
-            {property.reviews &&
-              (property.reviews.count > 0 ||
-                (property.reviews.list &&
-                  property.reviews.list.length > 0)) && (
-                <div id="reviews">
-                  <Reviews
-                    data={property.reviews}
-                    name={property.agent?.name || property.title}
+            ) : (
+              <>
+                <div className="order-8 lg:order-none">
+                  <ListedByCard
+                    organizationId={propertyData.organization?.id || undefined}
+                    organizationName={propertyData.organization?.name || undefined}
+                    organizationLogo={propertyData.organization?.logo_url || undefined}
+                    organizationCategory={propertyData.organization ? "Property Management" : undefined}
+                    agent={property.agent}
+                    creator={propertyData.creator}
+                    rating={propertyData.rating}
+                    onEnquiry={openGeneralEnquiry}
                   />
                 </div>
-              )}
-          </div>
-
-          {/* Right Sidebar matching Figma width: 360px */}
-          <aside className="w-full lg:w-[360px] hidden lg:flex shrink-0 lg:sticky lg:top-28">
-            <PropertySidebar
-              sidebar={property.sidebar}
-              listingPurpose={propertyData.listing_purpose}
-              isAuction={isAuction}
-              venueAddress={
-                propertyData.full_address || propertyData.address || undefined
-              }
-              auctionVenue={propertyData.auction_details?.venue}
-              auctionDate={propertyData.auction_details?.date}
-              auctionTime={propertyData.auction_details?.time}
-              auctioneer={propertyData.auction_details?.auctioneer}
-              auctionContact={propertyData.auction_details?.contact}
-              auctionDescription={propertyData.auction_details?.description}
-              propertyId={propertyData.id}
-              propertyTitle={propertyData.title}
-              organizationId={propertyData.organization?.id || undefined}
-              statusTag={
-                propertyData.transaction_status
-                  ? propertyStatusLabel(
-                      propertyData.listing_purpose,
-                      propertyData.transaction_status,
-                    )
-                  : undefined
-              }
-              statusDate={
-                propertyData.transaction_status === "SOLD"
-                  ? "Sold on 18 Sep 2026"
-                  : undefined
-              }
-              address={property.address}
-              organizationName={propertyData.organization?.name || undefined}
-              onEnquiry={openGeneralEnquiry}
-            />
+                <div className="order-2 lg:order-none">
+                  <InspectionCard onEnquiry={openInspectionEnquiry} />
+                </div>
+                <div className="order-9 lg:order-none">
+                  <NeedHelpCard />
+                </div>
+              </>
+            )}
           </aside>
         </div>
 
         {/* Similar Properties Section */}
-        <SimilarSection
-          type="property"
-          currentId={id}
-          items={similarProperties}
-        />
+        <SimilarSection type="property" currentId={id} />
       </main>
-      <div className="my-10 px-[3%]  w-full flex items-center justify-center ">
-        <FraudBanner />
-      </div>
       <div className="sticky bottom-0 z-20">
         <MobileStickyAction
-          price={
-            isAuction
-              ? "Auction"
-              : property.sidebar.price
-                ? `$${(property.sidebar.price / 1000).toFixed(0)}k`
-                : "Contact"
+          callPhone={
+            propertyData.creator?.mobile_number ??
+            propertyData.auction_details?.contact ??
+            null
           }
-          priceLabel={
-            isAuction
-              ? "Saturday, 17 October 2026"
-              : property.sidebar.price
-                ? "fixed price"
-                : undefined
-          }
+          actionLabel="Get in touch"
           onEnquiry={openGeneralEnquiry}
         />
       </div>

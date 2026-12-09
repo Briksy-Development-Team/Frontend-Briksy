@@ -7,7 +7,7 @@ const getStaffBasePath = () => {
   const auth = getAuth();
   const abilities = auth?.abilities ?? [];
 
-  return abilities.includes("super_admin") ? "/super-admin" : "/admin";
+  return abilities.some((role) => role === "super_admin" || role === "super_admin_employee") ? "/super-admin" : "/admin";
 };
 
 export const fetchStaffApi = async (params: GetStaffParams, organizationId?: string) => {
@@ -44,4 +44,8 @@ export const updateStaffApi = async (id: string, payload: StaffFormValues) => {
 
 export const deleteStaffApi = async (id: string) => {
   await axiosInstance.delete(`${getStaffBasePath()}/staff/${id}`);
+};
+
+export const bulkDeleteStaffApi = async (ids: string[]) => {
+  await axiosInstance.post(`${getStaffBasePath()}/staff/bulk-delete`, { ids });
 };

@@ -11,12 +11,14 @@ type Props = {
 
 const BuilderGridCard = ({ item }: Props) => {
 
-  const truncateText = (text: string, maxLength = 30) =>
-    text.length > maxLength ? `${text.slice(0, maxLength)}...` : text;
+  const truncateText = (text: string | null | undefined, maxLength = 30) => {
+    const safeText = text ?? "Briksy builder";
+    return safeText.length > maxLength ? `${safeText.slice(0, maxLength)}...` : safeText;
+  };
   return (
     <Link
       to={`/${item.profileType === "agent" ? "agent" : "builder"}/${item.id}`}
-      className="flex flex-col w-[19.4375rem] h-[28rem] pb-[6px] rounded-[20px] border border-transparent
+      className="flex flex-col w-[19.4375rem] h-[28rem] pb-[6px] rounded-[20px] border border-[#EBEBEB]
        transition-colors duration-200 overflow-hidden mx-auto text-primary-brown bg-white hover:border-primary"
     >
       <div className="relative h-[35%] shrink-0 bg-[#bed6d7] rounded-t-[20px] overflow-hidden">

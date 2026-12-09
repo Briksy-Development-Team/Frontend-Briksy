@@ -1,3 +1,4 @@
+import { listingSummaries } from "../../../modules/apps/shared_table/listingSummaries";
 import React from "react";
 import type { DetailConfig } from "../../../modules/apps/shared_detail/core/DetailTypes";
 import { getDisplayId } from "../../utils/displayId";
@@ -55,11 +56,11 @@ export const propertyDetailConfig: DetailConfig<any> = {
     {
       id: "gallery",
       label: "Gallery",
-      sections: ["property_gallery", "video_gallery"],
+      sections: ["property_gallery", "floorplan_gallery", "video_gallery"],
     },
     {
       id: "inquiries",
-      label: "Inquiries",
+      label: "Enquiries",
       sections: ["property_inquiries"],
     },
     {
@@ -132,6 +133,13 @@ export const propertyDetailConfig: DetailConfig<any> = {
       gridColumnSpan: 12,
       imagesAccessor: (data) => (Array.isArray(data?.images) ? data.images.map((image: any) => image.url).filter(Boolean) : []),
     },
+    // {
+    //   id: "floorplan_gallery",
+    //   type: "gallery",
+    //   title: "Floor Plan",
+    //   gridColumnSpan: 12,
+    //   imagesAccessor: (data) => (data?.floorplan?.url ? [data.floorplan.url] : []),
+    // },
     {
       id: "video_gallery",
       type: "gallery",
@@ -142,21 +150,19 @@ export const propertyDetailConfig: DetailConfig<any> = {
     },
     {
       id: "property_inquiries",
+      listingSummary: (data) => data?.id && window.location.pathname.startsWith("/super-admin/")
+        ? listingSummaries.inquiries
+        : undefined,
+      scopeFilters: (data) => ({ property_listing_id: data?.id }),
       type: "table",
-      title: "Related Inquiries",
+      title: "Related Enquiries",
       gridColumnSpan: 12,
       fetchFn: (params, data) => {
         if (!data?.id) {
           return;
         }
 
-        void store.dispatch(fetchInquiries({
-          ...params,
-          filters: {
-            ...(params.filters ?? {}),
-            property_listing_id: data.id,
-          },
-        }));
+        void store.dispatch(fetchInquiries(params));
       },
       dataSelector: (state: RootState) => state.inquiries.data,
       totalSelector: (state: RootState) => state.inquiries.total,

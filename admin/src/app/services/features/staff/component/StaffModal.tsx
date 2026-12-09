@@ -54,6 +54,7 @@ const StaffModal = ({ initialValues, onClose, onSubmit, isSubmitting }: Props) =
     email: false,
     password: false,
   })
+  const [showPassword, setShowPassword] = useState(false)
 
   useEffect(() => {
     if (initialValues) {
@@ -88,10 +89,22 @@ const StaffModal = ({ initialValues, onClose, onSubmit, isSubmitting }: Props) =
 
   const nameError = touched.name && !form.name ? "Name is required" : ""
   const emailError = touched.email && !form.email ? "Email is required" : ""
-  const passwordError =
-    !isEdit && touched.password && !form.password ? "Password is required" : ""
+  const password = form.password ?? ""
+  const hasStrongPassword =
+    password.length >= 8 &&
+    /[A-Z]/.test(password) &&
+    /[a-z]/.test(password) &&
+    /\d/.test(password) &&
+    /[^A-Za-z0-9\s]/.test(password)
+  const passwordError = !isEdit && touched.password
+    ? !password
+      ? "Password is required"
+      : !hasStrongPassword
+        ? "Use at least 8 characters with uppercase, lowercase, number, and special character"
+        : ""
+    : ""
 
-  const isValid = !!form.name && !!form.email && (isEdit || !!form.password)
+  const isValid = !!form.name && !!form.email && (isEdit || hasStrongPassword)
 
   const togglePermission = (perm: PlatformPermission) => {
     setForm((prev) => ({
@@ -165,7 +178,8 @@ const StaffModal = ({ initialValues, onClose, onSubmit, isSubmitting }: Props) =
       <div className="fv-row mb-7">
         <label className="fw-bold fs-6 mb-2">Mobile Number</label>
         <input
-          type="tel"
+          type="number"
+          inputMode="numeric"
           placeholder="Mobile number"
           value={form.mobile_number ?? ""}
           onChange={(e) => setForm((p) => ({ ...p, mobile_number: e.target.value }))}
@@ -178,18 +192,31 @@ const StaffModal = ({ initialValues, onClose, onSubmit, isSubmitting }: Props) =
       {!isEdit && (
         <div className="fv-row mb-7">
           <label className="required fw-bold fs-6 mb-2">Password</label>
-          <input
-            type="password"
-            placeholder="Temporary password"
-            value={form.password ?? ""}
-            onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))}
-            onBlur={() => setTouched((p) => ({ ...p, password: true }))}
-            className={clsx("form-control form-control-solid", {
-              "is-invalid": !!passwordError,
-              "is-valid": touched.password && !passwordError,
-            })}
-            autoComplete="off"
-          />
+          <div className="position-relative">
+            <input
+              type={showPassword ? "text" : "password"}
+              placeholder="Temporary password"
+              value={password}
+              onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))}
+              onBlur={() => setTouched((p) => ({ ...p, password: true }))}
+              className={clsx("form-control form-control-solid pe-16", {
+                "is-invalid": !!passwordError,
+                "is-valid": touched.password && !passwordError,
+              })}
+              autoComplete="new-password"
+            />
+            <button
+              type="button"
+              className="btn btn-sm btn-link position-absolute top-50 end-0 translate-middle-y me-2 text-muted"
+              onClick={() => setShowPassword((visible) => !visible)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? "Hide" : "View"}
+            </button>
+          </div>
+          <div className="text-muted fs-7 mt-2">
+            Minimum 8 characters, including uppercase, lowercase, number, and special character.
+          </div>
           {passwordError && (
             <div className="fv-plugins-message-container">
               <span className="fv-help-block">{passwordError}</span>

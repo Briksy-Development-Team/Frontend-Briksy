@@ -253,7 +253,7 @@ export function AuctionSidebar({
                 <>
                   <input required value={registration.name} onChange={(event) => setRegistration({ ...registration, name: event.target.value })} className="w-full rounded-xl border border-[#E7E7E4] px-4 py-3 text-sm" placeholder="Full name" />
                   <input required type="email" value={registration.email} onChange={(event) => setRegistration({ ...registration, email: event.target.value })} className="w-full rounded-xl border border-[#E7E7E4] px-4 py-3 text-sm" placeholder="Email address" />
-                  <input required type="tel" value={registration.phone} onChange={(event) => setRegistration({ ...registration, phone: event.target.value })} className="w-full rounded-xl border border-[#E7E7E4] px-4 py-3 text-sm" placeholder="Contact number" />
+                  <input required type="number" inputMode="numeric" value={registration.phone} onChange={(event) => setRegistration({ ...registration, phone: event.target.value })} className="w-full rounded-xl border border-[#E7E7E4] px-4 py-3 text-sm" placeholder="Contact number" />
                 </>
               )}
               {registrationError && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{registrationError}</p>}

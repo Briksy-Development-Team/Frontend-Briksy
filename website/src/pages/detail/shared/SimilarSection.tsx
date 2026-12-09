@@ -3,6 +3,7 @@ import { SwiperSection } from "../../../components/swiper";
 import PropertyGridCard from "../../../components/cards/property/PropertyGridCard";
 import BuilderGridCard from "../../../components/cards/builder/BuilderGridCard";
 import TraderGridCard from "../../../components/cards/trader/TraderGridCard";
+import ResultsSkeleton from "../../../components/skeletons/ResultsSkeleton";
 import { getProperties } from "../../../api/property/property.api";
 import { getOrganizations } from "../../../api/seeker/organization.api";
 import {
@@ -26,6 +27,8 @@ export interface SimilarSectionProps<T = any> {
   items?: T[];
   /** Optional custom renderer for each slide item */
   renderItem?: (item: T, index: number) => ReactNode;
+  /** Optional right-edge fade color overriding detail variant default */
+  fadeColor?: string;
   /** Additional container styling */
   className?: string;
 }
@@ -48,6 +51,7 @@ export default function SimilarSection<T = any>({
   viewAllHref,
   items: propItems,
   renderItem,
+  fadeColor,
   className = "",
 }: SimilarSectionProps<T>) {
   const [fetchedItems, setFetchedItems] = useState<any[]>([]);
@@ -147,6 +151,14 @@ export default function SimilarSection<T = any>({
 
   const items = propItems ?? fetchedItems;
 
+  if (loading && items.length === 0) {
+    return (
+      <div className={`mt-10 overflow-hidden ${className}`}>
+        <ResultsSkeleton count={4} showHeader={false} />
+      </div>
+    );
+  }
+
   if (!loading && items.length === 0) {
     return null;
   }
@@ -176,6 +188,7 @@ export default function SimilarSection<T = any>({
       items={items}
       spaceBetween={16}
       variant="detail"
+      fadeColor={fadeColor}
       className={`mt-10 overflow-hidden ${className}`}
       renderItem={renderItem ?? defaultRenderer}
     />

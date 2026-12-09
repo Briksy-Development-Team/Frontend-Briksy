@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { SwiperScroll } from "./SwiperScroll";
@@ -7,42 +7,52 @@ export interface SubCategory {
   id?: string | number;
   label: string;
   slug: string;
-  [key: string]: any;
 }
 
-export interface SwiperSectionProps<T = any> {
+export interface SwiperSectionProps<T = unknown> {
   title: string;
   subtitle?: string;
-
-
   showViewAll?: boolean;
   viewAllHref?: string;
   onViewAll?: () => void;
   viewAllText?: string;
   count?: number;
-
- 
   categories?: SubCategory[];
-  activeCategoryIndex?: number;
-  onCategoryChange?: (category: SubCategory, index: number) => void;
-
   items?: T[];
   fetchItems?: (activeCategory?: SubCategory) => Promise<T[]>;
   renderItem: (item: T, index: number) => ReactNode;
-  keyExtractor?: (item: T, index: number) => string | number;
-
   variant?: "home" | "detail" | "search";
-
   className?: string;
-  containerClassName?: string;
-  headerClassName?: string;
   slideClassName?: string;
   spaceBetween?: number;
-
-  headerRight?: ReactNode;
+  fadeColor?: string;
 }
 
-export function SwiperSection<T = any>({
+const VARIANTS = {
+  home: {
+    container: "w-full max-w-[1920px] mx-auto px-4 md:px-8",
+    header: "mb-10",
+    title: "text-[30px] font-medium lg:text-[1.25rem] text-primary-brown",
+    scrollClass: "",
+    fadeColor: "#ffffff" as string | undefined,
+  },
+  detail: {
+    container: "w-full max-w-[1920px] mx-auto",
+    header: "mb-6",
+    title: "text-[24px] md:text-[1.25rem] font-medium leading-[36px] tracking-[-0.03em] text-primary-brown",
+    scrollClass: "!ml-0",
+    fadeColor: "#F8F4EE" as string | undefined,
+  },
+  search: {
+    container: "w-full max-w-[1920px] mx-auto",
+    header: "mb-3",
+    title: "text-[1.2rem] md:text-[1.25rem] font-medium tracking-tight text-primary-brown",
+    scrollClass: "!ml-0",
+    fadeColor: undefined as string | undefined,
+  },
+} as const;
+
+export function SwiperSection<T = unknown>({
   title,
   subtitle,
   showViewAll = true,
@@ -51,31 +61,21 @@ export function SwiperSection<T = any>({
   viewAllText = "View All",
   count,
   categories,
-  activeCategoryIndex,
-  onCategoryChange,
   items: propItems,
   fetchItems,
   renderItem,
-  keyExtractor,
   variant = "home",
   className = "",
-  containerClassName,
-  headerClassName = "",
   slideClassName,
   spaceBetween = 12,
-  headerRight,
+  fadeColor,
 }: SwiperSectionProps<T>) {
   const navigate = useNavigate();
-  const [internalActiveIdx, setInternalActiveIdx] = useState(0);
+  const [activeIdx, setActiveIdx] = useState(0);
   const [fetchedItems, setFetchedItems] = useState<T[]>([]);
 
-  const activeIdx = activeCategoryIndex ?? internalActiveIdx;
-
   useEffect(() => {
-    if (!fetchItems) return;
-
-    if (categories && categories.length === 0) return;
-
+    if (!fetchItems || (categories && categories.length === 0)) return;
     let active = true;
     const activeCategory = categories && categories.length > 0 ? categories[activeIdx] : undefined;
 
@@ -92,64 +92,33 @@ export function SwiperSection<T = any>({
     };
   }, [fetchItems, activeIdx, categories, title]);
 
+  const styles = VARIANTS[variant];
   const displayItems = propItems ?? fetchedItems;
-
-  const handleViewAll = () => {
-    if (onViewAll) {
-      onViewAll();
-    } else if (viewAllHref) {
-      navigate(viewAllHref);
-    }
-  };
-
-  const hasViewAll = showViewAll && (Boolean(viewAllHref) || Boolean(onViewAll));
-
-  const resolvedViewAllText =
-    count !== undefined && variant === "search"
-      ? `View more (${count})`
-      : viewAllText;
-
-  // Typography & layout classes by variant
-  const titleClasses =
-    variant === "detail"
-      ? "text-[24px] md:text-[30px] font-medium leading-[36px] tracking-[-0.03em] text-primary-brown"
-      : variant === "search"
-      ? "text-[1.2rem] md:text-[1.5rem] font-medium tracking-tight text-primary-brown"
-      : "text-[30px] font-medium lg:text-[44px] text-primary-brown";
-
-  const headerMargin =
-    variant === "search" ? "mb-3" : variant === "detail" ? "mb-6" : "mb-10";
-
-  const defaultContainerClass =
-    variant === "home" ? "lg:w-full pl-[5%] lg:px-0 lg:ml-10" : "w-full";
-
-  const innerContainerClass = containerClassName ?? defaultContainerClass;
+  const hasViewAll = showViewAll && Boolean(viewAllHref || onViewAll);
+  const resolvedViewAllText = count !== undefined && variant === "search" ? `View more (${count})` : viewAllText;
+  const arrowRoll = "block transition-transform duration-300 ease-out group-hover:-translate-y-full";
+  const handleViewAll = () => (onViewAll ? onViewAll() : viewAllHref && navigate(viewAllHref));
 
   return (
     <section className={`font-helvetica ${className}`}>
-      <div className={innerContainerClass}>
-        <div
-          className={`relative ${headerMargin} ${
-            variant === "home" ? "lg:mr-14" : ""
-          } flex flex-col text-primary-brown items-start justify-end lg:justify-center ${headerClassName}`}
-        >
+      <div className={styles.container}>
+        <div className={`relative ${styles.header} flex flex-col text-primary-brown items-start justify-end lg:justify-center`}>
           <div className="flex w-full items-center justify-between">
-            <h2 className={titleClasses}>{title}</h2>
+            <h2 className={styles.title}>{title}</h2>
 
-            <div className="flex items-center gap-4">
-              {headerRight}
-
-              {hasViewAll && (
-                <button
-                  type="button"
-                  onClick={handleViewAll}
-                  className="cursor-pointer hidden md:flex items-center gap-1.5 text-[14px] md:text-[16px] font-medium text-[#8B6F54] hover:text-[#562F00] transition-colors"
-                >
-                  <span>{resolvedViewAllText}</span>
-                  <ArrowUpRight size={18} />
-                </button>
-              )}
-            </div>
+            {hasViewAll && (
+              <button
+                type="button"
+                onClick={handleViewAll}
+                className="group cursor-pointer hidden md:flex items-center gap-1.5 text-[14px] md:text-[16px] font-medium text-[#8B6F54] hover:text-[#562F00] transition-colors"
+              >
+                <p>{resolvedViewAllText}</p>
+                <span className="relative block overflow-hidden">
+                  <ArrowUpRight size={18} className={arrowRoll} />
+                  <ArrowUpRight size={18} className={`${arrowRoll} absolute left-0 top-full`} />
+                </span>
+              </button>
+            )}
           </div>
 
           {subtitle && (
@@ -160,16 +129,13 @@ export function SwiperSection<T = any>({
         </div>
 
         {categories && categories.length > 0 && (
-          <div className="flex flex-wrap justify-center hidden md:flex gap-4 pb-6 text-[1rem] sm:justify-start">
+          <div className="hidden md:flex flex-wrap gap-4 pb-6 text-[1rem] justify-start">
             {categories.map((tab, i) => (
               <button
                 type="button"
                 key={tab.slug || tab.id || i}
-                onClick={() => {
-                  setInternalActiveIdx(i);
-                  onCategoryChange?.(tab, i);
-                }}
-                className={`min-w-[140px] rounded-xl border hover:border hover:border-primary border-[#DBDAD3] py-2 px-4 transition ${
+                onClick={() => setActiveIdx(i)}
+                className={`min-w-[140px] rounded-xl border border-[#DBDAD3] hover:border-primary py-2 px-4 transition cursor-pointer ${
                   activeIdx === i ? "bg-primary-brown text-white" : "bg-white text-primary-brown"
                 }`}
               >
@@ -179,17 +145,32 @@ export function SwiperSection<T = any>({
           </div>
         )}
 
-        {/* Swiper Cards */}
-        <div key={activeIdx} className="animate-fade-in gap-3">
+        <div key={activeIdx} className="animate-fade-in">
           <SwiperScroll
-            items={displayItems}
-            renderItem={renderItem}
-            keyExtractor={keyExtractor}
             slideClassName={slideClassName}
             spaceBetween={spaceBetween}
-            className={variant === "home" ? "" : "!ml-0"}
-          />
+            className={styles.scrollClass}
+            fadeColor={fadeColor ?? styles.fadeColor}
+          >
+            {displayItems.map((item, index) => (
+              <Fragment key={(item as { id?: string | number })?.id ?? index}>
+                {renderItem(item, index)}
+              </Fragment>
+            ))}
+          </SwiperScroll>
         </div>
+
+        {hasViewAll && variant === "home" && (
+          <div className="mt-[1.125rem] flex justify-center md:hidden">
+            <button
+              type="button"
+              onClick={handleViewAll}
+              className="inline-flex h-[2.5rem] cursor-pointer items-center justify-center rounded-full border border-[#E8E2DC] bg-white px-[1.5rem] text-[0.875rem] font-medium text-primary-brown shadow-[0_0.0625rem_0.25rem_rgba(52,37,17,0.04)]"
+            >
+              View all
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

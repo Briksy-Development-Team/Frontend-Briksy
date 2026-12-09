@@ -8,6 +8,8 @@ import type {
   PropertyListParams,
   PropertyFeatureGroup,
 } from "./property.types";
+import { uploadMarketingReelsApi } from "../marketing/marketingReels.api";
+import { normalizeAuctionTime } from "./auctionTime";
 
 const toFormData = (payload: PropertyFormValues) => {
   const formData = new FormData();
@@ -19,7 +21,8 @@ const toFormData = (payload: PropertyFormValues) => {
   if (payload.transaction_status) formData.append("transaction_status", payload.transaction_status);
   formData.append("is_auction", payload.is_auction ? "1" : "0");
   if (payload.is_auction && payload.auction_date) formData.append("auction_date", payload.auction_date);
-  if (payload.is_auction && payload.auction_time) formData.append("auction_time", payload.auction_time);
+  const auctionTime = normalizeAuctionTime(payload.auction_time);
+  if (payload.is_auction && auctionTime) formData.append("auction_time", auctionTime);
   if (payload.is_auction && payload.auction_venue) formData.append("auction_venue", payload.auction_venue);
   if (payload.is_auction && payload.auctioneer) formData.append("auctioneer", payload.auctioneer);
   if (payload.is_auction && payload.auction_contact) formData.append("auction_contact", payload.auction_contact);
@@ -29,6 +32,19 @@ const toFormData = (payload: PropertyFormValues) => {
   if (payload.pricing_type === "estimated") {
     if (payload.price_min !== undefined && payload.price_min !== null && payload.price_min !== "") formData.append("price_min", String(payload.price_min));
     if (payload.price_max !== undefined && payload.price_max !== null && payload.price_max !== "") formData.append("price_max", String(payload.price_max));
+  }
+  for (const [field, value] of Object.entries({
+    land_area_sqm: payload.land_area_sqm,
+    land_area_unit: payload.land_area_unit,
+    floor_area_sqm: payload.floor_area_sqm,
+    floor_area_unit: payload.floor_area_unit,
+    carpet_area: payload.carpet_area,
+    carpet_area_unit: payload.carpet_area_unit,
+    bedroom_option: payload.bedroom_option,
+    bathroom_option: payload.bathroom_option,
+    car_space_option: payload.car_space_option,
+  })) {
+    if (value !== undefined && value !== null && value !== "") formData.append(field, String(value));
   }
 
   if (payload.description) {
@@ -88,6 +104,9 @@ const toFormData = (payload: PropertyFormValues) => {
   }
 
   payload.features?.forEach((featureId) => formData.append("features[]", featureId));
+  Object.entries(payload.feature_values ?? {}).forEach(([featureId, value]) => {
+    if (value !== undefined && value !== null && value !== "") formData.append(`feature_values[${featureId}]`, String(value));
+  });
 
   if (payload.location_verified !== undefined && payload.location_verified !== null) {
     formData.append("location_verified", payload.location_verified ? "1" : "0");
@@ -184,7 +203,11 @@ export const createPropertyApi = async (payload: PropertyFormValues) => {
     toFormData(payload),
   );
 
-  return res.data.data;
+  const property = res.data.data;
+  if (payload.marketing_reels?.length && property?.id) {
+    property.shorts = [...(property.shorts ?? []), ...(await uploadMarketingReelsApi("property", property.id, payload.marketing_reels))];
+  }
+  return property;
 };
 
 export const updatePropertyApi = async (
@@ -196,13 +219,15 @@ export const updatePropertyApi = async (
   );
 
   if (!hasFiles) {
-    const { images: _images, videos: _videos, floorplan: _floorplan, ...jsonPayload } = payload;
+    const { images: _images, videos: _videos, floorplan: _floorplan, marketing_reels: _marketingReels, ...jsonPayload } = payload;
     const res = await axiosInstance.put<ApiResponse<Property>>(
       `${getBasePath()}/${id}`,
       jsonPayload,
     );
 
-    return res.data.data;
+    const property = res.data.data;
+    if (payload.marketing_reels?.length) property.shorts = [...(property.shorts ?? []), ...(await uploadMarketingReelsApi("property", id, payload.marketing_reels))];
+    return property;
   }
 
   const formData = toFormData(payload);
@@ -213,7 +238,9 @@ export const updatePropertyApi = async (
     formData,
   );
 
-  return res.data.data;
+  const property = res.data.data;
+  if (payload.marketing_reels?.length) property.shorts = [...(property.shorts ?? []), ...(await uploadMarketingReelsApi("property", id, payload.marketing_reels))];
+  return property;
 };
 
 export const deletePropertyApi = async (id: string) => {

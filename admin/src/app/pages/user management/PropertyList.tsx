@@ -1,3 +1,4 @@
+import { listingSummaries } from "../../modules/apps/shared_table/listingSummaries";
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchPropertyList } from "../../services/features/properties/property.slice";
@@ -37,6 +38,7 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
   const dispatch = useDispatch<AppDispatch>();
   const toast = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
+  const isApprovalListing = searchParams.get("approvals") === "1";
   const [viewMode, setViewMode] = useState<"list" | "map">("list");
   const [mapProperties, setMapProperties] = useState<PropertyList[]>([]);
   const [mapLoading, setMapLoading] = useState(false);
@@ -77,7 +79,7 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
         return;
       }
 
-      void dispatch(fetchPropertyList(params));
+      void dispatch(fetchPropertyList(listParams));
     },
   });
 
@@ -115,9 +117,21 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
   }, [dispatch, searchParams, setSearchParams]);
 
   const { params, handleParamsChange } = useEntityTable(
-    (p) => dispatch(fetchPropertyList(p)),
+    (p) => dispatch(fetchPropertyList(isApprovalListing
+      ? { ...p, filters: { ...p.filters, status: "Pending Review" } }
+      : p)),
     { sort: "created_at", direction: "desc" },
+    isApprovalListing,
   );
+  const listParams = useMemo(
+    () => isApprovalListing
+      ? { ...params, filters: { ...params.filters, status: "Pending Review" } }
+      : params,
+    [isApprovalListing, params],
+  );
+  const listFilters = isApprovalListing
+    ? propertyListConfig.filters.filter((filter) => filter.key !== "status")
+    : propertyListConfig.filters;
 
   useEffect(() => {
     if (viewMode !== "map") {
@@ -129,7 +143,7 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
     setMapError(null);
 
     fetchPropertyMapApi({
-      ...params,
+      ...listParams,
       search: mapFilters.search || params.search,
       filters: {
         ...(params.filters ?? {}),
@@ -163,7 +177,7 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
     return () => {
       active = false;
     };
-  }, [mapFilters, params, viewMode]);
+  }, [isApprovalListing, listParams, mapFilters, params, viewMode]);
 
   const mappedCount = useMemo(
     () => mapProperties.filter((property) => typeof property.latitude === "number" && typeof property.longitude === "number").length,
@@ -210,16 +224,8 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
     return (
       <Content>
         <PageHeader
-          title={
-            isSuperAdmin
-              ? "Property Management - At a Glance"
-              : "Property Management"
-          }
-          subtitle={
-            isSuperAdmin
-              ? "All properties across companies"
-              : "Manage properties for your company"
-          }
+          title={isApprovalListing ? "Property Approvals" : isSuperAdmin ? "Property Management - At a Glance" : "Property Management"}
+          subtitle={isApprovalListing ? "Properties submitted for approval" : isSuperAdmin ? "All properties across companies" : "Manage properties for your company"}
         />
         <div className="text-danger">{error}</div>
       </Content>
@@ -233,16 +239,8 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
           element={
             <Content>
               <PageHeader
-                title={
-                  isSuperAdmin
-                    ? "Property Management - At a Glance"
-                    : "Property Management"
-                }
-                subtitle={
-                  isSuperAdmin
-                    ? "All properties across companies"
-                    : "Manage properties for your company"
-                }
+                title={isApprovalListing ? "Property Approvals" : isSuperAdmin ? "Property Management - At a Glance" : "Property Management"}
+                subtitle={isApprovalListing ? "Properties submitted for approval" : isSuperAdmin ? "All properties across companies" : "Manage properties for your company"}
               />
               {loading && <div className="alert alert-light py-2">Loading properties...</div>}
 
@@ -267,12 +265,14 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
 
               {viewMode === "list" ? (
                 <EntityList
+                  listingSummary={isSuperAdmin ? (isApprovalListing ? listingSummaries.propertyApprovals : listingSummaries.property) : undefined}
+                  entityName={isApprovalListing ? "pending properties" : "properties"}
                   data={data}
                   total={total}
-                  params={params}
+                  params={listParams}
                   onParamsChange={handleParamsChange}
                   columns={propertyListConfig.columns}
-                  filtersConfig={propertyListConfig.filters}
+                  filtersConfig={listFilters}
                   getRowLink={(row) => `${portalBase}/property-management/${resolvePropertyId(row)}`}
                   enableRowClick
                   headerActions={headerActions}
@@ -390,10 +390,14 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
               ).unwrap();
               setSavedProperty(saved);
 
-              dispatch(fetchPropertyList(params));
+              dispatch(fetchPropertyList(listParams));
               toast.success(editingProperty ? "Property updated." : "Property created.");
             } catch (error: any) {
-              toast.danger(error?.response?.data?.message ?? error?.message ?? "Unable to save property.");
+              const apiError = error?.payload ?? error?.response?.data;
+              const message = apiError?.code === "PLAN_IMAGE_LIMIT_REACHED"
+                ? "Maximum image upload limit reached. Delete an existing image or upgrade your plan."
+                : apiError?.message ?? error?.message ?? "Unable to save property.";
+              toast.danger(message);
             }
           }}
         />
@@ -404,7 +408,12 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
           title="Delete Property"
           message={`Are you sure you want to delete "${deletingProperty.title}"?`}
           onClose={() => dispatch(closeDeletePropertyModal())}
-          onConfirm={() => dispatch(deleteProperty(deletingProperty.id))}
+          onConfirm={async () => {
+            const action = await dispatch(deleteProperty(deletingProperty.id));
+            if (isSuperAdmin && deleteProperty.fulfilled.match(action)) {
+              void dispatch(fetchPropertyList(listParams));
+            }
+          }}
           isSubmitting={saving}
         />
       )}
@@ -413,7 +422,7 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
         <PropertyImportModal
           onClose={() => setIsImportModalOpen(false)}
           onCompleted={() => {
-            void dispatch(fetchPropertyList(params));
+            void dispatch(fetchPropertyList(listParams));
           }}
         />
       ) : null}

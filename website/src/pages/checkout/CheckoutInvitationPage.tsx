@@ -149,10 +149,14 @@ const CheckoutInvitationPage = () => {
         const inFamily = plans.filter((p) => p.plan_family === family);
         const plan =
           plans.find((p) => p.id === planId) ||
-          inFamily.find((p) => p.popular) ||
-          inFamily[0] ||
-          plans.find((p) => p.popular && p.show_price !== false) ||
-          plans[0];
+          inFamily.find((p) => p.popular && p.show_price !== false && p.billing_enabled !== false) ||
+          inFamily.find((p) => p.show_price !== false && p.billing_enabled !== false) ||
+          plans.find((p) => p.popular && p.show_price !== false && p.billing_enabled !== false) ||
+          plans.find((p) => p.show_price !== false && p.billing_enabled !== false);
+
+        if (!plan) {
+          return setError("No subscription plans are currently available for online checkout.");
+        }
 
         setAvailablePlans(
           plans.filter((p) => p.plan_family === plan.plan_family),
@@ -228,6 +232,12 @@ const CheckoutInvitationPage = () => {
     event.preventDefault();
     setSubmitting(true);
     setError(null);
+
+    if (!isContactPlan && !/^\d{11}$/.test(form.abn_number.replace(/\D/g, ""))) {
+      setError("Please enter a valid 11-digit ABN.");
+      setSubmitting(false);
+      return;
+    }
 
     try {
       if (isContactPlan) {
@@ -512,7 +522,7 @@ const CheckoutInvitationPage = () => {
               <div className="grid gap-4 sm:grid-cols-2">
                 {field("name", "Full name", "e.g. John Doe")}
                 {field("email", "Email", "john@example.com", "email")}
-                {field("phone", "Phone number", "+61 400 000 000", "tel")}
+                {field("phone", "Phone number", "+61 400 000 000", "number")}
                 {field(
                   "company_name",
                   "Company / organisation",

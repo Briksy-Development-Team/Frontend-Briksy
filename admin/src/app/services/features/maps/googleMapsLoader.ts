@@ -39,10 +39,25 @@ export const loadGoogleMapsScript = (libraries: string[] = ["places"]): Promise<
     script.id = "google-maps-script";
     script.async = true;
     script.defer = true;
+    const previousAuthFailure = (window as any).gm_authFailure;
+    let authenticationFailed = false;
+    (window as any).gm_authFailure = () => {
+      authenticationFailed = true;
+      googleMapsLoaderPromise = null;
+      reject(new Error("Google Maps API authentication failed. Check key restrictions, enabled APIs, and billing."));
+    };
+    const restoreAuthFailure = () => {
+      if ((window as any).gm_authFailure) {
+        (window as any).gm_authFailure = previousAuthFailure;
+      }
+    };
     const librariesParam = libraries.length > 0 ? `&libraries=${encodeURIComponent(libraries.join(","))}` : "";
     script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}${librariesParam}`;
-    script.onload = () => resolve();
+    script.onload = () => {
+      if (!authenticationFailed) resolve();
+    };
     script.onerror = () => {
+      restoreAuthFailure();
       googleMapsLoaderPromise = null;
       reject(new Error("Failed to load Google Maps script."));
     };

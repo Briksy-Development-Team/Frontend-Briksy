@@ -117,7 +117,7 @@ const Myprofile = () => {
               <div className="flex flex-col gap-2">
                 <label className="text-[0.875rem] text-[#8E8B82]">Phone No.</label>
                 <div className="relative">
-                  <input type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="Add contact number" className="h-[2.875rem] w-full rounded-xl border border-[#C8C5BD] bg-white px-4 text-[1rem] text-[#30291F] outline-none focus:border-primary-brown" />
+                  <input type="number" inputMode="numeric" value={phone} onChange={e => setPhone(e.target.value)} placeholder="Add contact number" className="h-[2.875rem] w-full rounded-xl border border-[#C8C5BD] bg-white px-4 text-[1rem] text-[#30291F] outline-none focus:border-primary-brown" />
                 </div>
               </div>
 
