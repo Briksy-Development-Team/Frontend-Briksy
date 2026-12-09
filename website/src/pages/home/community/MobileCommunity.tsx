@@ -71,9 +71,8 @@ const MobileCommunity = () => {
   return (
     <section
       ref={sectionRef}
-      className={`flex h-[100vh] w-full flex-col overflow-hidden bg-[#F4EEE8] font-helvetica ${
-        isApp ? "pt-[1rem] pb-[4rem]" : "pt-[5rem]"
-      }`}
+      className={`flex h-[100vh] w-full flex-col overflow-hidden bg-[#F0EAE5] font-helvetica ${isApp ? "pt-[1rem] pb-[4rem]" : "pt-[5rem]"
+        }`}
     >
       <div className="flex h-1/2 w-full flex-col items-center px-[1.25rem] pt-[0.75rem] pb-[0.25rem]">
         <p className="text-center text-[0.75rem] font-medium uppercase tracking-[0.06em] text-primary-light-brown">
@@ -95,36 +94,37 @@ const MobileCommunity = () => {
         ref={stageRef}
         className="relative h-1/2 w-full overflow-hidden px-[1.25rem] pt-[0.375rem]"
       >
-        <div className="relative mx-auto h-full w-full max-w-[24rem]">
+        <div className="relative mx-auto h-full w-full ">
           {CARDS.map((card, index) => (
             <div
-              key={card.title}
+              key={`${card.title}-${index}`}
               ref={(el) => {
                 cardRefs.current[index] = el;
               }}
-              style={{ zIndex: index + 1, top: `${index * 0.375}rem` }}
-              className="absolute inset-x-0 flex min-h-[13.75rem] flex-col justify-between rounded-[1.25rem] border border-[#E8E2DC] bg-white p-[1rem] shadow-[0_0.375rem_1.25rem_rgba(52,37,17,0.06)] will-change-transform"
+              style={{ willChange: "transform", fontFamily: "'Helvetica Neue', sans-serif" }}
+              className={`absolute z-10 ${card.position} flex w-full items-center gap-6 overflow-hidden rounded-[1.25rem] bg-white p-3 md:w-[22rem] xl:w-[26.5625rem] xl:gap-6`}
             >
-              <div className="flex items-start justify-between gap-[1rem]">
+              <img
+                src={card.img}
+                alt=""
+                className="h-[12rem] w-[8rem] shrink-0 rounded-md object-cover md:h-[13rem] md:w-[8.5rem] xl:h-[15.0625rem] xl:w-[11.375rem]"
+              />
+
+              <div className="flex min-w-0 flex-1 flex-col gap-3 xl:gap-6">
                 <img
                   src={card.icon}
                   alt=""
-                  className="h-[2.5rem] w-[2.5rem] shrink-0 object-contain"
+                  className="h-12 w-12 xl:h-[3.25rem] xl:w-[3.25rem]"
                 />
-                <img
-                  src={card.img}
-                  alt={card.title}
-                  className="h-[4.75rem] w-[6.75rem] shrink-0 rounded-[0.5rem] object-cover"
-                />
-              </div>
 
-              <div className="mt-[0.75rem] flex flex-col gap-[0.375rem]">
-                <p className="text-[1rem] font-medium leading-[1.28] text-primary-brown">
-                  {card.title}
-                </p>
-                <p className="text-[0.8125rem] leading-[1.35] tracking-[0.015em] text-primary-light-brown">
-                  {card.desc}
-                </p>
+                <div>
+                  <p className="text-base font-bold leading-7 tracking-[-0.00625rem] text-primary-brown xl:text-[1.5rem]">
+                    {card.title}
+                  </p>
+                  <p className="pt-1.5 text-xs font-medium leading-5 text-primary-light-brown xl:text-[0.75rem]">
+                    {card.desc}
+                  </p>
+                </div>
               </div>
             </div>
           ))}

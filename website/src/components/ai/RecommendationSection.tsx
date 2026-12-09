@@ -128,7 +128,7 @@ export default function RecommendationSection({ items, visible, onNavigate }: Pr
         <div className="w-full min-w-0">
           <SwiperScroll
             spaceBetween={14}
-            slideClassName="!w-[19.6667rem] shrink-0"
+            slideClassName="!w-auto shrink-0"
             className="w-full !ml-0 py-1"
           >
             {gridItems.map((item) => (

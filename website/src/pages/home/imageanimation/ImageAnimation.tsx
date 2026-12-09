@@ -7,12 +7,16 @@ import ConnectIcon from "../../../assets/icons/category/connectlightbrown.svg";
 import BuyPhoto from "../../../assets/home/process/perople.png";
 import BuildPhoto from "../../../assets/comunity/bagbg.svg";
 import ConnectPhoto from "../../../assets/about/imagebigtwo.svg";
+import Buy from "../../../assets/icons/imageanimation/buy.svg";
+import Build from "../../../assets/icons/imageanimation/build.svg";
+import Connect from "../../../assets/icons/imageanimation/connect.svg";
 
 type StepId = "BUY" | "BUILD" | "CONNECT";
 
 interface JourneyStep {
   key: StepId;
   icon: string;
+  mobileIcon: string;
   title: string;
   desc: string;
   action: string;
@@ -27,6 +31,7 @@ const JOURNEY_STEPS: JourneyStep[] = [
   {
     key: "BUY",
     icon: BuyIcon,
+    mobileIcon: Buy,
     title: "Find your place.",
     desc: "Discover properties that fit your lifestyle and next move.",
     action: "Start Searching",
@@ -39,6 +44,7 @@ const JOURNEY_STEPS: JourneyStep[] = [
   {
     key: "BUILD",
     icon: BuildIcon,
+    mobileIcon: Build,
     title: "Bring your plans to life.",
     desc: "Explore builders to turn your vision into reality.",
     action: "Explore Builders",
@@ -51,6 +57,7 @@ const JOURNEY_STEPS: JourneyStep[] = [
   {
     key: "CONNECT",
     icon: ConnectIcon,
+    mobileIcon: Connect,
     title: "Find your people.",
     desc: "Connect with agents, trades and property professionals.",
     action: "Find Professionals",
@@ -61,34 +68,6 @@ const JOURNEY_STEPS: JourneyStep[] = [
     categoryId: "traders",
   },
 ];
-
-const MOBILE_GLYPH: Record<StepId, string> = {
-  BUY: "M8 1Q8 8 15 8Q8 8 8 15Q8 8 1 8Q8 8 8 1Z",
-  BUILD: "",
-  CONNECT: "M2.5 2.5H13.5L8 7.8Z M8 8.2L13.5 13.5H2.5Z",
-};
-
-/** Renders the warm terracotta icon for each mobile journey card. */
-function StepGlyph({ stepKey }: { stepKey: StepId }) {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      className="h-[0.9375rem] w-[0.9375rem] shrink-0 text-[#9A4D31]"
-      aria-hidden="true"
-    >
-      {stepKey === "BUILD" ? (
-        <path
-          d="M8 1.5V14.5M1.5 8H14.5M3.4 3.4L12.6 12.6M12.6 3.4L3.4 12.6"
-          stroke="currentColor"
-          strokeWidth="1.65"
-        />
-      ) : (
-        <path d={MOBILE_GLYPH[stepKey]} fill="currentColor" />
-      )}
-    </svg>
-  );
-}
 
 const ImageAnimation = () => {
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -117,12 +96,12 @@ const ImageAnimation = () => {
 
   if (!isMdUp) {
     return (
-      <section className="w-full bg-[#F8F4EE] px-[1.5rem] pt-[2.5rem] font-helvetica">
+      <section className="w-full bg-[#FFFFFF] px-[1.5rem] py-[2.5rem] font-helvetica">
         <div className="mx-auto flex w-full max-w-[26rem] flex-col items-center">
-          <p className="text-center text-[0.75rem] font-medium uppercase tracking-[0.06em] text-[#7C5F42]">
+          <p className="text-center text-[0.875rem] font-medium uppercase tracking-[0.06em] text-[#7C5F42]">
             HOW BRIKSY WORKS
           </p>
-          <h2 className="mt-[0.625rem] text-center text-[1.625rem] font-medium leading-[1.18] tracking-[-0.025em] text-primary-brown">
+          <h2 className="mt-[0.625rem] text-center text-[1.875rem] font-medium leading-[1.18] tracking-[-0.025em] text-primary-brown">
             One journey.
             <br />
             Three simple ways to start.
@@ -134,39 +113,39 @@ const ImageAnimation = () => {
                 key={step.key}
                 type="button"
                 onClick={() => handleSelectTabAndScroll(step.categoryId)}
-                className="flex w-full cursor-pointer items-center gap-[0.875rem] rounded-[1.25rem] border border-[#E8E2DC] bg-white p-[0.75rem] text-left"
+                className="flex w-full cursor-pointer flex-col items-start justify-center gap-[0.75rem] rounded-[1.5rem] bg-[#F8F4EE] p-[1.25rem] text-left"
               >
-                <img
-                  src={step.photo}
-                  alt={step.label}
-                  className="h-[6.5rem] w-[6.5rem] shrink-0 rounded-[0.875rem] object-cover"
-                />
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <div className="flex items-center gap-[0.375rem]">
-                    <StepGlyph stepKey={step.key} />
-                    <span className="text-[1.0625rem] font-medium leading-[1.2] text-primary-brown">
-                      {step.label}
-                    </span>
+                <div className="flex items-center gap-[0.75rem]">
+                  <img src={step.mobileIcon} alt="" className="h-10 w-10 shrink-0" />
+                  <span className="text-[1.25rem] font-bold leading-[1.75rem] tracking-[-0.00625rem] text-primary-brown">
+                    {step.label}
+                  </span>
+                </div>
+
+                <div className="flex flex-col gap-[0.375rem]">
+                  <div className="text-primary-brown">
+                    <p className="text-base font-bold leading-6">{step.title}</p>
+                    <p className="text-sm font-normal leading-5 tracking-[0.42px]">
+                      {step.mobileDesc}
+                    </p>
                   </div>
-                  <p className="mt-[0.3125rem] text-[0.8125rem] leading-[1.35] text-[#7C5F42]">
-                    {step.mobileDesc}
-                  </p>
-                  <span className="mt-[0.625rem] inline-flex items-center gap-[0.375rem] text-[0.8125rem] font-medium leading-none text-primary-brown">
-                    <span>{step.mobileAction}</span>
+
+                  <span className="inline-flex py-[0.72rem] items-center justify-center gap-[0.315rem] self-start rounded-full border border-[#E2CBB3] bg-[#342511] px-[1.26rem] text-sm font-normal leading-5 tracking-[0.42px] text-white">
                     <svg
-                      viewBox="0 0 14 10"
+                      viewBox="0 0 24 24"
                       fill="none"
-                      className="h-[0.625rem] w-[0.875rem] shrink-0"
+                      className="h-[1.125rem] w-[1.125rem] shrink-0"
                       aria-hidden="true"
                     >
                       <path
-                        d="M1 5H12.5M9 1.5L12.5 5L9 8.5"
+                        d="M10 3H8C5 3 3 5 3 8V16C3 19 5 21 8 21H16C19 21 21 19 21 16V14M14 10L21 3M15 3H21V9"
                         stroke="currentColor"
-                        strokeWidth="1.25"
+                        strokeWidth="1.5"
                         strokeLinecap="round"
                         strokeLinejoin="round"
                       />
                     </svg>
+                    {step.mobileAction}
                   </span>
                 </div>
               </button>

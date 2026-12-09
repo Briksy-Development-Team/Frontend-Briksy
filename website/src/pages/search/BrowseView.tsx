@@ -77,7 +77,7 @@ function Section<T extends { id: string | number }>({
       showViewAll={items.length > 4}
       onViewAll={onViewMore}
       items={items.slice(0, 10)}
-      slideClassName="!w-[20.5rem]"
+      slideClassName="!w-auto"
       spaceBetween={16}
       renderItem={(item) => (
         <div key={item.id}>

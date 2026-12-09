@@ -1,7 +1,8 @@
 import { Children, isValidElement, useState, type ReactNode } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Mousewheel } from "swiper/modules";
+import { Mousewheel, Pagination } from "swiper/modules";
 import "swiper/css";
+import "swiper/css/pagination";
 
 export interface SwiperScrollProps {
   children: ReactNode;
@@ -9,14 +10,16 @@ export interface SwiperScrollProps {
   className?: string;
   spaceBetween?: number;
   fadeColor?: string;
+  pagination?: boolean;
 }
 
 export function SwiperScroll({
   children,
-  slideClassName = "!w-[19.4375rem]",
+  slideClassName = "!w-auto",
   className = "",
   spaceBetween = 12,
   fadeColor,
+  pagination = true,
 }: SwiperScrollProps) {
   const [showFade, setShowFade] = useState(true);
   const updateFade = (s: { isEnd: boolean }) => setShowFade(!s.isEnd);
@@ -24,11 +27,18 @@ export function SwiperScroll({
   return (
     <div className="relative">
       <Swiper
-        modules={[Mousewheel]}
+        modules={[Mousewheel, Pagination]}
         spaceBetween={spaceBetween}
         slidesPerView="auto"
-        watchOverflow={false}
+        watchOverflow={true}
         grabCursor
+        pagination={
+          pagination
+            ? {
+              clickable: true,
+            }
+            : false
+        }
         onSwiper={updateFade}
         onSlideChange={updateFade}
         onSlidesLengthChange={updateFade}
@@ -39,7 +49,10 @@ export function SwiperScroll({
           sensitivity: 1,
           releaseOnEdges: true,
         }}
-        className={`[overscroll-behavior-x:contain] touch-pan-y ${className}`}
+        className={`[overscroll-behavior-x:contain] touch-pan-y ${pagination
+            ? "!pb-9 [&_.swiper-pagination]:!bottom-0 [&_.swiper-pagination-bullet]:bg-[#8B6F54]/40 [&_.swiper-pagination-bullet-active]:!bg-[#562F00]"
+            : ""
+          } ${className}`}
       >
         {Children.map(children, (child, index) =>
           child ? (
@@ -56,8 +69,9 @@ export function SwiperScroll({
       {fadeColor && showFade && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 sm:w-24"
-          style={{ background: `linear-gradient(to right, transparent, ${fadeColor} 85%)` }}
+          className={`pointer-events-none absolute top-0 right-0 z-10 w-14 sm:w-20 ${pagination ? "bottom-9" : "bottom-0"
+            }`}
+          style={{ background: `linear-gradient(to right, transparent, ${fadeColor} 100%)` }}
         />
       )}
     </div>
