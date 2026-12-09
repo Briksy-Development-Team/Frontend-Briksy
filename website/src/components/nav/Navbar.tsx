@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { ChevronDown, Globe, Menu, X, ArrowDown } from "lucide-react";
+import { ChevronDown, Globe, Menu, X } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { NavSearchButton, SearchOverlay } from "./NavSearchBar";
 import LanguageModal from "./LanguageModal.tsx";

@@ -31,4 +31,5 @@ export interface Property {
   lat: number;
   lng: number;
   isFavourite: boolean;
+  isBriksyExclusive?: boolean;
 }

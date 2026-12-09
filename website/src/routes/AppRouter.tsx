@@ -36,6 +36,7 @@ const AppRouter = () => {
       <Route element={<MainLayout />}>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/auth/registration" element={<Register />} />
         <Route path="/reset-password" element={<Navigate to="/login" replace />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/subs" element={<Pricing />} />

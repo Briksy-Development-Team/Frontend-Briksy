@@ -10,6 +10,7 @@ export type PublicProperty = {
   full_address: string | null;
   status: string | null;
   is_favourite?: boolean;
+  is_briksy_exclusive?: boolean;
   listing_purpose?: "SELL" | "RENT" | "BOTH" | null;
   transaction_status?: "BUY" | "LEASE" | "SOLD" | "LEASED" | null;
   is_auction?: boolean;

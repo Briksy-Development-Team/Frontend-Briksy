@@ -21,8 +21,10 @@ const PropertyGridCard = ({ item, targetUrl: suppliedTargetUrl }: Props) => {
 
   const targetUrl = suppliedTargetUrl || (isAuction ? `/auction/${item.id}` : `/property/${item.id}`);
 
-  const truncateText = (text?: string | null, maxLength = 30) =>
-    text && text.length > maxLength ? `${text.slice(0, maxLength)}...` : text ?? "";
+  const truncateText = (text: string | null | undefined, maxLength = 30) => {
+    const safeText = text ?? "Untitled property";
+    return safeText.length > maxLength ? `${safeText.slice(0, maxLength)}...` : safeText;
+  };
   return (
     <>
     <Link
@@ -37,6 +39,12 @@ const PropertyGridCard = ({ item, targetUrl: suppliedTargetUrl }: Props) => {
           className="h-full w-full object-cover"
         />
 
+        {item.isBriksyExclusive && (
+          <span className="absolute right-3 top-3 z-10 rounded-full bg-[#342511] px-3 py-1 text-[0.7rem] font-semibold tracking-wide text-white shadow-md">
+            Briksy Exclusive
+          </span>
+        )}
+
           {(item.purpose || item.badge || item.isAuction) && (
             <span className="absolute left-3 top-3 rounded-full bg-white/60 px-3 py-1 text-[0.75rem] font-medium">
             {item.isAuction ? "Auction" : propertyStatusLabel(item.purpose, item.transactionStatus, item.badge)}
@@ -47,7 +55,7 @@ const PropertyGridCard = ({ item, targetUrl: suppliedTargetUrl }: Props) => {
           initialIsFavourite={item.isFavourite}
           targetId={item.id}
           targetType="property"
-          className="absolute right-4 top-3"
+          className={`absolute right-4 ${item.isBriksyExclusive ? "top-12" : "top-3"}`}
           variant="overlay"
         />
       </div>

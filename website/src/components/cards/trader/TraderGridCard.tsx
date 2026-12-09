@@ -11,8 +11,10 @@ type Props = {
 
 const TraderGridCard = ({ item }: Props) => {
 
-  const truncateText = (text?: string | null, maxLength = 30) =>
-    text && text.length > maxLength ? `${text.slice(0, maxLength)}...` : text ?? "";
+  const truncateText = (text: string | null | undefined, maxLength = 30) => {
+    const safeText = text ?? "Briksy professional";
+    return safeText.length > maxLength ? `${safeText.slice(0, maxLength)}...` : safeText;
+  };
 
   return (
     <Link
@@ -28,11 +30,17 @@ const TraderGridCard = ({ item }: Props) => {
           className="absolute inset-0 h-full w-full object-cover"
         />
 
+        {item.isBriksyExclusive && (
+          <span className="absolute right-3 top-3 z-10 rounded-full bg-[#342511] px-3 py-1 text-[0.7rem] font-semibold tracking-wide text-white shadow-md">
+            Briksy Exclusive
+          </span>
+        )}
+
         <FavoriteButton
           initialIsFavourite={item.isFavourite}
           targetId={item.favoriteId}
           targetType="organization"
-          className="absolute right-4 top-3"
+          className={`absolute right-4 ${item.isBriksyExclusive ? "top-12" : "top-3"}`}
           variant="overlay"
         />
       </div>

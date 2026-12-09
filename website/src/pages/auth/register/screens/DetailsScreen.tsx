@@ -4,7 +4,7 @@ import { StepIndicator, AuthHeader, Field, Btn, ScreenWrapper, RuleItem, SocialA
 import { type RegisterStep } from '../PersonalRegister';
 import { useAuth, getAuthErrorMessage } from '../../../../auth/AuthContext';
 
-export const DetailsScreen = ({ go, onBack }: { go: (s: RegisterStep) => void; onBack: () => void }) => {
+export const DetailsScreen = ({ go, onBack, referralCode }: { go: (s: RegisterStep) => void; onBack: () => void; referralCode?: string }) => {
   const { register } = useAuth();
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -29,6 +29,7 @@ export const DetailsScreen = ({ go, onBack }: { go: (s: RegisterStep) => void; o
         email: email.trim(),
         password: pw,
         password_confirmation: pw,
+        referral_code: referralCode,
       });
       go('preferences');
     } catch (e) {

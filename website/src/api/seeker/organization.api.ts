@@ -20,6 +20,7 @@ export type PublicOrganization = {
   }>;
   abn?: string | null;
   is_verified: boolean;
+  is_briksy_exclusive?: boolean;
   is_favourite?: boolean;
   established_year?: number | null;
   licensed_staff_seats?: number | null;
