@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { ChevronDown, Globe, Menu, X } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { NavSearchButton, SearchOverlay } from "./NavSearchBar";
+import { useScrollFade } from "../search/FloatingSearch";
 import LanguageModal from "./LanguageModal.tsx";
 import ProfileDropdown from "./ProfileDropdown.tsx";
 import Briskybrown from "../../assets/logo/briskybrown.svg";
@@ -20,13 +21,16 @@ type NavbarProps = {
 
 type Lang = { label: string; region: string };
 
-const Navbar = ({ mode, setMode, hideOnMobile = false, visibilityClass, announcementVisible = false }: NavbarProps) => {
+const Navbar = ({ mode, setMode, hasHero = false, hideOnMobile = false, visibilityClass, announcementVisible = false }: NavbarProps) => {
   const [langModalOpen, setLangModalOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
   const [openLabel, setOpenLabel] = useState<string | null>(null);
   const [selectedLang, setSelectedLang] = useState<Lang>({ label: "English", region: "UK" });
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const searchBtnRef = useRef<HTMLDivElement>(null);
+
+  useScrollFade(searchBtnRef, "in", hasHero);
 
   const navMenu = useNavMenu();
   const openItem = navMenu.find((i) => i.label === openLabel) ?? null;
@@ -49,7 +53,8 @@ const Navbar = ({ mode, setMode, hideOnMobile = false, visibilityClass, announce
   useEffect(() => {
     setMobileOpen(false);
     openMenu(null);
-  }, [location.pathname]);
+    setMode("collapsed");
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? "hidden" : "";
@@ -122,16 +127,14 @@ const Navbar = ({ mode, setMode, hideOnMobile = false, visibilityClass, announce
           </div>
 
           <div className="flex shrink-0 items-center justify-end gap-5 lg:w-[13.75rem]">
-            {!isSearchOpen && (
-              <>
-                <div className="lg:hidden">
-                  <NavSearchButton onClick={() => navigate("/result?type=real-estate")} />
-                </div>
-                <div className="hidden lg:block">
-                  <NavSearchButton onClick={() => setMode("search")} />
-                </div>
-              </>
-            )}
+            <div ref={searchBtnRef} className={isSearchOpen ? "hidden" : undefined}>
+              <div className="lg:hidden">
+                <NavSearchButton onClick={() => navigate("/result?type=real-estate")} />
+              </div>
+              <div className="hidden lg:block">
+                <NavSearchButton onClick={() => setMode("search")} />
+              </div>
+            </div>
             <button
               onClick={() => {
                 openMenu(null);

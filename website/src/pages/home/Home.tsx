@@ -42,7 +42,7 @@ const Home = () => {
       </div>
       <div className="w-full  py-10 bg-white">
         <ShortsSection /></div>
-      <div className="w-full mt-10 py-10 bg-[#F0ECE5]">
+      <div className="w-full mt-10 py-10 bg-[#F8F4EE]">
         <Blogs />
         <Contact />
       </div>

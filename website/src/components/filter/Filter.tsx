@@ -32,6 +32,8 @@ type FilterProps = {
   onClose: () => void;
   initialTab?: FilterMode;
   category?: string;
+  initialValues?: Record<string, unknown>;
+  onApply?: (values: Record<string, unknown>) => void;
 };
 
 const getVisibleTabs = () => {
@@ -46,6 +48,8 @@ const Filter = ({
   onClose,
   initialTab,
   category = "buy",
+  initialValues,
+  onApply,
 }: FilterProps) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -115,8 +119,12 @@ const Filter = ({
       initial.propertyTypes = initial.property_types;
     }
 
+    if (initialValues) {
+      setCurrentValues(initialValues);
+      return;
+    }
     setCurrentValues(initial);
-  }, [isOpen, location.search, activeTab, initialTab]);
+  }, [isOpen, location.search, activeTab, initialTab, initialValues]);
 
   // Handle locking body scroll when modal is open
   useEffect(() => {
@@ -132,10 +140,16 @@ const Filter = ({
 
   const handleClear = () => {
     setCurrentValues({});
-    navigate(`${location.pathname}`, { replace: true });
+    if (onApply) onApply({});
+    else navigate(`${location.pathname}`, { replace: true });
   };
 
   const handleApply = () => {
+    if (onApply) {
+      onApply(currentValues);
+      onClose();
+      return;
+    }
     const params = new URLSearchParams();
     const isPropertyTab = activeTab === "buy" || activeTab === "rent" || activeTab === "sold";
     const targetType = isPropertyTab ? "real-estate" : activeTab;
