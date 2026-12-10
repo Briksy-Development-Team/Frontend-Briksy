@@ -1,8 +1,24 @@
 import { useEffect, useState } from "react";
 import { Content } from "../../../_metronic/layout/components/content";
 import { PageHeader } from "../../modules/apps/shared_table/entity-list/components/header/PageHeader";
+import { EntityTable } from "../../modules/apps/shared_table/entity-list/table/EntityTable";
+import type { Column } from "../../modules/apps/shared_table/entity-list/types";
 import { fetchSuperAdminSubscriptionsApi } from "../../services/features/billing/billing.api";
 import type { CompanySubscription } from "../../services/features/billing/billing.types";
+
+const getSub = (row: CompanySubscription) =>
+  "original" in row ? (row as unknown as { original: CompanySubscription }).original : row;
+
+const columns: Column<CompanySubscription>[] = [
+  { Header: "Company", accessor: "organization_id", Cell: ({ row }) => getSub(row).company?.name ?? getSub(row).organization_id },
+  { Header: "Category", accessor: "company", Cell: ({ row }) => getSub(row).company?.type?.name ?? getSub(row).company?.type?.module ?? "-" },
+  { Header: "Plan", accessor: "plan", Cell: ({ row }) => getSub(row).plan?.name ?? "-" },
+  { Header: "Cycle", accessor: "billing_cycle" },
+  { Header: "Amount", accessor: "amount", Cell: ({ row }) => `${getSub(row).currency} ${getSub(row).amount ?? 0}` },
+  { Header: "Status", accessor: "status" },
+  { Header: "Start Date", accessor: "current_period_start", Cell: ({ row }) => { const s = getSub(row).current_period_start; return s ? new Date(s).toLocaleDateString() : "-"; } },
+  { Header: "Period End", accessor: "current_period_end", Cell: ({ row }) => { const e = getSub(row).current_period_end; return e ? new Date(e).toLocaleDateString() : "-"; } },
+];
 
 export default function SubscriptionsPage() {
   const [items, setItems] = useState<CompanySubscription[]>([]);
@@ -40,36 +56,12 @@ export default function SubscriptionsPage() {
               <button className="btn btn-primary" onClick={() => void load()}>Apply Filters</button>
             </div>
           </div>
-          <div className="table-responsive">
-            <table className="table align-middle table-row-bordered">
-              <thead>
-                <tr className="text-muted fs-7 text-uppercase">
-                  <th>Company</th>
-                  <th>Category</th>
-                  <th>Plan</th>
-                  <th>Cycle</th>
-                  <th>Amount</th>
-                  <th>Status</th>
-                  <th>Start Date</th>
-                  <th>Period End</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((item) => (
-                  <tr key={item.id}>
-                    <td>{item.company?.name ?? item.organization_id}</td>
-                    <td>{item.company?.type?.name ?? item.company?.type?.module ?? "-"}</td>
-                    <td>{item.plan?.name ?? "-"}</td>
-                    <td>{item.billing_cycle}</td>
-                    <td>{item.currency} {item.amount ?? 0}</td>
-                    <td>{item.status}</td>
-                    <td>{item.current_period_start ? new Date(item.current_period_start).toLocaleDateString() : "-"}</td>
-                    <td>{item.current_period_end ? new Date(item.current_period_end).toLocaleDateString() : "-"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <EntityTable<CompanySubscription>
+            data={items}
+            columns={columns}
+            profileType="none"
+            storageKey="super-admin-subscriptions"
+          />
         </div>
       </div>
     </Content>

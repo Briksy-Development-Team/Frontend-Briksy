@@ -12,3 +12,26 @@
 // Layout
 @import "./core/layout/base/layout";
 @import "layout/layout";
+
+@keyframes col-pop {
+  0% {
+    scale: 0.97 1;
+  }
+  55% {
+    scale: 1.03 1;
+  }
+  100% {
+    scale: 1 1;
+  }
+}
+
+@keyframes col-settle {
+  0% {
+    scale: 1.03 1;
+    background-color: rgba(var(--bs-primary-rgb), 0.16);
+  }
+  100% {
+    scale: 1 1;
+    background-color: transparent;
+  }
+}

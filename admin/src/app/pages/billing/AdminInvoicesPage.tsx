@@ -1,52 +1,78 @@
 import { useEffect, useMemo, useState } from "react";
 import { Content } from "../../../_metronic/layout/components/content";
 import { PageHeader } from "../../modules/apps/shared_table/entity-list/components/header/PageHeader";
+import { EntityTable, type RowAction } from "../../modules/apps/shared_table/entity-list/table/EntityTable";
+import type { Column } from "../../modules/apps/shared_table/entity-list/types";
 import { fetchBillingInvoicesApi } from "../../services/features/billing/billing.api";
 import type { BillingInvoice } from "../../services/features/billing/billing.types";
 
 const formatMoney = (value: number | null | undefined, currency = "AUD") =>
   new Intl.NumberFormat("en-AU", { style: "currency", currency, maximumFractionDigits: 2 }).format(value ?? 0);
 
-type DateRange = {
-  start: string;
-  end: string;
-};
+const getRow = (row: BillingInvoice) =>
+  "original" in row ? (row as unknown as { original: BillingInvoice }).original : row;
 
-type RangePreset = "lifetime" | "previous_month" | "previous_quarter" | "previous_half_year" | "previous_year" | "custom";
+const columns: Column<BillingInvoice>[] = [
+  {
+    Header: "Invoice",
+    accessor: "number",
+    Cell: ({ row }) => {
+      const invoice = getRow(row);
+      return <span className="fw-semibold">{invoice.number ?? invoice.id}</span>;
+    },
+  },
+  {
+    Header: "Date",
+    accessor: "created_at",
+    Cell: ({ row }) => {
+      const invoice = getRow(row);
+      return invoice.created_at ? new Date(invoice.created_at).toLocaleDateString() : "—";
+    },
+  },
+  {
+    Header: "Billing period",
+    accessor: "period_start",
+    Cell: ({ row }) => {
+      const invoice = getRow(row);
+      return invoice.period_start && invoice.period_end
+        ? `${new Date(invoice.period_start).toLocaleDateString()} – ${new Date(invoice.period_end).toLocaleDateString()}`
+        : "—";
+    },
+  },
+  {
+    Header: "Amount",
+    accessor: "total",
+    Cell: ({ row }) => {
+      const invoice = getRow(row);
+      return formatMoney(invoice.total, invoice.currency ?? "AUD");
+    },
+  },
+  {
+    Header: "Status",
+    accessor: "status",
+    Cell: ({ row }) => {
+      const invoice = getRow(row);
+      return <span className="badge badge-light-success text-capitalize">{invoice.status ?? "paid"}</span>;
+    },
+  },
+];
 
-const toDateInputValue = (date: Date) => {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-};
-
-const previousCompleteRange = (preset: Exclude<RangePreset, "custom" | "lifetime">): DateRange => {
-  const today = new Date();
-  const currentMonthStart = new Date(today.getFullYear(), today.getMonth(), 1);
-  let start: Date;
-  let end: Date;
-
-  if (preset === "previous_month") {
-    start = new Date(today.getFullYear(), today.getMonth() - 1, 1);
-    end = new Date(today.getFullYear(), today.getMonth(), 0);
-  } else if (preset === "previous_quarter") {
-    const currentQuarterStartMonth = Math.floor(today.getMonth() / 3) * 3;
-    start = new Date(today.getFullYear(), currentQuarterStartMonth - 3, 1);
-    end = new Date(today.getFullYear(), currentQuarterStartMonth, 0);
-  } else if (preset === "previous_half_year") {
-    start = new Date(today.getFullYear(), today.getMonth() - 6, 1);
-    end = new Date(currentMonthStart.getTime() - 24 * 60 * 60 * 1000);
-  } else {
-    start = new Date(today.getFullYear() - 1, 0, 1);
-    end = new Date(today.getFullYear() - 1, 11, 31);
-  }
-
-  return { start: toDateInputValue(start), end: toDateInputValue(end) };
-};
-
-const formatDate = (value: string | null | undefined) =>
-  value ? new Date(value).toLocaleDateString("en-AU") : "—";
+const rowActions: RowAction<BillingInvoice>[] = [
+  {
+    label: "Download",
+    showIf: (invoice) => Boolean(invoice.invoice_pdf),
+    onClick: (invoice) => {
+      if (invoice.invoice_pdf) window.open(invoice.invoice_pdf, "_blank", "noopener,noreferrer");
+    },
+  },
+  {
+    label: "View",
+    showIf: (invoice) => Boolean(invoice.hosted_invoice_url),
+    onClick: (invoice) => {
+      if (invoice.hosted_invoice_url) window.open(invoice.hosted_invoice_url, "_blank", "noopener,noreferrer");
+    },
+  },
+];
 
 const AdminInvoicesPage = () => {
   const [invoices, setInvoices] = useState<BillingInvoice[]>([]);
@@ -186,47 +212,14 @@ const AdminInvoicesPage = () => {
           {!loading && !error && invoices.length === 0 ? (
             <div className="p-6 text-muted">No invoices have been generated yet.</div>
           ) : null}
-          {!loading && !error && invoices.length > 0 && filteredInvoices.length === 0 ? (
-            <div className="p-6 text-muted">No invoices found for the selected period.</div>
-          ) : null}
-          {!loading && !error && filteredInvoices.length > 0 ? (
-            <div className="table-responsive">
-              <table className="table align-middle table-row-bordered table-row-gray-100 mb-0">
-                <thead>
-                  <tr className="text-muted fs-7 text-uppercase">
-                    <th className="ps-6">Invoice</th>
-                    <th>Date</th>
-                    <th>Billing period</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                    <th className="text-end pe-6">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {invoices.map((invoice) => (
-                    <tr key={invoice.id}>
-                      <td className="ps-6 fw-semibold">{invoice.number ?? invoice.id}</td>
-                      <td>{formatDate(invoice.created_at)}</td>
-                      <td>
-                        {invoice.period_start && invoice.period_end
-                          ? `${formatDate(invoice.period_start)} – ${formatDate(invoice.period_end)}`
-                          : "—"}
-                      </td>
-                      <td>{formatMoney(invoice.total, invoice.currency ?? "AUD")}</td>
-                      <td><span className="badge badge-light-success text-capitalize">{invoice.status ?? "paid"}</span></td>
-                      <td className="text-end pe-6">
-                        {invoice.invoice_pdf ? (
-                          <a className="btn btn-sm btn-light-primary me-2" href={invoice.invoice_pdf} target="_blank" rel="noreferrer">Download</a>
-                        ) : null}
-                        {invoice.hosted_invoice_url ? (
-                          <a className="btn btn-sm btn-light" href={invoice.hosted_invoice_url} target="_blank" rel="noreferrer">View</a>
-                        ) : null}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+          {!loading && invoices.length > 0 ? (
+            <EntityTable<BillingInvoice>
+              data={invoices}
+              columns={columns}
+              rowActions={rowActions}
+              profileType="none"
+              storageKey="admin-invoices"
+            />
           ) : null}
         </div>
       </div>

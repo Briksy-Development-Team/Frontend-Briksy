@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { Content } from "../../../_metronic/layout/components/content";
 import { PageHeader } from "../../modules/apps/shared_table/entity-list/components/header/PageHeader";
 import Pagination from "../../modules/apps/shared_table/entity-list/components/Pagination";
+import { EntityTable, type RowAction } from "../../modules/apps/shared_table/entity-list/table/EntityTable";
+import type { Column } from "../../modules/apps/shared_table/entity-list/types";
 import { useServerListing } from "../../modules/apps/shared_table/hooks/useServerListing";
 import { useListingSummary, type ListingSummary } from "../../modules/apps/shared_table/hooks/useListingSummary";
 import type { CompanySubscription } from "../../services/features/billing/billing.types";
@@ -33,6 +35,81 @@ const invoiceSummary: ListingSummary = {
   endpoint: "/super-admin/subscriptions",
   resetKeys: ["organization_id", "plan_id", "status", "billing_cycle"],
 };
+
+const getSub = (row: CompanySubscription) =>
+  "original" in row ? (row as unknown as { original: CompanySubscription }).original : row;
+
+const getInvoiceId = (item: CompanySubscription) =>
+  item.latest_invoice_id ?? item.stripe_checkout_session_id ?? item.id;
+
+const invoiceColumns: Column<CompanySubscription>[] = [
+  {
+    Header: "Invoice",
+    accessor: "latest_invoice_id",
+    Cell: ({ row }) => {
+      const item = getSub(row);
+      return (
+        <div>
+          <div className="fw-semibold">{getInvoiceId(item)}</div>
+          <div className="text-muted fs-7">{item.stripe_subscription_id ?? "No Stripe subscription"}</div>
+        </div>
+      );
+    },
+  },
+  {
+    Header: "Company",
+    accessor: "organization_id",
+    Cell: ({ row }) => {
+      const item = getSub(row);
+      return item.company?.name ?? item.organization_id;
+    },
+  },
+  {
+    Header: "Plan",
+    accessor: "plan",
+    Cell: ({ row }) => getSub(row).plan?.name ?? "-",
+  },
+  { Header: "Cycle", accessor: "billing_cycle" },
+  {
+    Header: "Amount",
+    accessor: "amount",
+    Cell: ({ row }) => {
+      const item = getSub(row);
+      return formatMoney(item.amount, item.currency);
+    },
+  },
+  {
+    Header: "Status",
+    accessor: "payment_status",
+    Cell: ({ row }) => {
+      const item = getSub(row);
+      return (
+        <span className={`badge badge-light-${item.payment_status === "paid" ? "success" : item.payment_status === "unpaid" ? "warning" : "secondary"}`}>
+          {item.payment_status ?? item.status}
+        </span>
+      );
+    },
+  },
+  {
+    Header: "Period End",
+    accessor: "current_period_end",
+    Cell: ({ row }) => {
+      const item = getSub(row);
+      return item.current_period_end ? new Date(item.current_period_end).toLocaleDateString() : "-";
+    },
+  },
+];
+
+const invoiceActions: RowAction<CompanySubscription>[] = [
+  {
+    label: "Open Stripe",
+    showIf: (item) => Boolean(getInvoiceId(item)),
+    onClick: (item) => {
+      const invoiceId = getInvoiceId(item);
+      if (invoiceId) window.open(`https://dashboard.stripe.com/invoices/${invoiceId}`, "_blank", "noopener,noreferrer");
+    },
+  },
+];
 
 const InvoicePage = () => {
   const [filters, setFilters] = useState<InvoiceFilters>(initialFilters);
@@ -142,56 +219,13 @@ const InvoicePage = () => {
           {error && <div className="alert alert-danger">{error}</div>}
           {loading ? <div className="alert alert-light">Loading invoices...</div> : null}
 
-          <div className="table-responsive">
-            <table className="table align-middle table-row-bordered table-row-gray-100">
-              <thead>
-                <tr className="text-muted fs-7 text-uppercase">
-                  <th>Invoice</th>
-                  <th>Company</th>
-                  <th>Plan</th>
-                  <th>Cycle</th>
-                  <th>Amount</th>
-                  <th>Status</th>
-                  <th>Period End</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((item) => {
-                  const invoiceId = item.latest_invoice_id ?? item.stripe_checkout_session_id ?? item.id;
-                  const stripeInvoiceUrl = invoiceId ? `https://dashboard.stripe.com/invoices/${invoiceId}` : null;
-
-                  return (
-                    <tr key={item.id}>
-                      <td>
-                        <div className="fw-semibold">{invoiceId}</div>
-                        <div className="text-muted fs-7">{item.stripe_subscription_id ?? "No Stripe subscription"}</div>
-                      </td>
-                      <td>{item.company?.name ?? item.organization_id}</td>
-                      <td>{item.plan?.name ?? "-"}</td>
-                      <td>{item.billing_cycle}</td>
-                      <td>{formatMoney(item.amount, item.currency)}</td>
-                      <td>
-                        <span className={`badge badge-light-${item.payment_status === "paid" ? "success" : item.payment_status === "unpaid" ? "warning" : "secondary"}`}>
-                          {item.payment_status ?? item.status}
-                        </span>
-                      </td>
-                      <td>{item.current_period_end ? new Date(item.current_period_end).toLocaleDateString() : "-"}</td>
-                      <td>
-                        {stripeInvoiceUrl ? (
-                          <a className="btn btn-sm btn-light-primary" href={stripeInvoiceUrl} target="_blank" rel="noreferrer">
-                            Open Stripe
-                          </a>
-                        ) : (
-                          <span className="text-muted">Unavailable</span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <EntityTable<CompanySubscription>
+            data={items}
+            columns={invoiceColumns}
+            rowActions={invoiceActions}
+            profileType="none"
+            storageKey="super-admin-invoices"
+          />
           <Pagination
             entityName="invoices"
             page={params.page}
