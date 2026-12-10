@@ -91,7 +91,8 @@ const StaffModal = ({ initialValues, onClose, onSubmit, isSubmitting }: Props) =
 
   const nameError = touched.name && !form.name ? "Name is required" : ""
   const emailError = touched.email && !form.email ? "Email is required" : ""
-  const mobileError = touched.mobile_number && form.mobile_number && !isAustralianMobile(form.mobile_number) ? "Use an Australian mobile number, e.g. +61 400 000 000" : ""
+  const mobileInvalid = Boolean(form.mobile_number && !isAustralianMobile(form.mobile_number))
+  const mobileError = touched.mobile_number && mobileInvalid ? "Use an Australian mobile number, e.g. +61 400 000 000" : ""
   const password = form.password ?? ""
   const hasStrongPassword =
     password.length >= 8 &&
@@ -107,7 +108,7 @@ const StaffModal = ({ initialValues, onClose, onSubmit, isSubmitting }: Props) =
         : ""
     : ""
 
-  const isValid = !!form.name && !!form.email && !mobileError && (isEdit || hasStrongPassword)
+  const isValid = !!form.name && !!form.email && !mobileInvalid && (isEdit || hasStrongPassword)
 
   const togglePermission = (perm: PlatformPermission) => {
     setForm((prev) => ({
@@ -120,7 +121,10 @@ const StaffModal = ({ initialValues, onClose, onSubmit, isSubmitting }: Props) =
 
   const handleSubmit = () => {
     setTouched({ name: true, email: true, password: true, mobile_number: true })
-    if (!isValid) return
+    // Validate from the current values, not the pre-click `touched` state.
+    // React applies setTouched asynchronously, so relying only on mobileError
+    // here previously allowed an invalid number to reach the API.
+    if (!form.name || !form.email || mobileInvalid || (!isEdit && !hasStrongPassword)) return
     onSubmit(form)
   }
 

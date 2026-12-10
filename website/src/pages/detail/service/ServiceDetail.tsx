@@ -86,7 +86,9 @@ const ServiceDetail = () => {
             organization_id: org.id,
             per_page: 12,
           }).catch(() => ({ data: [], meta: { pagination: { total: 0 } } })),
-          getBuilderProjects(org.id).catch(() => [] as PublicBuilderProject[]),
+          (org.type?.capability_profile === "builder" || org.type?.slug === "builder")
+            ? getBuilderProjects(org.id).catch(() => [] as PublicBuilderProject[])
+            : Promise.resolve([] as PublicBuilderProject[]),
         ]);
 
         if (!active) return;

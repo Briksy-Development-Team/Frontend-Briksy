@@ -42,7 +42,7 @@ export const useNavMenu = (): NavItem[] => {
       "/agents",
       [
         { label: "All", to: "/agents" },
-        ...agentTypes.map((t) => ({ label: t.label, to: `/agents?tab=${encodeURIComponent(t.slug)}` })),
+        ...agentTypes.map((t) => ({ label: t.label, to: `/agents?tab=${encodeURIComponent(t.slug === "real-estate-agent" ? "real-estate" : t.slug)}` })),
       ],
       [
         { label: "Connect With Experts", to: "/agents", bg: Imageragents },

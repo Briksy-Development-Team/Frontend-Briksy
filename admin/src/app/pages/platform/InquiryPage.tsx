@@ -29,8 +29,10 @@ const InquiryList = ({ rowActions, pricingOnly = false, auctionOnly = false, ser
         ? "Service enquiries"
         : agentOnly
         ? "Buyer agent enquiries"
+        : !isSuperAdmin && (hasModule("property_management") || hasModule("builder_management"))
+        ? "Real Estate enquiries"
         : !isSuperAdmin && hasModule("builder_management")
-        ? "Enquiries"
+        ? "Home Design enquiries"
         : !isSuperAdmin && hasModule("service_management")
             ? "Service Enquiries"
             : "Property Enquiries";
@@ -44,7 +46,11 @@ const InquiryList = ({ rowActions, pricingOnly = false, auctionOnly = false, ser
         total,
     } = useSelector((s: RootState) => s.inquiries);
 
-    const source = pricingOnly ? "pricing" : auctionOnly ? "auction_registration" : serviceOnly ? "service_profile" : agentOnly ? "agent_profile" : undefined;
+    // Keep the property page focused on property enquiries. Auction enquiries
+    // have their own view, while builder/home-design enquiries use the
+    // dedicated builder-enquiries page.
+    const propertyOnly = !isSuperAdmin && !pricingOnly && !auctionOnly && !serviceOnly && !agentOnly && (hasModule("property_management") || hasModule("builder_management"));
+    const source = pricingOnly ? "pricing" : auctionOnly ? "auction_registration" : serviceOnly ? "service_profile" : agentOnly ? "agent_profile" : propertyOnly ? "property_listing" : undefined;
     const withSource = (p: QueryParams) => source
         ? { ...p, filters: { ...p.filters, lead_source: source } }
         : p;
@@ -59,7 +65,7 @@ const InquiryList = ({ rowActions, pricingOnly = false, auctionOnly = false, ser
                 subtitle="Manage enquiries submitted from the website"
             />
             {!pricingOnly && <div className="d-flex gap-3 mb-5 border-bottom pb-3">
-                <Link className={!auctionOnly && !serviceOnly && !agentOnly ? "fw-bold text-primary" : "text-muted"} to={`${portalBase}/inquiry`}>All enquiries</Link>
+                {isSuperAdmin ? <Link className={!auctionOnly && !serviceOnly && !agentOnly ? "fw-bold text-primary" : "text-muted"} to={`${portalBase}/inquiry`}>All enquiries</Link> : (hasModule("property_management") || hasModule("builder_management")) ? <Link className={!auctionOnly && !serviceOnly && !agentOnly ? "fw-bold text-primary" : "text-muted"} to={`${portalBase}/inquiry`}>Real Estate enquiries</Link> : null}
                 {(isSuperAdmin || hasModule("property_management") || hasModule("builder_management")) && <Link className={auctionOnly ? "fw-bold text-primary" : "text-muted"} to={`${portalBase}/auction-inquiries`}>Auction enquiries</Link>}
                 {(isSuperAdmin || hasModule("service_management")) && <Link className={serviceOnly ? "fw-bold text-primary" : "text-muted"} to={`${portalBase}/service-inquiries`}>Service enquiries</Link>}
                 {(isSuperAdmin || hasModule("buyer_management")) && <Link className={agentOnly ? "fw-bold text-primary" : "text-muted"} to={`${portalBase}/agent-inquiries`}>Buyer agent enquiries</Link>}

@@ -69,6 +69,18 @@ export type PublicOrganization = {
   intro_video_url?: string | null;
   reel_urls?: string[];
   shorts?: { id: string; url: string; sort_order?: number }[];
+  agents?: Array<{
+    id: string;
+    slug: string;
+    display_name?: string | null;
+    designation?: string | null;
+    short_introduction?: string | null;
+    photo_url?: string | null;
+    specialisations?: string[];
+    service_areas?: string[];
+    years_experience?: number | null;
+    assigned_property_count?: number;
+  }>;
 };
 
 export type PublicBuilderProject = {

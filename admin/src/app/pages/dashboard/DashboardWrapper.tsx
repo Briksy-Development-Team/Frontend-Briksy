@@ -1,6 +1,5 @@
 import { FC, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { PageTitle } from "../../../_metronic/layout/core";
 import { ToolbarWrapper } from "../../../_metronic/layout/components/toolbar";
 import { Content } from "../../../_metronic/layout/components/content";
 import { useAuth, useRoleAccess } from "../../modules/auth";
@@ -2042,9 +2041,6 @@ const DashboardPage: FC = () => {
 const DashboardWrapper: FC = () => {
   return (
     <>
-      <PageTitle breadcrumbs={[]}>
-        Briksy Control Center
-      </PageTitle>
       <DashboardPage />
     </>
   );

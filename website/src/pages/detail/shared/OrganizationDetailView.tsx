@@ -419,6 +419,14 @@ export function OrganizationDetailView({
             <div id="about" className="order-4 lg:order-none">
               <BuilderAbout about={aboutData} stats={resolvedAboutStats} />
             </div>
+            {(organization.agents?.length ?? 0) > 0 && (
+              <div id="agents" className="order-5 lg:order-none rounded-2xl border border-[#EDE8E4] bg-white p-5 sm:p-7">
+                <div className="mb-5 flex items-center justify-between gap-4"><div><h2 className="text-xl font-semibold text-primary-brown">Meet Our Agents</h2><p className="mt-1 text-sm text-primary-light-brown">Professional agents from {organization.name}.</p></div><a className="text-sm font-semibold text-primary-brown underline" href="/result?type=agents&tab=real-estate">View all agents</a></div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {organization.agents?.map((agent) => <a key={agent.id} href={`/agent/${agent.slug}`} className="flex gap-4 rounded-xl border border-[#EDE8E4] p-3 transition hover:border-primary-brown"><div className="h-16 w-16 shrink-0 overflow-hidden rounded-full bg-[#e8ded3]">{agent.photo_url && <img src={agent.photo_url} alt={agent.display_name || "Agent"} className="h-full w-full object-cover" />}</div><div className="min-w-0"><h3 className="truncate font-semibold text-primary-brown">{agent.display_name || "Real Estate Agent"}</h3><p className="text-sm text-primary-light-brown">{agent.designation || "Real Estate Agent"}</p>{agent.service_areas?.length ? <p className="mt-1 truncate text-xs text-primary-light-brown">{agent.service_areas.slice(0, 2).join(", ")}</p> : null}</div></a>)}
+                </div>
+              </div>
+            )}
             {(organization.services?.length ?? 0) > 0 && (
               <div id="services" className="order-5 lg:order-none">
                 <BuilderServices services={organization.services} />

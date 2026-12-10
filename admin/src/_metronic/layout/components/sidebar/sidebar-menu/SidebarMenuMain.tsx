@@ -208,6 +208,7 @@ const SidebarMenuMain = () => {
           )}
 
           {(hasPermission("user.view") || hasPermission("company.view")) && (
+            <>
             <SidebarMenuItemWithSub to={`${portalBase}/endusers`} title="User Management" fontIcon="bi-people" icon="/media/icons/duotune/iconsnew/user.svg" activePaths={[`${portalBase}/staff`, `${portalBase}/companies`]}>
               {hasPermission("user.view") && <>
                 <SidebarMenuItem to={`${portalBase}/endusers`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="End Users" fontIcon="bi-layers" />
@@ -215,6 +216,8 @@ const SidebarMenuMain = () => {
               </>}
               {hasPermission("company.view") && <SidebarMenuItem to={`${portalBase}/companies`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Organisations" fontIcon="bi-layers" />}
             </SidebarMenuItemWithSub>
+            <SidebarMenuItem to={`${portalBase}/agent-profiles`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Agent Profile Reviews" fontIcon="bi-person-badge" />
+            </>
           )}
 
           {(hasPermission("addon.view") || hasPermission("plan.view") || hasPermission("subscription.view") || hasPermission("plan_request.view") || hasPermission("coupon.view") || hasPermission("referral.view") || hasPermission("order.view")) && (
@@ -262,7 +265,8 @@ const SidebarMenuMain = () => {
         <>
           {hasModule("inquiry_management") && (
             <SidebarMenuItemWithSub to={`${portalBase}/inquiry`} title="Enquiries" fontIcon="bi-archive" icon="/media/icons/duotune/iconsnew/proe.svg">
-              <SidebarMenuItem to={`${portalBase}/inquiry`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="All Enquiries" fontIcon="bi-layers" />
+              {(hasModule("property_management") || hasModule("builder_management")) && <SidebarMenuItem to={`${portalBase}/inquiry`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Real Estate Enquiries" fontIcon="bi-layers" />}
+              {hasModule("builder_management") && <SidebarMenuItem to={`${portalBase}/builder-enquiries`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Home Design Enquiries" fontIcon="bi-layers" />}
               {(hasModule("property_management") || hasModule("builder_management")) && <>
                 <SidebarMenuItem to={`${portalBase}/auction-inquiries`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Auction Enquiries" fontIcon="bi-layers" />
               </>}
@@ -279,57 +283,38 @@ const SidebarMenuMain = () => {
               icon="/media/icons/duotune/iconsnew/"
             />
           )}
+          {hasModule("property_management") && hasPermission("user.view") && (
+            <SidebarMenuItem
+              to={`${portalBase}/agent-profiles`}
+              title="Agent Profiles"
+              fontIcon="bi-person-badge"
+              icon="/media/icons/duotune/iconsnew/org.svg"
+            />
+          )}
           {hasModule("builder_management") && hasPermission("project.view") && (
-            <>
-              <SidebarMenuItem
-                to={`${portalBase}/builder-profile`}
-                title="Builder Profile"
-                fontIcon="bi-person-badge"
-                icon="/media/icons/duotune/iconsnew/builder.svg"
-              />
-            <SidebarMenuItem
-              to={`${portalBase}/home-designs`}
-              title="Home Designs"
-              fontIcon="bi-house"
-              icon="/media/icons/duotune/iconsnew/builder.svg"
-            />
-            <SidebarMenuItem
-              to={`${portalBase}/inclusion-packages`}
-              title="Inclusion Packages"
-              fontIcon="bi-box-seam"
-              icon="/media/icons/duotune/iconsnew/builder.svg"
-            />
-              <SidebarMenuItem
-                to={`${portalBase}/display-homes`}
-                title="Display Homes"
-                fontIcon="bi-house"
-                icon="/media/icons/duotune/iconsnew/builder.svg"
-              />
-              <SidebarMenuItem
-                to={`${portalBase}/house-land-packages`}
-                title="House & Land Packages"
-                fontIcon="bi-bag"
-                icon="/media/icons/duotune/iconsnew/builder.svg"
-              />
-              <SidebarMenuItem
-                to={`${portalBase}/builder-enquiries`}
-                title="Builder Enquiries"
-                fontIcon="bi-chat"
-                icon="/media/icons/duotune/iconsnew/builder.svg"
-              />
-            <SidebarMenuItem
-              to={`${portalBase}/builder-analytics`}
-              title="Performance & Insights"
-              fontIcon="bi-graph-up"
-              icon="/media/icons/duotune/iconsnew/builder.svg"
-            />
-            <SidebarMenuItem
-              to={`${portalBase}/builder-projects`}
-              title="Builder Projects"
+            <SidebarMenuItemWithSub
+              to={`${portalBase}/builder-profile`}
+              title="Builder Management"
               fontIcon="bi-building"
               icon="/media/icons/duotune/iconsnew/builder.svg"
-            />
-            </>
+              activePaths={[
+                `${portalBase}/builder-profile`,
+                `${portalBase}/home-designs`,
+                `${portalBase}/inclusion-packages`,
+                `${portalBase}/display-homes`,
+                `${portalBase}/house-land-packages`,
+                `${portalBase}/builder-analytics`,
+                `${portalBase}/builder-projects`,
+              ]}
+            >
+              <SidebarMenuItem to={`${portalBase}/builder-profile`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Builder Profile" fontIcon="bi-layers" />
+              <SidebarMenuItem to={`${portalBase}/home-designs`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Home Designs" fontIcon="bi-layers" />
+              <SidebarMenuItem to={`${portalBase}/inclusion-packages`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Inclusion Packages" fontIcon="bi-layers" />
+              <SidebarMenuItem to={`${portalBase}/display-homes`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Display Homes" fontIcon="bi-layers" />
+              <SidebarMenuItem to={`${portalBase}/house-land-packages`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="House & Land Packages" fontIcon="bi-layers" />
+              <SidebarMenuItem to={`${portalBase}/builder-analytics`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Performance & Insights" fontIcon="bi-layers" />
+              <SidebarMenuItem to={`${portalBase}/builder-projects`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Builder Projects" fontIcon="bi-layers" />
+            </SidebarMenuItemWithSub>
           )}
           {(hasModule("property_management") || hasModule("builder_management")) && hasPermission("property.view") && (
             <>
@@ -426,6 +411,15 @@ const SidebarMenuMain = () => {
             />
           )}
         </>
+      )}
+
+      {isAdmin && hasPermission("settings.view") && (
+        <SidebarMenuItem
+          to={`${portalBase}/settings`}
+          title="Settings"
+          fontIcon="bi-gear"
+          icon="/media/icons/duotune/iconsnew/setting.svg"
+        />
       )}
 
       {(isSuperAdmin || isAdmin) && hasPermission("settings.view") && (

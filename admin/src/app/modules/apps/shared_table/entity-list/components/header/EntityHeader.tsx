@@ -90,11 +90,17 @@ const EntityHeader = ({
           </svg>
         </span>
         <input
-          type="text"
+          // Search controls must not be treated as contact fields by browser
+          // autofill. In particular, saved email suggestions can otherwise
+          // write into this field while a create/edit modal is open above it.
+          type="search"
           name="listing-search"
           id="listing-search"
           autoComplete="off"
           data-form-type="other"
+          inputMode="search"
+          autoCapitalize="none"
+          spellCheck={false}
           className="briksy-search-input"
           placeholder={searchPlaceholder}
           value={searchInput}

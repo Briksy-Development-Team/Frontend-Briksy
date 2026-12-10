@@ -93,11 +93,9 @@ const CategoryDashboard = ({ summary }: Props) => {
       title: "Briksy Control Center",
       description: "Manage builder organisations, projects, verification and subscriptions.",
       metrics: [
-        ["Total Builders", summary.metrics.team_members, "+9%"],
-        ["Verified Builders", summary.metrics.approved_properties ?? summary.metrics.properties ?? 0, "+12%"],
-        ["Pending Review", summary.metrics.pending_review_properties ?? 0, "0%"],
         ["Active Projects", summary.metrics.builder_projects ?? 0, computeTrend(rows, "builder_projects", "+8%").value],
-        ["Active Subscribers", summary.current_subscription ? 1 : 0, "+14%"],
+        ["Total Properties", summary.metrics.properties, computeTrend(rows, "properties", "+12%").value],
+        ["Active Properties", summary.metrics.published_properties, computeTrend(rows, "active_properties", "+8%").value],
         ["Monthly Enquiries", summary.metrics.new_inquiries, computeTrend(rows, "inquiries", "+18%").value],
       ],
       chartTitle: "Project Activity",

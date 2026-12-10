@@ -19,6 +19,8 @@ const DashboardWrapper = lazy(() =>
   })),
 );
 const StaffPage = lazy(() => import("../pages/user management/StaffPage"));
+const AgentProfilesPage = lazy(() => import("../pages/user management/AgentProfilesPage"));
+const SuperAdminAgentProfilesPage = lazy(() => import("../pages/platform/SuperAdminAgentProfilesPage"));
 const SeekerPage = lazy(() => import("../pages/user management/SeekerPgae"));
 const InvoicePage = lazy(() => import("../pages/platform/InvoicePage"));
 const UserPage = lazy(() => import("../pages/user management/UserPage"));
@@ -87,6 +89,8 @@ const PrivateRoutes = () => {
         <Route path="/super-admin/users/*" element={<Navigate to="/super-admin/endusers" replace />} />
         <Route path="/super-admin/seekers/*" element={<Navigate to="/super-admin/endusers" replace />} />
 
+        <Route path="/super-admin/agent-profiles/*" element={<RoleGuard allow={["super_admin", "super_admin_employee"]}><SuspensedView><SuperAdminAgentProfilesPage /></SuspensedView></RoleGuard>} />
+
         <Route
           path="/admin/dashboard"
           element={
@@ -141,6 +145,21 @@ const PrivateRoutes = () => {
                 <SuspensedView>
                   <StaffPage />
                 </SuspensedView>
+              </ModuleGuard>
+            </RoleGuard>
+          }
+        />
+
+        <Route
+          path="/admin/agent-profiles/*"
+          element={
+            <RoleGuard allow={["admin", "admin_staff"]}>
+              <ModuleGuard anyOf={["property_management"]}>
+                <PermissionGuard anyOf={["user.view"]}>
+                  <SuspensedView>
+                    <AgentProfilesPage />
+                  </SuspensedView>
+                </PermissionGuard>
               </ModuleGuard>
             </RoleGuard>
           }
