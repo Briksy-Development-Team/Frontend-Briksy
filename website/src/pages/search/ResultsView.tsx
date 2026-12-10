@@ -13,6 +13,8 @@ import ResultsLoadingSkeleton from "./ResultsLoadingSkeleton";
 import { SwiperSection } from "../../components/swiper";
 import { serviceSlugForLabel } from "../../constants/categories";
 import { useServiceCategories } from "../../hooks/useTaxonomy";
+import { getAgentProfiles, type PublicAgentProfile } from "../../api/agent.api";
+import AgentGridCard from "../../components/cards/agent/AgentGridCard";
 
 const organizationTypeForResult = (resultType: ResultType, tab?: string | null, agentType?: string | null) => {
   if (resultType === "builder" && agentType) return agentType;
@@ -56,6 +58,7 @@ export default function ResultsView({
   resultType: ResultType; selectedSub: string; showMap: boolean; onViewMore: (section: "popular" | "newly") => void;
 }) {
   const [organizations, setOrganizations] = useState<PublicOrganization[]>([]);
+  const [agentProfiles, setAgentProfiles] = useState<PublicAgentProfile[]>([]);
   const [properties, setProperties] = useState<PublicProperty[]>([]);
   const [, setNewlyProperties] = useState<PublicProperty[]>([]);
   const [searchParams] = useResultSearchParams();
@@ -90,7 +93,9 @@ export default function ResultsView({
           getProperties({ ...query, purpose: intent, category: resultType === "commercial" ? "commercial" : resultType === "property" ? "residential" : query.category, transaction_status: resultType === "property" ? propertyStatus : commercialStatus, auction_only: resultType === "auction" || isCommercialAuction ? 1 : undefined, verified_only: 1 }),
           getProperties({ ...query, purpose: intent, category: resultType === "commercial" ? "commercial" : resultType === "property" ? "residential" : query.category, transaction_status: resultType === "property" ? propertyStatus : commercialStatus, auction_only: resultType === "auction" || isCommercialAuction ? 1 : undefined, sort: "created_at", direction: "desc", verified_only: 1 }),
         ])
-      : getOrganizations({ type: organizationType, search: query.search, service_slug: categoryId === "traders" ? serviceSlug : undefined, sort: organizationSort(query.sort), direction: query.direction, verified_only: 1 });
+      : categoryId === "agents"
+        ? getAgentProfiles({ search: query.search, organization_id: undefined })
+        : getOrganizations({ type: organizationType, search: query.search, service_slug: categoryId === "traders" ? serviceSlug : undefined, sort: organizationSort(query.sort), direction: query.direction, verified_only: 1 });
     request.then((r: any) => {
       if (!active) return;
       if (resultType === "property" || resultType === "commercial" || resultType === "auction") {
@@ -98,6 +103,12 @@ export default function ResultsView({
         setNewlyProperties(r[1].data);
         setTotal(r[0].meta?.pagination?.total ?? r[0].data.length);
       } else {
+        if (categoryId === "agents") {
+          setAgentProfiles(r.data);
+          setOrganizations([]);
+          setTotal(r.meta?.pagination?.total ?? r.data.length);
+          return;
+        }
         const agentOrganizations = categoryId === "agents"
           ? r.data.filter((organization: PublicOrganization) =>
               organization.type?.module === "Agents" ||
@@ -115,7 +126,7 @@ export default function ResultsView({
   const traders = organizations.map(organizationToTrader);
   const builders = organizations.map(organizationToBuilder);
   const propertyCards = properties.map(propertyToCard);
-  const displayItems = resultType === "trader" ? traders : resultType === "builder" ? builders : propertyCards;
+  const displayItems = resultType === "trader" ? traders : resultType === "builder" ? (isAgents ? agentProfiles : builders) : propertyCards;
   const backendAgentTypeName = organizations.find((organization) => organization.type?.module === "Agents")?.type?.name;
   const selectedHeading = resultType === "builder" && backendAgentTypeName
     ? backendAgentTypeName
@@ -123,7 +134,7 @@ export default function ResultsView({
 
   const hasLoadedItems = resultType === "property" || resultType === "commercial" || resultType === "auction"
     ? properties.length > 0
-    : organizations.length > 0;
+    : isAgents ? agentProfiles.length > 0 : organizations.length > 0;
   if (loading && !hasLoadedItems) return <ResultsLoadingSkeleton resultType={resultType} />;
   if (error) return <p className="text-sm text-red-700">{error}</p>;
   if (resultType === "trader" && traders.length === 0) {
@@ -141,7 +152,7 @@ export default function ResultsView({
     <>
       <p className="text-[0.75rem] text-[#8B6F54] mb-5">{total} verified results</p>
 
-      {showMap ? (
+      {showMap && !isAgents ? (
         <MapSplitView resultType={resultType} items={displayItems} />
       ) : (
         <>
@@ -150,8 +161,7 @@ export default function ResultsView({
           )}
           {resultType === "builder" && (
             <>
-              <Section title={isAgents ? selectedHeading : "Popular Builders"} count={builders.length} items={builders.slice(0, 4)} Card={BuilderGridCard} onViewMore={() => onViewMore("popular")} />
-              <Section title={isAgents ? `Newly Listed ${selectedHeading}` : "Newly Listed Builders"} count={builders.length} items={builders.slice(4)} Card={BuilderGridCard} onViewMore={() => onViewMore("newly")} />
+              {isAgents ? <Section title={selectedHeading || "Real Estate Agents"} count={total} items={agentProfiles} Card={AgentGridCard} onViewMore={() => onViewMore("popular")} /> : <><Section title="Popular Builders" count={builders.length} items={builders.slice(0, 4)} Card={BuilderGridCard} onViewMore={() => onViewMore("popular")} /><Section title="Newly Listed Builders" count={builders.length} items={builders.slice(4)} Card={BuilderGridCard} onViewMore={() => onViewMore("newly")} /></>}
             </>
           )}
           {(resultType === "property" || resultType === "commercial" || resultType === "auction") && (

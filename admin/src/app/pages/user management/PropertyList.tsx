@@ -5,14 +5,12 @@ import { fetchPropertyList } from "../../services/features/properties/property.s
 import {
   openPropertyModal,
   closePropertyModal,
-  openDeletePropertyModal,
-  closeDeletePropertyModal,
+  removePropertyFromList,
   saveProperty,
-  deleteProperty,
 } from "../../services/features/properties/property.slice";
 
 import { propertyListConfig } from "../../services/features/properties/property.config";
-import { fetchPropertyMapApi } from "../../services/features/properties/property.api";
+import { archivePropertyApi, fetchPropertyMapApi, restorePropertyApi } from "../../services/features/properties/property.api";
 import type { RootState, AppDispatch } from "../../services/store";
 
 import { useEntityTable } from "../../modules/apps/shared_table/hooks/useEntityTable";
@@ -29,7 +27,6 @@ import PropertyModal from "../../services/features/properties/component/Property
 import PropertyImportModal from "../../services/features/properties/component/PropertyImportModal";
 import PropertyMapView from "../../services/features/properties/component/PropertyMapView";
 import { fetchPropertyApi } from "../../services/features/properties/property.api";
-import { DeleteConfirmModal } from "../../modules/apps/component/DeleteConfirmModal";
 import { useToast } from "../../services/ui/toast/useToast";
 import type { Property, PropertyList } from "../../services/features/properties/property.types";
 import { usePropertyReviewActions } from "../../services/features/properties/usePropertyReviewActions";
@@ -66,8 +63,6 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
     loading,
     isModalOpen,
     editingProperty,
-    deleteModalOpen,
-    deletingProperty,
     saving,
   } = useSelector((s: RootState) => s.propertyList);
   const { rowActions: reviewRowActions, modal: reviewModal } = usePropertyReviewActions({
@@ -196,10 +191,24 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
         },
       },
       {
-        label: "Delete",
-        className: "text-danger",
-        permission: "property.delete",
-        onClick: (row: PropertyList) => dispatch(openDeletePropertyModal(row)),
+        label: "Archive / Restore",
+        className: "text-warning",
+        permission: "property.update",
+        onClick: async (row: PropertyList) => {
+          const archived = row.status === "Archived";
+          if (!window.confirm(`${archived ? "Restore" : "Archive"} this property?`)) return;
+          try {
+            if (archived) await restorePropertyApi(row.id);
+            else await archivePropertyApi(row.id);
+            toast.success(`Property ${archived ? "restored" : "archived"}.`);
+            if (!archived) dispatch(removePropertyFromList(row.id));
+            if (location.pathname !== `${portalBase}/property-management`) {
+              window.location.reload();
+            } else {
+              await dispatch(fetchPropertyList(listParams));
+            }
+          } catch (reason: any) { toast.danger(reason?.response?.data?.message ?? "Unable to update property status."); }
+        },
       },
     ];
   const propertyRowActions = isSuperAdmin ? [...reviewRowActions, ...defaultPropertyRowActions] : defaultPropertyRowActions;
@@ -403,20 +412,6 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
         />
       )}
 
-      {deleteModalOpen && deletingProperty && (
-        <DeleteConfirmModal
-          title="Delete Property"
-          message={`Are you sure you want to delete "${deletingProperty.title}"?`}
-          onClose={() => dispatch(closeDeletePropertyModal())}
-          onConfirm={async () => {
-            const action = await dispatch(deleteProperty(deletingProperty.id));
-            if (isSuperAdmin && deleteProperty.fulfilled.match(action)) {
-              void dispatch(fetchPropertyList(listParams));
-            }
-          }}
-          isSubmitting={saving}
-        />
-      )}
       {reviewModal}
       {isImportModalOpen ? (
         <PropertyImportModal

@@ -13,7 +13,8 @@ const getLocalApiBaseUrl = (origin: string) => {
 const resolveApiBaseUrl = () => {
   const configured = import.meta.env.VITE_APP_API_URL?.trim();
 
-  if (configured && !LOOPBACK_HOST_PATTERN.test(configured)) {
+  // Honour an explicit loopback API URL for isolated E2E environments.
+  if (configured) {
     return configured.replace(/\/$/, "");
   }
 

@@ -6,6 +6,7 @@ import PropertyOffersSection from "./PropertyOffersSection";
 import { fetchInquiries } from "../inquiries/inquiry.slice";
 import { inquiryConfig } from "../inquiries/inquiry.config";
 import { store, type RootState } from "../../store";
+import PropertyAnalyticsPanel from "./PropertyAnalyticsPanel";
 
 const transactionStatusLabels: Record<string, string> = {
   BUY: "For Sale",
@@ -56,7 +57,12 @@ export const propertyDetailConfig: DetailConfig<any> = {
     {
       id: "gallery",
       label: "Gallery",
-      sections: ["property_gallery", "floorplan_gallery", "video_gallery"],
+      sections: ["property_gallery", "floorplan_gallery", "video_gallery", "reels_gallery"],
+    },
+    {
+      id: "performance",
+      label: "Performance & Insights",
+      sections: ["property_analytics"],
     },
     {
       id: "inquiries",
@@ -149,6 +155,14 @@ export const propertyDetailConfig: DetailConfig<any> = {
       imagesAccessor: (data) => (Array.isArray(data?.videos) ? data.videos.map((video: any) => video.url).filter(Boolean) : []),
     },
     {
+      id: "reels_gallery",
+      type: "gallery",
+      title: "Marketing Reels",
+      mediaType: "video",
+      gridColumnSpan: 12,
+      imagesAccessor: (data) => (Array.isArray(data?.shorts) ? data.shorts.map((reel: any) => reel.url).filter(Boolean) : []),
+    },
+    {
       id: "property_inquiries",
       listingSummary: (data) => data?.id && window.location.pathname.startsWith("/super-admin/")
         ? listingSummaries.inquiries
@@ -167,6 +181,13 @@ export const propertyDetailConfig: DetailConfig<any> = {
       dataSelector: (state: RootState) => state.inquiries.data,
       totalSelector: (state: RootState) => state.inquiries.total,
       columns: inquiryConfig.columns,
+    },
+    {
+      id: "property_analytics",
+      type: "custom",
+      title: "Property Performance",
+      gridColumnSpan: 12,
+      component: (props) => React.createElement(PropertyAnalyticsPanel, { data: props.data }),
     },
     {
       id: "activity_timeline",

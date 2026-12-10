@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { X } from "lucide-react";
 import ModalWrapper from "../../../components/wrapper/ModalWrapper";
+import { normalizeAustralianMobile } from "../../../utils/australianMobile";
 
 const inputClass =
   "w-full rounded-xl border border-[#E7E7E4] bg-white px-4 py-3 text-sm text-primary-brown outline-none placeholder:text-primary-light-brown focus:border-primary-brown";
@@ -13,6 +14,11 @@ export type EnquiryValues = {
   seeker_phone: string;
   subject: string;
   message: string;
+  land_status?: string;
+  budget?: string;
+  timeline?: string;
+  preferred_contact_method?: string;
+  privacy_acknowledged?: boolean;
 };
 
 const INTEREST_OPTIONS = [
@@ -31,6 +37,7 @@ type Props = {
   companyName?: string;
   initialSubject?: string;
   initialInterestedIn?: string[];
+  builderFlow?: boolean;
   submitting?: boolean;
   error?: string | null;
   success?: string | null;
@@ -53,6 +60,7 @@ export function EnquiryModal({
   companyName,
   initialSubject = "Property enquiry",
   initialInterestedIn = EMPTY_INTERESTS,
+  builderFlow = false,
   submitting = false,
   error,
   success,
@@ -67,6 +75,11 @@ export function EnquiryModal({
     seeker_phone: "",
     subject: initialSubject,
     message: "",
+    land_status: "",
+    budget: "",
+    timeline: "",
+    preferred_contact_method: "email",
+    privacy_acknowledged: false,
   });
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -187,12 +200,12 @@ export function EnquiryModal({
               <Field label="Phone *">
                 <input
                   required
-                  type="number"
+                  type="tel"
                   inputMode="numeric"
                   value={values.seeker_phone}
-                  onChange={(e) => update("seeker_phone", e.target.value)}
+                  onChange={(e) => update("seeker_phone", normalizeAustralianMobile(e.target.value))}
                   className={inputClass}
-                  placeholder="Your phone number"
+                  placeholder="+61 400 000 000"
                 />
               </Field>
 
@@ -215,6 +228,22 @@ export function EnquiryModal({
                   placeholder="Tell the company what you’d like to know..."
                 />
               </Field>
+
+              {builderFlow && <>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Land status">
+                    <select value={values.land_status} onChange={(e) => update("land_status", e.target.value)} className={inputClass}>
+                      <option value="">Select if relevant</option><option>I already own land</option><option>I am purchasing land</option><option>I am looking for land</option><option>Interested in a house and land package</option><option>Considering a knockdown rebuild</option><option>Exploring my options</option>
+                    </select>
+                  </Field>
+                  <Field label="Preferred contact method">
+                    <select value={values.preferred_contact_method} onChange={(e) => update("preferred_contact_method", e.target.value)} className={inputClass}><option value="email">Email</option><option value="phone">Phone</option><option value="sms">SMS</option></select>
+                  </Field>
+                  <Field label="Estimated budget"><input value={values.budget} onChange={(e) => update("budget", e.target.value)} className={inputClass} placeholder="e.g. $450,000" /></Field>
+                  <Field label="Preferred timeframe"><input value={values.timeline} onChange={(e) => update("timeline", e.target.value)} className={inputClass} placeholder="e.g. 6–12 months" /></Field>
+                </div>
+                <label className="flex items-start gap-2 text-sm text-primary-brown"><input required type="checkbox" checked={Boolean(values.privacy_acknowledged)} onChange={(e) => update("privacy_acknowledged", e.target.checked)} className="mt-1 h-4 w-4 rounded accent-primary-brown" />I agree that Briksy and the builder may use these details to respond to my enquiry.</label>
+              </>}
 
               {shownError && (
                 <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">

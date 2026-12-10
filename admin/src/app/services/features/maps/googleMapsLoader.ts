@@ -44,7 +44,10 @@ export const loadGoogleMapsScript = (libraries: string[] = ["places"]): Promise<
     (window as any).gm_authFailure = () => {
       authenticationFailed = true;
       googleMapsLoaderPromise = null;
-      reject(new Error("Google Maps API authentication failed. Check key restrictions, enabled APIs, and billing."));
+      const message = "Google Maps API authentication failed. Check Google Cloud billing, the enabled Maps JavaScript API, and localhost/domain referrer restrictions.";
+      (window as any).__briksyGoogleMapsAuthFailure = message;
+      window.dispatchEvent(new CustomEvent("briksy-google-maps-auth-failure", { detail: message }));
+      reject(new Error(message));
     };
     const restoreAuthFailure = () => {
       if ((window as any).gm_authFailure) {
@@ -54,7 +57,10 @@ export const loadGoogleMapsScript = (libraries: string[] = ["places"]): Promise<
     const librariesParam = libraries.length > 0 ? `&libraries=${encodeURIComponent(libraries.join(","))}` : "";
     script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}${librariesParam}`;
     script.onload = () => {
-      if (!authenticationFailed) resolve();
+      if (!authenticationFailed) {
+        restoreAuthFailure();
+        resolve();
+      }
     };
     script.onerror = () => {
       restoreAuthFailure();

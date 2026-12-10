@@ -62,7 +62,7 @@ const AddonPurchasePage = () => {
     setPurchasing(true);
     setError(null);
     try {
-      const payload: BillingCheckoutAddonSelection[] = selectedAddons.map((addon) => ({ addon_id: addon.id, quantity: selected[addon.id] }));
+      const payload: BillingCheckoutAddonSelection[] = selectedAddons.map((addon) => ({ addon_id: addon.id, quantity: selected[addon.id], duration_months: durations[addon.id] ?? defaultDuration(addon) }));
       const response = await purchaseBillingAddonsApi(payload);
       if (response.checkout_url) window.location.href = response.checkout_url;
       else setMessage("Your add-ons have been added to your subscription.");

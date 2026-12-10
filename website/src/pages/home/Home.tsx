@@ -10,12 +10,25 @@ import {
 } from "./FeaturedSections";
 import AppPreview from "../../components/app-preview/AppPreview";
 import Heroone from "../../components/hero/Heroone";
+import { useEffect, useState } from "react";
 import { useIsMobileApp } from "../../utils/platform";
 import AppHome from "../../mobile_app/pages/home/AppHome";
-import { ShortsSection } from "../../components/shorts";
+import { ShortsSection, type ShortItem } from "../../components/shorts";
+import { getHomeReels } from "../../api/seeker/home.api";
 
 const Home = () => {
   const isApp = useIsMobileApp();
+  const [homeReels, setHomeReels] = useState<ShortItem[]>([]);
+  const [homeReelsLoading, setHomeReelsLoading] = useState(true);
+
+  useEffect(() => {
+    if (isApp) return;
+
+    getHomeReels()
+      .then(setHomeReels)
+      .catch(() => setHomeReels([]))
+      .finally(() => setHomeReelsLoading(false));
+  }, [isApp]);
 
   if (isApp) {
     return <AppHome />;
@@ -40,7 +53,9 @@ const Home = () => {
       <div className="w-full  py-10 bg-[#F8F4EE]">
         <ServiceListSection fadeColor="#F8F4EE" />
       </div>
-      <ShortsSection />
+      {(homeReelsLoading || homeReels.length > 0) && (
+        <ShortsSection items={homeReels} isLoading={homeReelsLoading} />
+      )}
       <div className="w-full mt-10 py-10 bg-[#F0ECE5]">
         <Blogs />
         <Contact />

@@ -10,6 +10,8 @@ import {
   toggleSuperAdminAddonApi,
 } from "../../services/features/billing/billing.api";
 import type { Addon } from "../../services/features/billing/billing.types";
+import { getApiErrorMessage } from "../../utils/apiErrors";
+import { useSlugAvailability } from "../../hooks/useSlugAvailability";
 
 const emptyAddon: Partial<Addon> = {
   name: "",
@@ -23,6 +25,8 @@ const emptyAddon: Partial<Addon> = {
 
 export default function AddonsPage() {
   const [editing, setEditing] = useState<Partial<Addon> | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const { available: slugAvailable, checking: checkingSlug } = useSlugAvailability("addon", editing?.slug ?? "", editing?.id);
 
   const summary = listingSummaries.addons;
   const { rows, total, params, handleParamsChange, loading, error, reload } =
@@ -31,9 +35,10 @@ export default function AddonsPage() {
 
   const submit = async () => {
     if (!editing?.name || !editing.slug || !editing.feature_key) return;
-    await saveSuperAdminAddonApi(editing, editing.id);
-    setEditing(null);
-    reload();
+    setFormError(null);
+    if (slugAvailable === false) { setFormError("This slug is already taken."); return; }
+    try { await saveSuperAdminAddonApi(editing, editing.id); setEditing(null); reload(); }
+    catch (reason) { setFormError(getApiErrorMessage(reason)); }
   };
 
   const columns = useMemo<Column<Addon>[]>(
@@ -131,11 +136,12 @@ export default function AddonsPage() {
       {editing && (
         <ModalShell
           title={editing.id ? "Edit Add-on" : "New Add-on"}
-          onClose={() => setEditing(null)}
+          onClose={() => { setFormError(null); setEditing(null); }}
           onSubmit={submit}
           submitLabel="Save"
-          isValid={Boolean(editing.name && editing.slug && editing.feature_key)}
+          isValid={Boolean(editing.name && editing.slug && editing.feature_key && slugAvailable !== false)}
         >
+          {formError && <div className="alert alert-danger py-3">{formError}</div>}
           <div className="row g-5">
             <div className="col-md-6">
               <label className="form-label">Name</label>
@@ -143,7 +149,8 @@ export default function AddonsPage() {
             </div>
             <div className="col-md-6">
               <label className="form-label">Slug</label>
-              <input className="form-control form-control-solid" value={editing.slug ?? ""} onChange={(e) => setEditing((current) => ({ ...current, slug: e.target.value }))} />
+              <input className={`form-control form-control-solid ${slugAvailable === false ? "is-invalid" : slugAvailable === true ? "is-valid" : ""}`} value={editing.slug ?? ""} onChange={(e) => setEditing((current) => ({ ...current, slug: e.target.value }))} />
+              {checkingSlug && <div className="form-text">Checking slug...</div>}{slugAvailable === false && <div className="invalid-feedback d-block">This slug is already taken.</div>}{slugAvailable === true && <div className="text-success fs-7 mt-1">Slug is available.</div>}
             </div>
             <div className="col-md-6">
               <label className="form-label">Feature Key</label>
@@ -157,6 +164,7 @@ export default function AddonsPage() {
                 <option value="yearly">Yearly</option>
                 <option value="usage_based">Usage Based</option>
               </select>
+              <div className="form-text">Sets the price basis. Customers choose their purchase duration at checkout for recurring add-ons.</div>
             </div>
             <div className="col-md-4">
               <label className="form-label">Monthly Price</label>

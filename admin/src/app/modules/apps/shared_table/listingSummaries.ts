@@ -10,9 +10,10 @@ const verification = [
   { label: "Rejected", value: "rejected" },
 ];
 const publication = [
-  { label: "Published", value: "Published" },
+  { label: "Active", value: "Published" },
   { label: "Pending", value: "Pending Review" },
   { label: "Rejected", value: "Rejected" },
+  { label: "Archived", value: "Archived" },
 ];
 
 const summary = (resource: string, filterKey: string, options: NonNullable<ListingSummary["options"]>): ListingSummary =>

@@ -16,6 +16,7 @@ import GenericDetailPage from "../../modules/apps/shared_table/entity-list/compo
 import ServiceModal from "../../services/features/service/component/ServiceModal";
 import { DeleteConfirmModal } from "../../modules/apps/component/DeleteConfirmModal";
 import { serviceListConfig } from "../../services/features/service/service_list.config";
+import { restoreServiceApi } from "../../services/features/service/service_list.api";
 import type { RootState, AppDispatch } from "../../services/store";
 import type { ServiceList } from "../../services/features/service/service_list.types";
 import type { RowAction } from "../../modules/apps/shared_table/entity-list/EntityList";
@@ -89,8 +90,8 @@ const ServiceListPage = ({ rowActions, onBulkDelete, revision }: {
         ] : []}
                 rowActions={rowActions}
                 bulkActions={(ids) => onBulkDelete ? [{
-                    label: "Delete",
-                    permission: "service.delete",
+                    label: "Archive selected",
+                    permission: "service.update",
                     onClick: () => onBulkDelete(ids.map(String)),
                 }] : []}
             />
@@ -123,10 +124,13 @@ const ServiceListPageWrapper = () => {
                 onClick: (row: ServiceList) => dispatch(openServiceModal(row)),
             },
             {
-                label: "Delete",
-                className: "text-danger",
-                permission: "service.delete",
-                onClick: (row: ServiceList) => dispatch(openDeleteServiceModal(row)),
+                label: "Archive / Restore",
+                className: "text-warning",
+                permission: "service.update",
+                onClick: async (row: ServiceList) => {
+                    if (row.is_active) dispatch(openDeleteServiceModal(row));
+                    else { await restoreServiceApi(row.id); refreshList(); }
+                },
             },
         ]
         : [];
@@ -162,8 +166,8 @@ const ServiceListPageWrapper = () => {
 
             {canManage && deleteModalOpen && deletingService && (
                 <DeleteConfirmModal
-                    title="Delete Service"
-                    message={`Are you sure you want to delete "${deletingService.name}"?`}
+                    title="Archive Service"
+                    message={`Archive "${deletingService.name}"? You can restore it later.`}
                     onClose={() => dispatch(closeDeleteServiceModal())}
                     onConfirm={async () => {
                         const action = await dispatch(deleteService(deletingService.id));
@@ -175,8 +179,8 @@ const ServiceListPageWrapper = () => {
 
             {canManage && bulkDeleteIds.length > 0 && (
                 <DeleteConfirmModal
-                    title="Delete Services"
-                    message={`Are you sure you want to delete ${bulkDeleteIds.length} selected service${bulkDeleteIds.length === 1 ? "" : "s"}?`}
+                    title="Archive Services"
+                    message={`Archive ${bulkDeleteIds.length} selected service${bulkDeleteIds.length === 1 ? "" : "s"}? You can restore them later.`}
                     onClose={() => setBulkDeleteIds([])}
                     onConfirm={async () => {
                         const results = await Promise.all(bulkDeleteIds.map((id) => dispatch(deleteService(id))));

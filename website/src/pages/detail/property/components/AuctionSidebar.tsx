@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { createInquiry } from "../../../../api/seeker/inquiry.api";
 import { addAuctionCalendarEvent } from "../../../../api/seeker/calendar.api";
 import { useAuth } from "../../../../auth/AuthContext";
+import { normalizeAustralianMobile } from "../../../../utils/australianMobile";
 
 export interface AuctionSidebarProps {
   sidebar?: {
@@ -253,7 +254,7 @@ export function AuctionSidebar({
                 <>
                   <input required value={registration.name} onChange={(event) => setRegistration({ ...registration, name: event.target.value })} className="w-full rounded-xl border border-[#E7E7E4] px-4 py-3 text-sm" placeholder="Full name" />
                   <input required type="email" value={registration.email} onChange={(event) => setRegistration({ ...registration, email: event.target.value })} className="w-full rounded-xl border border-[#E7E7E4] px-4 py-3 text-sm" placeholder="Email address" />
-                  <input required type="number" inputMode="numeric" value={registration.phone} onChange={(event) => setRegistration({ ...registration, phone: event.target.value })} className="w-full rounded-xl border border-[#E7E7E4] px-4 py-3 text-sm" placeholder="Contact number" />
+                  <input required type="tel" inputMode="numeric" value={registration.phone} onChange={(event) => setRegistration({ ...registration, phone: normalizeAustralianMobile(event.target.value) })} className="w-full rounded-xl border border-[#E7E7E4] px-4 py-3 text-sm" placeholder="+61 400 000 000" />
                 </>
               )}
               {registrationError && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{registrationError}</p>}

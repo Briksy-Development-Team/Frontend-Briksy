@@ -8,6 +8,7 @@ import { useSearchParams } from 'react-router-dom'
 import { toAbsoluteUrl } from '../../../../_metronic/helpers'
 import { useAuth } from '../core/Auth'
 import { verifyAbn as verifyAbnRequest } from '../core/_requests'
+import { normalizeAustralianMobile } from '../../../utils/australianMobile'
 
 type BusinessType = 'organisation' | 'company' | 'solo_trader'
 
@@ -40,7 +41,7 @@ const registrationSchema = Yup.object().shape({
   trading_name: Yup.string().max(200, 'Maximum 200 symbols'),
   business_type: Yup.string().oneOf(['organisation', 'company', 'solo_trader']).required('Business type is required'),
   abn_number: Yup.string().matches(/^\d{11}$/, 'ABN must be 11 digits').required('ABN is required'),
-  contact_phone: Yup.string().max(30, 'Maximum 30 symbols'),
+  contact_phone: Yup.string().matches(/^\+61 4\d{2} \d{3} \d{3}$/, 'Use an Australian mobile number, e.g. +61 400 000 000'),
   address: Yup.string().max(500, 'Maximum 500 symbols'),
   state: Yup.string().max(50, 'Maximum 50 symbols'),
   postcode: Yup.string().max(10, 'Maximum 10 symbols'),
@@ -417,10 +418,12 @@ export function Registration() {
       <div className='fv-row mb-8'>
         <label className='form-label fw-bolder text-gray-900 fs-6'>Phone</label>
         <input
-          placeholder='Phone'
-          type='text'
+          placeholder='+61 400 000 000'
+          type='tel'
+          inputMode='numeric'
           autoComplete='off'
           {...formik.getFieldProps('contact_phone')}
+          onChange={(event) => formik.setFieldValue('contact_phone', normalizeAustralianMobile(event.target.value))}
           className={clsx(
             'form-control bg-transparent',
             { 'is-invalid': formik.touched.contact_phone && formik.errors.contact_phone },

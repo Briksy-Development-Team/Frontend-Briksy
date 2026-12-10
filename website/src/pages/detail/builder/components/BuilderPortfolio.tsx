@@ -1,7 +1,7 @@
 import { SwiperScroll, SwiperSection } from '../../../../components/swiper';
 import PropertyGridCard from '../../../../components/cards/property/PropertyGridCard';
 import type { Property } from '../../../../types/property';
-import type { PublicBuilderProject, PublicOrganization } from '../../../../api/seeker/organization.api';
+import type { PublicBuilderProject, PublicDisplayHome, PublicHomeDesign, PublicHouseLandPackage, PublicOrganization, PublicCatalogueMedia } from '../../../../api/seeker/organization.api';
 import ProjectPlaceholder from '../../../../assets/place holder/builderbg.svg';
 import BusinessPlaceholder from '../../../../assets/place holder/bussinessholder.svg';
 import ServicePlaceholder from '../../../../assets/place holder/serviceholder.svg';
@@ -12,6 +12,7 @@ import { ChevronRight, Play } from 'lucide-react';
 import { useState } from 'react';
 import { ServiceAreaMap, type ServiceAreaGeometry } from '../../shared/ServiceAreaMap';
 import StaffGrid from '../../../../components/grids/StaffGrid';
+import { Link } from 'react-router-dom';
 
 export function BuilderSnapshot({ snapshot }: { snapshot: Record<string, number> }) {
   const formatMoney = (val: number) => `$${val / 1000}k`;
@@ -303,6 +304,88 @@ export function BuilderHomes({ homes, description, propertiesHref }: { homes: Pr
       variant="detail"
       renderItem={(item) => <PropertyGridCard item={item} />}
     />
+  );
+}
+
+export function BuilderHomeDesigns({ designs, builderName }: { designs: PublicHomeDesign[]; builderName?: string }) {
+  if (!designs.length) return null;
+  const money = (value: unknown) => typeof value === 'number' && value > 0 ? "From $" + value.toLocaleString() + " AUD" : "Contact builder for pricing";
+  return (
+    <section className="flex flex-col gap-4 w-full" aria-labelledby="builder-home-designs-title">
+      <div className="flex flex-col gap-1">
+        <h2 id="builder-home-designs-title" className="text-[1.25rem] sm:text-[1.375rem] font-medium text-[#222222]">Home designs</h2>
+        <p className="text-[0.875rem] text-primary-light-brown">Reusable designs and approved options from {builderName || "this builder"}.</p>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        {designs.slice(0, 6).map((design) => {
+          const specs = design.specifications ?? {};
+          const pricing = design.pricing ?? {};
+          const image = design.media?.find((item) => item.type === 'image' && item.is_primary)?.url
+            || design.media?.find((item) => item.type === 'image')?.url
+            || design.facades?.[0]?.images?.[0];
+          return (
+            <article key={design.id} className="overflow-hidden rounded-[14px] border border-[#EDE8E4] bg-white shadow-2xs">
+              <div className="h-[170px] bg-[#EFEAE3]">
+                {image ? <SafeImage src={image} fallback={ProjectPlaceholder} alt={design.name} className="w-full h-full object-cover" /> : <img src={ProjectPlaceholder} alt="" className="w-full h-full object-cover" />}
+              </div>
+              <div className="p-4 flex flex-col gap-2">
+                <div className="flex items-start justify-between gap-2"><Link to={`/home-design/${design.slug || design.id}`} className="font-medium text-primary-brown hover:underline">{design.name}</Link>{design.reference && <span className="text-xs text-primary-light-brown">{design.reference}</span>}</div>
+                <p className="text-sm text-primary-light-brown line-clamp-2">{design.short_description || design.description || "Builder home design"}</p>
+                <div className="flex flex-wrap gap-2 text-xs text-primary-light-brown">
+                  {specs.bedrooms != null && <span>{String(specs.bedrooms)} beds</span>}
+                  {specs.bathrooms != null && <span>{String(specs.bathrooms)} baths</span>}
+                  {specs.total_floor_area_sqm != null && <span>{String(specs.total_floor_area_sqm)} sqm</span>}
+                </div>
+                <div className="font-medium text-primary-brown">{money(pricing.starting_price ?? pricing.base_price)}</div>
+                <Link to={`/home-design/${design.slug || design.id}`} className="mt-1 inline-flex w-fit rounded-full border border-primary-brown px-3 py-1.5 text-xs font-medium text-primary-brown">View design</Link>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+export function BuilderFaqs({ faqs }: { faqs?: Array<{ question?: string; answer?: string }> }) {
+  const items = (faqs ?? []).filter((faq) => faq.question?.trim() && faq.answer?.trim());
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  if (!items.length) return null;
+  return <section className="flex flex-col gap-4 w-full" aria-labelledby="builder-faq-title"><h2 id="builder-faq-title" className="text-[1.25rem] sm:text-[1.375rem] font-medium text-[#222222]">Frequently asked questions</h2><div className="divide-y divide-[#EDE8E4] rounded-[14px] border border-[#EDE8E4] bg-white">{items.map((faq, index) => <div key={`${faq.question}-${index}`}><button type="button" className="flex w-full items-center justify-between gap-4 px-4 py-4 text-left text-sm font-medium text-primary-brown" aria-expanded={openIndex === index} onClick={() => setOpenIndex((current) => current === index ? null : index)}><span>{faq.question}</span><span aria-hidden="true" className="text-lg">{openIndex === index ? '−' : '+'}</span></button>{openIndex === index && <p className="px-4 pb-4 text-sm leading-6 text-primary-light-brown">{faq.answer}</p>}</div>)}</div></section>;
+}
+
+const formatPackagePrice = (value: number | string | null | undefined) => {
+  const amount = Number(value);
+  return Number.isFinite(amount) && amount > 0 ? `$${amount.toLocaleString()} AUD` : 'Contact builder for pricing';
+};
+
+const catalogueImage = (media: PublicCatalogueMedia[] | undefined, legacyImages: string[] | null | undefined) =>
+  media?.filter((item) => item.type === 'image').sort((a, b) => Number(a.sort_order ?? 0) - Number(b.sort_order ?? 0)).find((item) => item.is_primary)?.url
+  || media?.find((item) => item.type === 'image')?.url
+  || legacyImages?.[0]
+  || ProjectPlaceholder;
+
+export function BuilderDisplayHomes({ homes, onEnquire }: { homes: PublicDisplayHome[]; onEnquire: (home: PublicDisplayHome) => void }) {
+  if (!homes.length) return null;
+  return (
+    <section className="flex flex-col gap-4 w-full" aria-labelledby="builder-display-homes-title">
+      <div><h2 id="builder-display-homes-title" className="text-[1.25rem] sm:text-[1.375rem] font-medium text-[#222222]">Display homes</h2><p className="text-[0.875rem] text-primary-light-brown">Visit a completed home and speak with the builder team.</p></div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        {homes.slice(0, 6).map((home) => <article key={home.id} className="overflow-hidden rounded-[14px] border border-[#EDE8E4] bg-white shadow-2xs"><Link to={`/display-home/${home.slug || home.id}`}><SafeImage src={catalogueImage(home.media, home.images)} fallback={ProjectPlaceholder} alt={home.name} className="h-36 w-full object-cover" /></Link><div className="p-4"><h3 className="font-medium text-primary-brown"><Link to={`/display-home/${home.slug || home.id}`} className="hover:underline">{home.name}</Link></h3><p className="mt-1 text-sm text-primary-light-brown">{[home.address, home.suburb, home.state, home.postcode].filter(Boolean).join(', ') || 'Location available on enquiry'}</p>{home.home_design?.name && <p className="mt-2 text-xs text-primary-light-brown">Design: {home.home_design.name}</p>}<button type="button" onClick={() => onEnquire(home)} className="mt-4 rounded-full bg-primary-brown px-4 py-2 text-sm font-medium text-white">Enquire about this display home</button></div></article>)}
+      </div>
+    </section>
+  );
+}
+
+export function BuilderHouseLandPackages({ packages, onEnquire }: { packages: PublicHouseLandPackage[]; onEnquire: (item: PublicHouseLandPackage) => void }) {
+  if (!packages.length) return null;
+  return (
+    <section className="flex flex-col gap-4 w-full" aria-labelledby="builder-packages-title">
+      <div><h2 id="builder-packages-title" className="text-[1.25rem] sm:text-[1.375rem] font-medium text-[#222222]">House & land packages</h2><p className="text-[0.875rem] text-primary-light-brown">Explore available land and home combinations from this builder.</p></div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        {packages.slice(0, 6).map((item) => <article key={item.id} className="overflow-hidden rounded-[14px] border border-[#EDE8E4] bg-white shadow-2xs"><Link to={`/house-land-package/${item.slug || item.id}`}><SafeImage src={catalogueImage(item.media, item.images)} fallback={ProjectPlaceholder} alt={item.name} className="h-36 w-full object-cover" /></Link><div className="p-4"><h3 className="font-medium text-primary-brown"><Link to={`/house-land-package/${item.slug || item.id}`} className="hover:underline">{item.name}</Link></h3><p className="mt-1 text-lg font-medium text-primary-brown">{item.pricing_status === 'contact_builder' ? 'Contact builder for pricing' : formatPackagePrice(item.total_price)}</p><p className="mt-1 text-sm text-primary-light-brown">{[item.estate_name, item.suburb, item.state, item.postcode].filter(Boolean).join(', ') || 'Location available on enquiry'}</p>{item.home_design?.name && <p className="mt-2 text-xs text-primary-light-brown">Home design: {item.home_design.name}</p>}<button type="button" onClick={() => onEnquire(item)} className="mt-4 rounded-full bg-primary-brown px-4 py-2 text-sm font-medium text-white">Enquire about this package</button></div></article>)}
+      </div>
+    </section>
   );
 }
 

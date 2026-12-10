@@ -6,9 +6,11 @@ import { EntityTable, type RowAction } from "../../modules/apps/shared_table/ent
 import type { Column, QueryParams } from "../../modules/apps/shared_table/entity-list/types";
 import { ModalShell } from "../../modules/apps/component/ModalShell";
 import axiosInstance from "../../services/api/axiosInstance";
+import { getApiErrorMessage } from "../../utils/apiErrors";
+import { useSlugAvailability } from "../../hooks/useSlugAvailability";
 
 type Amenity = { id: string; group_id: string; name: string; slug: string; sort_order: number; is_active: boolean; value_type: "boolean" | "number" };
-type Group = { id: string; name: string; features: Amenity[] };
+type Group = { id: string; name: string; slug: string; sort_order: number; is_active: boolean; features: Amenity[] };
 type Envelope = { data: Group[] };
 const blank = { group_id: "", name: "", slug: "", sort_order: 0, is_active: true, value_type: "boolean" as "boolean" | "number" };
 const getAmenity = (row: Amenity) => ("original" in row ? (row as unknown as { original: Amenity }).original : row);
@@ -24,6 +26,14 @@ const PropertyAmenitiesPage = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [categoryOpen, setCategoryOpen] = useState(false);
+  const [editingGroup, setEditingGroup] = useState<Group | null>(null);
+  const [categoryForm, setCategoryForm] = useState(blankCategory);
+  const [categorySaving, setCategorySaving] = useState(false);
+  const [categoryError, setCategoryError] = useState<string | null>(null);
+  const { available: slugAvailable, checking: checkingSlug } = useSlugAvailability("property_amenity", form.slug, editing?.id);
+  const { available: categorySlugAvailable, checking: checkingCategorySlug } = useSlugAvailability("property_amenity_category", categoryForm.slug, editingGroup?.id);
 
   const load = async () => {
     setLoading(true);
@@ -95,7 +105,9 @@ const PropertyAmenitiesPage = () => {
 
   const openCreate = (groupId = activeGroup?.id ?? groups[0]?.id ?? "") => { setEditing(null); setForm({ ...blank, group_id: groupId }); setOpen(true); };
   const openEdit = (amenity: Amenity) => { setEditing(amenity); setForm({ group_id: amenity.group_id, name: amenity.name, slug: amenity.slug, sort_order: amenity.sort_order, is_active: amenity.is_active, value_type: amenity.value_type ?? "boolean" }); setOpen(true); };
-  const save = async () => { setSaving(true); try { const payload = { ...form, sort_order: Number(form.sort_order) || 0 }; if (editing) await axiosInstance.put(`/super-admin/property-amenities/${editing.id}`, payload); else await axiosInstance.post("/super-admin/property-amenities", payload); setOpen(false); await load(); } finally { setSaving(false); } };
+  const openCategory = (group?: Group) => { setEditingGroup(group ?? null); setCategoryForm(group ? { name: group.name, slug: group.slug, sort_order: group.sort_order, is_active: group.is_active } : blankCategory); setCategoryError(null); setCategoryOpen(true); };
+  const saveCategory = async () => { setCategoryError(null); if (categorySlugAvailable === false) { setCategoryError("This slug is already taken."); return; } setCategorySaving(true); try { const payload = { ...categoryForm, sort_order: Number(categoryForm.sort_order) || 0 }; if (editingGroup) await axiosInstance.put(`/super-admin/property-amenity-groups/${editingGroup.id}`, payload); else await axiosInstance.post("/super-admin/property-amenity-groups", payload); setCategoryOpen(false); await load(); } catch (reason) { setCategoryError(getApiErrorMessage(reason)); } finally { setCategorySaving(false); } };
+  const save = async () => { setFormError(null); if (slugAvailable === false) { setFormError("This slug is already taken."); return; } setSaving(true); try { const payload = { ...form, sort_order: Number(form.sort_order) || 0 }; if (editing) await axiosInstance.put(`/super-admin/property-amenities/${editing.id}`, payload); else await axiosInstance.post("/super-admin/property-amenities", payload); setOpen(false); await load(); } catch (reason) { setFormError(getApiErrorMessage(reason)); } finally { setSaving(false); } };
   const remove = async (amenity: Amenity) => { if (!window.confirm(`Delete or deactivate ${amenity.name}?`)) return; await axiosInstance.delete(`/super-admin/property-amenities/${amenity.id}`); await load(); };
 
   const amenityActions: RowAction<Amenity>[] = [
@@ -137,7 +149,7 @@ const PropertyAmenitiesPage = () => {
     {open && <ModalShell title={editing ? "Edit property amenity" : "Add property amenity"} onClose={() => setOpen(false)} onSubmit={save} isSubmitting={saving} isValid={Boolean(form.group_id && form.name.trim())}>
       <div className="mb-5"><label className="form-label">Category</label><select className="form-select" value={form.group_id} onChange={(event) => setForm({ ...form, group_id: event.target.value })}>{groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}</select></div>
       <div className="mb-5"><label className="form-label">Name</label><input className="form-control" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} /></div>
-      <div className="row"><div className="col-md-6 mb-5"><label className="form-label">Slug <span className="text-muted">(optional)</span></label><input className="form-control" value={form.slug} onChange={(event) => setForm({ ...form, slug: event.target.value })} /></div><div className="col-md-6 mb-5"><label className="form-label">Sort order</label><input type="number" min="0" className="form-control" value={form.sort_order} onChange={(event) => setForm({ ...form, sort_order: Number(event.target.value) })} /></div></div>
+      <div className="row"><div className="col-md-6 mb-5"><label className="form-label">Slug <span className="text-muted">(optional)</span></label><input className={`form-control ${slugAvailable === false ? "is-invalid" : slugAvailable === true ? "is-valid" : ""}`} value={form.slug} onChange={(event) => setForm({ ...form, slug: event.target.value })} />{checkingSlug && <div className="form-text">Checking slug...</div>}{slugAvailable === false && <div className="invalid-feedback d-block">This slug is already taken.</div>}{slugAvailable === true && <div className="text-success fs-7 mt-1">Slug is available.</div>}</div><div className="col-md-6 mb-5"><label className="form-label">Sort order</label><input type="number" min="0" className="form-control" value={form.sort_order} onChange={(event) => setForm({ ...form, sort_order: Number(event.target.value) })} /></div></div>
       <div className="mb-5"><label className="form-label">Input type</label><select className="form-select" value={form.value_type} onChange={(event) => setForm({ ...form, value_type: event.target.value as "boolean" | "number" })}><option value="boolean">Checkbox</option><option value="number">Quantity</option></select></div>
       <label className="form-check form-switch form-check-custom form-check-solid"><input className="form-check-input" type="checkbox" checked={form.is_active} onChange={(event) => setForm({ ...form, is_active: event.target.checked })} /><span className="form-check-label">Active</span></label>
     </ModalShell>}

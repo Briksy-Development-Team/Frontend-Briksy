@@ -101,6 +101,7 @@ const PropertyModal = ({
     const [images, setImages] = useState<File[]>([]);
     const [videos, setVideos] = useState<File[]>([]);
     const [marketingReels, setMarketingReels] = useState<File[]>([]);
+    const [marketingReelThumbnails, setMarketingReelThumbnails] = useState<Array<File | null>>([]);
     const [existingImages, setExistingImages] = useState<PropertyImage[]>(initialValues?.images ?? []);
     const [existingVideos, setExistingVideos] = useState<PropertyVideo[]>(initialValues?.videos ?? []);
     const [existingReels, setExistingReels] = useState<PropertyVideo[]>(initialValues?.shorts ?? []);
@@ -111,6 +112,7 @@ const PropertyModal = ({
     const [imagePreviews, setImagePreviews] = useState<string[]>([]);
     const [videoPreviews, setVideoPreviews] = useState<string[]>([]);
     const [mediaError, setMediaError] = useState<string | null>(null);
+    const [locationMapError, setLocationMapError] = useState<string | null>(null);
 
     const handleMediaChange = (files: File[]) => {
         const invalidVideo = files.find((file) => file.type.startsWith("video/") && (!ALLOWED_VIDEO_TYPES.has(file.type) || file.size > MAX_VIDEO_SIZE));
@@ -219,6 +221,7 @@ const PropertyModal = ({
             setImages([]);
             setVideos([]);
             setMarketingReels([]);
+            setMarketingReelThumbnails([]);
             setExistingImages([]);
             setExistingVideos([]);
             setExistingReels([]);
@@ -277,6 +280,7 @@ const PropertyModal = ({
         setImages([]);
         setVideos([]);
         setMarketingReels([]);
+        setMarketingReelThumbnails([]);
         setExistingImages(initialValues.images ?? []);
         setExistingVideos(initialValues.videos ?? []);
         setExistingReels(initialValues.shorts ?? []);
@@ -354,17 +358,23 @@ const PropertyModal = ({
             full_address: form.full_address || form.address || form.address_line_1,
             formatted_address: form.formatted_address || form.full_address || form.address,
             country: form.country || "Australia",
+            land_area_unit: "sqm",
+            floor_area_unit: "sqm",
+            carpet_area_unit: "sqm",
             listing_purpose: propertyCategory === "commercial" || !!form.transaction_status
                 ? (["LEASE", "LEASED"].includes(form.transaction_status ?? "") ? "RENT" : "SELL")
                 : form.listing_purpose,
             transaction_status: form.transaction_status,
-            status: isSuperAdmin ? form.status : "Pending Review",
+            // Only a new property enters the initial review queue. Editing an
+            // existing property must preserve its current publication state.
+            status: isSuperAdmin || initialValues ? form.status : "Pending Review",
             // Location verification is controlled by the dedicated review
             // endpoint and is intentionally not part of CRUD payloads.
             location_verified: undefined,
             images,
             videos,
             marketing_reels: marketingReels,
+            marketing_reel_thumbnails: marketingReelThumbnails,
             floorplan: floorplan ?? undefined,
         });
     };
@@ -462,6 +472,13 @@ const PropertyModal = ({
                 && (!isSuperAdmin || !!form.organization_id)
             }
         >
+            {locationMapError ? (
+                <div className="alert alert-danger mb-6" role="alert">
+                    <div className="fw-semibold">Google Maps is unavailable</div>
+                    <div className="small mt-1">{locationMapError}</div>
+                    <div className="small mt-1">You can still enter the address and coordinates manually. Property creation is not blocked by the map preview.</div>
+                </div>
+            ) : null}
             <div className="fv-row mb-7">
                 {isSuperAdmin ? (
                     <>
@@ -560,19 +577,8 @@ const PropertyModal = ({
                         <div className="col-md-4" key={field}>
                             <label className="form-label fs-7">{label}</label>
                             <input type="number" min="0" step={step} className="form-control form-control-solid" value={form[field] ?? ""} onChange={(e) => setForm((prev) => ({ ...prev, [field]: e.target.value }))} />
-                            {(field === "land_area_sqm" || field === "floor_area_sqm") ? <select className="form-select form-select-solid mt-2" value={form[field === "land_area_sqm" ? "land_area_unit" : "floor_area_unit"] ?? "sqm"} onChange={(e) => setForm((prev) => ({ ...prev, [field === "land_area_sqm" ? "land_area_unit" : "floor_area_unit"]: e.target.value as "sqm" | "sqft" }))}><option value="sqm">sqm</option><option value="sqft">sqft</option></select> : null}
                         </div>
                     ))}
-                    <div className="col-md-4">
-                        <label className="form-label fs-7">Carpet area</label>
-                        <div className="input-group">
-                            <input type="number" min="0" step="0.01" className="form-control form-control-solid" value={form.carpet_area ?? ""} onChange={(e) => setForm((prev) => ({ ...prev, carpet_area: e.target.value }))} />
-                            <select className="form-select form-select-solid" value={form.carpet_area_unit ?? "sqm"} onChange={(e) => setForm((prev) => ({ ...prev, carpet_area_unit: e.target.value as "sqm" | "sqft" }))}>
-                                <option value="sqm">sqm</option>
-                                <option value="sqft">sqft</option>
-                            </select>
-                        </div>
-                    </div>
                 </div>
             </div>
 
@@ -794,6 +800,7 @@ const PropertyModal = ({
                             longitude={form.longitude ?? null}
                             address={form.formatted_address ?? form.full_address ?? form.address}
                             onChange={handleLocationSelect}
+                            onError={setLocationMapError}
                             height={260}
                         />
                         <div className="text-muted fs-7 mt-2">Coordinates are filled automatically after selecting an address. Drag the marker or click the map only when the pin needs adjusting.</div>
@@ -956,7 +963,7 @@ const PropertyModal = ({
                 </div>
             )}
 
-            <MarketingReelsSection existing={existingReels} selected={marketingReels} limit={allowance.reels} included={allowance.reelsIncluded} onChange={setMarketingReels} onDelete={async (id) => { await deleteMarketingReelApi(id); setExistingReels((items) => items.filter((item) => item.id !== id)); }} />
+            <MarketingReelsSection existing={existingReels} selected={marketingReels} limit={allowance.reels} included={allowance.reelsIncluded} onChange={(files, thumbnails) => { setMarketingReels(files); setMarketingReelThumbnails(thumbnails ?? []); }} onDelete={async (id) => { await deleteMarketingReelApi(id); setExistingReels((items) => items.filter((item) => item.id !== id)); }} />
         </ModalShell>
     );
 };

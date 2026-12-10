@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ModalShell } from "../../../../modules/apps/component/ModalShell";
 import type { Organization, OrganizationFormValues } from "../organization.types";
 import { LocationAutocomplete, type LocationSelection } from "../../maps/LocationAutocomplete";
+import { normalizeAustralianMobile } from "../../../../utils/australianMobile";
 
 type Props = {
   initialValues?: Organization | null;
@@ -74,7 +75,7 @@ const OrganizationModal = ({ initialValues, isSubmitting, enableMediaUpload = fa
       </div>
       <div className="fv-row mb-4">
         <label className="form-label">Phone</label>
-        <input type="number" inputMode="numeric" className="form-control form-control-solid" value={form.contact_phone ?? ""} onChange={(e) => setForm((prev) => ({ ...prev, contact_phone: e.target.value }))} />
+        <input type="tel" inputMode="numeric" placeholder="+61 400 000 000" className="form-control form-control-solid" value={form.contact_phone ?? ""} onChange={(e) => setForm((prev) => ({ ...prev, contact_phone: normalizeAustralianMobile(e.target.value) }))} />
       </div>
       <LocationAutocomplete
         value={form.address ?? ""}
