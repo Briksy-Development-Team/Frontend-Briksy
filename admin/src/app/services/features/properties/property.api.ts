@@ -205,7 +205,7 @@ export const createPropertyApi = async (payload: PropertyFormValues) => {
 
   const property = res.data.data;
   if (payload.marketing_reels?.length && property?.id) {
-    property.shorts = [...(property.shorts ?? []), ...(await uploadMarketingReelsApi("property", property.id, payload.marketing_reels))];
+    property.shorts = [...(property.shorts ?? []), ...(await uploadMarketingReelsApi("property", property.id, payload.marketing_reels, payload.marketing_reel_thumbnails ?? []))];
   }
   return property;
 };
@@ -219,14 +219,14 @@ export const updatePropertyApi = async (
   );
 
   if (!hasFiles) {
-    const { images: _images, videos: _videos, floorplan: _floorplan, marketing_reels: _marketingReels, ...jsonPayload } = payload;
+    const { images: _images, videos: _videos, floorplan: _floorplan, marketing_reels: _marketingReels, marketing_reel_thumbnails: _marketingReelThumbnails, ...jsonPayload } = payload;
     const res = await axiosInstance.put<ApiResponse<Property>>(
       `${getBasePath()}/${id}`,
       jsonPayload,
     );
 
     const property = res.data.data;
-    if (payload.marketing_reels?.length) property.shorts = [...(property.shorts ?? []), ...(await uploadMarketingReelsApi("property", id, payload.marketing_reels))];
+    if (payload.marketing_reels?.length) property.shorts = [...(property.shorts ?? []), ...(await uploadMarketingReelsApi("property", id, payload.marketing_reels, payload.marketing_reel_thumbnails ?? []))];
     return property;
   }
 
@@ -239,12 +239,20 @@ export const updatePropertyApi = async (
   );
 
   const property = res.data.data;
-  if (payload.marketing_reels?.length) property.shorts = [...(property.shorts ?? []), ...(await uploadMarketingReelsApi("property", id, payload.marketing_reels))];
+  if (payload.marketing_reels?.length) property.shorts = [...(property.shorts ?? []), ...(await uploadMarketingReelsApi("property", id, payload.marketing_reels, payload.marketing_reel_thumbnails ?? []))];
   return property;
 };
 
 export const deletePropertyApi = async (id: string) => {
   await axiosInstance.delete(`${getBasePath()}/${id}`);
+};
+
+export const archivePropertyApi = async (id: string) => {
+  await axiosInstance.patch(`${getBasePath()}/${id}/archive`);
+};
+
+export const restorePropertyApi = async (id: string) => {
+  await axiosInstance.patch(`${getBasePath()}/${id}/restore`);
 };
 
 export const approvePropertyApi = async (id: string) => {

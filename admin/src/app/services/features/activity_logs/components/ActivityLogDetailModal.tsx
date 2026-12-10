@@ -43,7 +43,6 @@ const ActivityLogDetailModal = ({ log, onClose }: Props) => {
     <div
       className="modal fade show d-block"
       style={{ background: "rgba(0,0,0,0.65)", zIndex: 1080 }}
-      onClick={onClose}
     >
       <div
         className="modal-dialog modal-dialog-centered modal-xl"

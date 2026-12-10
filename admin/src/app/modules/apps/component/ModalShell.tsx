@@ -38,7 +38,6 @@ const ModalShell = ({
     <div
       className="modal fade show d-block"
       style={{ background: "rgba(0,0,0,0.6)" }}
-      onClick={onClose}
     >
       <div
         className={`modal-dialog modal-dialog-centered ${dialogClassName}`}

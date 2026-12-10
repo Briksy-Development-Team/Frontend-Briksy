@@ -78,17 +78,18 @@ export default function BuilderProjectPage() {
     }
   };
 
-  const deleteProject = async (id: string) => {
-    if (!window.confirm("Delete this builder project?")) return;
+  const archiveProject = async (id: string, archived: boolean) => {
+    if (!window.confirm(`${archived ? "Restore" : "Archive"} this builder project?`)) return;
 
     setError(null);
     setNotice(null);
     try {
-      await axiosInstance.delete(`/admin/builder-projects/${id}`);
-      setNotice("Project deleted successfully.");
+      const basePath = reviewMode ? "/super-admin" : "/admin";
+      await axiosInstance.patch(`${basePath}/builder-projects/${id}/${archived ? "restore" : "archive"}`);
+      setNotice(`Project ${archived ? "restored" : "archived"} successfully.`);
       await fetchProjects(params);
     } catch (reason: any) {
-      setError(reason?.response?.data?.message ?? "Unable to delete this project.");
+      setError(reason?.response?.data?.message ?? "Unable to update this project.");
     }
   };
 
@@ -149,10 +150,10 @@ export default function BuilderProjectPage() {
         },
       },
       {
-        label: "Delete",
-        className: "text-danger",
-        permission: "project.delete",
-        onClick: (row: BuilderProject) => void deleteProject(row.id),
+        label: "Archive / Restore",
+        className: "text-warning",
+        permission: "project.update",
+        onClick: (row: BuilderProject) => void archiveProject(row.id, row.status === "Archived"),
       },
     ];
 
@@ -228,10 +229,10 @@ export default function BuilderProjectPage() {
             },
           },
           {
-            label: "Delete",
-            className: "text-danger",
-            permission: "project.delete",
-            onClick: (row: BuilderProject) => void deleteProject(row.id),
+            label: "Archive / Restore",
+            className: "text-warning",
+            permission: "project.update",
+            onClick: (row: BuilderProject) => void archiveProject(row.id, row.status === "Archived"),
           },
         ]}
       />

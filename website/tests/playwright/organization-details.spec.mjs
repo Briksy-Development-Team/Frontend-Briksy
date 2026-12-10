@@ -97,7 +97,7 @@ test('detail pages support navigation and enquiry submission', async ({ page }, 
     await expect(page.getByRole('heading', { name: 'Send an Enquiry' })).toBeVisible();
     await page.getByPlaceholder('Your name').fill(`Phase 4 ${profile.kind}`);
     await page.getByPlaceholder('you@example.com').fill(`phase4-${profile.kind}@local.test`);
-    await page.getByPlaceholder('Your phone number').fill('0400000000');
+    await page.getByPlaceholder('Your phone number').fill('+61 400 000 000');
     await page.getByPlaceholder('Tell the company what you’d like to know...').fill('Phase 4 local end-to-end enquiry verification.');
     await page.locator('label').filter({ hasText: 'Booking an inspection' }).click();
     await page.getByRole('button', { name: /Send message/i }).click();

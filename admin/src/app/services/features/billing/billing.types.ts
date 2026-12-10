@@ -82,6 +82,7 @@ export type SubscriptionPlanBilling = {
 export type BillingCheckoutAddonSelection = {
   addon_id: string;
   quantity?: number;
+  duration_months?: number;
 };
 
 export type CompanySubscription = {

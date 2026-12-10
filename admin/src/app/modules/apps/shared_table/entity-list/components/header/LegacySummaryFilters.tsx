@@ -23,6 +23,7 @@ export const LegacySummaryFilters = <T extends Record<string, unknown>>({
   customCards,
   entityName = "agencies",
 }: Props<T>) => {
+  const displayEntityName = entityName === "inquiries" ? "enquiries" : entityName;
   // Ponytail: Store collection totals from API. These values NEVER change on clicking a card.
   const prevEntityRef = useRef(entityName);
   const countsRef = useRef<{ all: number; pos: number; pend: number; neg: number } | null>(null);
@@ -64,7 +65,7 @@ export const LegacySummaryFilters = <T extends Record<string, unknown>>({
 
     const allCount = countsRef.current?.all ?? total ?? data.length;
     if (!statusKey) {
-      return [{ id: "all", label: `All ${entityName}`, count: allCount, subtitle: "Showing all records", dotColor: "#342511", active: true }];
+      return [{ id: "all", label: `All ${displayEntityName}`, count: allCount, subtitle: "Showing all records", dotColor: "#342511", active: true }];
     }
 
     // Static counts: never change when clicking a card
@@ -81,7 +82,7 @@ export const LegacySummaryFilters = <T extends Record<string, unknown>>({
     return [
       {
         id: "all",
-        label: `All ${entityName}`,
+        label: `All ${displayEntityName}`,
         count: allCount,
         subtitle: "Showing all records",
         dotColor: "#342511",

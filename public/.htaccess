@@ -1,4 +1,3 @@
-Options +FollowSymLinks
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
@@ -7,8 +6,8 @@ Options +FollowSymLinks
   RewriteRule ^api/storage/(.*)$ backend/public/storage/$1 [L]
 
   # Route Laravel API and documentation requests.
-  RewriteRule ^api(?:/(.*))?$ backend/public/index.php [L]
-  RewriteRule ^docs(?:/(.*))?$ backend/public/index.php [L]
+  RewriteRule ^api(?:/(.*))?$ backend/public/index.php [L,QSA]
+  RewriteRule ^docs(?:/(.*))?$ backend/public/index.php [L,QSA]
 
   # Keep admin and super-admin deep links on the admin entry point. Existing assets are served normally.
   RewriteCond %{REQUEST_FILENAME} !-f

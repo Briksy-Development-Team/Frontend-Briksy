@@ -21,6 +21,8 @@ import {
   sendTestEmailTemplateApi,
   updateEmailTemplateApi,
 } from "../../services/features/email_template/email-template.api";
+import { getApiErrorMessage } from "../../utils/apiErrors";
+import { useSlugAvailability } from "../../hooks/useSlugAvailability";
 
 const emptyForm: EmailTemplateFormValues = {
   key: "",
@@ -56,10 +58,12 @@ const EmailTemplatePage = () => {
   const [sendTestVariables, setSendTestVariables] = useState("{\"name\":\"Jane\"}");
   const [sendTestMessage, setSendTestMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [sendTestLoading, setSendTestLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [form, setForm] = useState<EmailTemplateFormValues>(emptyForm);
+  const { available: slugAvailable, checking: checkingSlug } = useSlugAvailability("email_template", form.slug ?? form.key ?? "", editing?.id, isSuperAdmin ? "/super-admin" : "/admin");
 
   const summary = isSuperAdmin ? listingSummaries.emailTemplates : undefined;
   const server = useServerListing<EmailTemplate>(summary?.endpoint, { sort: "created_at", direction: "desc" });
@@ -97,6 +101,8 @@ const EmailTemplatePage = () => {
   const title = useMemo(() => "Email Templates", []);
 
   const submit = async () => {
+    setFormError(null);
+    if (slugAvailable === false) { setFormError("This slug is already taken."); return; }
     setSubmitting(true);
     try {
       const payload = {
@@ -122,7 +128,7 @@ const EmailTemplatePage = () => {
       setEditing(null);
       setIsModalOpen(false);
       setForm(emptyForm);
-    } finally {
+    } catch (reason) { setFormError(getApiErrorMessage(reason)); } finally {
       setSubmitting(false);
     }
   };
@@ -285,6 +291,7 @@ const EmailTemplatePage = () => {
         <ModalShell
           title={editing ? "Edit Email Template" : "Add Email Template"}
           onClose={() => {
+            setFormError(null);
             setEditing(null);
             setForm(emptyForm);
             setIsModalOpen(false);
@@ -296,12 +303,14 @@ const EmailTemplatePage = () => {
             (form.slug ?? form.key).trim().length > 0 &&
             form.name.trim().length > 0 &&
             form.subject.trim().length > 0 &&
-            form.body.trim().length > 0
+            form.body.trim().length > 0 && slugAvailable !== false
           )}
         >
+          {formError && <div className="alert alert-danger py-3">{formError}</div>}
           <div className="fv-row mb-4">
             <label className="form-label required">Slug / Key</label>
-            <input className="form-control form-control-solid" value={form.slug ?? form.key} onChange={(e) => setForm((current) => ({ ...current, slug: e.target.value, key: e.target.value }))} />
+            <input className={`form-control form-control-solid ${slugAvailable === false ? "is-invalid" : slugAvailable === true ? "is-valid" : ""}`} value={form.slug ?? form.key} onChange={(e) => setForm((current) => ({ ...current, slug: e.target.value, key: e.target.value }))} />
+            {checkingSlug && <div className="form-text">Checking slug...</div>}{slugAvailable === false && <div className="invalid-feedback d-block">This slug is already taken.</div>}{slugAvailable === true && <div className="text-success fs-7 mt-1">Slug is available.</div>}
           </div>
           <div className="fv-row mb-4">
             <label className="form-label required">Name</label>

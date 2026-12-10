@@ -1316,7 +1316,7 @@ const DashboardPage: FC = () => {
                           </div>
                         )}
                         <div className="d-flex gap-3 mt-5">
-                          <Link to="/admin/billing" className="btn btn-primary">
+                          <Link to="/admin/invoices" className="btn btn-primary">
                             View Billing
                           </Link>
                           <Link to="/admin/referrals" className="btn btn-light">

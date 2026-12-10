@@ -8,16 +8,10 @@ type Props = {
   address?: string;
   onChange: (selection: LocationSelection) => void;
   height?: number;
+  onError?: (message: string) => void;
 };
 
 const DEFAULT_CENTER = { lat: -25.2744, lng: 133.7751 };
-
-const buildEmbedUrl = (coordinates: { lat: number; lng: number } | null, address?: string) => {
-  const query = coordinates ? `${coordinates.lat},${coordinates.lng}` : address?.trim();
-  return query
-    ? `https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed`
-    : "https://www.google.com/maps?q=Australia&output=embed";
-};
 
 const normalizeNumber = (value?: number | string | null) => {
   if (value === null || value === undefined || value === "") {
@@ -33,11 +27,11 @@ const extractComponent = (components: any[] | undefined, type: string) =>
 
 const getFriendlyGoogleMapsError = (error: unknown) => {
   const message = error instanceof Error ? error.message : "Google Maps could not be loaded.";
-  if (/apikey|key/i.test(message)) {
-    return "Google Maps API key is missing or invalid.";
-  }
   if (/quota|billing|over/i.test(message)) {
-    return "Google Maps quota or billing limits were reached. Please try again later.";
+    return "Google rejected the map request. Check Google Cloud billing, the enabled Maps JavaScript API, and API-key restrictions for this domain.";
+  }
+  if (/apikey|key|authentication|referrer/i.test(message)) {
+    return "Google Maps API authorization failed. Check Google Cloud billing, the enabled Maps JavaScript API, and localhost/domain referrer restrictions.";
   }
   return message;
 };
@@ -64,7 +58,7 @@ const waitForVisibleContainer = (element: HTMLDivElement, attempts = 12): Promis
     check(attempts);
   });
 
-const LocationMapPreview = ({ latitude, longitude, address, onChange, height = 280 }: Props) => {
+const LocationMapPreview = ({ latitude, longitude, address, onChange, onError, height = 280 }: Props) => {
   const [loadState, setLoadState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
   const mapRef = useRef<any>(null);
@@ -74,6 +68,7 @@ const LocationMapPreview = ({ latitude, longitude, address, onChange, height = 2
   const listenersAttachedRef = useRef(false);
   const onChangeRef = useRef(onChange);
   const refreshTimerRef = useRef<number | null>(null);
+  const onErrorRef = useRef(onError);
   const lat = normalizeNumber(latitude);
   const lng = normalizeNumber(longitude);
 
@@ -85,16 +80,42 @@ const LocationMapPreview = ({ latitude, longitude, address, onChange, height = 2
   }, [onChange]);
 
   useEffect(() => {
+    onErrorRef.current = onError;
+  }, [onError]);
+
+  useEffect(() => {
     let active = true;
+    let resizeObserver: ResizeObserver | null = null;
 
     setLoadState("loading");
     setError(null);
 
-    if (!import.meta.env.VITE_GOOGLE_MAPS_API_KEY?.trim()) {
-      setError("Map preview is unavailable. You can still enter the address and save the location manually.");
+    const reportError = (message: string) => {
+      setError(message);
+      onErrorRef.current?.(message);
       setLoadState("error");
+    };
+
+    const handleAuthFailure = (event: Event) => {
+      const message = (event as CustomEvent<string>).detail || "Google Maps API authorization failed. Check Google Cloud billing and API-key restrictions.";
+      reportError(message);
+    };
+    window.addEventListener("briksy-google-maps-auth-failure", handleAuthFailure);
+
+    const previousAuthFailure = (window as any).__briksyGoogleMapsAuthFailure as string | undefined;
+    if (previousAuthFailure) {
+      reportError(previousAuthFailure);
       return () => {
         active = false;
+        window.removeEventListener("briksy-google-maps-auth-failure", handleAuthFailure);
+      };
+    }
+
+    if (!import.meta.env.VITE_GOOGLE_MAPS_API_KEY?.trim()) {
+      reportError("Google Maps API key is missing. You can still enter the address and save the location manually.");
+      return () => {
+        active = false;
+        window.removeEventListener("briksy-google-maps-auth-failure", handleAuthFailure);
       };
     }
 
@@ -106,8 +127,7 @@ const LocationMapPreview = ({ latitude, longitude, address, onChange, height = 2
 
         const element = mapContainerRef.current;
         if (!element || !window.google?.maps) {
-          setError("Map container not found.");
-          setLoadState("error");
+          reportError("Google Maps loaded, but the map container was not available.");
           return;
         }
 
@@ -168,7 +188,9 @@ const LocationMapPreview = ({ latitude, longitude, address, onChange, height = 2
 
             geocoderRef.current.geocode({ location: position }, (results: any[], status: string) => {
               if (status !== "OK" || !results?.[0]) {
-                setError("The pin moved, but the address could not be read back. The coordinates have still been saved.");
+                const message = "The pin moved, but the address could not be read back. The coordinates have still been saved.";
+                setError(message);
+                onErrorRef.current?.(message);
                 return;
               }
 
@@ -250,15 +272,36 @@ const LocationMapPreview = ({ latitude, longitude, address, onChange, height = 2
           setLoadState("ready");
         };
 
-        void initializeMap();
+        void initializeMap().catch((initializeError: unknown) => {
+          if (!active) return;
+          reportError(getFriendlyGoogleMapsError(initializeError));
+        });
+
+        // The property form keeps this preview inside a collapsed <details>
+        // element. The first layout pass can therefore have zero dimensions.
+        // Retry when the container becomes visible instead of permanently
+        // falling back to the iframe before the user opens the section.
+        if (typeof ResizeObserver !== "undefined") {
+          resizeObserver = new ResizeObserver(() => {
+            if (!active || !mapContainerRef.current) return;
+            if (mapContainerRef.current.getBoundingClientRect().width > 0 && mapContainerRef.current.getBoundingClientRect().height > 0) {
+              void initializeMap().catch((initializeError: unknown) => {
+                if (!active) return;
+                reportError(getFriendlyGoogleMapsError(initializeError));
+              });
+            }
+          });
+          resizeObserver.observe(element);
+        }
       })
       .catch((err: unknown) => {
-        setError(getFriendlyGoogleMapsError(err));
-        setLoadState("error");
+        reportError(getFriendlyGoogleMapsError(err));
       });
 
     return () => {
       active = false;
+      window.removeEventListener("briksy-google-maps-auth-failure", handleAuthFailure);
+      resizeObserver?.disconnect();
       if (refreshTimerRef.current) {
         window.clearTimeout(refreshTimerRef.current);
         refreshTimerRef.current = null;
@@ -314,13 +357,12 @@ const LocationMapPreview = ({ latitude, longitude, address, onChange, height = 2
         </div>
       ) : null}
       {loadState === "error" ? (
-        <iframe
-          title="Location map preview"
-          src={buildEmbedUrl(coordinates, address)}
-          style={{ width: "100%", height, minHeight: height, border: 0 }}
-          loading="lazy"
-          referrerPolicy="no-referrer-when-downgrade"
-        />
+        <div className="d-flex align-items-center justify-content-center text-center p-4 bg-light" style={{ width: "100%", height, minHeight: height }}>
+          <div>
+            <div className="fw-semibold text-danger">Google Maps is unavailable</div>
+            <div className="text-muted fs-7 mt-2">Use the address and coordinate fields above to continue.</div>
+          </div>
+        </div>
       ) : (
         <div ref={mapContainerRef} style={{ width: "100%", height, minHeight: height }} />
       )}

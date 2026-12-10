@@ -95,7 +95,11 @@ export const updateServiceApi = async (
 };
 
 export const deleteServiceApi = async (id: string) => {
-  await axiosInstance.delete(`${getBasePath()}/${id}`);
+  await axiosInstance.patch(`${getBasePath()}/${id}/archive`);
+};
+
+export const restoreServiceApi = async (id: string) => {
+  await axiosInstance.patch(`${getBasePath()}/${id}/restore`);
 };
 
 export const deleteServiceMediaApi = async (id: string) => {

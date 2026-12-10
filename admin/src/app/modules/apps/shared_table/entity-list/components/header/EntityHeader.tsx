@@ -91,6 +91,10 @@ const EntityHeader = ({
         </span>
         <input
           type="text"
+          name="listing-search"
+          id="listing-search"
+          autoComplete="off"
+          data-form-type="other"
           className="briksy-search-input"
           placeholder={searchPlaceholder}
           value={searchInput}

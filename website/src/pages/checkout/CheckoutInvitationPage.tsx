@@ -15,6 +15,7 @@ import {
   payCheckoutInvitation,
 } from "../../api/checkoutInvitation.api";
 import { getStoredAuth } from "../../auth/auth.storage";
+import { normalizeAustralianMobile } from "../../utils/australianMobile";
 
 type CheckoutProduct = {
   id: string;
@@ -290,7 +291,7 @@ const CheckoutInvitationPage = () => {
         placeholder={placeholder}
         className={inputClass}
         value={form[key]}
-        onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+        onChange={(e) => setForm({ ...form, [key]: key === "phone" ? normalizeAustralianMobile(e.target.value) : e.target.value })}
       />
     </div>
   );

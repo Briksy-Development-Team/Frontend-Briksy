@@ -41,8 +41,8 @@ const CategoryDashboard = ({ summary }: Props) => {
       description: "Monitor listings, property approvals, and buyer enquiries.",
       metrics: [
         { label: "New Enquiries", value: summary.metrics.new_inquiries, changePercent: computeTrend(rows, "inquiries", "+18%").value, to: "/admin/inquiry" },
-        { label: "Properties", value: summary.metrics.properties, changePercent: computeTrend(rows, "properties", "+12%").value, to: "/admin/property-management" },
         { label: "Active Listings", value: summary.metrics.published_properties, changePercent: "+8%", to: "/admin/property-management" },
+        { label: "Properties", value: summary.metrics.properties, changePercent: computeTrend(rows, "properties", "+12%").value, to: "/admin/property-management" },
         { label: "Team Members", value: summary.metrics.team_members, changePercent: "+4%", to: "/admin/users" },
       ],
       chartTitle: "Active Properties vs Enquiries",
@@ -183,7 +183,7 @@ const CategoryDashboard = ({ summary }: Props) => {
                 <div className="d-flex justify-content-between"><span className="text-muted">Lead conversion</span><strong>{formatPercent(summary.lead_conversion_rate)}</strong></div>
                 <div className="d-flex justify-content-between"><span className="text-muted">Referrals</span><strong>{summary.metrics.referrals}</strong></div>
               </div>
-              <Link to="/admin/billing" className="btn btn-light w-100 mt-6">View Billing</Link>
+              <Link to="/admin/invoices" className="btn btn-light w-100 mt-6">View Billing</Link>
             </div>
           </div>
         </div>
