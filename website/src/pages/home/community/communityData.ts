@@ -1,3 +1,5 @@
+import gsap from "gsap";
+
 import Tool from "../../../assets/comunity/tool.svg";
 import Bag from "../../../assets/comunity/bag.svg";
 import Comer from "../../../assets/comunity/comer.svg";
@@ -13,6 +15,79 @@ import Homebg from "../../../assets/comunity/homebg.svg";
 export const FRAME_COUNT = 174;
 export const SCROLL_PER_CARD = 600;
 
+// Flat arc: a slice of a big circle (not a semicircle).
+// Lower ARC_EDGE_ANGLE = taller arc, higher = flatter arc.
+const ARC_RADIUS = 500;
+const ARC_EDGE_ANGLE = 25;
+const ARC_START = 180 - ARC_EDGE_ANGLE;
+const ARC_SPAN = 180 - 2 * ARC_EDGE_ANGLE;
+
+// Dash size, gap and the empty space around each icon (in degrees)
+const DASH = 1;
+const GAP = 1.5;
+const ICON_GAP = 7;
+
+const toPoint = (deg: number) => {
+  const r = (deg * Math.PI) / 180;
+  return {
+    x: 500 + ARC_RADIUS * Math.cos(r),
+    y: 60 + ARC_RADIUS - ARC_RADIUS * Math.sin(r),
+  };
+};
+
+export const ARC_ICONS = [Tool, Bag, Home, Comer, Shieldtick];
+
+const iconAngles = ARC_ICONS.map(
+  (_, i) => ARC_START - (i * ARC_SPAN) / (ARC_ICONS.length - 1),
+);
+
+// `at` = 0 → 1 position along the arc, used as the time each one appears
+export const ARC_POINTS = iconAngles.map((deg) => ({
+  ...toPoint(deg),
+  at: (ARC_START - deg) / ARC_SPAN,
+}));
+
+export const ARC_DASHES = Array.from(
+  { length: Math.floor(ARC_SPAN / (DASH + GAP)) },
+  (_, i) => ARC_START - i * (DASH + GAP),
+)
+  .filter(
+    (deg) => !iconAngles.some((a) => Math.abs(a - (deg - DASH / 2)) < ICON_GAP),
+  )
+  .map((deg) => ({
+    from: toPoint(deg),
+    to: toPoint(deg - DASH),
+    at: (ARC_START - deg) / ARC_SPAN,
+  }));
+
+/** Adds the arc reveal (dashes one by one, icons pop in) to a timeline, starting at `start`. */
+export const addArcTweens = (
+  tl: gsap.core.Timeline,
+  dashes: (SVGLineElement | null)[],
+  icons: (SVGGElement | null)[],
+  start = 0,
+) => {
+  gsap.set(dashes, { opacity: 0 });
+  gsap.set(icons, { scale: 0, opacity: 0, transformOrigin: "50% 50%" });
+
+  dashes.forEach((dash, i) => {
+    tl.to(
+      dash,
+      { opacity: 1, duration: 0.02, ease: "none" },
+      start + ARC_DASHES[i].at,
+    );
+  });
+  icons.forEach((icon, i) => {
+    tl.to(
+      icon,
+      { scale: 1, opacity: 1, duration: 0.06, ease: "back.out(2)" },
+      start + ARC_POINTS[i].at,
+    );
+  });
+
+  return tl;
+};
+
 export const getFrame = (i: number) =>
   `/frames-webp/frame_${String(i).padStart(4, "0")}.webp`;
 
@@ -20,7 +95,7 @@ export const getFrame = (i: number) =>
 export function initCommunityCanvas(
   canvas: HTMLCanvasElement,
   getCurrentFrame: () => number,
-  onAllLoaded?: () => void
+  onAllLoaded?: () => void,
 ) {
   const ctx = canvas.getContext("2d");
   if (!ctx) {
@@ -95,34 +170,34 @@ export const CARDS: CardData[] = [
     icon: Home,
     img: Homebg,
     title: "For Buyers & Sellers",
-    desc: "Search verified properties and professionals, shortlist your options, and compare them before deciding.",
+    desc: "Discover verified properties and professionals, compare your options, and make confident property decisions.",
   },
   {
     position: LEFT,
     icon: Bag,
     img: Bagbg,
     title: "For Builders",
-    desc: "Discover builders, explore their projects and experience, and find the right fit for your next build.",
+    desc: "Discover experienced builders and their projects, compare your options, and find the right building partner.",
   },
   {
     position: RIGHT,
     icon: Tool,
     img: Toolbg,
     title: "For Trades & Professionals",
-    desc: "Discover trades and property professionals, explore their services and find those servicing your area.",
+    desc: "Discover skilled trades and professionals, explore their services, and find the right experts for your needs.",
   },
   {
     position: LEFT,
     icon: Comer,
     img: Comerbg,
     title: "For Mortgage Brokers",
-    desc: "Connect with buyers and sellers at the exact point they're arranging finance for their property.",
+    desc: "Connect with property buyers and sellers, explore new opportunities, and build valuable client relationships.",
   },
   {
     position: RIGHT,
     icon: Shieldtick,
     img: Shieldtickbg,
     title: "The Briksy Ecosystem",
-    desc: "From finding property to finding the people who help you buy, build and move forward, Briksy brings the property journey together in one place.",
+    desc: "Explore properties and professionals, connect with the right people, and manage every step of your property journey.",
   },
 ];

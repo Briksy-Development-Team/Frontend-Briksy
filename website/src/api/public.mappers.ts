@@ -14,9 +14,12 @@ const tagsOf = (o: PublicOrganization) => (o.services ?? []).slice(0, 5).map((s)
 const organizationIdentifier = (o: PublicOrganization) => o.slug || o.generated_id || o.display_id || o.id;
 
 export const organizationToBuilder = (o: PublicOrganization): Builder => ({
-  id: organizationIdentifier(o), name: o.name, location: locationOf(o), avatar: o.logo_url || BusinessPlaceholder, bannerImage: o.banner_url || BuilderBackground,
-  rating: o.rating || 0, reviews: 0, tags: tagsOf(o), establishedYear: 0, isFavourite: Boolean(o.is_favourite), favoriteId: o.id,
-  profileType: o.type?.module === "Agents" ? "agent" : "builder",
+  id: organizationIdentifier(o), name: o.name, tagLine: o.type?.label || o.type?.name || o.services?.[0]?.name,
+  location: locationOf(o), avatar: o.logo_url || BusinessPlaceholder, bannerImage: o.banner_url || BuilderBackground,
+  rating: o.rating || 0, reviews: o.reviews_count ?? 0, tags: tagsOf(o), establishedYear: 0, isFavourite: Boolean(o.is_favourite), favoriteId: o.id,
+  profileType: o.type?.module === "Agents" ? "agent" : "builder", isBriksyExclusive: Boolean(o.is_briksy_exclusive),
+  organizationName: o.organization?.name || undefined,
+  organizationAvatar: o.organization?.logo_url || undefined,
 });
 
 export const organizationToTrader = (o: PublicOrganization): Trader => ({
@@ -24,6 +27,8 @@ export const organizationToTrader = (o: PublicOrganization): Trader => ({
   role: o.type?.name || "Professional", category: o.services?.[0]?.name, location: locationOf(o),
   avatar: o.logo_url || ServicePlaceholder, bannerImage: o.banner_url || BuilderBackground, rating: o.rating || 0, reviews: 0,
   tags: tagsOf(o), isFavourite: Boolean(o.is_favourite), favoriteId: o.id, isBriksyExclusive: Boolean(o.is_briksy_exclusive),
+  organizationName: o.organization?.name || undefined,
+  organizationAvatar: o.organization?.logo_url || undefined,
 });
 
 export const propertyToCard = (p: PublicProperty): Property => ({

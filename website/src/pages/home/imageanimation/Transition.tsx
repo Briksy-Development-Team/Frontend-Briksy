@@ -11,7 +11,7 @@ import BuyerAgentIcon from "../../../assets/icons/category/buyeragenst.svg";
 import HouseBrownIcon from "../../../assets/icons/category/housebrown.svg";
 import RealEstateIcon from "../../../assets/icons/category/realestate.svg";
 import TraderIcon from "../../../assets/icons/category/trader.svg";
-import CARD_IMAGE from "../../../assets/about/electrician.svg";
+import CARD_IMAGE from "../../../assets/about/aboutbg.webp";
 import ImageBigone from "../../../assets/about/imagebigone.svg";
 import ImageBigTwo from "../../../assets/about/imagebigtwo.svg";
 import ImageSmallOne from "../../../assets/about/imagesmallone.svg";

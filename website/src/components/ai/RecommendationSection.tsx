@@ -6,7 +6,7 @@ import type { Builder } from "../../types/builder";
 
 import SwiperScroll from "../swiper/SwiperScroll";
 import PropertyGridCard from "../cards/property/PropertyGridCard";
-import BuilderGridCard from "../cards/builder/BuilderGridCard";
+import ProfileGridCard from "../cards/ProfileGridCard";
 import TraderListCard from "../cards/trader/TraderListCard";
 
 import BusinessPlaceholder from "../../assets/place holder/bussinessholder.svg";
@@ -139,7 +139,7 @@ export default function RecommendationSection({ items, visible, onNavigate }: Pr
                 {item.type === "property" ? (
                   <PropertyGridCard item={toProperty(item)} />
                 ) : (
-                  <BuilderGridCard item={toBuilder(item)} />
+                  <ProfileGridCard item={toBuilder(item)} />
                 )}
               </div>
             ))}

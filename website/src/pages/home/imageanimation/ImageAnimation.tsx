@@ -96,7 +96,7 @@ const ImageAnimation = () => {
 
   if (!isMdUp) {
     return (
-      <section className="w-full bg-[#FFFFFF] px-[1.5rem] py-[2.5rem] font-helvetica">
+      <section className="w-full bg-white px-[1.5rem] py-[2.5rem] font-helvetica">
         <div className="mx-auto flex w-full max-w-[26rem] flex-col items-center">
           <p className="text-center text-[0.875rem] font-medium uppercase tracking-[0.06em] text-[#7C5F42]">
             HOW BRIKSY WORKS
