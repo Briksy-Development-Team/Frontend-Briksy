@@ -1,6 +1,5 @@
 import type { ResultType } from "../../types/search";
-import TraderGridCard from "../../components/cards/trader/TraderGridCard";
-import BuilderGridCard from "../../components/cards/builder/BuilderGridCard";
+import ProfileGridCard from "../../components/cards/ProfileGridCard";
 import PropertyGridCard from "../../components/cards/property/PropertyGridCard";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -17,12 +16,12 @@ export const LISTING_DISPLAY: Record<
   trader: {
     popularTitle: "Popular Professionals",
     newlyTitle: "Newly Listed Professionals",
-    Card: TraderGridCard,
+    Card: ProfileGridCard,
   },
   builder: {
     popularTitle: "Popular Builders",
     newlyTitle: "Newly Listed Builders",
-    Card: BuilderGridCard,
+    Card: ProfileGridCard,
   },
   commercial: {
     popularTitle: "Popular Commercial",

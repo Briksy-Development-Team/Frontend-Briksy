@@ -4,8 +4,7 @@ import { useResultSearchParams } from "./useResultSearchParams";
 import { getOrganizations, type PublicOrganization } from "../../api/seeker/organization.api";
 import { getProperties, type PublicProperty } from "../../api/property/property.api";
 import { organizationToBuilder, organizationToTrader, propertyToCard } from "../../api/public.mappers";
-import TraderGridCard from "../../components/cards/trader/TraderGridCard";
-import BuilderGridCard from "../../components/cards/builder/BuilderGridCard";
+import ProfileGridCard from "../../components/cards/ProfileGridCard";
 import PropertyGridCard from "../../components/cards/property/PropertyGridCard";
 import { propertyQueryToParams } from "../../api/property/propertySearch";
 import MapSplitView from "./MapSplitView";
@@ -45,7 +44,7 @@ function Section<T extends { id: string | number }>({ title, count, items, Card,
       showViewAll={items.length > 4}
       onViewAll={onViewMore}
       items={items.slice(0, 10)}
-      slideClassName="!w-[20.5rem]"
+      slideClassName="!w-auto"
       spaceBetween={16}
       renderItem={(item) => <div key={item.id}><Card item={item} /></div>}
     />
@@ -157,7 +156,7 @@ export default function ResultsView({
       ) : (
         <>
           {resultType === "trader" && (
-            <Section title={selectedHeading} count={traders.length} items={traders} Card={TraderGridCard} onViewMore={() => onViewMore("popular")} />
+            <Section title={selectedHeading} count={traders.length} items={traders} Card={ProfileGridCard} onViewMore={() => onViewMore("popular")} />
           )}
           {resultType === "builder" && (
             <>

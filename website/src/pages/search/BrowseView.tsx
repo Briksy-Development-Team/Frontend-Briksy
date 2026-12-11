@@ -13,8 +13,7 @@ import {
   organizationToTrader,
   propertyToCard,
 } from "../../api/public.mappers";
-import TraderGridCard from "../../components/cards/trader/TraderGridCard";
-import BuilderGridCard from "../../components/cards/builder/BuilderGridCard";
+import ProfileGridCard from "../../components/cards/ProfileGridCard";
 import PropertyGridCard from "../../components/cards/property/PropertyGridCard";
 import { useResultSearchParams } from "./useResultSearchParams";
 import { propertyQueryToParams } from "../../api/property/propertySearch";
@@ -77,7 +76,7 @@ function Section<T extends { id: string | number }>({
       showViewAll={items.length > 4}
       onViewAll={onViewMore}
       items={items.slice(0, 10)}
-      slideClassName="!w-[20.5rem]"
+      slideClassName="!w-auto"
       spaceBetween={16}
       renderItem={(item) => (
         <div key={item.id}>
@@ -348,14 +347,14 @@ export default function BrowseView({
               title="Trades and professionals"
               count={allTraders.length}
               items={allTraders}
-              Card={TraderGridCard}
+              Card={ProfileGridCard}
               onViewMore={() => onViewMore("popular")}
             />
             <Section
               title="Agencies and builders"
               count={allAgenciesAndBuilders.length}
               items={allAgenciesAndBuilders}
-              Card={BuilderGridCard}
+              Card={ProfileGridCard}
               onViewMore={() => onViewMore("popular")}
             />
             <Section
@@ -376,14 +375,14 @@ export default function BrowseView({
               title="Popular Professionals"
               count={traders.length}
               items={traders.slice(0, 4)}
-              Card={TraderGridCard}
+              Card={ProfileGridCard}
               onViewMore={() => onViewMore("popular")}
             />
             <Section
               title="Newly Traders"
               count={traders.length}
               items={traders.slice(4)}
-              Card={TraderGridCard}
+              Card={ProfileGridCard}
               onViewMore={() => onViewMore("newly")}
             />
           </div>
@@ -400,7 +399,7 @@ export default function BrowseView({
               }
               count={builders.length}
               items={builders.slice(0, 4)}
-              Card={BuilderGridCard}
+              Card={ProfileGridCard}
               onViewMore={() => onViewMore("popular")}
             />
             <Section
@@ -411,7 +410,7 @@ export default function BrowseView({
               }
               count={builders.length}
               items={builders.slice(4)}
-              Card={BuilderGridCard}
+              Card={ProfileGridCard}
               onViewMore={() => onViewMore("newly")}
             />
           </div>

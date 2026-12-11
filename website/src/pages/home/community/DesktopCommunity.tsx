@@ -2,14 +2,20 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { CARDS, FRAME_COUNT, SCROLL_PER_CARD, initCommunityCanvas } from "./communityData";
+import { CARDS, FRAME_COUNT, SCROLL_PER_CARD, addArcTweens, initCommunityCanvas } from "./communityData";
+import CommunityArc from "./CommunityArc";
 
 gsap.registerPlugin(ScrollTrigger);
+
+// Extra scroll after the last card, used only for drawing the arc
+const ARC_SCROLL = 800;
 
 const DesktopCommunity = () => {
   const sectionRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const arcDashRefs = useRef<(SVGLineElement | null)[]>([]);
+  const arcIconRefs = useRef<(SVGGElement | null)[]>([]);
   const currentFrameRef = useRef(0);
   const currentStepRef = useRef(0);
 
@@ -28,6 +34,8 @@ const DesktopCommunity = () => {
     const getHiddenDistance = () => window.innerHeight + 100;
 
     gsap.set(cards, { y: getHiddenDistance() });
+
+    const arcTl = addArcTweens(gsap.timeline({ paused: true }), arcDashRefs.current, arcIconRefs.current);
 
     // Each card's position depends only on the current step,
     // so skipped steps or interrupted tweens can never leave a card stuck.
@@ -50,7 +58,9 @@ const DesktopCommunity = () => {
       });
     };
 
-    const totalScroll = SCROLL_PER_CARD * cards.length;
+    const cardsScroll = SCROLL_PER_CARD * cards.length;
+    const totalScroll = cardsScroll + ARC_SCROLL;
+    const cardsEnd = cardsScroll / totalScroll; // progress where cards part ends and arc part starts
 
     const trigger = ScrollTrigger.create({
       trigger: sectionRef.current,
@@ -61,7 +71,11 @@ const DesktopCommunity = () => {
       scrub: 0.15,
 
       snap: {
-        snapTo: 1 / cards.length,
+        // Snap only between cards; arc part scrolls freely
+        snapTo: (value) =>
+          value > cardsEnd
+            ? value
+            : (Math.round((value / cardsEnd) * cards.length) / cards.length) * cardsEnd,
         delay: 0.2,
         duration: {
           min: 0.25,
@@ -71,7 +85,8 @@ const DesktopCommunity = () => {
       },
 
       onUpdate: (self) => {
-        const frame = Math.round(self.progress * (FRAME_COUNT - 1));
+        const cardsProgress = Math.min(1, self.progress / cardsEnd);
+        const frame = Math.round(cardsProgress * (FRAME_COUNT - 1));
 
         if (frame !== currentFrameRef.current) {
           currentFrameRef.current = frame;
@@ -80,16 +95,19 @@ const DesktopCommunity = () => {
 
         const step = Math.min(
           cards.length,
-          Math.round(self.progress * cards.length),
+          Math.round(cardsProgress * cards.length),
         );
 
         animateCards(step);
+
+        arcTl.progress(gsap.utils.clamp(0, 1, (self.progress - cardsEnd) / (1 - cardsEnd)));
       },
     });
 
     return () => {
       cleanup();
       trigger.kill();
+      arcTl.kill();
       gsap.killTweensOf(cards);
     };
   }, []);
@@ -100,11 +118,16 @@ const DesktopCommunity = () => {
       className="relative flex h-screen w-full items-center max-w-[120rem] mx-auto justify-center overflow-hidden"
     >
       <div className="relative mx-auto h-full w-full">
-        <div className="absolute inset-0 flex items-center justify-center mix-blend-darken">
-          <canvas
-            ref={canvasRef}
-            className="aspect-[56.75/37.5625] w-[max(54.75rem,60vw)] max-h-[90vh] shrink-0"
-          />
+        <div className="absolute inset-0 flex items-center justify-center">
+          {/* Canvas + arc share one box, so the arc stays on the same spot of the house on every screen */}
+          <div className="relative aspect-[56.75/37.5625] w-[min(max(54.75rem,50vw),95vw,115vh)] shrink-0">
+            <canvas ref={canvasRef} className="h-full w-full mix-blend-darken" />
+            <CommunityArc
+              dashRefs={arcDashRefs}
+              iconRefs={arcIconRefs}
+              className="absolute left-0 top-[-15%] w-full"
+            />
+          </div>
         </div>
 
         {CARDS.map((card, index) => (

@@ -23,6 +23,7 @@ export type PublicOrganization = {
   is_verified: boolean;
   is_briksy_exclusive?: boolean;
   is_favourite?: boolean;
+  organization?: { id?: string; name?: string | null; logo_url?: string | null } | null;
   established_year?: number | null;
   licensed_staff_seats?: number | null;
   builder_project_count?: number | null;

@@ -1,7 +1,10 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { SlidersHorizontal, Search, Sparkles } from "lucide-react";
 import DropdownPill from "../../components/custom/DropdownPill";
 import Filter from "../../components/filter/Filter";
+import { SelectedFilterChips } from "../../components/filter/SelectedFilterChips";
+import { extractFilterChips, type FilterChip } from "../../components/filter/selectedFilterHelpers";
 import type { SortType } from "../../types/search";
 import type { FilterTab } from "../../components/filter/filterTypes";
 import MapIcon from "../../assets/icons/search/map.svg?react";
@@ -49,6 +52,21 @@ export default function SearchToolbar({
   onAskAi?: () => void;
 }) {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const filterChips = extractFilterChips(searchParams);
+
+  const removeUrlFilter = (chip: FilterChip) => {
+    const next = new URLSearchParams(searchParams);
+    if (chip.key.endsWith("[]") && chip.value !== undefined) {
+      const remaining = next.getAll(chip.key).filter((v) => v !== chip.value);
+      next.delete(chip.key);
+      remaining.forEach((v) => next.append(chip.key, v));
+    } else {
+      next.delete(chip.key);
+    }
+    next.set("page", "1");
+    setSearchParams(next);
+  };
 
   const activeCategory =
     SEARCH_CATEGORIES.find((c) => c.id === activeCategoryId) ||
@@ -144,6 +162,8 @@ export default function SearchToolbar({
           })}
         </div>
       )}
+
+      <SelectedFilterChips chips={filterChips} onRemove={removeUrlFilter} variant="light" />
 
       {isFilterOpen && (
         <Filter

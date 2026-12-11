@@ -1,7 +1,6 @@
 import { SwiperSection, type SubCategory } from "../../components/swiper";
-import BuilderGridCard from "../../components/cards/builder/BuilderGridCard";
 import PropertyGridCard from "../../components/cards/property/PropertyGridCard";
-import TraderGridCard from "../../components/cards/trader/TraderGridCard";
+import ProfileGridCard from "../../components/cards/ProfileGridCard";
 import { getOrganizations, type PublicOrganization } from "../../api/seeker/organization.api";
 import { getProperties, type PublicProperty } from "../../api/property/property.api";
 import { organizationToBuilder, organizationToTrader, propertyToCard } from "../../api/public.mappers";
@@ -17,7 +16,7 @@ export const BuilderListSection = ({ fadeColor }: SectionFadeProps) => (
     viewAllHref="/builders"
     fadeColor={fadeColor}
     fetchItems={() => getOrganizations({ type: "builders", verified_only: 1 }).then((r) => r.data)}
-    renderItem={(item) => <BuilderGridCard item={organizationToBuilder(item)} />}
+    renderItem={(item) => <ProfileGridCard item={organizationToBuilder(item)} />}
   />
 );
 
@@ -66,7 +65,7 @@ export const AgentListSection = ({ fadeColor }: SectionFadeProps) => {
       categories={agentTypes}
       fetchItems={fetchAgents}
       renderItem={(item) => (
-        <BuilderGridCard
+        <ProfileGridCard
           item={{
             ...organizationToBuilder(item),
             profileType: "agent",
@@ -94,7 +93,7 @@ export const ServiceListSection = ({ fadeColor }: SectionFadeProps) => {
           verified_only: 1,
         }).then((r) => r.data)
       }
-      renderItem={(item) => <TraderGridCard item={organizationToTrader(item)} />}
+      renderItem={(item) => <ProfileGridCard item={organizationToTrader(item)} />}
     />
   );
 };

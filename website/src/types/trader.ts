@@ -1,7 +1,7 @@
 export interface Trader {
   id: string | number;
   name: string;
-  tagLine: string;
+  tagLine?: string;
   bannerImage: string;
   role: string;
   location: string;
@@ -13,4 +13,7 @@ export interface Trader {
   favoriteId?: string;
   category?: string;
   isBriksyExclusive?: boolean;
+  profileType?: "builder" | "agent" | "trader";
+  organizationName?: string;
+  organizationAvatar?: string;
 }

@@ -37,9 +37,9 @@ const Home = () => {
   return (
     <div className="min-h-screen  overflow-hidden   ">
       <Heroone />
-
-      <ImageAnimation />
-
+      <div className="w-full  bg-white">
+        <ImageAnimation />
+      </div>
       <Community />
       <div className="w-full  py-10 bg-white">
         <PropertyListSection fadeColor="#ffffff" />
