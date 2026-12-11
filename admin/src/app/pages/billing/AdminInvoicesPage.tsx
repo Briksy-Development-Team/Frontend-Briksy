@@ -9,6 +9,25 @@ import type { BillingInvoice } from "../../services/features/billing/billing.typ
 const formatMoney = (value: number | null | undefined, currency = "AUD") =>
   new Intl.NumberFormat("en-AU", { style: "currency", currency, maximumFractionDigits: 2 }).format(value ?? 0);
 
+type RangePreset = "lifetime" | "previous_month" | "previous_quarter" | "previous_half_year" | "previous_year" | "custom";
+type DateRange = { start: string; end: string };
+
+const formatDate = (value?: string | null) => (value ? new Date(value).toLocaleDateString() : "N/A");
+
+const previousCompleteRange = (preset: Exclude<RangePreset, "lifetime" | "custom">): DateRange => {
+  const today = new Date();
+  const end = new Date(today.getFullYear(), today.getMonth(), 0);
+  const months = preset === "previous_month" ? 1 : preset === "previous_quarter" ? 3 : preset === "previous_half_year" ? 6 : 12;
+  const start = new Date(end.getFullYear(), end.getMonth() - months + 1, 1);
+  const toInputDate = (date: Date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  };
+  return { start: toInputDate(start), end: toInputDate(end) };
+};
+
 const getRow = (row: BillingInvoice) =>
   "original" in row ? (row as unknown as { original: BillingInvoice }).original : row;
 

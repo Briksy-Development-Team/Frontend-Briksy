@@ -13,6 +13,7 @@ type Amenity = { id: string; group_id: string; name: string; slug: string; sort_
 type Group = { id: string; name: string; slug: string; sort_order: number; is_active: boolean; features: Amenity[] };
 type Envelope = { data: Group[] };
 const blank = { group_id: "", name: "", slug: "", sort_order: 0, is_active: true, value_type: "boolean" as "boolean" | "number" };
+const blankCategory = { name: "", slug: "", sort_order: 0, is_active: true };
 const getAmenity = (row: Amenity) => ("original" in row ? (row as unknown as { original: Amenity }).original : row);
 const noopParams: QueryParams = { page: 1, per_page: 25, search: "" };
 const noopSetParams = () => {};

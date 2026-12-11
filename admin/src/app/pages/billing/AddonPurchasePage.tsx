@@ -10,6 +10,12 @@ import "./AddonPurchasePage.css";
 const priceFor = (addon: Addon) =>
   addon.pricing_type === "yearly" ? addon.yearly_price : addon.pricing_type === "one_time" ? addon.one_time_price : addon.monthly_price;
 
+const defaultDuration = (addon: Addon): number | undefined => {
+  if (addon.pricing_type === "monthly") return 1;
+  if (addon.pricing_type === "yearly") return 12;
+  return undefined;
+};
+
 const TAG_MAP: Array<[RegExp, string]> = [
   [/exclusive|featured/i, "Featured"],
   [/propert(y|ies)/i, "Capacity"],
@@ -62,7 +68,7 @@ const AddonPurchasePage = () => {
     setPurchasing(true);
     setError(null);
     try {
-      const payload: BillingCheckoutAddonSelection[] = selectedAddons.map((addon) => ({ addon_id: addon.id, quantity: selected[addon.id], duration_months: durations[addon.id] ?? defaultDuration(addon) }));
+      const payload: BillingCheckoutAddonSelection[] = selectedAddons.map((addon) => ({ addon_id: addon.id, quantity: selected[addon.id], duration_months: defaultDuration(addon) }));
       const response = await purchaseBillingAddonsApi(payload);
       if (response.checkout_url) window.location.href = response.checkout_url;
       else setMessage("Your add-ons have been added to your subscription.");

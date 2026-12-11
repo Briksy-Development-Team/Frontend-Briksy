@@ -74,6 +74,7 @@ const EmailTemplatePage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [form, setForm] = useState<EmailTemplateFormValues>(emptyForm);
   const [searchQuery, setSearchQuery] = useState("");
+  const { available: slugAvailable, checking: checkingSlug } = useSlugAvailability("email_template", form.slug ?? form.key, editing?.id);
 
   const summary = isSuperAdmin ? listingSummaries.emailTemplates : undefined;
   const server = useServerListing<EmailTemplate>(summary?.endpoint, { sort: "created_at", direction: "desc" });
