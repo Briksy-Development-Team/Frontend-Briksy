@@ -6,7 +6,6 @@ import {
   CarFront,
   House,
   MapPin,
-  Bookmark,
 } from "lucide-react";
 import type { Property } from "../../../types/property";
 import FavoriteButton from "../../custom/FavoriteButton";

@@ -104,8 +104,8 @@ const ModalShell = ({
     })
   }, [children])
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+  const handleSubmit = async (event?: React.FormEvent<HTMLFormElement>) => {
+    event?.preventDefault()
     const form = formRef.current
     if (!form) return
     const controls = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>("input, textarea, select"))
@@ -166,7 +166,7 @@ const ModalShell = ({
           <div className="modal-footer">
             <div className="text-center w-100">
               <button
-                type="submit"
+                type="button"
                 className="btn btn-light me-3"
                 onClick={onClose}
               >
@@ -175,6 +175,7 @@ const ModalShell = ({
               <button
                 type="button"
                 className="btn btn-primary"
+                onClick={() => void handleSubmit()}
                 disabled={!isValid || isSubmitting}
               >
                 {isSubmitting ? 'Saving...' : submitLabel}

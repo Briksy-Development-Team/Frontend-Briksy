@@ -111,10 +111,6 @@ const AgentProfilesPage = () => {
       [ownEmail, ownFieldErrors.professional_email], [ownPhone, ownFieldErrors.professional_phone],
       [editEmail, editFieldErrors.professional_email], [editPhone, editFieldErrors.professional_phone],
     ];
-    if (ownEmail) ownEmail.oninput = () => setOwnFieldErrors((current) => ({ ...current, professional_email: professionalEmailError(ownEmail.value) }));
-    if (ownPhone) ownPhone.oninput = () => setOwnFieldErrors((current) => ({ ...current, professional_phone: professionalPhoneError(ownPhone.value) }));
-    if (editEmail) editEmail.oninput = () => setEditFieldErrors((current) => ({ ...current, professional_email: professionalEmailError(editEmail.value) }));
-    if (editPhone) editPhone.oninput = () => setEditFieldErrors((current) => ({ ...current, professional_phone: professionalPhoneError(editPhone.value) }));
     fields.forEach(([control, message]) => {
       if (!control) return;
       if (control.type === "email") {
@@ -135,7 +131,6 @@ const AgentProfilesPage = () => {
       } else {
         feedback?.remove();
       }
-      if (message) control.reportValidity();
     });
 
     const requiredFields = new Set(completionFields);
@@ -154,7 +149,6 @@ const AgentProfilesPage = () => {
       }
       const message = fieldName ? editFieldErrors[fieldName] : undefined;
       const control = fieldContainer.querySelector<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>("input, textarea, select");
-      if (isRequired) control?.setAttribute("required", "true");
       let feedback = fieldContainer.querySelector<HTMLElement>("[data-validation-error]");
       if (message && control) {
         control.classList.add("is-invalid");
@@ -171,6 +165,28 @@ const AgentProfilesPage = () => {
       }
     });
   }, [ownFieldErrors, editFieldErrors]);
+
+  useEffect(() => {
+    setEditFieldErrors((current) => {
+      const next = { ...current };
+      Object.keys(next).forEach((field) => {
+        const value = editForm[field as keyof ProfileForm];
+        const filled = Array.isArray(value) ? value.length > 0 : typeof value === "string" ? value.trim().length > 0 : value !== null && value !== undefined;
+        if (field === "professional_email") {
+          const message = professionalEmailError(value as string | null | undefined);
+          if (message) next[field] = message;
+          else delete next[field];
+        } else if (field === "professional_phone") {
+          const message = professionalPhoneError(value as string | null | undefined);
+          if (message) next[field] = message;
+          else delete next[field];
+        } else if (filled) {
+          delete next[field];
+        }
+      });
+      return Object.keys(next).length === Object.keys(current).length && Object.keys(next).every((key) => next[key] === current[key]) ? current : next;
+    });
+  }, [editForm]);
 
   const load = async () => {
     setLoading(true);
@@ -222,7 +238,10 @@ const AgentProfilesPage = () => {
       const payload = { ...ownForm, qualifications: ownForm.qualifications ?? [], specialisations: ownForm.specialisations ?? [], service_areas: ownForm.service_areas ?? [], languages: ownForm.languages ?? [] };
       const response = await axiosInstance.patch<{ data: AgentProfile }>("/admin/agent-profiles/me", payload);
       setOwnProfile(response.data.data); setOwnForm(response.data.data); setOwnDirty(false);
-      if (ownPhoto) { const upload = new FormData(); upload.append("photo", ownPhoto); await axiosInstance.post(`/admin/agent-profiles/${response.data.data.id}/media`, upload, { headers: { "Content-Type": "multipart/form-data" } }); setOwnPhoto(null); }
+      if (ownPhoto) {
+        try { const upload = new FormData(); upload.append("photo", ownPhoto); await axiosInstance.post(`/admin/agent-profiles/${response.data.data.id}/media`, upload, { headers: { "Content-Type": "multipart/form-data" } }); setOwnPhoto(null); }
+        catch (reason) { setError((reason as { response?: { data?: { message?: string } } })?.response?.data?.message || "Profile saved, but the photograph could not be uploaded."); }
+      }
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to save your professional profile."); } finally { setSaving(false); }
   };
 
@@ -257,8 +276,13 @@ const AgentProfilesPage = () => {
     setSaving(true); setError(null);
     try {
       const response = await axiosInstance.patch<{ data: AgentProfile }>(`/admin/agent-profiles/${editingProfile.id}`, editForm);
-      if (editPhoto) { const upload = new FormData(); upload.append("photo", editPhoto); await axiosInstance.post(`/admin/agent-profiles/${editingProfile.id}/media`, upload, { headers: { "Content-Type": "multipart/form-data" } }); }
+      let mediaError: string | null = null;
+      if (editPhoto) {
+        try { const upload = new FormData(); upload.append("photo", editPhoto); await axiosInstance.post(`/admin/agent-profiles/${editingProfile.id}/media`, upload, { headers: { "Content-Type": "multipart/form-data" } }); }
+        catch (reason) { mediaError = (reason as { response?: { data?: { message?: string } } })?.response?.data?.message || "Profile saved, but the photograph could not be uploaded."; }
+      }
       setEditingProfile(null); setEditPhoto(null); setProfiles((current) => current.map((profile) => profile.id === editingProfile.id ? { ...profile, ...(response.data.data ?? {}) } : profile)); await load();
+      if (mediaError) setError(mediaError);
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to save the agent profile."); } finally { setSaving(false); }
   };
 

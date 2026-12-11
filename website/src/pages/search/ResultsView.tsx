@@ -30,6 +30,8 @@ const agentOrganizationType = (tab: string | null) => {
   return undefined;
 };
 
+const BuilderGridCard = ProfileGridCard;
+
 const organizationSort = (sort?: string) =>
   sort === "created_at" || sort === "rating" || sort === "name" || sort === "priority" ? sort : undefined;
 
