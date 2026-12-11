@@ -29,6 +29,12 @@ const emptyProfileForm: ProfileForm = { display_name: "", designation: "", tagli
 const completionFields: Array<keyof ProfileForm> = ["display_name", "designation", "tagline", "short_introduction", "biography", "specialisations", "service_areas", "professional_email", "professional_phone"];
 const normalizeProfessionalEmail = (value: string): string => value.replace(/\s/g, "").replace(/[^A-Za-z0-9.!#$%&'*+/=?^_`{|}~@-]/g, "").slice(0, 255);
 const isProfessionalEmail = (value: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
+const professionalEmailError = (value: string | null | undefined): string => value && !isProfessionalEmail(value)
+  ? "Please enter a valid professional email address, e.g. agent@example.com."
+  : "";
+const professionalPhoneError = (value: string | null | undefined): string => value && !isAustralianMobile(normalizeAustralianMobile(value))
+  ? "Please enter a valid Australian mobile number, e.g. 0412 345 678."
+  : "";
 const profileCompletion = (profile: AgentProfile) => {
   const missing = completionFields.filter((field) => { const value = profile[field]; return Array.isArray(value) ? value.length === 0 : typeof value === "string" ? !value.trim() : value === null || value === undefined; });
   return { complete: completionFields.length - missing.length, total: completionFields.length, percent: Math.round(((completionFields.length - missing.length) / completionFields.length) * 100), missing };
@@ -68,6 +74,7 @@ const AgentProfilesPage = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [ownFieldErrors, setOwnFieldErrors] = useState<{ professional_email?: string; professional_phone?: string }>({});
   const [ownProfile, setOwnProfile] = useState<AgentProfile | null>(null);
   const [ownForm, setOwnForm] = useState<AgentProfile>({ id: "", display_name: "", designation: "", tagline: "", short_introduction: "", biography: "", years_experience: null, qualifications: [], specialisations: [], service_areas: [], languages: [], professional_email: "", professional_phone: "", website: "", social_links: {} });
   const [ownPhoto, setOwnPhoto] = useState<File | null>(null);
@@ -77,6 +84,7 @@ const AgentProfilesPage = () => {
   const [assignedPropertyIds, setAssignedPropertyIds] = useState<string[]>([]);
   const [editingProfile, setEditingProfile] = useState<AgentProfile | null>(null);
   const [editForm, setRawEditForm] = useState<ProfileForm>(emptyProfileForm);
+  const [editFieldErrors, setEditFieldErrors] = useState<Record<string, string>>({});
   const [editPhoto, setEditPhoto] = useState<File | null>(null);
   const [previewProfile, setPreviewProfile] = useState<AgentProfile | null>(null);
   const [analyticsProfile, setAnalyticsProfile] = useState<AgentProfile | null>(null);
@@ -87,6 +95,82 @@ const AgentProfilesPage = () => {
     const next = typeof updater === "function" ? updater(current) : updater;
     return { ...next, professional_email: next.professional_email ? normalizeProfessionalEmail(next.professional_email) : next.professional_email, professional_phone: next.professional_phone ? normalizeAustralianMobile(next.professional_phone) : next.professional_phone };
   });
+
+  // Keep validation feedback attached to the active control. This also covers
+  // the compact form markup used by this page without promoting field errors
+  // to the page-level status banner.
+  useEffect(() => {
+    const controls = Array.from(document.querySelectorAll<HTMLInputElement>('input[type="email"], input[type="tel"]'));
+    const emailControls = controls.filter((control) => control.type === "email");
+    const phoneControls = controls.filter((control) => control.type === "tel");
+    const ownEmail = emailControls.find((control) => !control.closest(".modal"));
+    const editEmail = emailControls.find((control) => control.closest(".modal"));
+    const ownPhone = phoneControls.find((control) => !control.closest(".modal"));
+    const editPhone = phoneControls.find((control) => control.closest(".modal"));
+    const fields: Array<[HTMLInputElement | undefined, string | undefined]> = [
+      [ownEmail, ownFieldErrors.professional_email], [ownPhone, ownFieldErrors.professional_phone],
+      [editEmail, editFieldErrors.professional_email], [editPhone, editFieldErrors.professional_phone],
+    ];
+    if (ownEmail) ownEmail.oninput = () => setOwnFieldErrors((current) => ({ ...current, professional_email: professionalEmailError(ownEmail.value) }));
+    if (ownPhone) ownPhone.oninput = () => setOwnFieldErrors((current) => ({ ...current, professional_phone: professionalPhoneError(ownPhone.value) }));
+    if (editEmail) editEmail.oninput = () => setEditFieldErrors((current) => ({ ...current, professional_email: professionalEmailError(editEmail.value) }));
+    if (editPhone) editPhone.oninput = () => setEditFieldErrors((current) => ({ ...current, professional_phone: professionalPhoneError(editPhone.value) }));
+    fields.forEach(([control, message]) => {
+      if (!control) return;
+      if (control.type === "email") {
+        control.setAttribute("pattern", "[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}");
+        control.setAttribute("autocomplete", "email");
+      }
+      control.setCustomValidity(message ?? "");
+      const container = control.parentElement;
+      let feedback = container?.querySelector<HTMLElement>("[data-validation-error]");
+      if (message && container) {
+        if (!feedback) {
+          feedback = document.createElement("div");
+          feedback.dataset.validationError = "true";
+          feedback.className = "invalid-feedback d-block";
+          control.insertAdjacentElement("afterend", feedback);
+        }
+        feedback.textContent = message;
+      } else {
+        feedback?.remove();
+      }
+      if (message) control.reportValidity();
+    });
+
+    const requiredFields = new Set(completionFields);
+    document.querySelectorAll<HTMLElement>(".modal .row.g-5 > div").forEach((fieldContainer) => {
+      const label = fieldContainer.querySelector<HTMLElement>(".form-label");
+      if (!label) return;
+      const fieldName = label.textContent?.replace(/\*+\s*$/, "").trim().toLowerCase().replace(/\s+/g, "_");
+      const isRequired = fieldName ? requiredFields.has(fieldName as keyof ProfileForm) : false;
+      let marker = label.querySelector<HTMLElement>("[data-required-marker]");
+      if (isRequired && !marker) {
+        marker = document.createElement("span");
+        marker.dataset.requiredMarker = "true";
+        marker.className = "text-danger ms-1";
+        marker.textContent = "*";
+        label.appendChild(marker);
+      }
+      const message = fieldName ? editFieldErrors[fieldName] : undefined;
+      const control = fieldContainer.querySelector<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>("input, textarea, select");
+      if (isRequired) control?.setAttribute("required", "true");
+      let feedback = fieldContainer.querySelector<HTMLElement>("[data-validation-error]");
+      if (message && control) {
+        control.classList.add("is-invalid");
+        if (!feedback) {
+          feedback = document.createElement("div");
+          feedback.dataset.validationError = "true";
+          feedback.className = "invalid-feedback d-block";
+          control.insertAdjacentElement("afterend", feedback);
+        }
+        feedback.textContent = message;
+      } else {
+        control?.classList.remove("is-invalid");
+        feedback?.remove();
+      }
+    });
+  }, [ownFieldErrors, editFieldErrors]);
 
   const load = async () => {
     setLoading(true);
@@ -130,8 +214,9 @@ const AgentProfilesPage = () => {
   }, [ownDirty]);
 
   const updateOwn = async () => {
-    if (ownForm.professional_email && !isProfessionalEmail(ownForm.professional_email)) { setError("Please enter a valid professional email address, e.g. agent@example.com."); return; }
-    if (ownForm.professional_phone && !isAustralianMobile(normalizeAustralianMobile(ownForm.professional_phone))) { setError("Please enter a valid Australian mobile number, e.g. 0412 345 678."); return; }
+    const fieldErrors = { professional_email: professionalEmailError(ownForm.professional_email), professional_phone: professionalPhoneError(ownForm.professional_phone) };
+    if (fieldErrors.professional_email || fieldErrors.professional_phone) { setOwnFieldErrors(fieldErrors); return; }
+    setOwnFieldErrors({});
     setSaving(true); setError(null);
     try {
       const payload = { ...ownForm, qualifications: ownForm.qualifications ?? [], specialisations: ownForm.specialisations ?? [], service_areas: ownForm.service_areas ?? [], languages: ownForm.languages ?? [] };
@@ -159,14 +244,16 @@ const AgentProfilesPage = () => {
 
   const openEdit = (profile: AgentProfile) => {
     setEditingProfile(profile);
+    setEditFieldErrors({});
     setEditPhoto(null);
     setEditForm({ display_name: profile.display_name ?? "", designation: profile.designation ?? "", tagline: profile.tagline ?? "", short_introduction: profile.short_introduction ?? "", biography: profile.biography ?? "", experience_years: profile.experience_years ?? profile.years_experience ?? null, experience_months: profile.experience_months ?? (profile.experience_total_months != null ? profile.experience_total_months % 12 : 0), qualifications: profile.qualifications ?? [], specialisations: profile.specialisations ?? [], service_areas: profile.service_areas ?? [], languages: profile.languages ?? [], professional_email: profile.professional_email ?? "", professional_phone: profile.professional_phone ?? "", social_links: profile.social_links ?? {}, licence_number: profile.licence_number ?? "", licence_state: profile.licence_state ?? "" });
   };
 
   const saveEdit = async () => {
     if (!editingProfile) return;
-    if (editForm.professional_email && !isProfessionalEmail(editForm.professional_email)) { setError("Please enter a valid professional email address, e.g. agent@example.com."); return; }
-    if (editForm.professional_phone && !isAustralianMobile(normalizeAustralianMobile(editForm.professional_phone))) { setError("Please enter a valid Australian mobile number, e.g. 0412 345 678."); return; }
+    const fieldErrors = { professional_email: professionalEmailError(editForm.professional_email), professional_phone: professionalPhoneError(editForm.professional_phone) };
+    if (fieldErrors.professional_email || fieldErrors.professional_phone) { setEditFieldErrors(fieldErrors); return; }
+    setEditFieldErrors({});
     setSaving(true); setError(null);
     try {
       const response = await axiosInstance.patch<{ data: AgentProfile }>(`/admin/agent-profiles/${editingProfile.id}`, editForm);
@@ -177,7 +264,7 @@ const AgentProfilesPage = () => {
 
   const submitProfile = async (profile: AgentProfile) => {
     const completion = profileCompletion(profile);
-    if (completion.missing.length > 0) { setError(`Complete these fields before publishing: ${completion.missing.map((field) => field.replace(/_/g, " ")).join(", ")}.`); openEdit(profile); return; }
+    if (completion.missing.length > 0) { openEdit(profile); setEditFieldErrors(Object.fromEntries(completion.missing.map((field) => [field, "This field is required."]))); return; }
     setSaving(true); setError(null);
     try { await axiosInstance.post(`/admin/agent-profiles/${profile.id}/submit`); await load(); } catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to publish the profile."); } finally { setSaving(false); }
   };

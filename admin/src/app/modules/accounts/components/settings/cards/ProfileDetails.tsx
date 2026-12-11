@@ -6,12 +6,13 @@ import {useFormik} from 'formik'
 import {fetchCurrentOrganizationApi, uploadOrganizationMediaApi} from '../../../../../services/features/organization/organization.api'
 import type {Organization} from '../../../../../services/features/organization/organization.types'
 import {useRoleAccess} from '../../../../auth'
+import {isAustralianMobile, normalizeAustralianMobile} from '../../../../../utils/australianMobile'
 
 const profileDetailsSchema = Yup.object().shape({
   fName: Yup.string().required('First name is required'),
   lName: Yup.string().required('Last name is required'),
   company: Yup.string().required('Company name is required'),
-  contactPhone: Yup.string().required('Contact phone is required'),
+  contactPhone: Yup.string().required('Contact phone is required').test('australian-mobile', 'Use an Australian mobile number, e.g. +61 400 000 000', (value) => Boolean(value && isAustralianMobile(normalizeAustralianMobile(value)))),
   companySite: Yup.string().required('Company site is required'),
   country: Yup.string().required('Country is required'),
   language: Yup.string().required('Language is required'),
@@ -211,11 +212,12 @@ const ProfileDetails: FC = () => {
 
               <div className='col-lg-8 fv-row'>
                 <input
-                  type='number'
+                  type='tel'
                   inputMode='numeric'
                   className='form-control form-control-lg form-control-solid'
                   placeholder='Phone number'
                   {...formik.getFieldProps('contactPhone')}
+                  onChange={(event) => formik.setFieldValue('contactPhone', normalizeAustralianMobile(event.target.value))}
                 />
                 {formik.touched.contactPhone && formik.errors.contactPhone && (
                   <div className='fv-plugins-message-container'>

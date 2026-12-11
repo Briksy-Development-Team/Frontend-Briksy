@@ -16,6 +16,7 @@ import './_metronic/assets/keenicons/duotone/style.css'
 import './_metronic/assets/sass/style.scss'
 import { AppRoutes } from './app/routing/AppRoutes'
 import { AuthInit, AuthProvider, setupAxios } from './app/modules/auth'
+import { FormValidation } from './app/components/forms/FormValidation'
 /**
  * Inject Metronic interceptors for axios.
  *
@@ -32,6 +33,7 @@ if (container) {
         <AuthInit>
           <MetronicI18nProvider>
             <AuthProvider>
+              <FormValidation />
               <AppRoutes />
             </AuthProvider>
           </MetronicI18nProvider>

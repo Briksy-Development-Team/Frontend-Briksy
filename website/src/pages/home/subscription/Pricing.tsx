@@ -157,7 +157,7 @@ function buildTabsFromApi(publicPlans: PublicPlan[]): TabData[] {
 const INQUIRY_FIELDS = [
   ['name', 'Full name', 'text'],
   ['email', 'Email', 'email'],
-  ['phone', 'Phone number', 'number'],
+  ['phone', 'Phone number', 'tel'],
   ['company_name', 'Company / organization', 'text'],
 ] as const;
 
