@@ -195,7 +195,7 @@ const Navbar = ({ mode, setMode, hasHero = false, hideOnMobile = false, visibili
                   onClick={() =>
                     setMobileExpanded((prev) => (prev === item.label ? null : item.label))
                   }
-                  className="w-full text-left py-4 text-[1.0625rem] font-medium text-[#342511] hover:text-[#6b4c2a] transition-colors flex items-center justify-between"
+                  className="w-full text-left py-4 text-[1.0625rem] font-medium text-primary-brown hover:text-[#6b4c2a] transition-colors flex items-center justify-between"
                 >
                   <span>{item.label}</span>
                   <span className="text-sm font-semibold text-gray-500">
@@ -208,7 +208,7 @@ const Navbar = ({ mode, setMode, hasHero = false, hideOnMobile = false, visibili
                       <button
                         key={child.label}
                         onClick={() => goMobile(child.to)}
-                        className="w-full text-left py-1.5 text-[0.9375rem] text-[#5c4a36] hover:text-[#342511] transition-colors"
+                        className="w-full text-left py-1.5 text-[0.9375rem] text-[#5c4a36] hover:text-primary-brown transition-colors"
                       >
                         {child.label}
                       </button>
@@ -219,7 +219,7 @@ const Navbar = ({ mode, setMode, hasHero = false, hideOnMobile = false, visibili
             ) : (
               <button
                 onClick={() => goMobile(item.to)}
-                className="w-full text-left py-4 text-[1.0625rem] font-medium text-[#342511] hover:text-[#6b4c2a] transition-colors"
+                className="w-full text-left py-4 text-[1.0625rem] font-medium text-primary-brown hover:text-[#6b4c2a]  transition-colors"
               >
                 {item.label}
               </button>
@@ -232,7 +232,7 @@ const Navbar = ({ mode, setMode, hasHero = false, hideOnMobile = false, visibili
             setMobileOpen(false);
             setLangModalOpen(true);
           }}
-          className="w-full text-left py-4 text-[1.0625rem] font-medium text-[#342511] border-b border-[#e5e0d8] hover:text-[#6b4c2a] transition-colors"
+          className="w-full text-left py-4 text-[1.0625rem] font-medium text-primary-brown border-b border-[#e5e0d8] hover:text-[#6b4c2a] transition-colors"
         >
           Language
         </button>
@@ -240,7 +240,7 @@ const Navbar = ({ mode, setMode, hasHero = false, hideOnMobile = false, visibili
         {isAuthenticated ? (
           <button
             onClick={() => goMobile("/profile")}
-            className="w-full text-left py-4 text-[1.0625rem] font-medium text-[#342511] border-b border-[#e5e0d8] hover:text-[#6b4c2a] transition-colors"
+            className="w-full text-left py-4 text-[1.0625rem] font-medium text-primary-brown border-b border-[#e5e0d8] hover:text-[#6b4c2a] transition-colors"
           >
             Profile
           </button>
