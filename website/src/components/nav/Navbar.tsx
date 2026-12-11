@@ -40,6 +40,9 @@ const Navbar = ({ mode, setMode, hasHero = false, hideOnMobile = false, visibili
   const { isAuthenticated } = useAuth();
   const isSearchOpen = mode === "search";
 
+  // drawer starts right below the navbar (navbar h-20 + announcement bar h-7)
+  const drawerTop = announcementVisible ? "top-[108px]" : "top-20";
+
   const cancelClose = () => clearTimeout(closeTimer.current);
   const openMenu = (label: string | null) => {
     cancelClose();
@@ -173,106 +176,91 @@ const Navbar = ({ mode, setMode, hasHero = false, hideOnMobile = false, visibili
         onClose={() => openMenu(null)}
       />
 
-      {/* Mobile drawer */}
+      {/* Mobile drawer: sits below the navbar, navbar (z-50) stays on top */}
       <div
         onClick={() => setMobileOpen(false)}
         aria-hidden
-        className={`fixed inset-0 z-40 bg-black/40 transition-opacity duration-300 lg:hidden ${mobileOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
+        className={`fixed inset-x-0 bottom-0 ${drawerTop} z-40 bg-black/40 transition-opacity duration-300 lg:hidden ${mobileOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
           }`}
       />
-      <div
-        className={`fixed left-0 top-0 z-40 flex h-full w-full transform flex-col bg-[#f5f2ed] transition-transform duration-300 ease-in-out lg:hidden ${mobileOpen ? "translate-x-0" : "-translate-x-full"
+      <nav
+        className={`fixed left-0 bottom-0 ${drawerTop} z-40 w-full overflow-y-auto bg-[#f5f2ed] px-6 py-4 transition-transform duration-300 ease-in-out lg:hidden ${mobileOpen ? "translate-x-0" : "-translate-x-full"
           }`}
       >
-        <div className="flex h-20 shrink-0 items-center justify-between bg-primary-brown px-5">
-          <Link to="/" onClick={() => setMobileOpen(false)}>
-            <img src={Briskybrown} alt="Briksy" className="h-12 w-auto" />
-          </Link>
-          <button
-            onClick={() => setMobileOpen(false)}
-            className="p-1.5 text-white transition hover:opacity-70"
-            aria-label="Close menu"
-          >
-            <X size={26} />
-          </button>
-        </div>
-
-        <nav className="flex-1 overflow-y-auto px-6 py-4">
-          {navMenu.map((item) => (
-            <div key={item.label} className="border-b border-[#e5e0d8]">
-              {item.children.length > 0 ? (
-                <div>
-                  <button
-                    onClick={() =>
-                      setMobileExpanded((prev) => (prev === item.label ? null : item.label))
-                    }
-                    className="w-full text-left py-4 text-[1.0625rem] font-medium text-[#342511] hover:text-[#6b4c2a] transition-colors flex items-center justify-between"
-                  >
-                    <span>{item.label}</span>
-                    <span className="text-sm font-semibold text-gray-500">
-                      {mobileExpanded === item.label ? "−" : "+"}
-                    </span>
-                  </button>
-                  {mobileExpanded === item.label && (
-                    <div className="pb-3 pl-4 flex flex-col gap-2">
-                      {item.children.map((child) => (
-                        <button
-                          key={child.label}
-                          onClick={() => goMobile(child.to)}
-                          className="w-full text-left py-1.5 text-[0.9375rem] text-[#5c4a36] hover:text-[#342511] transition-colors"
-                        >
-                          {child.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ) : (
+        {navMenu.map((item) => (
+          <div key={item.label} className="border-b border-[#e5e0d8]">
+            {item.children.length > 0 ? (
+              <div>
                 <button
-                  onClick={() => goMobile(item.to)}
-                  className="w-full text-left py-4 text-[1.0625rem] font-medium text-[#342511] hover:text-[#6b4c2a] transition-colors"
+                  onClick={() =>
+                    setMobileExpanded((prev) => (prev === item.label ? null : item.label))
+                  }
+                  className="w-full text-left py-4 text-[1.0625rem] font-medium text-[#342511] hover:text-[#6b4c2a] transition-colors flex items-center justify-between"
                 >
-                  {item.label}
+                  <span>{item.label}</span>
+                  <span className="text-sm font-semibold text-gray-500">
+                    {mobileExpanded === item.label ? "−" : "+"}
+                  </span>
                 </button>
-              )}
-            </div>
-          ))}
+                {mobileExpanded === item.label && (
+                  <div className="pb-3 pl-4 flex flex-col gap-2">
+                    {item.children.map((child) => (
+                      <button
+                        key={child.label}
+                        onClick={() => goMobile(child.to)}
+                        className="w-full text-left py-1.5 text-[0.9375rem] text-[#5c4a36] hover:text-[#342511] transition-colors"
+                      >
+                        {child.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <button
+                onClick={() => goMobile(item.to)}
+                className="w-full text-left py-4 text-[1.0625rem] font-medium text-[#342511] hover:text-[#6b4c2a] transition-colors"
+              >
+                {item.label}
+              </button>
+            )}
+          </div>
+        ))}
 
+        <button
+          onClick={() => {
+            setMobileOpen(false);
+            setLangModalOpen(true);
+          }}
+          className="w-full text-left py-4 text-[1.0625rem] font-medium text-[#342511] border-b border-[#e5e0d8] hover:text-[#6b4c2a] transition-colors"
+        >
+          Language
+        </button>
+
+        {isAuthenticated ? (
           <button
-            onClick={() => {
-              setMobileOpen(false);
-              setLangModalOpen(true);
-            }}
+            onClick={() => goMobile("/profile")}
             className="w-full text-left py-4 text-[1.0625rem] font-medium text-[#342511] border-b border-[#e5e0d8] hover:text-[#6b4c2a] transition-colors"
           >
-            Language
+            Profile
           </button>
-
-          {isAuthenticated ? (
+        ) : (
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <button
-              onClick={() => goMobile("/profile")}
-              className="w-full text-left py-4 text-[1.0625rem] font-medium text-[#342511] border-b border-[#e5e0d8] hover:text-[#6b4c2a] transition-colors"
+              onClick={() => goMobile("/login")}
+              className="rounded-2xl bg-primary-brown px-[3rem] py-3.5 font-medium text-white transition hover:opacity-90"
             >
-              Profile
+              Login
             </button>
-          ) : (
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <button
-                onClick={() => goMobile("/login")}
-                className="rounded-2xl bg-primary-brown px-[3rem] py-3.5 font-medium text-white transition hover:opacity-90"
-              >
-                Login
-              </button>
-              <button
-                onClick={() => goMobile("/register")}
-                className="rounded-2xl border border-gray-300 bg-white px-[3rem] py-3.5 font-medium text-primary-brown transition hover:border-gray-400"
-              >
-                Register
-              </button>
-            </div>
-          )}
-        </nav>
-      </div>
+            <button
+              onClick={() => goMobile("/register")}
+              className="rounded-2xl border border-gray-300 bg-white px-[3rem] py-3.5 font-medium text-primary-brown transition hover:border-gray-400"
+            >
+              Register
+            </button>
+          </div>
+        )}
+      </nav>
 
       <SearchOverlay open={isSearchOpen} onClose={() => setMode("collapsed")} onAskAi={() => setMode("ai")} />
       <LanguageModal
