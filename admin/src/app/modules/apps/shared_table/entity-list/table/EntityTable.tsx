@@ -43,6 +43,7 @@ type Props<T extends { id: string | number }> = {
   selectedRows?: Set<T["id"]>;
   onRowSelect?: (id: T["id"]) => void;
   onSelectAll?: (checked: boolean) => void;
+  canSelectRow?: (row: T) => boolean;
   rowActions?: RowAction<T>[];
   profileType?: ProfileTypeSetting;
   entityName?: string;
@@ -447,6 +448,7 @@ export const EntityTable = <T extends { id: string | number }>({
   selectedRows = new Set(),
   onRowSelect,
   onSelectAll,
+  canSelectRow,
   rowActions,
   profileType = "auto",
   entityName,
@@ -506,8 +508,9 @@ export const EntityTable = <T extends { id: string | number }>({
     useTable<T>({ columns: orderedColumns as unknown as ReactTableColumn<T>[], data });
   const { hasPermission } = usePermissionAccess();
 
-  const allSelected = data.length > 0 && selectedRows.size === data.length;
-  const someSelected = selectedRows.size > 0 && selectedRows.size < data.length;
+  const selectableRows = data.filter((row) => canSelectRow?.(row) ?? true);
+  const allSelected = selectableRows.length > 0 && selectableRows.every((row) => selectedRows.has(row.id));
+  const someSelected = selectedRows.size > 0 && !allSelected;
   const visibleActions = rowActions?.filter((a) => !a.permission || hasPermission(a.permission)) ?? [];
 
   const resolvedKind = useMemo<ProfileMediaKind>(() => {
@@ -627,6 +630,7 @@ export const EntityTable = <T extends { id: string | number }>({
                             checked={allSelected}
                             ref={(el) => { if (el) el.indeterminate = someSelected; }}
                             onChange={(e) => onSelectAll?.(e.target.checked)}
+                            disabled={selectableRows.length === 0}
                             style={{ borderRadius: 6, borderColor: "#E7E7E4" }}
                           />
                         </div>
@@ -675,6 +679,7 @@ export const EntityTable = <T extends { id: string | number }>({
                   prepareRow(row);
                   const { key: rowKey, ...restRow } = row.getRowProps();
                   const isSelected = selectedRows.has(row.original.id);
+                  const isSelectable = canSelectRow?.(row.original) ?? true;
                   const isClickable = !!(enableRowClick && getRowLink);
                   const actions = visibleActions.filter((a) => !a.showIf || a.showIf(row.original));
                   const p = hasProfileCol ? getProfile(row.original, resolvedKind, entityName) : null;
@@ -697,7 +702,8 @@ export const EntityTable = <T extends { id: string | number }>({
                               className="form-check-input"
                               type="checkbox"
                               checked={isSelected}
-                              onChange={() => onRowSelect(row.original.id)}
+                              onChange={() => isSelectable && onRowSelect(row.original.id)}
+                              disabled={!isSelectable}
                               style={{ borderRadius: 6, borderColor: "#E7E7E4" }}
                             />
                           </div>

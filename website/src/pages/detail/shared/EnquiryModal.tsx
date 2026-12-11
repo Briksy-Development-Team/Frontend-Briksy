@@ -197,7 +197,7 @@ export function EnquiryModal({
                 </Field>
               </div>
 
-              <Field label="Phone *">
+              <Field label="Phone">
                 <input
                   required
                   type="tel"

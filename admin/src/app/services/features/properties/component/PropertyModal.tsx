@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ModalShell } from "../../../../modules/apps/component/ModalShell";
 import type { Property, PropertyFormValues, PropertyImage, PropertyVideo } from "../property.types";
 import { LocationAutocomplete, type LocationSelection } from "../../maps/LocationAutocomplete";
@@ -12,6 +12,9 @@ import type { Organization } from "../../organization/organization.types";
 import type { PropertyFeatureGroup } from "../property.types";
 import MarketingReelsSection from "../../../../components/marketing/MarketingReelsSection";
 import { deleteMarketingReelApi } from "../../marketing/marketingReels.api";
+import { formatPropertyAddress } from "../propertyAddress";
+import { AustralianStateSelect } from "../../../../components/forms/AustralianStateSelect";
+import { normalizeAustralianState } from "../../../../utils/australianState";
 
 type Props = {
     initialValues?: Property | null;
@@ -21,13 +24,14 @@ type Props = {
 };
 
 const countInputValue = (value?: string | null) => value === "studio" ? "0" : (value ?? "").replace("_plus", "");
-type MeasurementField = "bedroom_option" | "bathroom_option" | "car_space_option" | "land_area_sqm" | "floor_area_sqm";
+type MeasurementField = "bedroom_option" | "bathroom_option" | "car_space_option" | "land_area_sqm" | "floor_area_sqm" | "carpet_area";
 const measurementFields: Array<[MeasurementField, string, string]> = [
     ["bedroom_option", "Bedrooms", "0"],
     ["bathroom_option", "Bathrooms", "0"],
     ["car_space_option", "Car spaces", "0"],
     ["land_area_sqm", "Land area (sqm)", "0.01"],
     ["floor_area_sqm", "Building / floor area (sqm)", "0.01"],
+    ["carpet_area", "Internal / carpet area (sqm)", "0.01"],
 ];
 
 const PropertyModal = ({
@@ -87,7 +91,7 @@ const PropertyModal = ({
         latitude: initialValues?.latitude ?? "",
         longitude: initialValues?.longitude ?? "",
         suburb: initialValues?.suburb ?? "",
-        state: initialValues?.state ?? "",
+            state: normalizeAustralianState(initialValues?.state),
         postcode: initialValues?.postcode ?? "",
         country: initialValues?.country ?? "Australia",
         property_type_id: initialValues?.property_type_id ?? "",
@@ -113,6 +117,20 @@ const PropertyModal = ({
     const [videoPreviews, setVideoPreviews] = useState<string[]>([]);
     const [mediaError, setMediaError] = useState<string | null>(null);
     const [locationMapError, setLocationMapError] = useState<string | null>(null);
+
+    const selectedPropertyType = useMemo(
+        () => propertyTypes.find((type) => type.id === form.property_type_id),
+        [form.property_type_id, propertyTypes],
+    );
+    const applicableMeasurements = useMemo(() => {
+        const configured = selectedPropertyType?.capabilities?.measurements;
+        if (configured?.length) return new Set(configured);
+        if (propertyCategory === "commercial") return new Set<MeasurementField>(["car_space_option", "land_area_sqm", "floor_area_sqm"]);
+        if (selectedPropertyType?.slug === "land") return new Set<MeasurementField>(["land_area_sqm"]);
+        if (selectedPropertyType?.slug === "apartment-unit") return new Set<MeasurementField>(["bedroom_option", "bathroom_option", "car_space_option", "floor_area_sqm"]);
+        return new Set<MeasurementField>(measurementFields.map(([field]) => field));
+    }, [propertyCategory, selectedPropertyType]);
+    const generatedTitle = useMemo(() => formatPropertyAddress(form), [form]);
 
     const handleMediaChange = (files: File[]) => {
         const invalidVideo = files.find((file) => file.type.startsWith("video/") && (!ALLOWED_VIDEO_TYPES.has(file.type) || file.size > MAX_VIDEO_SIZE));
@@ -267,7 +285,7 @@ const PropertyModal = ({
             latitude: initialValues.latitude ?? "",
             longitude: initialValues.longitude ?? "",
             suburb: initialValues.suburb ?? "",
-            state: initialValues.state ?? "",
+            state: normalizeAustralianState(initialValues.state),
             postcode: initialValues.postcode ?? "",
             country: initialValues.country ?? "Australia",
             property_type_id: initialValues.property_type_id ?? "",
@@ -351,20 +369,25 @@ const PropertyModal = ({
     }, [isSuperAdmin, form.organization_id, organizations]);
 
     const handleSubmit = () => {
+        const applicableForm = { ...form };
+        (['bedroom_option', 'bathroom_option', 'car_space_option', 'land_area_sqm', 'floor_area_sqm', 'carpet_area'] as MeasurementField[]).forEach((field) => {
+            if (!applicableMeasurements.has(field)) applicableForm[field] = undefined;
+        });
         onSubmit({
-            ...form,
-            address: form.address || form.address_line_1 || form.full_address,
-            address_line_1: form.address_line_1 || form.address || form.full_address,
-            full_address: form.full_address || form.address || form.address_line_1,
-            formatted_address: form.formatted_address || form.full_address || form.address,
-            country: form.country || "Australia",
+            ...applicableForm,
+            title: generatedTitle,
+            address: applicableForm.address || applicableForm.address_line_1 || applicableForm.full_address,
+            address_line_1: applicableForm.address_line_1 || applicableForm.address || applicableForm.full_address,
+            full_address: applicableForm.full_address || applicableForm.address || applicableForm.address_line_1,
+            formatted_address: applicableForm.formatted_address || applicableForm.full_address || applicableForm.address,
+            country: applicableForm.country || "Australia",
             land_area_unit: "sqm",
             floor_area_unit: "sqm",
             carpet_area_unit: "sqm",
             listing_purpose: propertyCategory === "commercial" || !!form.transaction_status
                 ? (["LEASE", "LEASED"].includes(form.transaction_status ?? "") ? "RENT" : "SELL")
                 : form.listing_purpose,
-            transaction_status: form.transaction_status,
+            transaction_status: applicableForm.transaction_status,
             // Only a new property enters the initial review queue. Editing an
             // existing property must preserve its current publication state.
             status: isSuperAdmin || initialValues ? form.status : "Pending Review",
@@ -391,7 +414,7 @@ const PropertyModal = ({
             latitude: selection.latitude ?? prev.latitude,
             longitude: selection.longitude ?? prev.longitude,
             suburb: selection.suburb ?? prev.suburb,
-            state: selection.state ?? prev.state,
+            state: normalizeAustralianState(selection.state ?? prev.state),
             postcode: selection.postcode ?? prev.postcode,
             country: selection.country ?? prev.country ?? "Australia",
             location_verified: selection.location_verified ?? prev.location_verified,
@@ -540,21 +563,6 @@ const PropertyModal = ({
                 {propertyTypes.length === 0 ? <div className="text-muted fs-7 mt-2">Property types are loading or unavailable.</div> : null}
             </div>
             <div className="fv-row mb-7">
-                <label className="required form-label">Property Name</label>
-
-                <input
-                    className="form-control form-control-solid"
-                    value={form.title}
-                    onChange={(e) =>
-                        setForm((prev) => ({
-                            ...prev,
-                            title: e.target.value,
-                        }))
-                    }
-                />
-            </div>
-
-            <div className="fv-row mb-7">
                 <label className="form-label">Description</label>
 
                 <textarea
@@ -573,7 +581,7 @@ const PropertyModal = ({
             <div className="fv-row mb-7">
                 <label className="form-label">Property measurements</label>
                 <div className="row g-3">
-                    {measurementFields.map(([field, label, step]) => (
+                    {measurementFields.filter(([field]) => applicableMeasurements.has(field)).map(([field, label, step]) => (
                         <div className="col-md-4" key={field}>
                             <label className="form-label fs-7">{label}</label>
                             <input type="number" min="0" step={step} className="form-control form-control-solid" value={form[field] ?? ""} onChange={(e) => setForm((prev) => ({ ...prev, [field]: e.target.value }))} />
@@ -591,7 +599,7 @@ const PropertyModal = ({
                         onChange={(e) => setForm((prev) => ({ ...prev, transaction_status: e.target.value as PropertyFormValues["transaction_status"] }))}>
                         <option value="">{propertyCategory === "commercial" ? "Select status" : "Use listing purpose"}</option>
                         <option value="BUY">For Sale</option>
-                        <option value="LEASE">For Rent</option>
+                        <option value="LEASE">{propertyCategory === "commercial" ? "For Lease" : "For Rent"}</option>
                         <option value="SOLD">Sold</option>
                         <option value="LEASED">Leased</option>
                     </select>
@@ -766,12 +774,7 @@ const PropertyModal = ({
                                     <input className="form-control form-control-solid" value={form.suburb} onChange={(e) => setForm((prev) => ({ ...prev, suburb: e.target.value }))} />
                                 </div>
                             </div>
-                            <div className="col-md-6">
-                                <div className="fv-row mb-5">
-                                    <label className="form-label">State</label>
-                                    <input className="form-control form-control-solid" value={form.state} onChange={(e) => setForm((prev) => ({ ...prev, state: e.target.value }))} />
-                                </div>
-                            </div>
+                            <div className="col-md-6 mb-5"><AustralianStateSelect value={form.state} onChange={(value) => setForm((prev) => ({ ...prev, state: value }))} /></div>
                             <div className="col-md-6">
                                 <div className="fv-row mb-5">
                                     <label className="form-label">Postcode</label>
@@ -791,6 +794,12 @@ const PropertyModal = ({
                         </div>
                     </div>
                 </details>
+
+                <div className="alert alert-light-primary mt-4 mb-0">
+                    <label className="form-label fw-semibold mb-1">Property Listing Title</label>
+                    <div className="fw-semibold">{generatedTitle}</div>
+                    <div className="text-muted fs-7 mt-1">The listing title is automatically generated from the property address.</div>
+                </div>
 
                 <details className="mt-4">
                     <summary className="cursor-pointer text-primary fw-semibold">Adjust map position (optional)</summary>

@@ -138,6 +138,9 @@ export type PropertyTypeOption = {
   name: string;
   slug?: string | null;
   category?: string | null;
+  capabilities?: {
+    measurements?: string[];
+  };
 };
 
 export const fetchPropertyTypesApi = async (): Promise<PropertyTypeOption[]> => {

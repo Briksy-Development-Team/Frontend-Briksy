@@ -6,6 +6,7 @@ import PropertyMapPopup from "../../services/features/maps/PropertyMapPopup";
 import { fetchPropertyMapApi } from "../../services/features/maps/property-map.api";
 import type { PropertyMapFilters, PropertyMapItem } from "../../services/features/maps/property-map.types";
 import { useRoleAccess } from "../../modules/auth";
+import { AUSTRALIAN_STATES } from "../../utils/australianState";
 
 const DEFAULT_FILTERS: PropertyMapFilters = {
   status: "",
@@ -166,11 +167,10 @@ const PropertyMapPage = () => {
 
         <div className="col-lg-2">
           <label className="form-label">State</label>
-          <input
-            className="form-control form-control-solid"
-            value={String(filters.state ?? "")}
-            onChange={(event) => updateFilter("state", event.target.value)}
-          />
+          <select className="form-select form-select-solid" value={String(filters.state ?? "")} onChange={(event) => updateFilter("state", event.target.value)}>
+            <option value="">All states</option>
+            {AUSTRALIAN_STATES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+          </select>
         </div>
 
         <div className="col-lg-2">

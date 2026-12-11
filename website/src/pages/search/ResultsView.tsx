@@ -30,6 +30,12 @@ const agentOrganizationType = (tab: string | null) => {
   return undefined;
 };
 
+const agentTypeForTab = (tab: string | null) => {
+  if (tab === "buyer") return "buyers-agent";
+  if (tab === "real-estate") return "real-estate-agent";
+  return undefined;
+};
+
 const BuilderGridCard = ProfileGridCard;
 
 const organizationSort = (sort?: string) =>
@@ -95,7 +101,11 @@ export default function ResultsView({
           getProperties({ ...query, purpose: intent, category: resultType === "commercial" ? "commercial" : resultType === "property" ? "residential" : query.category, transaction_status: resultType === "property" ? propertyStatus : commercialStatus, auction_only: resultType === "auction" || isCommercialAuction ? 1 : undefined, sort: "created_at", direction: "desc", verified_only: 1 }),
         ])
       : categoryId === "agents"
-        ? getAgentProfiles({ search: query.search, organization_id: undefined })
+        ? getAgentProfiles({
+            search: query.search,
+            organization_id: undefined,
+            agent_type: searchParams.get("agent_type") || agentTypeForTab(searchParams.get("tab")),
+          })
         : getOrganizations({ type: organizationType, search: query.search, service_slug: categoryId === "traders" ? serviceSlug : undefined, sort: organizationSort(query.sort), direction: query.direction, verified_only: 1 });
     request.then((r: any) => {
       if (!active) return;

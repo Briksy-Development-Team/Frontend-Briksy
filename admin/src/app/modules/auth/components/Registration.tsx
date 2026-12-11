@@ -9,6 +9,7 @@ import { toAbsoluteUrl } from '../../../../_metronic/helpers'
 import { useAuth } from '../core/Auth'
 import { verifyAbn as verifyAbnRequest } from '../core/_requests'
 import { normalizeAustralianMobile } from '../../../utils/australianMobile'
+import { AUSTRALIAN_STATES, normalizeAustralianState } from '../../../utils/australianState'
 
 type BusinessType = 'organisation' | 'company' | 'solo_trader'
 
@@ -126,7 +127,7 @@ export function Registration() {
         void formik.setFieldValue('entity_type', verification?.entityType ?? values.entity_type, false)
         // void formik.setFieldValue('gst_registered', verification ? (verification.gstRegistered ? 'yes' : 'no') : values.gst_registered, false)
         void formik.setFieldValue('business_name', verification?.entityName ?? values.business_name, false)
-        void formik.setFieldValue('state', verification?.state ?? values.state, false)
+        void formik.setFieldValue('state', normalizeAustralianState(verification?.state ?? values.state), false)
         void formik.setFieldValue('postcode', verification?.postcode ?? values.postcode, false)
 
         const homeRoute = await register({
@@ -140,7 +141,7 @@ export function Registration() {
           contact_email: values.email,
           contact_phone: values.contact_phone,
           address: values.address,
-          state: verification?.state ?? values.state,
+          state: normalizeAustralianState(verification?.state ?? values.state),
           postcode: verification?.postcode ?? values.postcode,
           password: values.password,
           password_confirmation: values.password_confirmation,
@@ -450,18 +451,19 @@ export function Registration() {
       <div className='row g-3 mb-8'>
         <div className='col-md-6'>
           <label className='form-label fw-bolder text-gray-900 fs-6'>State / Territory</label>
-          <input
-            placeholder='State'
-            type='text'
+          <select
             autoComplete='off'
             {...formik.getFieldProps('state')}
-            readOnly={isAbnVerified}
+            disabled={isAbnVerified}
             className={clsx(
-              'form-control bg-transparent',
+              'form-select bg-transparent',
               { 'is-invalid': formik.touched.state && formik.errors.state },
               { 'is-valid': formik.touched.state && !formik.errors.state }
             )}
-          />
+          >
+            <option value=''>Select State or Territory</option>
+            {AUSTRALIAN_STATES.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+          </select>
         </div>
 
         <div className='col-md-6'>

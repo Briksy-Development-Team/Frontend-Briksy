@@ -12,12 +12,15 @@ const isRequired = (control: Control) => Boolean(control.required || labelFor(co
 
 const markRequired = (control: Control) => {
   const label = labelFor(control);
-  if (!label || label.querySelector("[data-required-marker]")) return;
+  if (!label) return;
+  if (label.querySelector("[data-required-marker]")) return;
   const marker = document.createElement("span");
   marker.dataset.requiredMarker = "true";
   marker.className = "ml-1 text-red-500";
+  marker.setAttribute("aria-hidden", "true");
   marker.textContent = "*";
   label.appendChild(marker);
+  control.setAttribute("aria-required", "true");
 };
 
 const validate = (control: Control) => {
@@ -47,6 +50,19 @@ const validate = (control: Control) => {
 
 export const FormValidation = () => {
   useEffect(() => {
+    const markRequiredFields = () => {
+      document.querySelectorAll<Control>("input, textarea, select").forEach((control) => {
+        if (ignored.has((control as HTMLInputElement).type)) return;
+        if (control.required) {
+          markRequired(control);
+          return;
+        }
+        const label = labelFor(control);
+        const marker = label?.querySelector<HTMLElement>("[data-required-marker]");
+        if (marker) marker.remove();
+        control.removeAttribute("aria-required");
+      });
+    };
     const onInput = (event: Event) => {
       const control = event.target as Control;
       if (control?.matches?.("input, textarea, select") && !ignored.has((control as HTMLInputElement).type)) validate(control);
@@ -64,10 +80,14 @@ export const FormValidation = () => {
     document.addEventListener("input", onInput, true);
     document.addEventListener("blur", onInput, true);
     document.addEventListener("submit", onSubmit, true);
+    markRequiredFields();
+    const observer = new MutationObserver(markRequiredFields);
+    observer.observe(document.body, { childList: true, subtree: true });
     return () => {
       document.removeEventListener("input", onInput, true);
       document.removeEventListener("blur", onInput, true);
       document.removeEventListener("submit", onSubmit, true);
+      observer.disconnect();
     };
   }, []);
   return null;

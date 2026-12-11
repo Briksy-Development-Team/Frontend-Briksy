@@ -54,6 +54,7 @@ const buildMarketplaceMenu = ({
         .filter((type) => !["buyers-agent", "real-estate-agent"].includes(type.slug))
         .map((type) => ({ title: type.label || type.name, to: org(type.slug) })),
       { title: "Agent Types", to: `${portalBase}/agent-types` },
+      { title: "Agent Profile Reviews", to: `${portalBase}/agent-profiles` },
     ];
     categories.push({
       title: "Agents",
@@ -216,7 +217,6 @@ const SidebarMenuMain = () => {
               </>}
               {hasPermission("company.view") && <SidebarMenuItem to={`${portalBase}/companies`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Organisations" fontIcon="bi-layers" />}
             </SidebarMenuItemWithSub>
-            <SidebarMenuItem to={`${portalBase}/agent-profiles`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Agent Profile Reviews" fontIcon="bi-person-badge" />
             </>
           )}
 
@@ -283,7 +283,7 @@ const SidebarMenuMain = () => {
               icon="/media/icons/duotune/iconsnew/"
             />
           )}
-          {hasModule("property_management") && hasPermission("user.view") && (
+          {(hasModule("property_management") || hasModule("builder_management")) && hasPermission("user.view") && (
             <SidebarMenuItem
               to={`${portalBase}/agent-profiles`}
               title="Agent Profiles"
@@ -379,7 +379,7 @@ const SidebarMenuMain = () => {
           />
           <SidebarMenuItem
             to={`${portalBase}/addons/purchase`}
-            title="Purchase Add-ons"
+            title="Unlock More Benefits"
             fontIcon="bi-plus-circle"
             icon="/media/icons/duotune/iconsnew/bill.svg"
           />

@@ -30,7 +30,7 @@ import { getRolePortalBaseRoute } from "../../modules/auth/core/roleRoutes"
 const StaffList = ({ rowActions }: { rowActions: any[] }) => {
   const dispatch = useDispatch<AppDispatch>()
   const { isSuperAdmin } = useRoleAccess()
-  const { entitlements } = useAuth()
+  const { entitlements, currentUser } = useAuth()
   const portalBase = getRolePortalBaseRoute(isSuperAdmin ? ['super_admin'] : ['admin'])
   const resolveStaffId = (row: { id: string; generated_id?: string | null; display_id?: string | null }) =>
     row.display_id ?? row.generated_id ?? row.id
@@ -56,7 +56,7 @@ const StaffList = ({ rowActions }: { rowActions: any[] }) => {
   const filtersConfig = useMemo(
     () => staffConfig.filters.map((filter) =>
       filter.key === "roles" && filter.type === "select"
-        ? { ...filter, options: isSuperAdmin ? ["super_admin_employee"] : ["admin", "admin_staff"] }
+        ? { ...filter, options: isSuperAdmin ? ["super_admin_employee"] : ["admin_staff"] }
         : filter
     ),
     [isSuperAdmin]
@@ -110,11 +110,16 @@ const StaffList = ({ rowActions }: { rowActions: any[] }) => {
           },
         }]}
         rowActions={rowActions}
+        canSelectRow={(row) => !row.roles?.includes("admin") && row.id !== currentUser?.id}
         bulkActions={(selectedIds) => [{
           label: "Delete selected",
           permission: "user.delete",
           className: "btn-light-danger text-danger",
           onClick: () => {
+            if (currentUser?.id && selectedIds.map(String).includes(String(currentUser.id))) {
+              window.alert("You cannot delete the account you are currently using.");
+              return;
+            }
             if (window.confirm(`Are you sure you want to delete ${selectedIds.length} selected staff member${selectedIds.length === 1 ? "" : "s"}?`)) {
               dispatch(bulkDeleteStaff(selectedIds.map(String)))
                 .unwrap()
@@ -129,6 +134,7 @@ const StaffList = ({ rowActions }: { rowActions: any[] }) => {
 
 const StaffPage = () => {
   const dispatch = useDispatch<AppDispatch>()
+  const { currentUser } = useAuth()
   
   const {
     isModalOpen,
@@ -148,6 +154,7 @@ const StaffPage = () => {
       label: "Delete",
       className: "text-danger",
       permission: "user.delete",
+      showIf: (row: any) => !row.roles?.includes("admin") && row.id !== currentUser?.id,
       onClick: (row: any) =>
         dispatch(openDeleteStaffModal(row)),
     },

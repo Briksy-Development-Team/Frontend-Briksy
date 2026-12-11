@@ -7,6 +7,8 @@ import { mediaAllowance } from "../../../../modules/subscription/mediaEntitlemen
 import type { BuilderProject, BuilderProjectMedia } from "../builder_project.types";
 import MarketingReelsSection from "../../../../components/marketing/MarketingReelsSection";
 import { deleteMarketingReelApi } from "../../marketing/marketingReels.api";
+import { AustralianStateSelect } from "../../../../components/forms/AustralianStateSelect";
+import { normalizeAustralianState } from "../../../../utils/australianState";
 
 export type ProjectFormValues = {
   name: string;
@@ -60,7 +62,7 @@ export const BuilderProjectModal = ({
     project_type: initialValues?.project_type ?? "",
     status: initialValues?.status ?? "planning",
     location: initialValues?.location ?? "",
-    state: initialValues?.state ?? "",
+    state: normalizeAustralianState(initialValues?.state),
     postcode: initialValues?.postcode ?? "",
     description: initialValues?.description ?? "",
     latitude: initialValues?.latitude ?? "",
@@ -78,7 +80,7 @@ export const BuilderProjectModal = ({
       project_type: initialValues?.project_type ?? "",
       status: initialValues?.status ?? "planning",
       location: initialValues?.location ?? "",
-      state: initialValues?.state ?? "",
+      state: normalizeAustralianState(initialValues?.state),
       postcode: initialValues?.postcode ?? "",
       description: initialValues?.description ?? "",
       latitude: initialValues?.latitude ?? "",
@@ -248,14 +250,7 @@ export const BuilderProjectModal = ({
         </div>
 
         <div className="col-md-6">
-          <label className="form-label">State</label>
-          <input
-            className="form-control form-control-solid"
-            maxLength={50}
-            placeholder="New South Wales"
-            value={form.state}
-            onChange={(e) => updateForm("state", e.target.value)}
-          />
+          <AustralianStateSelect value={form.state} onChange={(value) => updateForm("state", value)} />
         </div>
 
         <div className="col-md-6">

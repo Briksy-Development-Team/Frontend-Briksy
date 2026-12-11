@@ -282,7 +282,7 @@ const CheckoutInvitationPage = () => {
   ) => (
     <div>
       <label className="mb-1.5 block text-sm font-medium text-[#342511]">
-        {label} <span className="text-red-500">*</span>
+        {label}
       </label>
       <input
         required
@@ -537,8 +537,7 @@ const CheckoutInvitationPage = () => {
                 <h3 className={eyebrow}>Your Requirements</h3>
                 <div>
                   <label className="mb-1.5 block text-sm font-medium">
-                    Tell us about your team or requirements{" "}
-                    <span className="text-red-500">*</span>
+                    Tell us about your team or requirements
                   </label>
                   <textarea
                     required
@@ -560,10 +559,11 @@ const CheckoutInvitationPage = () => {
                     {field("abn_number", "ABN", "11-digit ABN")}
                     <div>
                       <label className="mb-1.5 block text-sm font-medium">
-                        Business type <span className="text-red-500">*</span>
+                        Business type
                       </label>
                       <select
                         className={inputClass}
+                        required
                         value={form.business_type}
                         onChange={(e) =>
                           setForm({ ...form, business_type: e.target.value })

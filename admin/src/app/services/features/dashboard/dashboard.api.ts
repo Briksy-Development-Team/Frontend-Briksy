@@ -127,6 +127,7 @@ export type AdminDashboardSummary = {
   lead_conversion_rate: number;
   trend_series: Array<{
     label: string;
+    team_members: number;
     properties: number;
     active_properties: number;
     services: number;
@@ -137,6 +138,7 @@ export type AdminDashboardSummary = {
     orders: number;
     revenue: number;
     lead_conversion_rate: number;
+    referrals: number;
   }>;
   lead_source_funnel: Array<{
     label: string;

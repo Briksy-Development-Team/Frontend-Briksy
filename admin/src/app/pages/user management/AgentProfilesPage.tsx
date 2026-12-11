@@ -140,13 +140,10 @@ const AgentProfilesPage = () => {
       const fieldName = label.textContent?.replace(/\*+\s*$/, "").trim().toLowerCase().replace(/\s+/g, "_");
       const isRequired = fieldName ? requiredFields.has(fieldName as keyof ProfileForm) : false;
       let marker = label.querySelector<HTMLElement>("[data-required-marker]");
-      if (isRequired && !marker) {
-        marker = document.createElement("span");
-        marker.dataset.requiredMarker = "true";
-        marker.className = "text-danger ms-1";
-        marker.textContent = "*";
-        label.appendChild(marker);
-      }
+      label.classList.toggle("required", isRequired);
+      if (isRequired) label.dataset.requiredAuto = "true";
+      else delete label.dataset.requiredAuto;
+      if (marker) marker.remove();
       const message = fieldName ? editFieldErrors[fieldName] : undefined;
       const control = fieldContainer.querySelector<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>("input, textarea, select");
       let feedback = fieldContainer.querySelector<HTMLElement>("[data-validation-error]");
@@ -194,7 +191,7 @@ const AgentProfilesPage = () => {
       const [profileResponse, staffResponse, ownResponse, propertyResponse] = await Promise.all([
         axiosInstance.get<{ data: AgentProfile[] }>("/admin/agent-profiles", { params: { search: search || undefined, per_page: 100 } }),
         axiosInstance.get<{ data: Staff[] | { data?: Staff[] } }>("/admin/staff", { params: { per_page: 100 } }),
-        axiosInstance.get<{ data: AgentProfile }>("/admin/agent-profiles/me").catch(() => null),
+        axiosInstance.get<{ data: AgentProfile | null }>("/admin/agent-profiles/me").catch(() => null),
         axiosInstance.get<{ data: Property[] | { data?: Property[] } }>("/admin/properties", { params: { per_page: 100 } }).catch(() => null),
       ]);
       setProfiles(profileResponse.data.data ?? []);

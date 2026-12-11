@@ -44,6 +44,7 @@ type Props<T extends { id: number | string }> = {
   storageKey?: string;
   headerActions?: AddAction[];
   bulkActions?: (selectedIds: T["id"][]) => BulkAction[];
+  canSelectRow?: (row: T) => boolean;
   rowActions?: RowAction<T>[];
   onExportAll?: () => Promise<T[]>;
 
@@ -72,6 +73,7 @@ export function EntityList<T extends { id: number | string }>({
   storageKey = "visibleColumns",
   headerActions,
   bulkActions,
+  canSelectRow,
   rowActions,
   onExportAll,
   title,
@@ -115,7 +117,7 @@ export function EntityList<T extends { id: number | string }>({
     });
 
   const toggleAll = (checked: boolean) =>
-    setSelectedRows(checked ? new Set(data.map((r) => r.id)) : new Set());
+    setSelectedRows(checked ? new Set(data.filter((row) => canSelectRow?.(row) ?? true).map((r) => r.id)) : new Set());
 
   const exportAll = async (): Promise<void> => {
     if (!onExportAll) return;
@@ -229,6 +231,7 @@ export function EntityList<T extends { id: number | string }>({
           profileType={profileType}
           entityName={entityName}
           storageKey={storageKey}
+          canSelectRow={canSelectRow}
         />
 
         <Paginations

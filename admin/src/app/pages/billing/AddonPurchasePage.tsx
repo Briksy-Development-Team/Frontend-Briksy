@@ -82,7 +82,7 @@ const AddonPurchasePage = () => {
   return (
     <div className="briksy-addon-page">
       <Content>
-        <PageHeader title="Purchase Add-ons" subtitle="Add features to your existing subscription at any time." />
+        <PageHeader title="Unlock More Benefits" subtitle="Get more from your Briksy subscription with powerful extras." />
         {error ? <div className="alert alert-danger">{error}</div> : null}
         {message ? <div className="alert alert-success">{message}</div> : null}
         {loading ? <div style={{ color: "#6B543E" }}>Loading add-ons...</div> : null}
@@ -199,7 +199,7 @@ const AddonPurchasePage = () => {
                   disabled={!selectedAddons.length || purchasing}
                   onClick={() => void purchase()}
                 >
-                  {purchasing ? "Processing..." : "Purchase Add-ons"}
+                  {purchasing ? "Processing..." : "Add to Subscription"}
                 </button>
               </div>
             </div>

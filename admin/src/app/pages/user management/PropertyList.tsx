@@ -19,6 +19,7 @@ import { PageHeader } from "../../modules/apps/shared_table/entity-list/componen
 import { Content } from "../../../_metronic/layout/components/content";
 
 import { getRolePortalBaseRoute, useRoleAccess } from "../../modules/auth";
+import { AUSTRALIAN_STATES } from "../../utils/australianState";
 
 import { Routes, Route, useSearchParams } from "react-router-dom";
 import { useLocation } from "react-router-dom";
@@ -327,11 +328,10 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
                         </div>
                         <div className="col-md-2">
                           <label className="form-label">State</label>
-                          <input
-                            className="form-control form-control-solid"
-                            value={mapFilters.state}
-                            onChange={(e) => setMapFilters((prev) => ({ ...prev, state: e.target.value }))}
-                          />
+                          <select className="form-select form-select-solid" value={mapFilters.state} onChange={(e) => setMapFilters((prev) => ({ ...prev, state: e.target.value }))}>
+                            <option value="">All states</option>
+                            {AUSTRALIAN_STATES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+                          </select>
                         </div>
                         <div className="col-md-2">
                           <label className="form-label">Postcode</label>

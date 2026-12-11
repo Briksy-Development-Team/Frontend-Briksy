@@ -48,17 +48,17 @@ const ModalShell = ({
 
     const showRequiredMarker = (control: HTMLElement) => {
       const label = getLabel(control)
-      if (!label || label.querySelector("[data-required-marker]")) return
-      const marker = document.createElement("span")
-      marker.dataset.requiredMarker = "true"
-      marker.className = "text-danger ms-1"
-      marker.textContent = "*"
-      label.appendChild(marker)
+      if (!label) return
+      label.classList.add("required")
+      label.dataset.requiredAuto = "true"
+      control.setAttribute("aria-required", "true")
+      control.dataset.requiredAuto = "true"
     }
 
     const validate = (control: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement): boolean => {
       const value = control.value.trim()
-      const required = control.required || Boolean(getLabel(control)?.classList.contains("required"))
+      const label = getLabel(control)
+      const required = (control.required && control.dataset.requiredAuto !== "true") || Boolean(label?.classList.contains("required") && label.dataset.requiredAuto !== "true")
       let message = ""
       if (required && !value) message = "This field is required."
       else if (value && isEmail(control) && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) message = "Please enter a valid email address."
@@ -80,14 +80,22 @@ const ModalShell = ({
       } else {
         feedback?.remove()
       }
-      if (required || (value && (isEmail(control) || isMobile(control)))) showRequiredMarker(control)
+      if (required) showRequiredMarker(control)
       return !message
     }
 
     controls.forEach((control) => {
-      if (control.required || control.closest(".fv-row")?.querySelector("label.required")) {
+      const label = getLabel(control)
+      const manuallyRequired = Boolean(label?.classList.contains("required") && label.dataset.requiredAuto !== "true")
+      if (control.required || manuallyRequired) {
         showRequiredMarker(control)
         control.required = true
+      } else if (control.dataset.requiredAuto === "true" || label?.dataset.requiredAuto === "true") {
+        label?.classList.remove("required")
+        if (label) delete label.dataset.requiredAuto
+        delete control.dataset.requiredAuto
+        control.required = false
+        control.removeAttribute("aria-required")
       }
       const input = () => validate(control)
       const blur = () => validate(control)

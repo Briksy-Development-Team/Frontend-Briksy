@@ -36,7 +36,7 @@ export type DashboardStatGridProps = {
 export function computeTrend(
   series: Array<Record<string, unknown>> | undefined,
   key: string,
-  fallback = "+8%"
+  _fallback?: string
 ): { value: string; isPositive: boolean; isNeutral: boolean; period: string } {
   if (series && series.length >= 2) {
     const curr = Number(series[series.length - 1]?.[key] ?? 0);
@@ -44,23 +44,25 @@ export function computeTrend(
     if (prev > 0) {
       const diff = Math.round(((curr - prev) / prev) * 100);
       if (diff === 0) {
-        return { value: "0%", isPositive: false, isNeutral: true, period: "vs. last 30 days" };
+        return { value: "0%", isPositive: false, isNeutral: true, period: "vs. previous month" };
       }
       return {
         value: `${diff > 0 ? "+" : ""}${diff}%`,
         isPositive: diff > 0,
         isNeutral: false,
-        period: "vs. last 30 days",
+        period: "vs. previous month",
       };
     }
+    if (curr > 0) {
+      return { value: "New", isPositive: true, isNeutral: false, period: "vs. previous month" };
+    }
+    return { value: "0%", isPositive: false, isNeutral: true, period: "vs. previous month" };
   }
 
-  const isNeg = fallback.startsWith("-");
-  const isNeu = fallback.includes("0%") || fallback.startsWith("—");
   return {
-    value: fallback,
-    isPositive: !isNeg && !isNeu,
-    isNeutral: isNeu,
-    period: "vs. last 30 days",
+    value: "—",
+    isPositive: false,
+    isNeutral: true,
+    period: "insufficient data",
   };
 }

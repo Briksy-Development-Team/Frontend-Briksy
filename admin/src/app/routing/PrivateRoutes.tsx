@@ -154,7 +154,7 @@ const PrivateRoutes = () => {
           path="/admin/agent-profiles/*"
           element={
             <RoleGuard allow={["admin", "admin_staff"]}>
-              <ModuleGuard anyOf={["property_management"]}>
+              <ModuleGuard anyOf={["property_management", "builder_management"]}>
                 <PermissionGuard anyOf={["user.view"]}>
                   <SuspensedView>
                     <AgentProfilesPage />

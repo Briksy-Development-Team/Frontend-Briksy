@@ -19,17 +19,20 @@ const isMobileControl = (control: Control): boolean =>
 
 const isRequiredControl = (control: Control): boolean => {
   const label = labelFor(control)
-  return Boolean(control.required || label?.classList.contains("required") || label?.querySelector(".required"))
+  return Boolean(
+    (control.required && control.dataset.requiredAuto !== "true") ||
+      (label?.classList.contains("required") && label.dataset.requiredAuto !== "true") ||
+      label?.querySelector(".required"),
+  )
 }
 
 const markRequired = (control: Control) => {
   const label = labelFor(control)
-  if (!label || label.querySelector("[data-required-marker]")) return
-  const marker = document.createElement("span")
-  marker.dataset.requiredMarker = "true"
-  marker.className = "text-danger ms-1"
-  marker.textContent = "*"
-  label.appendChild(marker)
+  if (!label) return
+  label.classList.add("required")
+  label.dataset.requiredAuto = "true"
+  control.setAttribute("aria-required", "true")
+  control.dataset.requiredAuto = "true"
 }
 
 export const validateControl = (control: Control): boolean => {
@@ -65,6 +68,15 @@ export const validateControl = (control: Control): boolean => {
   if (required) {
     markRequired(control)
     control.required = true
+  } else {
+    const label = labelFor(control)
+    if (control.dataset.requiredAuto === "true" || label?.dataset.requiredAuto === "true") {
+      label?.classList.remove("required")
+      if (label) delete label.dataset.requiredAuto
+      delete control.dataset.requiredAuto
+      control.required = false
+      control.removeAttribute("aria-required")
+    }
   }
   return !message
 }

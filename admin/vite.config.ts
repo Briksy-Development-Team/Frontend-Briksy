@@ -123,6 +123,7 @@ export default defineConfig(({ mode }) => {
       "react-dom",
       "react-router-dom",
       "bootstrap",
+      "@googlemaps/markerclusterer",
     ],
     },
   };
