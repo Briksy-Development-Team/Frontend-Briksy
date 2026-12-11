@@ -58,7 +58,8 @@ const SearchPage = () => {
   const resultType = activeCategory.resultType;
   const crumb = CRUMBS[activeCategoryId] ?? CRUMBS.all;
 
-  const rawTab = searchParams.get("tab") || (isPropertyShortcut ? typeParam : "");
+  const requestedTab = searchParams.get("tab") || (isPropertyShortcut ? typeParam : "");
+  const rawTab = requestedTab === "real-estate-agent" ? "real-estate" : requestedTab;
   const categoryTab = activeCategory.propTypes.find((propType) =>
     propType.id === rawTab || propType.label.toLowerCase() === rawTab.toLowerCase()
   )?.label;

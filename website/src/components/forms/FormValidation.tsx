@@ -1,0 +1,74 @@
+import { useEffect } from "react";
+import { isAustralianMobile, normalizeAustralianMobile, australianMobileError } from "../../utils/australianMobile";
+
+type Control = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+const ignored = new Set(["checkbox", "radio", "file", "submit", "button", "hidden"]);
+
+const labelFor = (control: Control): HTMLElement | null => control.closest("div")?.querySelector("label") ?? null;
+const descriptor = (control: Control) => `${control.type} ${control.name} ${control.id} ${labelFor(control)?.textContent ?? ""}`.toLowerCase();
+const isEmail = (control: Control) => control.type === "email" || descriptor(control).includes("email");
+const isMobile = (control: Control) => control.type === "tel" || /(mobile|phone|telephone)/.test(descriptor(control));
+const isRequired = (control: Control) => Boolean(control.required || labelFor(control)?.textContent?.includes("*"));
+
+const markRequired = (control: Control) => {
+  const label = labelFor(control);
+  if (!label || label.querySelector("[data-required-marker]")) return;
+  const marker = document.createElement("span");
+  marker.dataset.requiredMarker = "true";
+  marker.className = "ml-1 text-red-500";
+  marker.textContent = "*";
+  label.appendChild(marker);
+};
+
+const validate = (control: Control) => {
+  const value = control.value.trim();
+  let message = "";
+  if (isRequired(control) && !value) message = "This field is required.";
+  else if (value && isEmail(control) && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) message = "Please enter a valid email address.";
+  else if (value && isMobile(control) && !isAustralianMobile(normalizeAustralianMobile(value))) message = australianMobileError;
+
+  const parent = control.parentElement;
+  let feedback = parent?.querySelector<HTMLElement>("[data-validation-error]");
+  control.classList.toggle("border-red-500", Boolean(message));
+  control.setAttribute("aria-invalid", message ? "true" : "false");
+  control.setCustomValidity(message);
+  if (message && parent) {
+    if (!feedback) {
+      feedback = document.createElement("p");
+      feedback.dataset.validationError = "true";
+      feedback.className = "mt-1 text-xs text-red-500";
+      control.insertAdjacentElement("afterend", feedback);
+    }
+    feedback.textContent = message;
+  } else feedback?.remove();
+  if (isRequired(control)) markRequired(control);
+  return !message;
+};
+
+export const FormValidation = () => {
+  useEffect(() => {
+    const onInput = (event: Event) => {
+      const control = event.target as Control;
+      if (control?.matches?.("input, textarea, select") && !ignored.has((control as HTMLInputElement).type)) validate(control);
+    };
+    const onSubmit = (event: SubmitEvent) => {
+      const form = event.target as HTMLFormElement;
+      const controls = Array.from(form.querySelectorAll<Control>("input, textarea, select")).filter((control) => !ignored.has((control as HTMLInputElement).type));
+      controls.forEach((control) => validate(control));
+      const invalid = controls.some((control) => !control.checkValidity());
+      if (invalid) {
+        event.preventDefault();
+        controls.find((control) => !control.checkValidity())?.focus();
+      }
+    };
+    document.addEventListener("input", onInput, true);
+    document.addEventListener("blur", onInput, true);
+    document.addEventListener("submit", onSubmit, true);
+    return () => {
+      document.removeEventListener("input", onInput, true);
+      document.removeEventListener("blur", onInput, true);
+      document.removeEventListener("submit", onSubmit, true);
+    };
+  }, []);
+  return null;
+};

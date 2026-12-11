@@ -26,7 +26,7 @@ export const LoginScreen = ({ go }: LoginScreenProps) => {
 
   const submit = async () => {
     const newErrors = {
-      email: form.email.trim() ? '' : 'Email is required',
+      email: !form.email.trim() ? 'Email is required' : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim()) ? '' : 'Enter a valid email address',
       password: form.password ? '' : 'Password is required',
     };
     setErrors(newErrors);

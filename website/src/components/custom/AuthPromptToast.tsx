@@ -9,7 +9,7 @@ type AuthPromptToastProps = {
   isOpen: boolean;
   onClose: () => void;
   targetId?: string | number;
-  targetType?: FavoriteType;
+  targetType?: Exclude<FavoriteType, 'home_design'>;
 };
 
 export const AuthPromptToast: React.FC<AuthPromptToastProps> = ({

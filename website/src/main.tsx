@@ -6,11 +6,13 @@ import './index.css'
 import App from './App.tsx'
 import { AuthProvider } from './auth/AuthContext'
 import { queryClient } from './queryClient'
+import { FormValidation } from './components/forms/FormValidation'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+        <FormValidation />
         <App />
       </AuthProvider>
       {/* <ReactQueryDevtools initialIsOpen={false} /> */}

@@ -16,6 +16,7 @@ import MarketingReelsSection from "../../components/marketing/MarketingReelsSect
 import { deleteMarketingReelApi, uploadMarketingReelsApi } from "../../services/features/marketing/marketingReels.api";
 import { mediaAllowance } from "../../modules/subscription/mediaEntitlements";
 import OpeningHoursEditor, { type OpeningHours } from "../../components/organization/OpeningHoursEditor";
+import { normalizeAustralianMobile } from "../../utils/australianMobile";
 
 const emptyProfile = {
   name: "", contact_email: "", contact_phone: "", address: "", description: "", website: "",
@@ -107,7 +108,7 @@ const BuyerAgentProfilePage = () => {
     <KTCard>
       <div className="card-body">
         <h3 className="fw-bold mb-6">About your agency</h3>
-        <div className="row"><div className="col-md-6">{field("name", "Agency name")}</div><div className="col-md-6">{field("website", "Website", "url")}</div><div className="col-md-6">{field("contact_email", "Email", "email")}</div><div className="col-md-6">{field("contact_phone", "Phone", "number")}</div></div>
+        <div className="row"><div className="col-md-6">{field("name", "Agency name")}</div><div className="col-md-6">{field("website", "Website", "url")}</div><div className="col-md-6">{field("contact_email", "Email", "email")}</div><div className="col-md-6"><label className="form-label">Phone</label><input type="tel" inputMode="numeric" placeholder="+61 400 000 000" className="form-control form-control-solid" value={form.contact_phone} onChange={(event) => update("contact_phone", normalizeAustralianMobile(event.target.value))} /></div></div>
         <div className="fv-row mb-5"><label className="form-label">Agency description <span className="text-muted">(max 1,500 characters)</span></label><textarea className="form-control form-control-solid" rows={5} maxLength={1500} value={form.description} onChange={(event) => update("description", event.target.value)} /></div>
         {field("address", "Office location")}
 

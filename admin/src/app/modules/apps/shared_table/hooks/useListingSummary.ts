@@ -51,6 +51,7 @@ export function useListingSummary(
   rows: unknown[],
   entityName = "records",
 ): SummaryCardItem[] | undefined {
+  const displayEntityName = entityName === "inquiries" ? "enquiries" : entityName;
   const endpoint = config?.endpoint;
   const filterKey = config?.filterKey;
   const options = config?.options;
@@ -79,7 +80,7 @@ export function useListingSummary(
   return [
     {
       id: "all",
-      label: `All ${entityName}`,
+      label: `All ${displayEntityName}`,
       count: values[0] ?? "—",
       active: filterKey ? current == null || current === "" : JSON.stringify(baseFilters) === JSON.stringify(params.filters ?? {}),
       filterKey,

@@ -3,6 +3,7 @@ import clsx from "clsx"
 import { ModalShell } from "../../../../modules/apps/component/ModalShell"
 import { useModuleAccess, useRoleAccess } from "../../../../modules/auth"
 import { fetchStaffDefaultsApi } from "../staff.api"
+import { isAustralianMobile, normalizeAustralianMobile } from "../../../../utils/australianMobile"
 import {
   ADMIN_PERMISSIONS,
   SUPER_ADMIN_PERMISSIONS,
@@ -53,6 +54,7 @@ const StaffModal = ({ initialValues, onClose, onSubmit, isSubmitting }: Props) =
     name: false,
     email: false,
     password: false,
+    mobile_number: false,
   })
   const [showPassword, setShowPassword] = useState(false)
 
@@ -89,6 +91,8 @@ const StaffModal = ({ initialValues, onClose, onSubmit, isSubmitting }: Props) =
 
   const nameError = touched.name && !form.name ? "Name is required" : ""
   const emailError = touched.email && !form.email ? "Email is required" : ""
+  const mobileInvalid = Boolean(form.mobile_number && !isAustralianMobile(form.mobile_number))
+  const mobileError = touched.mobile_number && mobileInvalid ? "Use an Australian mobile number, e.g. +61 400 000 000" : ""
   const password = form.password ?? ""
   const hasStrongPassword =
     password.length >= 8 &&
@@ -104,7 +108,7 @@ const StaffModal = ({ initialValues, onClose, onSubmit, isSubmitting }: Props) =
         : ""
     : ""
 
-  const isValid = !!form.name && !!form.email && (isEdit || hasStrongPassword)
+  const isValid = !!form.name && !!form.email && !mobileInvalid && (isEdit || hasStrongPassword)
 
   const togglePermission = (perm: PlatformPermission) => {
     setForm((prev) => ({
@@ -116,8 +120,11 @@ const StaffModal = ({ initialValues, onClose, onSubmit, isSubmitting }: Props) =
   }
 
   const handleSubmit = () => {
-    setTouched({ name: true, email: true, password: true })
-    if (!isValid) return
+    setTouched({ name: true, email: true, password: true, mobile_number: true })
+    // Validate from the current values, not the pre-click `touched` state.
+    // React applies setTouched asynchronously, so relying only on mobileError
+    // here previously allowed an invalid number to reach the API.
+    if (!form.name || !form.email || mobileInvalid || (!isEdit && !hasStrongPassword)) return
     onSubmit(form)
   }
 
@@ -135,6 +142,8 @@ const StaffModal = ({ initialValues, onClose, onSubmit, isSubmitting }: Props) =
         <label className="required fw-bold fs-6 mb-2">Full Name</label>
         <input
           type="text"
+          name="full_name"
+          autoComplete="name"
           placeholder="Full name"
           value={form.name}
           onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
@@ -143,7 +152,6 @@ const StaffModal = ({ initialValues, onClose, onSubmit, isSubmitting }: Props) =
             "is-invalid": !!nameError,
             "is-valid": touched.name && !nameError,
           })}
-          autoComplete="off"
         />
         {nameError && (
           <div className="fv-plugins-message-container">
@@ -157,6 +165,8 @@ const StaffModal = ({ initialValues, onClose, onSubmit, isSubmitting }: Props) =
         <label className="required fw-bold fs-6 mb-2">Email</label>
         <input
           type="email"
+          name="email"
+          autoComplete="email"
           placeholder="Email address"
           value={form.email}
           onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
@@ -165,7 +175,6 @@ const StaffModal = ({ initialValues, onClose, onSubmit, isSubmitting }: Props) =
             "is-invalid": !!emailError,
             "is-valid": touched.email && !emailError,
           })}
-          autoComplete="off"
         />
         {emailError && (
           <div className="fv-plugins-message-container">
@@ -178,14 +187,17 @@ const StaffModal = ({ initialValues, onClose, onSubmit, isSubmitting }: Props) =
       <div className="fv-row mb-7">
         <label className="fw-bold fs-6 mb-2">Mobile Number</label>
         <input
-          type="number"
+          type="tel"
+          name="mobile_number"
           inputMode="numeric"
-          placeholder="Mobile number"
+          placeholder="+61 400 000 000"
           value={form.mobile_number ?? ""}
-          onChange={(e) => setForm((p) => ({ ...p, mobile_number: e.target.value }))}
-          className="form-control form-control-solid"
+          onChange={(e) => setForm((p) => ({ ...p, mobile_number: normalizeAustralianMobile(e.target.value) }))}
+          onBlur={() => setTouched((p) => ({ ...p, mobile_number: true }))}
+          className={clsx("form-control form-control-solid", { "is-invalid": !!mobileError, "is-valid": touched.mobile_number && !!form.mobile_number && !mobileError })}
           autoComplete="tel"
         />
+        {mobileError && <div className="fv-plugins-message-container"><span className="fv-help-block">{mobileError}</span></div>}
       </div>
 
       {/* Password — only on create */}
@@ -195,6 +207,7 @@ const StaffModal = ({ initialValues, onClose, onSubmit, isSubmitting }: Props) =
           <div className="position-relative">
             <input
               type={showPassword ? "text" : "password"}
+              name="password"
               placeholder="Temporary password"
               value={password}
               onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))}

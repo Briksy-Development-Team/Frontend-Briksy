@@ -16,7 +16,7 @@ import { inquiryConfig } from "../../services/features/inquiries/inquiry.config"
 import { CheckoutLinkModal } from "./CheckoutLinkModal";
 import { InquiryStatusModal } from "./InquiryStatusModal";
 
-const InquiryList = ({ rowActions, pricingOnly = false, auctionOnly = false }: { rowActions?: any[]; pricingOnly?: boolean; auctionOnly?: boolean }) => {
+const InquiryList = ({ rowActions, pricingOnly = false, auctionOnly = false, serviceOnly = false, agentOnly = false }: { rowActions?: any[]; pricingOnly?: boolean; auctionOnly?: boolean; serviceOnly?: boolean; agentOnly?: boolean }) => {
     const dispatch = useDispatch<AppDispatch>();
 
     const { isSuperAdmin } = useRoleAccess();
@@ -25,8 +25,14 @@ const InquiryList = ({ rowActions, pricingOnly = false, auctionOnly = false }: {
         ? "Auction enquiries"
         : pricingOnly
         ? "Pricing enquiries"
+        : serviceOnly
+        ? "Service enquiries"
+        : agentOnly
+        ? "Buyer agent enquiries"
+        : !isSuperAdmin && (hasModule("property_management") || hasModule("builder_management"))
+        ? "Real Estate enquiries"
         : !isSuperAdmin && hasModule("builder_management")
-        ? "Enquiries"
+        ? "Home Design enquiries"
         : !isSuperAdmin && hasModule("service_management")
             ? "Service Enquiries"
             : "Property Enquiries";
@@ -40,7 +46,11 @@ const InquiryList = ({ rowActions, pricingOnly = false, auctionOnly = false }: {
         total,
     } = useSelector((s: RootState) => s.inquiries);
 
-    const source = pricingOnly ? "pricing" : auctionOnly ? "auction_registration" : undefined;
+    // Keep the property page focused on property enquiries. Auction enquiries
+    // have their own view, while builder/home-design enquiries use the
+    // dedicated builder-enquiries page.
+    const propertyOnly = !isSuperAdmin && !pricingOnly && !auctionOnly && !serviceOnly && !agentOnly && (hasModule("property_management") || hasModule("builder_management"));
+    const source = pricingOnly ? "pricing" : auctionOnly ? "auction_registration" : serviceOnly ? "service_profile" : agentOnly ? "agent_profile" : propertyOnly ? "property_listing" : undefined;
     const withSource = (p: QueryParams) => source
         ? { ...p, filters: { ...p.filters, lead_source: source } }
         : p;
@@ -55,8 +65,10 @@ const InquiryList = ({ rowActions, pricingOnly = false, auctionOnly = false }: {
                 subtitle="Manage enquiries submitted from the website"
             />
             {!pricingOnly && <div className="d-flex gap-3 mb-5 border-bottom pb-3">
-                <Link className={!auctionOnly ? "fw-bold text-primary" : "text-muted"} to={`${portalBase}/inquiry`}>All enquiries</Link>
-                <Link className={auctionOnly ? "fw-bold text-primary" : "text-muted"} to={`${portalBase}/auction-inquiries`}>Auction enquiries</Link>
+                {isSuperAdmin ? <Link className={!auctionOnly && !serviceOnly && !agentOnly ? "fw-bold text-primary" : "text-muted"} to={`${portalBase}/inquiry`}>All enquiries</Link> : (hasModule("property_management") || hasModule("builder_management")) ? <Link className={!auctionOnly && !serviceOnly && !agentOnly ? "fw-bold text-primary" : "text-muted"} to={`${portalBase}/inquiry`}>Real Estate enquiries</Link> : null}
+                {(isSuperAdmin || hasModule("property_management") || hasModule("builder_management")) && <Link className={auctionOnly ? "fw-bold text-primary" : "text-muted"} to={`${portalBase}/auction-inquiries`}>Auction enquiries</Link>}
+                {(isSuperAdmin || hasModule("service_management")) && <Link className={serviceOnly ? "fw-bold text-primary" : "text-muted"} to={`${portalBase}/service-inquiries`}>Service enquiries</Link>}
+                {(isSuperAdmin || hasModule("buyer_management")) && <Link className={agentOnly ? "fw-bold text-primary" : "text-muted"} to={`${portalBase}/agent-inquiries`}>Buyer agent enquiries</Link>}
             </div>}
 
             <EntityList
@@ -70,11 +82,11 @@ const InquiryList = ({ rowActions, pricingOnly = false, auctionOnly = false }: {
                     ? inquiryConfig.pricingColumns
                     : !isSuperAdmin && hasModule("builder_management")
                     ? inquiryConfig.builderColumns
-                    : !isSuperAdmin && hasModule("service_management")
+                    : serviceOnly || agentOnly || (!isSuperAdmin && hasModule("service_management"))
                         ? inquiryConfig.serviceColumns
                     : inquiryConfig.columns}
                 filtersConfig={source ? inquiryConfig.filters.filter(({ key }) => key !== "lead_source") : inquiryConfig.filters}
-                getRowLink={(row) => `${portalBase}/${auctionOnly ? "auction-inquiries" : pricingOnly ? "pricing-inquiries" : "inquiry"}/${getDisplayId(row)}`}
+                getRowLink={(row) => `${portalBase}/${auctionOnly ? "auction-inquiries" : serviceOnly ? "service-inquiries" : agentOnly ? "agent-inquiries" : pricingOnly ? "pricing-inquiries" : "inquiry"}/${getDisplayId(row)}`}
                 enableRowClick
                 rowActions={rowActions}
             />
@@ -86,11 +98,13 @@ export default function InquiryPage() {
     const location = useLocation();
     const pricingOnly = location.pathname.includes("pricing-inquiries");
     const auctionOnly = location.pathname.includes("auction-inquiries");
+    const serviceOnly = location.pathname.includes("service-inquiries");
+    const agentOnly = location.pathname.includes("agent-inquiries");
     const { isSuperAdmin } = useRoleAccess();
     const [selectedInquiry, setSelectedInquiry] = useState<any | null>(null);
     const [statusInquiry, setStatusInquiry] = useState<any | null>(null);
     const rowActions = isSuperAdmin ? [{ label: "Create Checkout Link", permission: "plan.update", onClick: (row: any) => { setSelectedInquiry(row); } }, { label: "Change Status", permission: "plan.update", onClick: (row: any) => { setStatusInquiry(row); } }] : undefined;
     return (
-        <><Routes><Route index element={<InquiryList rowActions={rowActions} pricingOnly={pricingOnly} auctionOnly={auctionOnly} />} /><Route path=":id" element={<GenericDetailPage rowActions={rowActions} />} /></Routes>{selectedInquiry && <CheckoutLinkModal inquiry={selectedInquiry} onClose={() => setSelectedInquiry(null)} />}{statusInquiry && <InquiryStatusModal inquiry={statusInquiry} onClose={() => setStatusInquiry(null)} />}</>
+        <><Routes><Route index element={<InquiryList rowActions={rowActions} pricingOnly={pricingOnly} auctionOnly={auctionOnly} serviceOnly={serviceOnly} agentOnly={agentOnly} />} /><Route path=":id" element={<GenericDetailPage rowActions={rowActions} />} /></Routes>{selectedInquiry && <CheckoutLinkModal inquiry={selectedInquiry} onClose={() => setSelectedInquiry(null)} />}{statusInquiry && <InquiryStatusModal inquiry={statusInquiry} onClose={() => setStatusInquiry(null)} />}</>
     );
 }

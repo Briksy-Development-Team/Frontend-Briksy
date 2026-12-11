@@ -11,7 +11,7 @@
     "build:website": "npm run build --prefix website",
     "build:admin": "npm run build --prefix admin",
     "lint": "npm run lint --prefix website && npm run lint --prefix admin",
-    "copy:htaccess": "cp public/.htaccess dist/.htaccess"
+    "copy:htaccess": "node -e \"require('fs').copyFileSync('public/.htaccess', 'dist/.htaccess')\""
   },
   "repository": {
     "type": "git",

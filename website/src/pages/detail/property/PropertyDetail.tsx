@@ -131,30 +131,27 @@ const PropertyDetail = () => {
           videoSrc: item.type === "video" ? resolveMediaUrl(item.url) : undefined,
         }));
 
-      const floorplanUrl = resolveMediaUrl(propertyData.floorplan?.url);
-      if (!floorplanUrl) return formattedMedia;
-
-      const floorplanMedia = {
-        id: propertyData.floorplan?.id || "floorplan",
-        src: floorplanUrl,
-        type: "image" as const,
-      };
-      const withoutDuplicateFloorplan = formattedMedia.filter((item) => item.id !== floorplanMedia.id && item.src !== floorplanMedia.src);
-
-      return withoutDuplicateFloorplan.length > 0
-        ? [withoutDuplicateFloorplan[0], floorplanMedia, ...withoutDuplicateFloorplan.slice(1)]
-        : [floorplanMedia];
+      // Floorplans are shown through the dedicated Floor plan control below;
+      // they should not be inserted into the regular property image gallery.
+      return formattedMedia;
     })(),
-    agent: propertyData.organization
+    agent: propertyData.agents?.[0]
       ? {
-        name: propertyData.organization.name || "Property Management",
-        role: "Property Management",
-        verified: propertyData.organization.is_verified ? "Verified" : "",
-        avatar: propertyData.organization.logo_url || "",
-        since:
-          propertyData.organization.established_year || undefined,
+        name: propertyData.agents[0].display_name || "Real Estate Agent",
+        role: propertyData.agents[0].designation || "Real Estate Agent",
+        verified: propertyData.organization?.is_verified ? "Verified" : "",
+        avatar: propertyData.agents[0].photo_url || propertyData.organization?.logo_url || "",
+        phone: propertyData.agents[0].professional_phone || undefined,
       }
-      : null,
+      : propertyData.organization
+        ? {
+          name: propertyData.organization.name || "Property Management",
+          role: "Property Management",
+          verified: propertyData.organization.is_verified ? "Verified" : "",
+          avatar: propertyData.organization.logo_url || "",
+          since: propertyData.organization.established_year || undefined,
+        }
+        : null,
     about: propertyData.description || "",
     amenities: (propertyData.features || []).map((feature) => ({
       name: feature.name,
@@ -228,6 +225,7 @@ const PropertyDetail = () => {
       const result = await createInquiry({
         organization_id: propertyData.organization.id,
         property_listing_id: propertyData.id,
+        agent_profile_id: propertyData.agents?.[0]?.id || null,
         lead_source: "property_listing",
         subject: values.subject,
         interested_in: values.interested_in,

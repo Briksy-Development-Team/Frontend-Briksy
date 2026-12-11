@@ -31,7 +31,7 @@ const mediaFeatureNames = (family: PlanFamily) =>
 
 const defaultFeatureList = (family: PlanFamily): PlanFeature[] =>
   DEFAULT_FEATURES
-    .filter((feature) => !feature.name.includes("Images") && !feature.name.includes("Videos") && !feature.name.includes("Photos"))
+    .filter((feature) => !feature.name.includes("Images") && !feature.name.includes("Videos") && !feature.name.includes("Photos") && feature.name !== "Reels")
     .concat(DEFAULT_FEATURES.filter((feature) => mediaFeatureNames(family).includes(feature.name) || feature.name === "Reels"))
     .map((feature) => ({
     name: feature.name,
@@ -44,11 +44,21 @@ const normalizeFeatureList = (features: PlanFeature[] | undefined, family: PlanF
     return defaultFeatureList(family);
   }
 
-  const normalized = features.map((feature) => ({
-    name: feature.name,
-    enabled: feature.enabled,
-    value: feature.value ?? undefined,
-  }));
+  // Keep the last occurrence so legacy duplicate feature rows preserve the
+  // value shown and edited by the plan administrator.
+  const normalized = features.reduce<PlanFeature[]>((result, feature) => {
+    const next = {
+      name: feature.name,
+      enabled: feature.enabled,
+      value: feature.value ?? undefined,
+    };
+    const existingIndex = result.findIndex(
+      (item) => item.name.toLowerCase() === next.name.toLowerCase(),
+    );
+    if (existingIndex >= 0) result.splice(existingIndex, 1);
+    result.push(next);
+    return result;
+  }, []);
 
   const existing = new Set(normalized.map((feature) => feature.name.toLowerCase()));
   [...mediaFeatureNames(family), "Reels"].forEach((name) => {

@@ -81,6 +81,16 @@ export type PublicProperty = {
     email?: string | null;
     mobile_number?: string | null;
   } | null;
+  agents?: {
+    id: string;
+    slug?: string | null;
+    display_name?: string | null;
+    designation?: string | null;
+    professional_email?: string | null;
+    professional_phone?: string | null;
+    photo_url?: string | null;
+    organization?: { id?: string | null; name?: string | null } | null;
+  }[];
 
   media?: {
     id?: string;

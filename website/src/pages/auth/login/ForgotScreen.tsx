@@ -7,6 +7,7 @@ export const ForgotScreen = ({ go }: { go: (s: Screen) => void }) => {
 
   const submit = () => {
     if (!email) return setError('Email is required');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) return setError('Enter a valid email address');
     go('link-sent');
   };
 

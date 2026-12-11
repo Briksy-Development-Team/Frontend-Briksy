@@ -6,6 +6,7 @@ import {
   getPublicPlans,
   type PublicPlan,
 } from '../../../api/subscription/plan.api';
+import { normalizeAustralianMobile } from '../../../utils/australianMobile';
 import { getStoredAuth } from '../../../auth/auth.storage';
 import FeatureTable from './components/FeatureTable';
 import PlanCard from './components/PlanCard';
@@ -156,7 +157,7 @@ function buildTabsFromApi(publicPlans: PublicPlan[]): TabData[] {
 const INQUIRY_FIELDS = [
   ['name', 'Full name', 'text'],
   ['email', 'Email', 'email'],
-  ['phone', 'Phone number', 'number'],
+  ['phone', 'Phone number', 'tel'],
   ['company_name', 'Company / organization', 'text'],
 ] as const;
 
@@ -370,7 +371,7 @@ const Pricing = () => {
                     type={type}
                     placeholder={label}
                     value={form[key]}
-                    onChange={(event) => setForm({ ...form, [key]: event.target.value })}
+                    onChange={(event) => setForm({ ...form, [key]: key === 'phone' ? normalizeAustralianMobile(event.target.value) : event.target.value })}
                     className="w-full rounded-xl border border-[#EDE8E4] px-4 py-3 text-sm outline-none"
                   />
                 ))}
