@@ -336,7 +336,7 @@ export function BuilderHomeDesigns({ designs, builderName }: { designs: PublicHo
                   {specs.bathrooms != null && <span>{String(specs.bathrooms)} baths</span>}
                   {specs.total_floor_area_sqm != null && <span>{String(specs.total_floor_area_sqm)} sqm</span>}
                 </div>
-                <div className="font-medium text-primary-brown">{money(pricing.starting_price ?? pricing.base_price)}</div>
+                <div className="font-medium text-primary-brown">{pricing.type === 'contact_builder' ? 'Contact builder for pricing' : money(pricing.starting_price ?? pricing.base_price)}</div>
                 <Link to={`/home-design/${design.slug || design.id}`} className="mt-1 inline-flex w-fit rounded-full border border-primary-brown px-3 py-1.5 text-xs font-medium text-primary-brown">View design</Link>
               </div>
             </article>

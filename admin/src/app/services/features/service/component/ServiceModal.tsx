@@ -145,31 +145,17 @@ const ServiceModal = ({
             onSubmit={() =>
                 onSubmit({
                     ...form,
+                    name: form.category?.trim() || "",
                     images,
                     videos,
                     marketing_reels: marketingReels,
-                    category: form.category?.trim() || form.name.trim(),
+                    category: form.category?.trim() || "",
                 })
             }
             isSubmitting={isSubmitting}
             submitLabel={initialValues ? "Update Service" : "Create Service"}
-            isValid={!!form.name.trim() && !!form.category}
+            isValid={!!form.category?.trim()}
         >
-            <div className="fv-row mb-7">
-                <label className="required form-label">Service Name</label>
-
-                <input
-                    className="form-control form-control-solid"
-                    value={form.name}
-                    onChange={(e) =>
-                        setForm((prev) => ({
-                            ...prev,
-                            name: e.target.value,
-                        }))
-                    }
-                />
-            </div>
-
             <div className="fv-row mb-7">
                 <label className="required form-label">Category</label>
                 <select
@@ -178,6 +164,7 @@ const ServiceModal = ({
                     onChange={(e) =>
                         setForm((prev) => ({
                             ...prev,
+                            name: e.target.value,
                             category: e.target.value,
                         }))
                     }
@@ -209,26 +196,20 @@ const ServiceModal = ({
             <div className="fv-row mt-6">
                 <label className="form-label">Service Area</label>
 
-                <input
-                    list="briksy-service-area-options"
+                <select
                     className="form-control form-control-solid"
                     value={form.service_area ?? ""}
                     disabled={!serviceAreaEnabled}
-                    onChange={(e) =>
-                        setForm((prev) => ({
-                            ...prev,
-                            service_area: e.target.value,
-                        }))
-                    }
-                />
-                <datalist id="briksy-service-area-options">
-                    {SERVICE_AREA_OPTIONS.map((option) => <option value={option} key={option} />)}
-                </datalist>
+                    onChange={(e) => setForm((prev) => ({ ...prev, service_area: e.target.value }))}
+                >
+                    <option value="">Select an Australian service area</option>
+                    {SERVICE_AREA_OPTIONS.map((option) => <option value={option} key={option}>{option}</option>)}
+                </select>
                 {!serviceAreaEnabled ? (
                     <div className="form-text text-warning">Service area coverage is not included in your current plan.</div>
                 ) : (
                     <div className="form-text">
-                        Choose a suggested region or enter a custom area.
+                        Select an Australian state, territory, or Australia-wide coverage.
                         {serviceAreaLimit !== null ? ` ${serviceAreasUsed ?? 0} of ${serviceAreaLimit} areas used.` : ""}
                     </div>
                 )}

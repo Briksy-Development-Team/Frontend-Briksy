@@ -97,7 +97,7 @@ const HomeDesignDetail = () => {
     })
     .filter((item): item is { id: string; url: string } => Boolean(item));
   const heroImage = design.media?.find((item) => item.type === 'image' && item.is_primary)?.url || images[0]?.url || design.facades?.[0]?.images?.[0];
-  const price = Number(pricing.starting_price ?? pricing.base_price);
+  const price = pricing.type === 'contact_builder' ? 0 : Number(pricing.starting_price ?? pricing.base_price);
   const selectedFacade = design.facades?.find((facade) => facade.id === facadeId);
   const availableFacades = design.facades?.filter((facade) => !variantId || !facade.variant_ids?.length || facade.variant_ids.includes(variantId)) ?? [];
   const displayedFacade = selectedFacade ?? (availableFacades.length === 1 ? availableFacades[0] : undefined);

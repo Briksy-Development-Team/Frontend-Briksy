@@ -214,3 +214,11 @@ export const TAB_MAP: Record<string, string> = {
   "building-pest": "Building & Pest",
   "building-and-pest": "Building & Pest",
 };
+
+// Public URLs may use either the short UI tab key or the persisted taxonomy
+// slug. Keep both forms equivalent so deep links never fall back to "All".
+export const agentTypeSlugForTab = (tab?: string | null): string | undefined => {
+  if (tab === "buyer" || tab === "buyers-agent") return "buyers-agent";
+  if (tab === "real-estate" || tab === "real-estate-agent") return "real-estate-agent";
+  return undefined;
+};

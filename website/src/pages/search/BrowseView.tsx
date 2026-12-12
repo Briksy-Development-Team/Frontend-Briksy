@@ -19,6 +19,7 @@ import { useResultSearchParams } from "./useResultSearchParams";
 import { propertyQueryToParams } from "../../api/property/propertySearch";
 import ResultsLoadingSkeleton from "./ResultsLoadingSkeleton";
 import { SwiperSection } from "../../components/swiper";
+import { agentTypeSlugForTab } from "../../constants/categories";
 
 const organizationTypeForResult = (
   resultType: ResultType,
@@ -26,6 +27,8 @@ const organizationTypeForResult = (
   agentType?: string | null,
 ) => {
   if (resultType === "builder" && agentType) return agentType;
+  const normalizedAgentType = agentTypeSlugForTab(tab);
+  if (resultType === "builder" && normalizedAgentType) return normalizedAgentType;
   if (resultType === "builder" && tab === "agents") return "buyers-agent";
   if (resultType === "builder" && tab === "real-estate")
     return "real-estate-agent";

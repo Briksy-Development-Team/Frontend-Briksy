@@ -6,7 +6,7 @@ import Imageragents from "../assets/navbar/agent/imageagent.svg";
 
 
 import { useAgentTypes, useServiceCategories } from "./useTaxonomy";
-import { SEARCH_CATEGORIES } from "../constants/categories";
+import { agentTypeSlugForTab, SEARCH_CATEGORIES } from "../constants/categories";
 
 export type NavLink = { label: string; to: string };
 export type NavCard = NavLink & { bg: string };
@@ -42,7 +42,10 @@ export const useNavMenu = (): NavItem[] => {
       "/agents",
       [
         { label: "All", to: "/agents" },
-        ...agentTypes.map((t) => ({ label: t.label, to: `/agents?tab=${encodeURIComponent(t.slug === "real-estate-agent" ? "real-estate" : t.slug)}` })),
+        ...agentTypes.map((t) => ({
+          label: t.label,
+          to: `/agents?tab=${encodeURIComponent(agentTypeSlugForTab(t.slug) === "buyers-agent" ? "buyer" : t.slug === "real-estate-agent" ? "real-estate" : t.slug)}`,
+        })),
       ],
       [
         { label: "Connect With Experts", to: "/agents", bg: Imageragents },
