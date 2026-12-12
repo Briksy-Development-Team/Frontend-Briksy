@@ -75,6 +75,7 @@ export default function ResultsView({
   const { data: serviceCategories = [] } = useServiceCategories();
 
   const isAgents = resultType === "builder" && (Boolean(searchParams.get("agent_type")) || !["", "builders", "agents"].includes(searchParams.get("tab") || ""));
+  const hasSearch = Boolean(searchParams.get("q") || searchParams.get("search") || searchParams.get("suburb"));
 
   useEffect(() => {
     let active = true;
@@ -106,7 +107,7 @@ export default function ResultsView({
             organization_id: undefined,
             agent_type: searchParams.get("agent_type") || agentTypeForTab(searchParams.get("tab")),
           })
-        : getOrganizations({ type: organizationType, search: query.search, service_slug: categoryId === "traders" ? serviceSlug : undefined, sort: organizationSort(query.sort), direction: query.direction, verified_only: 1 });
+        : getOrganizations({ type: organizationType, search: query.search, service_slug: categoryId === "traders" ? serviceSlug : undefined, sort: organizationSort(query.sort), direction: query.direction });
     request.then((r: any) => {
       if (!active) return;
       if (resultType === "property" || resultType === "commercial" || resultType === "auction") {
@@ -172,7 +173,7 @@ export default function ResultsView({
           )}
           {resultType === "builder" && (
             <>
-              {isAgents ? <Section title={selectedHeading || "Real Estate Agents"} count={total} items={agentProfiles} Card={AgentGridCard} onViewMore={() => onViewMore("popular")} /> : <><Section title="Popular Builders" count={builders.length} items={builders.slice(0, 4)} Card={BuilderGridCard} onViewMore={() => onViewMore("popular")} /><Section title="Newly Listed Builders" count={builders.length} items={builders.slice(4)} Card={BuilderGridCard} onViewMore={() => onViewMore("newly")} /></>}
+              {isAgents ? <Section title={selectedHeading || "Real Estate Agents"} count={total} items={agentProfiles} Card={AgentGridCard} onViewMore={() => onViewMore("popular")} /> : <><Section title="Popular Builders" count={builders.length} items={builders.slice(0, 4)} Card={BuilderGridCard} onViewMore={() => onViewMore("popular")} />{!hasSearch && <Section title="Newly Listed Builders" count={builders.length} items={builders.slice(4)} Card={BuilderGridCard} onViewMore={() => onViewMore("newly")} />}</>}
             </>
           )}
           {(resultType === "property" || resultType === "commercial" || resultType === "auction") && (

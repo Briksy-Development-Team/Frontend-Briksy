@@ -15,8 +15,22 @@ import {
 } from "../../services/features/builder_projects/component/BuilderProjectModal";
 import { useEntityTable } from "../../modules/apps/shared_table/hooks/useEntityTable";
 import { uploadMarketingReelsApi, deleteMarketingReelApi } from "../../services/features/marketing/marketingReels.api";
+import { useAuth } from "../../modules/auth";
+
+const apiErrorMessage = (reason: any, fallback: string) => {
+  const response = reason?.response;
+  const data = response?.data;
+  const fieldErrors = Object.entries(data?.errors ?? {})
+    .flatMap(([field, messages]) => (Array.isArray(messages) ? messages : [messages]).map((message) => `${field}: ${String(message)}`))
+    .join(" ");
+  // Laravel uses a generic `message` alongside the useful field-level
+  // validation payload. Prefer the field errors so the user can fix the
+  // actual invalid upload/field instead of only seeing "Validation failed.".
+  return fieldErrors || data?.error || data?.message || (response?.status ? `${fallback} (HTTP ${response.status}).` : fallback);
+};
 
 export default function BuilderProjectPage() {
+  const { entitlements } = useAuth();
   const location = useLocation();
   const isDetailPage = location.pathname.split("/").filter(Boolean).length > 2;
   const reviewMode = location.pathname.startsWith("/super-admin/");
@@ -72,7 +86,8 @@ export default function BuilderProjectPage() {
         : "Project submitted successfully. It will be published after Super Admin review.");
       await fetchProjects(params);
     } catch (reason: any) {
-      setError(reason?.response?.data?.message ?? (editingProject ? "Unable to update this project." : "Unable to add this project."));
+      console.error("Builder project save failed", reason?.response?.data ?? reason);
+      setError(apiErrorMessage(reason, editingProject ? "Unable to update this project." : "Unable to add this project."));
     } finally {
       setSavingProject(false);
     }
@@ -89,7 +104,7 @@ export default function BuilderProjectPage() {
       setNotice(`Project ${archived ? "restored" : "archived"} successfully.`);
       await fetchProjects(params);
     } catch (reason: any) {
-      setError(reason?.response?.data?.message ?? "Unable to update this project.");
+      setError(apiErrorMessage(reason, "Unable to update this project."));
     }
   };
 
@@ -108,6 +123,17 @@ export default function BuilderProjectPage() {
     setEditingProject((current) => current ? { ...current, shorts: current.shorts?.filter((media) => media.id !== mediaId) } : current);
   };
 
+  const openProjectEditor = async (row: BuilderProject) => {
+    setNotice(null);
+    try {
+      const response = await axiosInstance.get<{ data: BuilderProject }>(`/admin/builder-projects/${row.id}`);
+      setEditingProject(response.data.data ?? row);
+    } catch {
+      setEditingProject(row);
+    }
+    setShowProjectModal(true);
+  };
+
   const reviewProject = async (id: string, action: "approve" | "reject") => {
     const rejection_reason = action === "reject"
       ? window.prompt("Reason for rejecting this project:") ?? ""
@@ -123,7 +149,7 @@ export default function BuilderProjectPage() {
       await fetchProjects(params);
       return response.data?.data;
     } catch (reason: any) {
-      setError(reason?.response?.data?.message ?? "Unable to update this project.");
+      setError(apiErrorMessage(reason, "Unable to update this project."));
     }
   };
 
@@ -143,11 +169,7 @@ export default function BuilderProjectPage() {
       {
         label: "Edit",
         permission: "project.update",
-        onClick: (row: BuilderProject) => {
-          setNotice(null);
-          setEditingProject(row);
-          setShowProjectModal(true);
-        },
+        onClick: (row: BuilderProject) => void openProjectEditor(row),
       },
       {
         label: "Archive / Restore",
@@ -159,6 +181,8 @@ export default function BuilderProjectPage() {
 
     return (
       <>
+        {error && <div className="alert alert-danger mx-4 mt-4 mb-0" role="alert">{error}</div>}
+        {notice && <div className="alert alert-success mx-4 mt-4 mb-0" role="status">{notice}</div>}
         <GenericDetailPage rowActions={detailActions} />
         {showProjectModal && (
           <BuilderProjectModal
@@ -183,6 +207,9 @@ export default function BuilderProjectPage() {
         title={reviewMode ? "Builder Project Reviews" : "Builder Projects"}
         subtitle={reviewMode ? "Review projects submitted by builders" : "Manage and view residential and commercial developments"}
       />
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      {notice && <div className="alert alert-success" role="status">{notice}</div>}
+      {!reviewMode && <div className="alert alert-light-primary d-flex justify-content-between align-items-center mb-4"><span><strong>Project usage</strong> · {total} of {entitlements?.limits?.projects === null || entitlements?.limits?.projects === undefined ? "unlimited" : entitlements.limits.projects} used</span><span className="text-muted">Images: {entitlements?.limits?.images === null || entitlements?.limits?.images === undefined ? "unlimited" : entitlements.limits.images} · Videos: {entitlements?.limits?.videos === null || entitlements?.limits?.videos === undefined ? "unlimited" : entitlements.limits.videos} per project</span></div>}
 
       <EntityList
         listingSummary={reviewMode ? listingSummaries.projects : undefined}
@@ -222,11 +249,7 @@ export default function BuilderProjectPage() {
           {
             label: "Edit",
             permission: "project.update",
-            onClick: (row: BuilderProject) => {
-              setNotice(null);
-              setEditingProject(row);
-              setShowProjectModal(true);
-            },
+            onClick: (row: BuilderProject) => void openProjectEditor(row),
           },
           {
             label: "Archive / Restore",
@@ -257,12 +280,12 @@ export default function BuilderProjectPage() {
 const toProjectFormData = (payload: ProjectFormValues, methodOverride = false) => {
   const formData = new FormData();
   formData.append("name", payload.name);
-  formData.append("project_type", payload.project_type);
-  formData.append("status", payload.status);
-  formData.append("location", payload.location);
-  formData.append("state", payload.state);
-  formData.append("postcode", payload.postcode);
-  formData.append("description", payload.description);
+  if (payload.project_type) formData.append("project_type", payload.project_type);
+  if (payload.status) formData.append("status", payload.status);
+  if (payload.location) formData.append("location", payload.location);
+  if (payload.state) formData.append("state", payload.state);
+  if (payload.postcode) formData.append("postcode", payload.postcode);
+  if (payload.description) formData.append("description", payload.description);
   if (payload.latitude !== "" && payload.latitude !== null && payload.latitude !== undefined) formData.append("latitude", String(payload.latitude));
   if (payload.longitude !== "" && payload.longitude !== null && payload.longitude !== undefined) formData.append("longitude", String(payload.longitude));
   payload.images.forEach((file) => formData.append("images[]", file));

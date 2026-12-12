@@ -55,6 +55,7 @@ const ServiceModal = ({
     const [serviceAreasUsed, setServiceAreasUsed] = useState<number | null>(null);
     const [categories, setCategories] = useState<ServiceCategoryOption[]>([]);
     const [form, setForm] = useState<ServiceFormValues>({
+        service_category_id: initialValues?.service_category_id ?? initialValues?.service_category?.id ?? "",
         name: initialValues?.name ?? "",
         slug: initialValues?.slug ?? initialValues?.category ?? "",
         description: initialValues?.description ?? "",
@@ -66,6 +67,7 @@ const ServiceModal = ({
 
     useEffect(() => {
         setForm({
+            service_category_id: initialValues?.service_category_id ?? initialValues?.service_category?.id ?? "",
             name: initialValues?.name ?? "",
             slug: initialValues?.slug ?? initialValues?.category ?? "",
             description: initialValues?.description ?? "",
@@ -105,10 +107,54 @@ const ServiceModal = ({
         };
     }, [isSuperAdmin]);
 
+    const selectedServiceAreas = (form.service_area ?? "")
+        .split(",")
+        .map((area) => area.trim())
+        .filter(Boolean);
+
+    const addServiceArea = (area: string) => {
+        if (!area || selectedServiceAreas.includes(area)) return;
+        setForm((prev) => ({
+            ...prev,
+            service_area: [...selectedServiceAreas, area].join(", "),
+        }));
+    };
+
+    const removeServiceArea = (area: string) => {
+        setForm((prev) => ({
+            ...prev,
+            service_area: selectedServiceAreas.filter((item) => item !== area).join(", "),
+        }));
+    };
+
     useEffect(() => {
         let active = true;
-        void fetchServiceCategoriesApi().then((response) => {
-            if (active) setCategories(response.categories);
+        void fetchServiceCategoriesApi(!initialValues).then((response) => {
+            if (!active) return;
+            const currentId = initialValues?.service_category_id ?? initialValues?.service_category?.id;
+            setCategories(response.categories.some((item) => item.id === currentId) || !currentId
+                ? response.categories
+                : [...response.categories, {
+                    id: currentId,
+                    slug: initialValues?.service_category?.slug ?? initialValues?.slug ?? "legacy",
+                    label: initialValues?.service_category?.name ?? initialValues?.name ?? "Current category",
+                    name: initialValues?.service_category?.name ?? initialValues?.name ?? "Current category",
+                    is_active: false,
+                }]);
+            if (!currentId && initialValues) {
+                const legacyValue = normaliseCategory(initialValues.category);
+                const matched = response.categories.find((item) =>
+                    item.name.toLowerCase() === legacyValue.toLowerCase()
+                    || item.slug.toLowerCase() === String(initialValues.slug ?? "").toLowerCase()
+                );
+                if (matched) {
+                    setForm((previous) => ({
+                        ...previous,
+                        service_category_id: matched.id,
+                        category: matched.name,
+                    }));
+                }
+            }
         }).catch(() => {
             if (active) setCategories([]);
         });
@@ -148,43 +194,29 @@ const ServiceModal = ({
                     images,
                     videos,
                     marketing_reels: marketingReels,
-                    category: form.category?.trim() || form.name.trim(),
+                    category: form.category,
                 })
             }
             isSubmitting={isSubmitting}
             submitLabel={initialValues ? "Update Service" : "Create Service"}
-            isValid={!!form.name.trim() && !!form.category}
+            isValid={!!form.service_category_id && !!form.category}
         >
-            <div className="fv-row mb-7">
-                <label className="required form-label">Service Name</label>
-
-                <input
-                    className="form-control form-control-solid"
-                    value={form.name}
-                    onChange={(e) =>
-                        setForm((prev) => ({
-                            ...prev,
-                            name: e.target.value,
-                        }))
-                    }
-                />
-            </div>
-
             <div className="fv-row mb-7">
                 <label className="required form-label">Category</label>
                 <select
                     className="form-control form-control-solid"
-                    value={form.category ?? ""}
+                    value={form.service_category_id}
                     onChange={(e) =>
                         setForm((prev) => ({
                             ...prev,
-                            category: e.target.value,
+                            service_category_id: e.target.value,
+                            category: categories.find((item) => item.id === e.target.value)?.name ?? "",
                         }))
                     }
                 >
                     <option value="">Select a category</option>
                     {categories.map((category) => (
-                        <option value={category.label} key={category.slug}>{category.label}</option>
+                        <option value={category.id} key={category.id}>{category.name}{category.is_active === false ? " (inactive)" : ""}</option>
                     ))}
                 </select>
                 <div className="form-text">Select the category that best describes this service.</div>
@@ -209,26 +241,30 @@ const ServiceModal = ({
             <div className="fv-row mt-6">
                 <label className="form-label">Service Area</label>
 
-                <input
-                    list="briksy-service-area-options"
-                    className="form-control form-control-solid"
-                    value={form.service_area ?? ""}
+                <select
+                    className="form-select form-select-solid"
+                    value=""
                     disabled={!serviceAreaEnabled}
-                    onChange={(e) =>
-                        setForm((prev) => ({
-                            ...prev,
-                            service_area: e.target.value,
-                        }))
-                    }
-                />
-                <datalist id="briksy-service-area-options">
-                    {SERVICE_AREA_OPTIONS.map((option) => <option value={option} key={option} />)}
-                </datalist>
+                    onChange={(e) => addServiceArea(e.target.value)}
+                >
+                    <option value="">Select an Australian service area</option>
+                    {SERVICE_AREA_OPTIONS.filter((option) => !selectedServiceAreas.includes(option)).map((option) => <option value={option} key={option}>{option}</option>)}
+                </select>
+                {selectedServiceAreas.length > 0 && (
+                    <div className="d-flex flex-wrap gap-2 mt-3">
+                        {selectedServiceAreas.map((area) => (
+                            <span className="badge badge-light-primary d-inline-flex align-items-center gap-2" key={area}>
+                                {area}
+                                <button type="button" className="btn btn-link p-0 text-primary" aria-label={`Remove ${area}`} onClick={() => removeServiceArea(area)}>×</button>
+                            </span>
+                        ))}
+                    </div>
+                )}
                 {!serviceAreaEnabled ? (
                     <div className="form-text text-warning">Service area coverage is not included in your current plan.</div>
                 ) : (
                     <div className="form-text">
-                        Choose a suggested region or enter a custom area.
+                        Select an Australian state, territory, or Australia-wide coverage.
                         {serviceAreaLimit !== null ? ` ${serviceAreasUsed ?? 0} of ${serviceAreaLimit} areas used.` : ""}
                     </div>
                 )}

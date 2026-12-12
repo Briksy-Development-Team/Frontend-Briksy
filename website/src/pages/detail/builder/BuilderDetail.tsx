@@ -5,7 +5,7 @@ import {
   type BuilderStatItem,
 } from "./components/BuilderMain";
 import { BriksyQuickView, type QuickViewItem } from "../property/components/PropertyInfo";
-import { BuilderServices, BuilderServiceArea, BuilderHomes, BuilderHomeDesigns, BuilderProjects, BuilderDisplayHomes, BuilderHouseLandPackages, BuilderFaqs, RecentProjects } from "./components/BuilderPortfolio";
+import { BuilderServiceArea, BuilderHomes, BuilderHomeDesigns, BuilderProjects } from "./components/BuilderPortfolio";
 import { Share } from "lucide-react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -25,16 +25,12 @@ import { getProperties } from "../../../api/property/property.api";
 import { propertyToCard } from "../../../api/public.mappers";
 import {
   getBuilderProjects,
-  getDisplayHomes,
-  getHouseLandPackages,
   getHomeDesigns,
   getOrganization,
   trackBuilderAnalytics,
   submitBuilderEnquiry,
   type PublicBuilderProject,
-  type PublicDisplayHome,
   type PublicHomeDesign,
-  type PublicHouseLandPackage,
   type PublicOrganization,
 } from "../../../api/seeker/organization.api";
 import DetailSkeleton from "../../../components/skeletons/DetailSkeleton";
@@ -47,11 +43,9 @@ import BuilderBackground from "../../../assets/place holder/builderbg.svg";
 import BusinessPlaceholder from "../../../assets/place holder/bussinessholder.svg";
 import { createInquiry } from "../../../api/seeker/inquiry.api";
 import { OrganizationSidebar } from "../shared/DetailSidebar";
-import DetailShorts, { marketingReelsToItems } from "../shared/DetailShorts";
 import { EnquiryModal } from "../shared/EnquiryModal";
 import SimilarSection from "../shared/SimilarSection";
 import { useSeoMeta } from "../../../utils/seo";
-import { BuilderDisplayHomesMap } from "./components/BuilderDisplayHomesMap";
 
 type HttpLikeError = Error & { response?: { status?: number; data?: { message?: string } } };
 
@@ -61,8 +55,6 @@ const BuilderDetail = () => {
   const [homes, setHomes] = useState<Property[]>([]);
   const [projects, setProjects] = useState<PublicBuilderProject[]>([]);
   const [homeDesigns, setHomeDesigns] = useState<PublicHomeDesign[]>([]);
-  const [displayHomes, setDisplayHomes] = useState<PublicDisplayHome[]>([]);
-  const [houseLandPackages, setHouseLandPackages] = useState<PublicHouseLandPackage[]>([]);
   const [propertyCount, setPropertyCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -86,26 +78,20 @@ const BuilderDetail = () => {
           }).catch(() => ({ data: [], meta: { pagination: { total: 0 } } })),
           getBuilderProjects(organizationResponse.data.id).catch(() => [] as PublicBuilderProject[]),
           getHomeDesigns(organizationResponse.data.id).catch(() => [] as PublicHomeDesign[]),
-          getDisplayHomes(organizationResponse.data.id).catch(() => [] as PublicDisplayHome[]),
-          getHouseLandPackages(organizationResponse.data.id).catch(() => [] as PublicHouseLandPackage[]),
-        ]).then(([propertyResponse, projectsResponse, homeDesignsResponse, displayHomesResponse, packagesResponse]) => ({
+        ]).then(([propertyResponse, projectsResponse, homeDesignsResponse]) => ({
           organization: organizationResponse.data,
           propertyResponse,
           projectsResponse,
           homeDesignsResponse,
-          displayHomesResponse,
-          packagesResponse,
         })),
       )
-      .then(({ organization, propertyResponse, projectsResponse, homeDesignsResponse, displayHomesResponse, packagesResponse }) => {
+      .then(({ organization, propertyResponse, projectsResponse, homeDesignsResponse }) => {
         if (!active) return;
         setBuilder(organization);
         void trackBuilderAnalytics(organization.id, { event_type: "builder_profile_view" }).catch(() => undefined);
         setHomes(propertyResponse.data.map(propertyToCard));
         setProjects(projectsResponse);
         setHomeDesigns(homeDesignsResponse);
-        setDisplayHomes(displayHomesResponse);
-        setHouseLandPackages(packagesResponse);
         setPropertyCount(propertyResponse.meta?.pagination?.total ?? propertyResponse.data.length);
       })
       .catch((reason: HttpLikeError) => {
@@ -146,7 +132,6 @@ const BuilderDetail = () => {
   const isBuyerAgent = builder.type?.capability_profile === "buyers-agent" || builder.type?.slug === "buyers-agent";
   const projectCount = projects.length || builder.builder_project_count || 0;
   const builderServiceAreas = builder.builder_profile?.service_areas?.length ? builder.builder_profile.service_areas : builder.service_areas;
-  const specialisations = builder.builder_profile?.specialisations?.filter(Boolean) ?? [];
   const serviceAreaLabel = builderServiceAreas?.length
     ? builderServiceAreas.slice(0, 2).join(" & ")
     : [builder.state, builder.postcode].filter(Boolean).join(" ");
@@ -313,11 +298,6 @@ const BuilderDetail = () => {
         !(Number(builder.latitude) === 0 && Number(builder.longitude) === 0)),
   );
 
-  const shortItems = marketingReelsToItems([
-    ...(builder.shorts ?? []),
-    ...(builder.reel_urls ?? []).map((url, index) => ({ id: `reel-url-${index}`, url })),
-  ]);
-
   const reviewsList = builder.reviews ?? [];
   const reviewsCount = builder.reviews_count ?? reviewsList.length;
   const reviewsData = {
@@ -380,30 +360,25 @@ const BuilderDetail = () => {
               <div id="about">
                 <BuilderAbout about={aboutData} stats={aboutStats} />
               </div>
-              {specialisations.length > 0 && (
-                <section className="rounded-2xl bg-white p-5 shadow-sm">
-                  <h2 className="text-xl font-medium text-primary-brown">Builder specialisations</h2>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {specialisations.map((specialisation) => <span key={specialisation} className="rounded-full bg-[#F8F4EE] px-3 py-1.5 text-sm text-primary-brown">{specialisation}</span>)}
-                  </div>
-                </section>
-              )}
-              {(builder.builder_profile?.information_packs?.length ?? 0) > 0 && (
-                <section className="rounded-2xl bg-white p-5 shadow-sm">
-                  <h2 className="text-xl font-medium text-primary-brown">Builder information</h2>
-                  <div className="mt-3 flex flex-wrap gap-3">
-                    {builder.builder_profile?.information_packs?.map((document) => <a key={document.id} href={document.url} target="_blank" rel="noreferrer" download className="rounded-full border border-primary-brown px-4 py-2 text-sm text-primary-brown">Download {document.name || 'information pack'}</a>)}
-                    <button type="button" onClick={() => { setSelectedBuilderEntity({ enquiry_type: 'information_pack', subject: `${builder.name} information pack request` }); setEnquiryError(null); setEnquirySuccess(null); setIsEnquiryOpen(true); }} className="rounded-full bg-primary-brown px-4 py-2 text-sm text-white">Request an information pack</button>
-                  </div>
-                </section>
-              )}
-              <BuilderFaqs faqs={builder.builder_profile?.faqs} />
-              {(builder.services?.length ?? 0) > 0 && (
-                <div id="services">
-                  <BuilderServices services={builder.services} />
+              {!isBuyerAgent && homeDesigns.length > 0 && (
+                <div id="home-designs">
+                  <BuilderHomeDesigns designs={homeDesigns} builderName={builder.name} />
                 </div>
               )}
-              <RecentProjects services={builder.services} />
+              {!isBuyerAgent && (
+                <div id="homes">
+                  <BuilderHomes
+                    homes={homes}
+                    propertiesHref={`/result?type=property&organization_slug=${encodeURIComponent(builder.slug || "")}`}
+                    description={`${propertyCount} published propert${propertyCount === 1 ? "y" : "ies"} for ${builder.name}.`}
+                  />
+                </div>
+              )}
+              {projects.length > 0 && (
+                <div id="projects" className="overflow-hidden">
+                  <BuilderProjects projects={projects} builderName={builder.name} builderLogo={builder.logo_url || BusinessPlaceholder} />
+                </div>
+              )}
               {hasServiceArea && (
                 <div id="service-area">
                   <BuilderServiceArea
@@ -416,40 +391,9 @@ const BuilderDetail = () => {
                   />
                 </div>
               )}
-              {!isBuyerAgent && (
-                <div id="homes">
-                  <BuilderHomes
-                    homes={homes}
-                    propertiesHref={`/result?type=property&organization_slug=${encodeURIComponent(builder.slug || "")}`}
-                    description={`${propertyCount} published propert${propertyCount === 1 ? "y" : "ies"} for ${builder.name}.`}
-                  />
-                </div>
-              )}
-              {!isBuyerAgent && homeDesigns.length > 0 && (
-                <div id="home-designs">
-                  <BuilderHomeDesigns designs={homeDesigns} builderName={builder.name} />
-                </div>
-              )}
-              {!isBuyerAgent && displayHomes.length > 0 && <section className="mb-6 overflow-hidden rounded-2xl bg-white shadow-sm"><div className="p-5"><h2 className="text-xl font-medium text-primary-brown">Find a display home</h2><p className="mt-1 text-sm text-primary-light-brown">Explore display home locations and plan your visit with the builder.</p></div><BuilderDisplayHomesMap homes={displayHomes} /></section>}
-              {!isBuyerAgent && displayHomes.length > 0 && (
-                <BuilderDisplayHomes homes={displayHomes} onEnquire={(home) => { setSelectedBuilderEntity({ display_home_id: home.id, subject: `${home.name} display home enquiry` }); setEnquiryError(null); setEnquirySuccess(null); setIsEnquiryOpen(true); }} />
-              )}
-              {!isBuyerAgent && houseLandPackages.length > 0 && (
-                <BuilderHouseLandPackages packages={houseLandPackages} onEnquire={(item) => { setSelectedBuilderEntity({ house_land_package_id: item.id, subject: `${item.name} package enquiry` }); setEnquiryError(null); setEnquirySuccess(null); setIsEnquiryOpen(true); }} />
-              )}
-              {shortItems.length > 0 && (
-                <div id="shorts">
-                  <DetailShorts reels={shortItems} />
-                </div>
-              )}
               <div id="reviews">
                 <Reviews name={builder.name} data={reviewsData} />
               </div>
-              {projects.length > 0 && (
-                <div id="projects" className="overflow-hidden ">
-                  <BuilderProjects projects={projects} builderName={builder.name} builderLogo={builder.logo_url || BusinessPlaceholder} />
-                </div>
-              )}
             </div>
           </div>
           <div className="w-full hidden lg:flex lg:w-[360px] shrink-0 lg:sticky lg:top-28">

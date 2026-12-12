@@ -293,6 +293,7 @@ export function BuilderServiceArea({
 }
 
 export function BuilderHomes({ homes, description, propertiesHref }: { homes: Property[]; description?: string; propertiesHref?: string }) {
+  if (!homes.length) return null;
   return (
     <SwiperSection
       title="Our homes"
@@ -309,14 +310,23 @@ export function BuilderHomes({ homes, description, propertiesHref }: { homes: Pr
 
 export function BuilderHomeDesigns({ designs, builderName }: { designs: PublicHomeDesign[]; builderName?: string }) {
   if (!designs.length) return null;
-  const money = (value: unknown) => typeof value === 'number' && value > 0 ? "From $" + value.toLocaleString() + " AUD" : "Contact builder for pricing";
+  const money = (value: unknown) => {
+    const amount = Number(value);
+    return Number.isFinite(amount) && amount > 0 ? "From $" + amount.toLocaleString() + " AUD" : "Contact builder for pricing";
+  };
   return (
     <section className="flex flex-col gap-4 w-full" aria-labelledby="builder-home-designs-title">
-      <div className="flex flex-col gap-1">
-        <h2 id="builder-home-designs-title" className="text-[1.25rem] sm:text-[1.375rem] font-medium text-[#222222]">Home designs</h2>
-        <p className="text-[0.875rem] text-primary-light-brown">Reusable designs and approved options from {builderName || "this builder"}.</p>
+      <div className="flex items-end justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <p className="text-xs font-medium uppercase tracking-[0.16em] text-primary-light-brown">Design catalogue</p>
+          <h2 id="builder-home-designs-title" className="text-[1.25rem] sm:text-[1.375rem] font-medium text-[#222222]">Home designs</h2>
+          <p className="text-[0.875rem] text-primary-light-brown">Explore reusable designs and approved options from {builderName || "this builder"}.</p>
+        </div>
+        <Link to="/home-designs" className="hidden shrink-0 items-center gap-1 text-sm font-medium text-primary-light-brown hover:text-primary-brown sm:inline-flex">
+          View all <ChevronRight size={16} />
+        </Link>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {designs.slice(0, 6).map((design) => {
           const specs = design.specifications ?? {};
           const pricing = design.pricing ?? {};
@@ -324,20 +334,27 @@ export function BuilderHomeDesigns({ designs, builderName }: { designs: PublicHo
             || design.media?.find((item) => item.type === 'image')?.url
             || design.facades?.[0]?.images?.[0];
           return (
-            <article key={design.id} className="overflow-hidden rounded-[14px] border border-[#EDE8E4] bg-white shadow-2xs">
-              <div className="h-[170px] bg-[#EFEAE3]">
-                {image ? <SafeImage src={image} fallback={ProjectPlaceholder} alt={design.name} className="w-full h-full object-cover" /> : <img src={ProjectPlaceholder} alt="" className="w-full h-full object-cover" />}
+            <article key={design.id} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#EDE8E4] bg-white shadow-2xs transition-shadow hover:shadow-md">
+              <Link to={`/home-design/${design.slug || design.id}`} className="relative block h-[180px] overflow-hidden bg-[#EFEAE3]">
+                {image ? <SafeImage src={image} fallback={ProjectPlaceholder} alt={design.name} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" /> : <img src={ProjectPlaceholder} alt="" className="h-full w-full object-cover" />}
+                <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-medium text-primary-brown">Home design</span>
+              </Link>
+              <div className="flex flex-1 flex-col p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <Link to={`/home-design/${design.slug || design.id}`} className="font-medium text-primary-brown hover:underline">{design.name}</Link>
+                  {design.reference && <span className="shrink-0 text-xs text-primary-light-brown">{design.reference}</span>}
               </div>
-              <div className="p-4 flex flex-col gap-2">
-                <div className="flex items-start justify-between gap-2"><Link to={`/home-design/${design.slug || design.id}`} className="font-medium text-primary-brown hover:underline">{design.name}</Link>{design.reference && <span className="text-xs text-primary-light-brown">{design.reference}</span>}</div>
                 <p className="text-sm text-primary-light-brown line-clamp-2">{design.short_description || design.description || "Builder home design"}</p>
-                <div className="flex flex-wrap gap-2 text-xs text-primary-light-brown">
+                <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-primary-light-brown">
                   {specs.bedrooms != null && <span>{String(specs.bedrooms)} beds</span>}
                   {specs.bathrooms != null && <span>{String(specs.bathrooms)} baths</span>}
+                  {specs.car_spaces != null && <span>{String(specs.car_spaces)} cars</span>}
                   {specs.total_floor_area_sqm != null && <span>{String(specs.total_floor_area_sqm)} sqm</span>}
                 </div>
-                <div className="font-medium text-primary-brown">{money(pricing.starting_price ?? pricing.base_price)}</div>
-                <Link to={`/home-design/${design.slug || design.id}`} className="mt-1 inline-flex w-fit rounded-full border border-primary-brown px-3 py-1.5 text-xs font-medium text-primary-brown">View design</Link>
+                <div className="mt-auto flex items-center justify-between gap-3 pt-4">
+                  <span className="text-sm font-medium text-primary-brown">{money(pricing.starting_price ?? pricing.base_price)}</span>
+                  <Link to={`/home-design/${design.slug || design.id}`} className="shrink-0 text-sm font-medium text-primary-light-brown hover:text-primary-brown">Explore <span aria-hidden="true">→</span></Link>
+                </div>
               </div>
             </article>
           );

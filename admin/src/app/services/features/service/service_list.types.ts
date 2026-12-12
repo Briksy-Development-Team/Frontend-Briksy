@@ -14,6 +14,8 @@ export type Service = {
   display_id?: string | null;
 
   name: string;
+  service_category_id?: string | null;
+  service_category?: { id: string; name: string; slug: string; is_active?: boolean } | null;
 
   slug?: string | null;
 
@@ -49,6 +51,8 @@ export type ServiceList = {
   display_id?: string | null;
 
   name: string;
+  service_category_id?: string | null;
+  service_category?: { id: string; name: string; slug: string; is_active?: boolean } | null;
 
   slug?: string | null;
 
@@ -89,7 +93,9 @@ export type ServiceList = {
 };
 
 export type ServiceFormValues = {
-  name: string;
+  service_category_id: string;
+  /** Legacy response compatibility; the backend derives this from the category. */
+  name?: string;
 
   slug?: string;
 

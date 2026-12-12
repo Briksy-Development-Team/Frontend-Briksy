@@ -109,6 +109,7 @@ export default function BrowseView({
   const [total, setTotal] = useState(0);
 
   const tab = searchParams.get("tab");
+  const hasSearch = Boolean(searchParams.get("q") || searchParams.get("search") || searchParams.get("suburb"));
   const isAgents =
     searchParams.get("type") === "agents" ||
     (resultType === "builder" &&
@@ -171,7 +172,7 @@ export default function BrowseView({
           direction: "desc",
           verified_only: 1,
         }),
-        getOrganizations({ search: query.search, verified_only: 1 }),
+        getOrganizations({ search: query.search }),
       ])
         .then(([propRes, newlyPropRes, comRes, newlyComRes, orgsRes]: any) => {
           if (!active) return;
@@ -234,7 +235,6 @@ export default function BrowseView({
               service_slug: resultType === "trader" ? serviceSlug : undefined,
               sort: organizationSort(query.sort),
               direction: query.direction,
-              verified_only: 1,
             });
       request
         .then((r: any) => {
@@ -378,13 +378,13 @@ export default function BrowseView({
               Card={ProfileGridCard}
               onViewMore={() => onViewMore("popular")}
             />
-            <Section
+            {!hasSearch && <Section
               title="Newly Traders"
               count={traders.length}
               items={traders.slice(4)}
               Card={ProfileGridCard}
               onViewMore={() => onViewMore("newly")}
-            />
+            />}
           </div>
         </>
       )}
@@ -402,7 +402,7 @@ export default function BrowseView({
               Card={ProfileGridCard}
               onViewMore={() => onViewMore("popular")}
             />
-            <Section
+            {!hasSearch && <Section
               title={
                 isAgents
                   ? `Newly Listed ${backendAgentTypeName || tab || "Agents"}`
@@ -412,7 +412,7 @@ export default function BrowseView({
               items={builders.slice(4)}
               Card={ProfileGridCard}
               onViewMore={() => onViewMore("newly")}
-            />
+            />}
           </div>
         </>
       )}
@@ -426,13 +426,13 @@ export default function BrowseView({
               Card={PropertyGridCard}
               onViewMore={() => onViewMore("popular")}
             />
-            <Section
+            {!hasSearch && <Section
               title="Newly Listed Real Estate"
               count={newlyPropertyCards.length}
               items={newlyPropertyCards}
               Card={PropertyGridCard}
               onViewMore={() => onViewMore("newly")}
-            />
+            />}
           </div>
         </>
       )}
@@ -446,13 +446,13 @@ export default function BrowseView({
               Card={PropertyGridCard}
               onViewMore={() => onViewMore("popular")}
             />
-            <Section
+            {!hasSearch && <Section
               title="Newly Listed Commercial"
               count={newlyCommercialCards.length}
               items={newlyCommercialCards}
               Card={PropertyGridCard}
               onViewMore={() => onViewMore("newly")}
-            />
+            />}
           </div>
         </>
       )}
@@ -466,13 +466,13 @@ export default function BrowseView({
               Card={PropertyGridCard}
               onViewMore={() => onViewMore("popular")}
             />
-            <Section
+            {!hasSearch && <Section
               title="Newly Listed Auctions"
               count={newlyPropertyCards.length}
               items={newlyPropertyCards}
               Card={PropertyGridCard}
               onViewMore={() => onViewMore("newly")}
-            />
+            />}
           </div>
         </>
       )}

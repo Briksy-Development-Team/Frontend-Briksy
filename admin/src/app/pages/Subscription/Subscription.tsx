@@ -28,7 +28,7 @@ const Subscription = () => {
     const { isSuperAdmin } = useRoleAccess()
     const canManage = isSuperAdmin
 
-    const { data: plans, loading, isModalOpen, editingPlan, saving, changing, subscription } =
+    const { data: plans, loading, error, isModalOpen, editingPlan, saving, changing, subscription } =
         useSelector((s: RootState) => s.plans)
 
     const [deletingPlan, setDeletingPlan] = useState<Plan | null>(null)
@@ -145,6 +145,8 @@ const Subscription = () => {
                 title="Subscription Plans"
                 subtitle={canManage ? "Manage platform plans" : "Choose a plan that fits your business"}
             />
+
+            {error ? <div className="alert alert-danger mb-6" role="alert">Unable to load subscription plans: {error}</div> : null}
 
             {subscriptionSummary ? (
                 <div className="alert alert-info mb-6">
