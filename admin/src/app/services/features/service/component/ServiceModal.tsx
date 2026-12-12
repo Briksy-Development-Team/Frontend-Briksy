@@ -210,6 +210,7 @@ const ServiceModal = ({
                     onChange={(e) =>
                         setForm((prev) => ({
                             ...prev,
+                            service_category_id: e.target.value,
                             name: e.target.value,
                             category: e.target.value,
                         }))
@@ -244,18 +245,37 @@ const ServiceModal = ({
 
                 <select
                     className="form-control form-control-solid"
-                    value={form.service_area ?? ""}
+                    value=""
                     disabled={!serviceAreaEnabled}
-                    onChange={(e) => setForm((prev) => ({ ...prev, service_area: e.target.value }))}
+                    onChange={(e) => addServiceArea(e.target.value)}
                 >
                     <option value="">Select an Australian service area</option>
-                    {SERVICE_AREA_OPTIONS.map((option) => <option value={option} key={option}>{option}</option>)}
+                    {SERVICE_AREA_OPTIONS
+                        .filter((option) => !selectedServiceAreas.includes(option))
+                        .map((option) => <option value={option} key={option}>{option}</option>)}
                 </select>
+                {selectedServiceAreas.length > 0 && (
+                    <div className="d-flex flex-wrap gap-2 mt-3">
+                        {selectedServiceAreas.map((area) => (
+                            <span className="badge badge-light-primary d-inline-flex align-items-center gap-2" key={area}>
+                                {area}
+                                <button
+                                    type="button"
+                                    className="btn btn-link p-0 text-primary"
+                                    aria-label={`Remove ${area}`}
+                                    onClick={() => removeServiceArea(area)}
+                                >
+                                    &times;
+                                </button>
+                            </span>
+                        ))}
+                    </div>
+                )}
                 {!serviceAreaEnabled ? (
                     <div className="form-text text-warning">Service area coverage is not included in your current plan.</div>
                 ) : (
                     <div className="form-text">
-                        Select an Australian state, territory, or Australia-wide coverage.
+                        Select one or more Australian states, territories, or Australia-wide coverage.
                         {serviceAreaLimit !== null ? ` ${serviceAreasUsed ?? 0} of ${serviceAreaLimit} areas used.` : ""}
                     </div>
                 )}

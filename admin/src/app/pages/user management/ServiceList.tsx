@@ -124,13 +124,18 @@ const ServiceListPageWrapper = () => {
                 onClick: (row: ServiceList) => dispatch(openServiceModal(row)),
             },
             {
-                label: "Archive / Restore",
+                label: "Archive",
                 className: "text-warning",
                 permission: "service.update",
-                onClick: async (row: ServiceList) => {
-                    if (row.is_active) dispatch(openDeleteServiceModal(row));
-                    else { await restoreServiceApi(row.id); refreshList(); }
-                },
+                showIf: (row: ServiceList) => Boolean(row.is_active),
+                onClick: (row: ServiceList) => dispatch(openDeleteServiceModal(row)),
+            },
+            {
+                label: "Restore",
+                className: "text-success",
+                permission: "service.update",
+                showIf: (row: ServiceList) => !row.is_active,
+                onClick: async (row: ServiceList) => { await restoreServiceApi(row.id); refreshList(); },
             },
         ]
         : [];

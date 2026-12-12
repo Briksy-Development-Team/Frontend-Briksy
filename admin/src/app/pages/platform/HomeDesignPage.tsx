@@ -87,6 +87,7 @@ const HomeDesignPage = () => {
   const [form, setForm] = useState<Form>(emptyForm);
   const [modalOpen, setModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [lifecycleConfirmation, setLifecycleConfirmation] = useState<{ design: HomeDesign; action: "archive" | "restore" } | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [inclusionPackages, setInclusionPackages] = useState<Array<{ id: string; name: string; type?: string | null }>>([]);
   const [mediaFiles, setMediaFiles] = useState<{ images: File[]; videos: File[]; floorplans: File[]; documents: File[] }>({ images: [], videos: [], floorplans: [], documents: [] });
@@ -244,6 +245,7 @@ const HomeDesignPage = () => {
 
   const updateStatus = async (design: HomeDesign, action: "submit" | "archive" | "restore" | "approve" | "reject") => {
     setFormError(null);
+    setSaving(true);
     try {
       if (action === "submit") await axiosInstance.post("/admin/home-designs/" + design.id + "/submit");
       else if (action === "approve" || action === "reject") {
@@ -255,6 +257,11 @@ const HomeDesignPage = () => {
       }
       await reload();
     } catch (reason) { setFormError(getApiErrorMessage(reason)); }
+    finally { setSaving(false); }
+  };
+
+  const requestLifecycleChange = (design: HomeDesign, action: "archive" | "restore") => {
+    setLifecycleConfirmation({ design, action });
   };
 
   const openHistory = async (design: HomeDesign) => {
@@ -284,13 +291,15 @@ const HomeDesignPage = () => {
       { label: "View approval history", className: "text-info", onClick: (design) => void openHistory(design) },
       { label: "Approve & Publish", className: "text-success", onClick: (design) => void updateStatus(design, "approve") },
       { label: "Reject", className: "text-danger", onClick: (design) => void updateStatus(design, "reject") },
-      { label: "Archive", className: "text-warning", onClick: (design) => void updateStatus(design, "archive") },
+      { label: "Archive", className: "text-warning", showIf: (design) => design.status !== "archived", onClick: (design) => requestLifecycleChange(design, "archive") },
+      { label: "Restore", className: "text-success", showIf: (design) => design.status === "archived", onClick: (design) => requestLifecycleChange(design, "restore") },
     ]
     : [
       { label: "Edit", onClick: openEdit },
       { label: "Duplicate as draft", className: "text-info", onClick: async (design) => { setFormError(null); try { await axiosInstance.post("/admin/home-designs/" + design.id + "/duplicate"); await reload(); } catch (reason) { setFormError(getApiErrorMessage(reason)); } } },
       { label: "Submit for review", className: "text-primary", onClick: (design) => void updateStatus(design, "submit") },
-      { label: "Archive / Restore", className: "text-warning", onClick: (design) => void updateStatus(design, design.status === "archived" ? "restore" : "archive") },
+      { label: "Archive", className: "text-warning", showIf: (design) => design.status !== "archived", onClick: (design) => requestLifecycleChange(design, "archive") },
+      { label: "Restore", className: "text-success", showIf: (design) => design.status === "archived", onClick: (design) => requestLifecycleChange(design, "restore") },
     ];
 
   const textFields: Array<[keyof Form, string, string, boolean]> = [
@@ -319,6 +328,26 @@ const HomeDesignPage = () => {
         ] }]} rowActions={rowActions}
         headerActions={reviewMode ? [] : [{ label: "Add Home Design", permission: "project.create", onClick: openCreate }]}
       />
+      {lifecycleConfirmation && (
+        <ModalShell
+          title={`${lifecycleConfirmation.action === "archive" ? "Archive" : "Restore"} Home Design?`}
+          onClose={() => setLifecycleConfirmation(null)}
+          onSubmit={async () => {
+            const confirmation = lifecycleConfirmation;
+            setLifecycleConfirmation(null);
+            await updateStatus(confirmation.design, confirmation.action);
+          }}
+          isSubmitting={saving}
+          submitLabel={lifecycleConfirmation.action === "archive" ? "Archive Home Design" : "Restore Home Design"}
+          isValid
+        >
+          <p className="text-gray-700 fs-5">
+            {lifecycleConfirmation.action === "archive"
+              ? "This Home Design will no longer appear on the public website. Its information and history will be preserved and it can be restored later."
+              : "This Home Design will return to your active management records. Public availability will still depend on approval and subscription requirements."}
+          </p>
+        </ModalShell>
+      )}
       {modalOpen && (
         <ModalShell title={editing ? "Edit Home Design" : "Add Home Design"} onClose={closeModal} onSubmit={save} isSubmitting={saving} submitLabel={editing ? "Update Design" : "Save Draft"} isValid={Boolean(form.name.trim())} dialogClassName="mw-900px">
           {formError && <div className="alert alert-danger mb-5" role="alert">{formError}</div>}

@@ -192,17 +192,34 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
         },
       },
       {
-        label: "Archive / Restore",
+        label: "Archive",
         className: "text-warning",
         permission: "property.update",
+        showIf: (row: PropertyList) => row.status !== "Archived",
         onClick: async (row: PropertyList) => {
-          const archived = row.status === "Archived";
-          if (!window.confirm(`${archived ? "Restore" : "Archive"} this property?`)) return;
+          if (!window.confirm("Archive this property?")) return;
           try {
-            if (archived) await restorePropertyApi(row.id);
-            else await archivePropertyApi(row.id);
-            toast.success(`Property ${archived ? "restored" : "archived"}.`);
-            if (!archived) dispatch(removePropertyFromList(row.id));
+            await archivePropertyApi(row.id);
+            toast.success("Property archived.");
+            dispatch(removePropertyFromList(row.id));
+            if (location.pathname !== `${portalBase}/property-management`) {
+              window.location.reload();
+            } else {
+              await dispatch(fetchPropertyList(listParams));
+            }
+          } catch (reason: any) { toast.danger(reason?.response?.data?.message ?? "Unable to update property status."); }
+        },
+      },
+      {
+        label: "Restore",
+        className: "text-success",
+        permission: "property.update",
+        showIf: (row: PropertyList) => row.status === "Archived",
+        onClick: async (row: PropertyList) => {
+          if (!window.confirm("Restore this property?")) return;
+          try {
+            await restorePropertyApi(row.id);
+            toast.success("Property restored.");
             if (location.pathname !== `${portalBase}/property-management`) {
               window.location.reload();
             } else {

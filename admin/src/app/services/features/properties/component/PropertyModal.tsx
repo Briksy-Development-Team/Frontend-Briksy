@@ -485,7 +485,7 @@ const PropertyModal = ({
             isSubmitting={isSubmitting}
             submitLabel={initialValues ? "Update Property" : "Create Property"}
             isValid={
-                !!form.title
+                !!generatedTitle.trim()
                 && !!form.property_type_id
                 && !!propertyCategory
                 && (propertyCategory !== "commercial" || !!form.transaction_status)

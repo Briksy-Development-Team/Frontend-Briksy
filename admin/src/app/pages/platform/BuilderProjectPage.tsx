@@ -172,10 +172,18 @@ export default function BuilderProjectPage() {
         onClick: (row: BuilderProject) => void openProjectEditor(row),
       },
       {
-        label: "Archive / Restore",
+        label: "Archive",
         className: "text-warning",
         permission: "project.update",
-        onClick: (row: BuilderProject) => void archiveProject(row.id, row.status === "Archived"),
+        showIf: (row: BuilderProject) => row.status !== "Archived",
+        onClick: (row: BuilderProject) => void archiveProject(row.id, false),
+      },
+      {
+        label: "Restore",
+        className: "text-success",
+        permission: "project.update",
+        showIf: (row: BuilderProject) => row.status === "Archived",
+        onClick: (row: BuilderProject) => void archiveProject(row.id, true),
       },
     ];
 
@@ -252,10 +260,18 @@ export default function BuilderProjectPage() {
             onClick: (row: BuilderProject) => void openProjectEditor(row),
           },
           {
-            label: "Archive / Restore",
+            label: "Archive",
             className: "text-warning",
             permission: "project.update",
-            onClick: (row: BuilderProject) => void archiveProject(row.id, row.status === "Archived"),
+            showIf: (row: BuilderProject) => row.status !== "Archived",
+            onClick: (row: BuilderProject) => void archiveProject(row.id, false),
+          },
+          {
+            label: "Restore",
+            className: "text-success",
+            permission: "project.update",
+            showIf: (row: BuilderProject) => row.status === "Archived",
+            onClick: (row: BuilderProject) => void archiveProject(row.id, true),
           },
         ]}
       />
