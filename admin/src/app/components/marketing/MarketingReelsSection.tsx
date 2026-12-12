@@ -20,8 +20,10 @@ export default function MarketingReelsSection({ existing = [], selected, limit, 
   const selectedSize = useMemo(() => selected.length, [selected]);
 
   const handleChange = (files: File[]) => {
-    const videos = files.filter((file) => file.type.startsWith("video/"));
-    const invalid = files.find((file) => !file.type.startsWith("video/") || file.size > 1024 * 1024 * 1024);
+    const videoExtensions = /\.(mp4|mov|avi|mkv|webm|m4v|ogv|3gp)$/i;
+    const isVideo = (file: File) => file.type.startsWith("video/") || videoExtensions.test(file.name);
+    const videos = files.filter(isVideo);
+    const invalid = files.find((file) => !isVideo(file) || file.size > 1024 * 1024 * 1024);
     if (invalid) {
       setError(`${invalid.name} must be a supported video smaller than 1 GB.`);
       setThumbnails([]);
@@ -115,7 +117,7 @@ export default function MarketingReelsSection({ existing = [], selected, limit, 
           ))}
         </div>
       )}
-      <input type="file" multiple accept="video/mp4,video/quicktime,video/x-msvideo,video/x-matroska,video/webm" className="form-control" disabled={!included || remaining === 0} onChange={(event) => handleChange(Array.from(event.target.files ?? []))} />
+      <input type="file" multiple accept="video/mp4,video/quicktime,video/x-msvideo,video/x-matroska,video/webm,video/x-m4v,video/ogg,video/3gpp,.m4v,.ogv,.3gp" className="form-control" disabled={!included || remaining === 0} onChange={(event) => handleChange(Array.from(event.target.files ?? []))} />
       <div className="form-text">{selectedSize} new video{selectedSize === 1 ? "" : "s"} selected.</div>
       {error && <div className="text-danger fs-7 mt-2">{error}</div>}
     </div>

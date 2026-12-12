@@ -55,4 +55,5 @@ export type HomeDesign = {
   organization?: { id: string; name: string } | null;
   inclusion_packages?: Array<{ id: string; name: string; type?: string | null }>;
   approval_events?: Array<{ id: string; action: string; from_status?: string | null; to_status?: string | null; reason?: string | null; created_at?: string | null; user?: { name?: string; display_name?: string } | null }>;
+  media?: Array<{ id?: string; media_type: string; file_url?: string; is_primary?: boolean }>;
 };

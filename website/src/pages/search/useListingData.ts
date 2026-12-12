@@ -91,7 +91,6 @@ export function useListingDataWithLoading(
             ? serviceSlugForLabel(tab, serviceCategories) || serviceSlugParam || (filter ? slugify(filter) : undefined)
             : undefined
           : undefined,
-      verified_only: 1,
       ...(section === "newly" ? { sort: "created_at", direction: "desc" } : {}),
     })
       .then((res) => {

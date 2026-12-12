@@ -45,12 +45,16 @@ const toFormData = (payload: ServiceFormValues) => {
   return formData;
 };
 
-export type ServiceCategoryOption = { slug: string; label: string; name: string };
+export type ServiceCategoryOption = { id: string; slug: string; label: string; name: string; is_active?: boolean };
 
-export const fetchServiceCategoriesApi = async () => {
+export const fetchServiceCategoriesApi = async (activeOnly = true) => {
   const isSuperAdmin = getAuth()?.abilities?.some((ability) => ["super_admin", "super_admin_employee"].includes(ability));
-  const res = await axiosInstance.get<ApiResponse<ServiceCategoryOption[]>>(`${isSuperAdmin ? "/super-admin" : "/admin"}/service-categories`, { params: { active_only: true } });
-  return { active: true, categories: res.data.data ?? [] };
+  const res = await axiosInstance.get<ApiResponse<ServiceCategoryOption[] | { categories?: ServiceCategoryOption[]; active?: boolean }>>(`${isSuperAdmin ? "/super-admin" : "/admin"}/service-categories`, { params: activeOnly ? { active_only: true } : undefined });
+  const data = res.data.data;
+  return {
+    active: typeof data === "object" && !Array.isArray(data) ? Boolean(data.active ?? true) : true,
+    categories: Array.isArray(data) ? data : (data?.categories ?? []),
+  };
 };
 
 export const fetchServiceGroupApi = async (params: GetServiceListParams, organizationId?: string) => {

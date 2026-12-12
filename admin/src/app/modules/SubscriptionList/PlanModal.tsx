@@ -27,6 +27,8 @@ const mediaFeatureNames = (family: PlanFamily) =>
     ? ["Portfolio Photos", "Portfolio Videos"]
     : family === "property_owner"
       ? ["Property Images", "Property Videos"]
+      : family === "builders"
+        ? ["Images", "Videos"]
       : [];
 
 const defaultFeatureList = (family: PlanFamily): PlanFeature[] =>
@@ -61,9 +63,13 @@ const normalizeFeatureList = (features: PlanFeature[] | undefined, family: PlanF
   }, []);
 
   const existing = new Set(normalized.map((feature) => feature.name.toLowerCase()));
-  [...mediaFeatureNames(family), "Reels"].forEach((name) => {
+  const familyFeatures = family === "builders"
+    ? ["Properties", "Home Designs", "Projects"]
+    : [];
+  [...familyFeatures, ...mediaFeatureNames(family), "Reels"].forEach((name) => {
     if (!existing.has(name.toLowerCase())) {
-      normalized.push({ name, enabled: false, value: 0 });
+      const numeric = DEFAULT_FEATURES.find((feature) => feature.name.toLowerCase() === name.toLowerCase())?.numeric;
+      normalized.push({ name, enabled: false, ...(numeric ? { value: 0 } : {}) });
     }
   });
 
@@ -71,8 +77,8 @@ const normalizeFeatureList = (features: PlanFeature[] | undefined, family: PlanF
 };
 
 const featureDisplayName = (name: string) => {
-  if (["Property Images", "Portfolio Photos"].includes(name)) return "Images Limit";
-  if (["Property Videos", "Portfolio Videos"].includes(name)) return "Videos Limit";
+  if (["Property Images", "Portfolio Photos", "Images"].includes(name)) return "Images Limit";
+  if (["Property Videos", "Portfolio Videos", "Videos"].includes(name)) return "Videos Limit";
   return name;
 };
 
@@ -110,7 +116,7 @@ const PlanModal = ({
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [editName, setEditName] = useState("");
   const [editNumeric, setEditNumeric] = useState(false);
-  const [touched, setTouched] = useState({ name: false, price: false, propertyLimit: false });
+  const [touched, setTouched] = useState({ name: false, price: false, propertyLimit: false, features: false });
   const [permissionSearch, setPermissionSearch] = useState("");
 
   useEffect(() => {
@@ -149,7 +155,7 @@ const PlanModal = ({
       form.name.trim().length > 0 &&
       form.price >= 0 &&
       form.propertyLimit >= 0 &&
-      form.features.every((feature) => feature.value === undefined || feature.value === null || feature.value >= 0),
+      form.features.every((feature) => feature.value === undefined || feature.value === null || (Number.isInteger(feature.value) && feature.value >= 0)),
     [form.features, form.name, form.plan_family, form.price, form.propertyLimit],
   );
 
@@ -189,9 +195,14 @@ const PlanModal = ({
   const priceError = touched.price && form.price < 0 ? "Price cannot be negative" : "";
   const propertyLimitError =
     touched.propertyLimit && form.propertyLimit < 0 ? "Property limit cannot be negative" : "";
+  const featureError = (feature: PlanFeature) =>
+    touched.features && feature.value !== undefined && feature.value !== null &&
+    (!Number.isInteger(feature.value) || feature.value < 0)
+      ? "Enter a whole number 0 or greater."
+      : "";
 
   const handleSubmit = () => {
-    setTouched({ name: true, price: true, propertyLimit: true });
+    setTouched({ name: true, price: true, propertyLimit: true, features: true });
 
     if (!isValid) {
       return;
@@ -586,13 +597,18 @@ const PlanModal = ({
                 </label>
 
                 {isNumeric(feature) ? (
-                  <input
-                    type="number"
-                    min={0}
-                    className="form-control form-control-solid w-100px"
-                    value={feature.value ?? 0}
-                    onChange={(event) => updateFeatureValue(index, event.target.value)}
-                  />
+                  <div>
+                    <input
+                      type="number"
+                      min={0}
+                      step={1}
+                      aria-invalid={Boolean(featureError(feature))}
+                      className={clsx("form-control form-control-solid w-100px", featureError(feature) && "is-invalid")}
+                      value={feature.value ?? 0}
+                      onChange={(event) => updateFeatureValue(index, event.target.value)}
+                    />
+                    {featureError(feature) && <div className="invalid-feedback d-block">{featureError(feature)}</div>}
+                  </div>
                 ) : null}
 
                 <div className="d-flex gap-2">

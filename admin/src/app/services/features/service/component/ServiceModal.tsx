@@ -55,6 +55,7 @@ const ServiceModal = ({
     const [serviceAreasUsed, setServiceAreasUsed] = useState<number | null>(null);
     const [categories, setCategories] = useState<ServiceCategoryOption[]>([]);
     const [form, setForm] = useState<ServiceFormValues>({
+        service_category_id: initialValues?.service_category_id ?? initialValues?.service_category?.id ?? "",
         name: initialValues?.name ?? "",
         slug: initialValues?.slug ?? initialValues?.category ?? "",
         description: initialValues?.description ?? "",
@@ -66,6 +67,7 @@ const ServiceModal = ({
 
     useEffect(() => {
         setForm({
+            service_category_id: initialValues?.service_category_id ?? initialValues?.service_category?.id ?? "",
             name: initialValues?.name ?? "",
             slug: initialValues?.slug ?? initialValues?.category ?? "",
             description: initialValues?.description ?? "",
@@ -105,10 +107,54 @@ const ServiceModal = ({
         };
     }, [isSuperAdmin]);
 
+    const selectedServiceAreas = (form.service_area ?? "")
+        .split(",")
+        .map((area) => area.trim())
+        .filter(Boolean);
+
+    const addServiceArea = (area: string) => {
+        if (!area || selectedServiceAreas.includes(area)) return;
+        setForm((prev) => ({
+            ...prev,
+            service_area: [...selectedServiceAreas, area].join(", "),
+        }));
+    };
+
+    const removeServiceArea = (area: string) => {
+        setForm((prev) => ({
+            ...prev,
+            service_area: selectedServiceAreas.filter((item) => item !== area).join(", "),
+        }));
+    };
+
     useEffect(() => {
         let active = true;
-        void fetchServiceCategoriesApi().then((response) => {
-            if (active) setCategories(response.categories);
+        void fetchServiceCategoriesApi(!initialValues).then((response) => {
+            if (!active) return;
+            const currentId = initialValues?.service_category_id ?? initialValues?.service_category?.id;
+            setCategories(response.categories.some((item) => item.id === currentId) || !currentId
+                ? response.categories
+                : [...response.categories, {
+                    id: currentId,
+                    slug: initialValues?.service_category?.slug ?? initialValues?.slug ?? "legacy",
+                    label: initialValues?.service_category?.name ?? initialValues?.name ?? "Current category",
+                    name: initialValues?.service_category?.name ?? initialValues?.name ?? "Current category",
+                    is_active: false,
+                }]);
+            if (!currentId && initialValues) {
+                const legacyValue = normaliseCategory(initialValues.category);
+                const matched = response.categories.find((item) =>
+                    item.name.toLowerCase() === legacyValue.toLowerCase()
+                    || item.slug.toLowerCase() === String(initialValues.slug ?? "").toLowerCase()
+                );
+                if (matched) {
+                    setForm((previous) => ({
+                        ...previous,
+                        service_category_id: matched.id,
+                        category: matched.name,
+                    }));
+                }
+            }
         }).catch(() => {
             if (active) setCategories([]);
         });
@@ -160,7 +206,7 @@ const ServiceModal = ({
                 <label className="required form-label">Category</label>
                 <select
                     className="form-control form-control-solid"
-                    value={form.category ?? ""}
+                    value={form.service_category_id}
                     onChange={(e) =>
                         setForm((prev) => ({
                             ...prev,
@@ -171,7 +217,7 @@ const ServiceModal = ({
                 >
                     <option value="">Select a category</option>
                     {categories.map((category) => (
-                        <option value={category.label} key={category.slug}>{category.label}</option>
+                        <option value={category.id} key={category.id}>{category.name}{category.is_active === false ? " (inactive)" : ""}</option>
                     ))}
                 </select>
                 <div className="form-text">Select the category that best describes this service.</div>

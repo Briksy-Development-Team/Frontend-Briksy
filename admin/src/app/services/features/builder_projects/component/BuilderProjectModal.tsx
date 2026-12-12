@@ -126,7 +126,8 @@ export const BuilderProjectModal = ({
   };
 
   const handleVideoChange = (files: File[]) => {
-    const nextVideos = files.filter((file) => file.type.startsWith("video/"));
+    const videoExtensions = /\.(mp4|mov|avi|mkv|webm|m4v|ogv|3gp)$/i;
+    const nextVideos = files.filter((file) => file.type.startsWith("video/") || videoExtensions.test(file.name));
     const maxVideoSize = 1024 * 1024 * 1024;
     const invalidVideo = nextVideos.find((file) => file.size > maxVideoSize);
     if (invalidVideo) {
@@ -299,7 +300,7 @@ export const BuilderProjectModal = ({
           <input
             type="file"
             multiple
-            accept="video/mp4,video/quicktime,video/x-msvideo,video/x-matroska,video/webm"
+            accept="video/mp4,video/quicktime,video/x-msvideo,video/x-matroska,video/webm,video/x-m4v,video/ogg,video/3gpp,.m4v,.ogv,.3gp"
             className="form-control form-control-solid"
             disabled={videosBlocked}
             onChange={(event) => handleVideoChange(Array.from(event.target.files ?? []))}

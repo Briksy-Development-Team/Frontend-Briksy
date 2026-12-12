@@ -17,7 +17,9 @@ type PlanEnvelope = {
 const getPlanBasePath = () => {
   const auth = getAuth();
   const abilities = auth?.abilities ?? [];
-  return abilities.includes("super_admin") ? "/super-admin" : "/admin";
+  return abilities.includes("super_admin") || abilities.includes("super_admin_employee")
+    ? "/super-admin"
+    : "/admin";
 };
 
 export const fetchPlansApi = async (): Promise<{

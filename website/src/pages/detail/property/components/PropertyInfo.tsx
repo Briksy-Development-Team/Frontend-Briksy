@@ -264,8 +264,10 @@ export const PropertyAboutAndSpecs = ({
 
 export const PropertyAmenities = ({
   amenities,
+  title = "What this place offers",
 }: {
   amenities?: PropertyAmenity[];
+  title?: string;
 }) => {
   const [showAll, setShowAll] = useState(false);
   const items = (amenities ?? [])
@@ -279,7 +281,7 @@ export const PropertyAmenities = ({
   return (
     <div className="flex flex-col gap-3 w-full font-helvetica">
       <h2 className="text-[18px] sm:text-[1.25rem] font-medium leading-[28px] text-primary-brown">
-        What this place offers
+        {title}
       </h2>
 
       <div className="flex flex-wrap gap-2 sm:gap-3">

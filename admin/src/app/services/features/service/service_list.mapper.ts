@@ -10,6 +10,8 @@ type ServiceApi = {
   display_id?: string | null;
 
   name: string;
+  service_category_id?: string | null;
+  service_category?: ServiceList["service_category"];
 
   slug?: string | null;
 
@@ -56,6 +58,8 @@ export const mapServiceList = (item: ServiceApi): ServiceList => ({
   display_id: item.generated_id ?? item.display_id ?? null,
 
   name: item.name ?? "",
+  service_category_id: item.service_category_id ?? null,
+  service_category: item.service_category ?? null,
 
   slug: item.slug ?? null,
 
@@ -96,6 +100,8 @@ export const mapService = (item: ServiceApi): Service => ({
   display_id: item.generated_id ?? item.display_id ?? null,
 
   name: item.name ?? "",
+  service_category_id: item.service_category_id ?? null,
+  service_category: item.service_category ?? null,
 
   slug: item.slug ?? null,
 

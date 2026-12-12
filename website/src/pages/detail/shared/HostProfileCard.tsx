@@ -13,9 +13,10 @@ type Props = {
   host: PublicHost;
   avatar?: string | null;
   organizationName?: string | null;
+  role?: string;
 };
 
-export default function HostProfileCard({ host, avatar, organizationName }: Props) {
+export default function HostProfileCard({ host, avatar, organizationName, role = "Property host" }: Props) {
   return (
     <div className="flex h-[18rem] w-[19.4375rem] flex-col overflow-hidden rounded-[20px] bg-white text-primary-brown">
       <div className="flex items-center gap-4 bg-[#bed6d7] px-5 py-5">
@@ -26,7 +27,7 @@ export default function HostProfileCard({ host, avatar, organizationName }: Prop
         />
         <div className="min-w-0">
           <h3 className="truncate text-base font-medium">{host.name}</h3>
-          <p className="mt-1 text-sm text-primary-brown">Property host</p>
+          <p className="mt-1 text-sm text-primary-brown">{role}</p>
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-3 px-5 py-4 text-sm">
