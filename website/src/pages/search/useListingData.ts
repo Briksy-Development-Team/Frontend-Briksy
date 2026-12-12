@@ -9,7 +9,7 @@ import {
   propertyToCard,
 } from "../../api/public.mappers";
 import { useResultSearchParams } from "./useResultSearchParams";
-import { serviceSlugForLabel } from "../../constants/categories";
+import { agentTypeSlugForTab, serviceSlugForLabel } from "../../constants/categories";
 import { useServiceCategories } from "../../hooks/useTaxonomy";
 
 const isPropertyType = (resultType: ResultType) =>
@@ -26,7 +26,8 @@ const organizationTypeFor = (
   tab?: FilterTab | null,
 ) => {
   if (resultType === "builder" && tab === "Agents") return "buyers-agent";
-  if (resultType === "builder" && tab === "real-estate") return "real-estate-agent";
+  const agentType = agentTypeSlugForTab(tab);
+  if (resultType === "builder" && agentType) return agentType;
   if (resultType === "builder" && tab) return tab;
   if (resultType === "builder") return "builders";
   return "trades-professionals";

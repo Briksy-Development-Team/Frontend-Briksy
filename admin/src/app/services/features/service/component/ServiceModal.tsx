@@ -191,15 +191,16 @@ const ServiceModal = ({
             onSubmit={() =>
                 onSubmit({
                     ...form,
+                    name: form.category?.trim() || "",
                     images,
                     videos,
                     marketing_reels: marketingReels,
-                    category: form.category,
+                    category: form.category?.trim() || "",
                 })
             }
             isSubmitting={isSubmitting}
             submitLabel={initialValues ? "Update Service" : "Create Service"}
-            isValid={!!form.service_category_id && !!form.category}
+            isValid={!!form.category?.trim()}
         >
             <div className="fv-row mb-7">
                 <label className="required form-label">Category</label>
@@ -209,8 +210,8 @@ const ServiceModal = ({
                     onChange={(e) =>
                         setForm((prev) => ({
                             ...prev,
-                            service_category_id: e.target.value,
-                            category: categories.find((item) => item.id === e.target.value)?.name ?? "",
+                            name: e.target.value,
+                            category: e.target.value,
                         }))
                     }
                 >
@@ -242,24 +243,14 @@ const ServiceModal = ({
                 <label className="form-label">Service Area</label>
 
                 <select
-                    className="form-select form-select-solid"
-                    value=""
+                    className="form-control form-control-solid"
+                    value={form.service_area ?? ""}
                     disabled={!serviceAreaEnabled}
-                    onChange={(e) => addServiceArea(e.target.value)}
+                    onChange={(e) => setForm((prev) => ({ ...prev, service_area: e.target.value }))}
                 >
                     <option value="">Select an Australian service area</option>
-                    {SERVICE_AREA_OPTIONS.filter((option) => !selectedServiceAreas.includes(option)).map((option) => <option value={option} key={option}>{option}</option>)}
+                    {SERVICE_AREA_OPTIONS.map((option) => <option value={option} key={option}>{option}</option>)}
                 </select>
-                {selectedServiceAreas.length > 0 && (
-                    <div className="d-flex flex-wrap gap-2 mt-3">
-                        {selectedServiceAreas.map((area) => (
-                            <span className="badge badge-light-primary d-inline-flex align-items-center gap-2" key={area}>
-                                {area}
-                                <button type="button" className="btn btn-link p-0 text-primary" aria-label={`Remove ${area}`} onClick={() => removeServiceArea(area)}>×</button>
-                            </span>
-                        ))}
-                    </div>
-                )}
                 {!serviceAreaEnabled ? (
                     <div className="form-text text-warning">Service area coverage is not included in your current plan.</div>
                 ) : (

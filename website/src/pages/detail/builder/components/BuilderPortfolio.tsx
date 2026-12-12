@@ -351,10 +351,8 @@ export function BuilderHomeDesigns({ designs, builderName }: { designs: PublicHo
                   {specs.car_spaces != null && <span>{String(specs.car_spaces)} cars</span>}
                   {specs.total_floor_area_sqm != null && <span>{String(specs.total_floor_area_sqm)} sqm</span>}
                 </div>
-                <div className="mt-auto flex items-center justify-between gap-3 pt-4">
-                  <span className="text-sm font-medium text-primary-brown">{money(pricing.starting_price ?? pricing.base_price)}</span>
-                  <Link to={`/home-design/${design.slug || design.id}`} className="shrink-0 text-sm font-medium text-primary-light-brown hover:text-primary-brown">Explore <span aria-hidden="true">→</span></Link>
-                </div>
+                <div className="font-medium text-primary-brown">{pricing.type === 'contact_builder' ? 'Contact builder for pricing' : money(pricing.starting_price ?? pricing.base_price)}</div>
+                <Link to={`/home-design/${design.slug || design.id}`} className="mt-1 inline-flex w-fit rounded-full border border-primary-brown px-3 py-1.5 text-xs font-medium text-primary-brown">View design</Link>
               </div>
             </article>
           );

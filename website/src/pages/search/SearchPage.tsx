@@ -6,7 +6,7 @@ import type { SortType } from "../../types/search";
 import type { FilterTab } from "../../components/filter/filterTypes";
 import Breadcrumb, { type BreadcrumbItem } from "../../components/nav/Breadcrumb";
 import SearchToolbar from "./SearchToolbar";
-import { SEARCH_CATEGORIES, CRUMBS, TAB_MAP, serviceSlugForLabel } from "../../constants/categories";
+import { SEARCH_CATEGORIES, CRUMBS, TAB_MAP, serviceSlugForLabel, agentTypeSlugForTab } from "../../constants/categories";
 import { useServiceCategories } from "../../hooks/useTaxonomy";
 import BrowseView from "./BrowseView";
 import ResultsView from "./ResultsView";
@@ -59,7 +59,11 @@ const SearchPage = () => {
   const crumb = CRUMBS[activeCategoryId] ?? CRUMBS.all;
 
   const requestedTab = searchParams.get("tab") || (isPropertyShortcut ? typeParam : "");
-  const rawTab = requestedTab === "real-estate-agent" ? "real-estate" : requestedTab;
+  const rawTab = agentTypeSlugForTab(requestedTab) === "buyers-agent"
+    ? "buyer"
+    : agentTypeSlugForTab(requestedTab) === "real-estate-agent"
+      ? "real-estate"
+      : requestedTab;
   const categoryTab = activeCategory.propTypes.find((propType) =>
     propType.id === rawTab || propType.label.toLowerCase() === rawTab.toLowerCase()
   )?.label;
