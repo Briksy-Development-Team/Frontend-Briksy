@@ -68,8 +68,6 @@ export default function ResultsView({
   const { data: serviceCategories = [] } = useServiceCategories();
 
   const isAgents = resultType === "builder" && (Boolean(searchParams.get("agent_type")) || !["", "builders", "agents"].includes(searchParams.get("tab") || ""));
-  const hasSearch = Boolean(searchParams.get("q") || searchParams.get("search") || searchParams.get("suburb"));
-
   useEffect(() => {
     let active = true;
     setLoading(true);
