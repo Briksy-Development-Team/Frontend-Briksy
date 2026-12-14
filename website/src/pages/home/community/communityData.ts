@@ -1,16 +1,22 @@
 import gsap from "gsap";
 
-import Hammer from "../../../assets/comunity/arc/hammer.svg";
-import Doc from "../../../assets/comunity/arc/doc.svg";
-import Homes from "../../../assets/comunity/arc/homes.svg";
-import Mulrip from "../../../assets/comunity/arc/multipeople.svg";
-import People from "../../../assets/comunity/arc/people.svg";
+import Tool from "../../../assets/comunity/tool.svg";
+import Bag from "../../../assets/comunity/bag.svg";
+import Comer from "../../../assets/comunity/comer.svg";
+import Shieldtick from "../../../assets/comunity/shieldtick.svg";
+import Home from "../../../assets/comunity/home.svg";
 
 import Toolbg from "../../../assets/comunity/toolbg.svg";
 import Bagbg from "../../../assets/comunity/bagbg.svg";
 import Comerbg from "../../../assets/comunity/comerbg.svg";
 import Shieldtickbg from "../../../assets/comunity/shieldtickbg.svg";
 import Homebg from "../../../assets/comunity/homebg.svg";
+
+import Hammer from "../../../assets/comunity/arc/hammer.svg";
+import Doc from "../../../assets/comunity/arc/doc.svg";
+import Homes from "../../../assets/comunity/arc/homes.svg";
+import Mulrip from "../../../assets/comunity/arc/multipeople.svg";
+import People from "../../../assets/comunity/arc/people.svg";
 
 export const FRAME_COUNT = 174;
 export const SCROLL_PER_CARD = 600;
