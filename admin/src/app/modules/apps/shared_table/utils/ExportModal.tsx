@@ -31,12 +31,19 @@ const ExportModal = ({
   totalCount = 0,
 }: Props) => {
   const [mode, setMode] = useState<Mode>(selectedCount > 0 ? "selected" : "current");
+  const [closing, setClosing] = useState(false);
+
+  const requestClose = () => {
+    if (closing) return;
+    setClosing(true);
+    window.setTimeout(onClose, 180);
+  };
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") requestClose(); };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  });
 
   const options: Array<{ id: Mode; label: string; desc: string; count: number; disabled?: boolean; action: () => void }> = [
     { id: "selected", label: "Selected rows", desc: "Only checked rows in the table", count: selectedCount, disabled: selectedCount === 0, action: onExportSelected },
@@ -47,14 +54,14 @@ const ExportModal = ({
   const active = options.find((o) => o.id === mode) ?? options[1];
 
   return createPortal(
-    <div className="briksy-export-backdrop" role="dialog" aria-modal="true" aria-label="Export Data" onClick={onClose}>
+    <div className={`briksy-export-backdrop${closing ? " is-closing" : ""}`} role="dialog" aria-modal="true" aria-label="Export Data" onClick={requestClose}>
       <div className="briksy-export-dialog" onClick={(e) => e.stopPropagation()}>
         <div className="briksy-popover-header">
           <span className="briksy-popover-title">
             {DownloadIcon}
             Export Data
           </span>
-          <button type="button" className="btn btn-sm btn-icon border-0 bg-transparent" style={{ color: "var(--briksy-dark-brown)", fontWeight: 700, fontSize: 15 }} onClick={onClose} aria-label="Close">
+          <button type="button" className="btn btn-sm btn-icon border-0 bg-transparent" style={{ color: "var(--briksy-dark-brown)", fontWeight: 700, fontSize: 15 }} onClick={requestClose} aria-label="Close">
             ✕
           </button>
         </div>
@@ -90,14 +97,14 @@ const ExportModal = ({
         <div className="briksy-popover-footer align-items-center justify-content-between">
           <span style={{ fontSize: 13, color: "var(--briksy-text-secondary)" }}>{active.count} rows</span>
           <div className="d-flex gap-2">
-            <button type="button" className="briksy-popover-btn-reset" style={{ flex: "0 0 auto", padding: "0 16px" }} onClick={onClose}>
+            <button type="button" className="briksy-popover-btn-reset" style={{ flex: "0 0 auto", padding: "0 16px" }} onClick={requestClose}>
               Cancel
             </button>
             <button
               type="button"
               className="briksy-popover-btn-apply d-inline-flex align-items-center gap-2"
               style={{ flex: "0 0 auto", padding: "0 16px" }}
-              onClick={() => { active.action(); onClose(); }}
+              onClick={() => { active.action(); requestClose(); }}
             >
               {DownloadIcon}
               <span>Download</span>

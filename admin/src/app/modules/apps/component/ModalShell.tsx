@@ -1,10 +1,14 @@
 // shared/components/modal/ModalShell.tsx
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
+import { createPortal } from "react-dom"
 import { isAustralianMobile, normalizeAustralianMobile, australianMobileError } from "../../../utils/australianMobile"
+import "./ModalShell.css"
 
 
 type Props = {
   title: string
+  badge?: string
+  icon?: ReactNode
   onClose: () => void
   onSubmit: () => void | Promise<unknown>
   isSubmitting?: boolean
@@ -12,11 +16,31 @@ type Props = {
   isValid?: boolean
   closeOnSubmit?: boolean
   dialogClassName?: string
-  children: React.ReactNode
+  children: ReactNode
 }
+
+export const ModalSection = ({
+  title,
+  description,
+  children,
+}: {
+  title: string
+  description?: string
+  children: ReactNode
+}) => (
+  <div className="briksy-modal-section">
+    <div>
+      <div className="briksy-modal-section-title">{title}</div>
+      {description && <div className="briksy-modal-section-desc">{description}</div>}
+    </div>
+    <div className="min-w-0">{children}</div>
+  </div>
+)
 
 const ModalShell = ({
   title,
+  badge,
+  icon,
   onClose,
   onSubmit,
   isSubmitting = false,
@@ -27,6 +51,55 @@ const ModalShell = ({
   children,
 }: Props) => {
   const formRef = useRef<HTMLFormElement>(null)
+  const [closing, setClosing] = useState(false)
+  const [openSelect, setOpenSelect] = useState<{ select: HTMLSelectElement; rect: DOMRect; label: string } | null>(null)
+
+  const requestClose = () => {
+    if (closing) return
+    setOpenSelect(null)
+    setClosing(true)
+    window.setTimeout(onClose, 180)
+  }
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") openSelect ? setOpenSelect(null) : requestClose() }
+    const onDown = (e: MouseEvent) => {
+      const t = e.target as HTMLElement | null
+      if (openSelect && !t?.closest(".briksy-select-menu") && !t?.closest(".briksy-select-trigger")) setOpenSelect(null)
+    }
+    document.addEventListener("keydown", onKey)
+    document.addEventListener("mousedown", onDown)
+    return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("mousedown", onDown) }
+  })
+
+  // ponytail: enhance every <select> inside ModalShell body with unified Briksy dropdown
+  useEffect(() => {
+    const form = formRef.current
+    if (!form) return
+    const enhance = () => form.querySelectorAll<HTMLSelectElement>("select:not([multiple])").forEach((s) => {
+      let btn = s.nextElementSibling as HTMLButtonElement | null
+      if (!btn?.classList.contains("briksy-select-trigger")) {
+        s.classList.add("briksy-native-select")
+        btn = document.createElement("button")
+        btn.type = "button"
+        btn.className = "briksy-select-trigger"
+        btn.innerHTML = `<span class="text-truncate"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><polyline points="6 9 12 15 18 9"/></svg>`
+        s.insertAdjacentElement("afterend", btn)
+        btn.onclick = () => {
+          if (s.disabled) return
+          const label = s.closest(".fv-row, .col-md-6, .col-md-4, .col-md-3, .col-12, .mb-7")?.querySelector("label")?.textContent?.replace(/\*+\s*$/, "").trim() || "Option"
+          setOpenSelect((p) => (p?.select === s ? null : { select: s, rect: btn!.getBoundingClientRect(), label }))
+        }
+      }
+      btn.disabled = s.disabled
+      btn.classList.toggle("is-open", openSelect?.select === s)
+      btn.querySelector("span")!.textContent = s.selectedOptions[0]?.textContent?.trim() || s.options[0]?.textContent?.trim() || "Select"
+    })
+    enhance()
+    const obs = new MutationObserver(enhance)
+    obs.observe(form, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled", "value"] })
+    return () => obs.disconnect()
+  }, [children, openSelect])
 
   useEffect(() => {
     const form = formRef.current
@@ -131,13 +204,14 @@ const ModalShell = ({
       await result
     }
 
-    if (closeOnSubmit) onClose()
+    if (closeOnSubmit) requestClose()
   }
 
   return (
     <div
-      className="modal fade show d-block"
-      style={{ background: "rgba(0,0,0,0.6)" }}
+      className={`modal fade show d-block briksy-modal${closing ? " is-closing" : ""}`}
+      style={{ background: "rgba(24, 18, 12, 0.45)" }}
+      onClick={requestClose}
     >
       <div
         className={`modal-dialog modal-dialog-centered ${dialogClassName}`}
@@ -147,53 +221,87 @@ const ModalShell = ({
 
           {/* Header — always the same */}
           <div className="modal-header">
-            <h2 className="fw-bolder">{title}</h2>
+            <div className="briksy-modal-title-wrap">
+              {icon}
+              <h2 className="briksy-modal-title">{title}</h2>
+              {badge && <span className="briksy-modal-badge">{badge}</span>}
+            </div>
             <button
               type="button"
-              className="btn btn-sm p-0 border-0 bg-transparent"
-              style={{ width: 32, height: 32, color: "#172033", fontSize: 28, lineHeight: 1 }}
+              className="briksy-modal-close"
               aria-label={`Close ${title}`}
-              onClick={onClose}
+              onClick={requestClose}
             >
-              <span aria-hidden="true">×</span>
+              <span aria-hidden="true">✕</span>
             </button>
           </div>
 
           {/* Body — feature-specific content goes here */}
           <form ref={formRef} noValidate onSubmit={(event) => void handleSubmit(event)}>
-          <div className="modal-body scroll-y mx-5 mx-xl-15 my-7">
-            <div
-              className="d-flex flex-column scroll-y me-n7 pe-7"
-              style={{ maxHeight: "60vh", overflowY: "auto" }}
-            >
-              {children}
-            </div>
+          <div className="modal-body">
+            {children}
           </div>
 
           {/* Footer — always the same */}
           <div className="modal-footer">
-            <div className="text-center w-100">
+            <span className="briksy-modal-required-note">Fields marked with * are required</span>
+            <div className="d-flex align-items-center gap-2">
               <button
                 type="button"
-                className="btn btn-light me-3"
-                onClick={onClose}
+                className="briksy-modal-btn-cancel"
+                onClick={requestClose}
               >
                 Cancel
               </button>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => void handleSubmit()}
-                disabled={!isValid || isSubmitting}
-              >
-                {isSubmitting ? 'Saving...' : submitLabel}
-              </button>
+              {submitLabel && (
+                <button
+                  type="button"
+                  className="briksy-modal-btn-submit"
+                  onClick={() => void handleSubmit()}
+                  disabled={!isValid || isSubmitting}
+                >
+                  {isSubmitting ? 'Saving...' : submitLabel}
+                </button>
+              )}
             </div>
           </div>
           </form>
 
         </div>
       </div>
+      {openSelect && createPortal(
+        <div
+          className="briksy-select-menu"
+          style={{ top: Math.min(openSelect.rect.bottom + 6, window.innerHeight - 280), left: openSelect.rect.left, width: Math.max(openSelect.rect.width, 220) }}
+        >
+          <div className="briksy-select-header">
+            <span>Select {openSelect.label}</span>
+            <span className="briksy-modal-badge">{openSelect.select.options.length} options</span>
+          </div>
+          <div className="briksy-select-list">
+            {Array.from(openSelect.select.options).map((opt, idx) => {
+              const isSel = opt.value === openSelect.select.value
+              return (
+                <button
+                  key={`${opt.value}-${idx}`}
+                  type="button"
+                  disabled={opt.disabled}
+                  className={`briksy-select-opt${isSel ? " is-selected" : ""}`}
+                  onClick={() => {
+                    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")?.set?.call(openSelect.select, opt.value)
+                    openSelect.select.dispatchEvent(new Event("change", { bubbles: true }))
+                    setOpenSelect(null)
+                  }}
+                >
+                  <span className="text-truncate">{opt.textContent?.trim() || opt.value}</span>
+                  {isSel && <span>✓</span>}
+                </button>
+              )
+            })}
+          </div>
+        </div>,
+        document.body,
+      )}
     </div>
   )
 }

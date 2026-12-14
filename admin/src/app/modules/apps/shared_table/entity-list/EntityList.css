@@ -1384,6 +1384,12 @@ button.briksy-summary-card:hover {
   justify-content: center;
   padding: 16px;
   z-index: 1055;
+  animation: briksyFadeIn 180ms ease-out forwards;
+}
+
+.briksy-export-backdrop.is-closing {
+  animation: briksyFadeOut 180ms ease-in forwards;
+  pointer-events: none;
 }
 
 .briksy-export-dialog {
@@ -1394,6 +1400,11 @@ button.briksy-summary-card:hover {
   background: #ffffff;
   box-shadow: 0 20px 48px rgba(52, 37, 17, 0.22);
   overflow: hidden;
+  animation: briksyPopIn 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.briksy-export-backdrop.is-closing .briksy-export-dialog {
+  animation: briksyPopOut 180ms ease-in forwards;
 }
 
 .briksy-export-group {

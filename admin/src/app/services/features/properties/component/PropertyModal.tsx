@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ModalShell } from "../../../../modules/apps/component/ModalShell";
+import { ModalShell, ModalSection } from "../../../../modules/apps/component/ModalShell";
 import type { Property, PropertyFormValues, PropertyImage, PropertyVideo } from "../property.types";
 import { LocationAutocomplete, type LocationSelection } from "../../maps/LocationAutocomplete";
 import { LocationMapPreview } from "../../maps/LocationMapPreview";
@@ -480,6 +480,8 @@ const PropertyModal = ({
     return (
         <ModalShell
             title={initialValues ? "Edit Property" : "Add Property"}
+            badge={form.status}
+            dialogClassName="mw-900px"
             onClose={onClose}
             onSubmit={handleSubmit}
             isSubmitting={isSubmitting}
@@ -502,6 +504,10 @@ const PropertyModal = ({
                     <div className="small mt-1">You can still enter the address and coordinates manually. Property creation is not blocked by the map preview.</div>
                 </div>
             ) : null}
+            <ModalSection
+                title="1. Basics & Ownership"
+                description="Assign the organization, property classification, and listing description."
+            >
             <div className="fv-row mb-7">
                 {isSuperAdmin ? (
                     <>
@@ -577,7 +583,12 @@ const PropertyModal = ({
                     }
                 />
             </div>
+            </ModalSection>
 
+            <ModalSection
+                title="2. Measurements & Status"
+                description="Dimensions, room counts, pricing model, and publication status."
+            >
             <div className="fv-row mb-7">
                 <label className="form-label">Property measurements</label>
                 <div className="row g-3">
@@ -662,7 +673,12 @@ const PropertyModal = ({
                     </div>
                 </div>
             ) : null}
+            </ModalSection>
 
+            <ModalSection
+                title="3. Property Features & Floorplan"
+                description="Upload a floorplan and select all indoor, outdoor, sustainability, and accessibility attributes."
+            >
             <div className="fv-row mb-7">
                 <label className="form-label">Floorplan</label>
                 {existingFloorplan ? <div className="mb-3 d-flex align-items-center gap-3"><img src={existingFloorplan.url} alt="Current floorplan" style={{ width: 120, height: 80, objectFit: "contain" }} className="rounded border" /><button type="button" className="btn btn-sm btn-light-danger" onClick={() => void handleDeleteFloorplan()}>Remove</button></div> : null}
@@ -725,9 +741,14 @@ const PropertyModal = ({
                     </select>
                 </div>
             ) : null}
+            </ModalSection>
 
+            <ModalSection
+                title="4. Property Location"
+                description="Search and select the address. Suburb, postcode, and coordinates fill automatically."
+            >
             {/* Location */}
-            <div className="border rounded-3 p-4 mb-7">
+            <div className="border rounded-3 p-4 mb-2">
                 <div className="d-flex align-items-start justify-content-between gap-3 mb-3">
                     <div>
                         <h5 className="mb-1">Property location</h5>
@@ -854,7 +875,12 @@ const PropertyModal = ({
                     </div>
                 </div>
             </div>
+            </ModalSection>
 
+            <ModalSection
+                title="5. Media & Reels"
+                description="Upload property images, videos, and marketing reels within your plan allowance."
+            >
             {/* Existing Images */}
             {existingImages.length ? (
                 <>
@@ -973,6 +999,7 @@ const PropertyModal = ({
             )}
 
             <MarketingReelsSection existing={existingReels} selected={marketingReels} limit={allowance.reels} included={allowance.reelsIncluded} onChange={(files, thumbnails) => { setMarketingReels(files); setMarketingReelThumbnails(thumbnails ?? []); }} onDelete={async (id) => { await deleteMarketingReelApi(id); setExistingReels((items) => items.filter((item) => item.id !== id)); }} />
+            </ModalSection>
         </ModalShell>
     );
 };
