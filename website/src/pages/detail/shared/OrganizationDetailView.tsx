@@ -439,6 +439,7 @@ export function OrganizationDetailView({
               <div id="homes" className="order-7 lg:order-none">
                 <BuilderHomes
                   homes={homes}
+                  organizationName={organization.name}
                   propertiesHref={`/result?type=property&organization_slug=${encodeURIComponent(organization.slug || "")}`}
                   description={`${propertyCount} published propert${propertyCount === 1 ? "y" : "ies"} for ${organization.name}.`}
                 />

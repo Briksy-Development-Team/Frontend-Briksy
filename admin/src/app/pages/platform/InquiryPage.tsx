@@ -58,18 +58,45 @@ const InquiryList = ({ rowActions, pricingOnly = false, auctionOnly = false, ser
         (p) => dispatch(fetchInquiries(withSource(p))), undefined, source,
     );
 
+    const tabs = !pricingOnly
+        ? [
+              isSuperAdmin
+                  ? { label: "All enquiries", to: `${portalBase}/inquiry`, active: !auctionOnly && !serviceOnly && !agentOnly, dot: "#342511" }
+                  : (hasModule("property_management") || hasModule("builder_management"))
+                  ? { label: "Real Estate enquiries", to: `${portalBase}/inquiry`, active: !auctionOnly && !serviceOnly && !agentOnly, dot: "#342511" }
+                  : null,
+              (isSuperAdmin || hasModule("property_management") || hasModule("builder_management"))
+                  ? { label: "Auction enquiries", to: `${portalBase}/auction-inquiries`, active: auctionOnly, dot: "#B4690E" }
+                  : null,
+              (isSuperAdmin || hasModule("service_management"))
+                  ? { label: "Service enquiries", to: `${portalBase}/service-inquiries`, active: serviceOnly, dot: "#1D5FA7" }
+                  : null,
+              (isSuperAdmin || hasModule("buyer_management"))
+                  ? { label: "Buyer agent enquiries", to: `${portalBase}/agent-inquiries`, active: agentOnly, dot: "#1F7A4D" }
+                  : null,
+          ].filter((t): t is NonNullable<typeof t> => Boolean(t))
+        : [];
+
     return (
         <Content>
             <PageHeader
                 title={inquiryTitle}
                 subtitle="Manage enquiries submitted from the website"
             />
-            {!pricingOnly && <div className="d-flex gap-3 mb-5 border-bottom pb-3">
-                {isSuperAdmin ? <Link className={!auctionOnly && !serviceOnly && !agentOnly ? "fw-bold text-primary" : "text-muted"} to={`${portalBase}/inquiry`}>All enquiries</Link> : (hasModule("property_management") || hasModule("builder_management")) ? <Link className={!auctionOnly && !serviceOnly && !agentOnly ? "fw-bold text-primary" : "text-muted"} to={`${portalBase}/inquiry`}>Real Estate enquiries</Link> : null}
-                {(isSuperAdmin || hasModule("property_management") || hasModule("builder_management")) && <Link className={auctionOnly ? "fw-bold text-primary" : "text-muted"} to={`${portalBase}/auction-inquiries`}>Auction enquiries</Link>}
-                {(isSuperAdmin || hasModule("service_management")) && <Link className={serviceOnly ? "fw-bold text-primary" : "text-muted"} to={`${portalBase}/service-inquiries`}>Service enquiries</Link>}
-                {(isSuperAdmin || hasModule("buyer_management")) && <Link className={agentOnly ? "fw-bold text-primary" : "text-muted"} to={`${portalBase}/agent-inquiries`}>Buyer agent enquiries</Link>}
-            </div>}
+            {tabs.length > 0 && (
+                <div className="briksy-tab-bar">
+                    {tabs.map((tab) => (
+                        <Link
+                            key={tab.to}
+                            to={tab.to}
+                            className={`briksy-tab-item${tab.active ? " is-active" : ""}`}
+                        >
+                            <span className="briksy-dot" style={{ backgroundColor: tab.active ? "#ffffff" : tab.dot }} />
+                            <span>{tab.label}</span>
+                        </Link>
+                    ))}
+                </div>
+            )}
 
             <EntityList
                 listingSummary={isSuperAdmin ? listingSummaries.inquiries : undefined}

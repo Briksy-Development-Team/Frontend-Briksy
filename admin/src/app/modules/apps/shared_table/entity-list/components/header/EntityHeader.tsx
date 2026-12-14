@@ -35,12 +35,15 @@ type Props = {
   isMobile: boolean;
   onExport?: () => void;
   selectedCount?: number;
+  sort?: string;
+  direction?: "asc" | "desc";
   onSortChange: (config: { key: ColumnKey; direction: "asc" | "desc" }) => void;
   headerActions?: AddAction[];
   bulkActions?: BulkAction[];
   filtersConfig?: FilterConfig[];
   appliedFilters?: Record<string, unknown>;
   onFilterChange?: (filters: Record<string, FilterValue>) => void;
+  total?: number;
   searchPlaceholder?: string;
   showActionsInToolbar?: boolean;
 };
@@ -53,12 +56,15 @@ const EntityHeader = ({
   setVisibleColumns,
   onExport,
   selectedCount = 0,
+  sort,
+  direction,
   onSortChange,
   headerActions,
   bulkActions,
   filtersConfig,
   appliedFilters,
   onFilterChange,
+  total,
   searchPlaceholder = "Search name, ID, ABN or email",
   showActionsInToolbar = false,
 }: Props) => {
@@ -113,7 +119,12 @@ const EntityHeader = ({
 
       {/* Filter Dropdown */}
       {filtersConfig && onFilterChange && (
-        <FilterDropdown filters={filtersConfig} appliedFilters={appliedFilters} onFilterChange={onFilterChange} />
+        <FilterDropdown
+          filters={filtersConfig}
+          appliedFilters={appliedFilters}
+          onFilterChange={onFilterChange}
+          total={total}
+        />
       )}
 
       {/* Column Selector */}
@@ -127,7 +138,11 @@ const EntityHeader = ({
 
       {/* Sort Selector */}
       <SortSelector
-        columns={columns.filter((c) => c.sortable)}
+        columns={columns.filter(
+          (c) => c.sortable || /^(id|display_id)$/i.test(c.accessor) || /^id$/i.test(c.Header.trim()),
+        )}
+        sort={sort}
+        direction={direction}
         onSortChange={onSortChange}
       />
 

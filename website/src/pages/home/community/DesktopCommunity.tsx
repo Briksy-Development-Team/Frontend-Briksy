@@ -2,13 +2,17 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { CARDS, FRAME_COUNT, SCROLL_PER_CARD, addArcTweens, initCommunityCanvas } from "./communityData";
+import {
+  ARC_SCROLL,
+  CARDS,
+  FRAME_COUNT,
+  SCROLL_PER_CARD,
+  addArcTweens,
+  initCommunityCanvas,
+} from "./communityData";
 import CommunityArc from "./CommunityArc";
 
 gsap.registerPlugin(ScrollTrigger);
-
-// Extra scroll after the last card, used only for drawing the arc
-const ARC_SCROLL = 800;
 
 const DesktopCommunity = () => {
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -28,22 +32,27 @@ const DesktopCommunity = () => {
     const { draw, cleanup } = initCommunityCanvas(
       canvas,
       () => currentFrameRef.current,
-      () => ScrollTrigger.refresh()
+      () => ScrollTrigger.refresh(),
     );
 
     const getHiddenDistance = () => window.innerHeight + 100;
 
     gsap.set(cards, { y: getHiddenDistance() });
 
-    const arcTl = addArcTweens(gsap.timeline({ paused: true }), arcDashRefs.current, arcIconRefs.current);
+    const arcTl = addArcTweens(
+      gsap.timeline({ paused: true }),
+      arcDashRefs.current,
+      arcIconRefs.current,
+    );
+    const setArcProgress = gsap.quickTo(arcTl, "progress", {
+      duration: 0.35,
+      ease: "power2.out",
+    });
 
-    // Each card's position depends only on the current step,
-    // so skipped steps or interrupted tweens can never leave a card stuck.
     const animateCards = (step: number) => {
       if (step === currentStepRef.current) return;
 
       currentStepRef.current = step;
-
       const distance = getHiddenDistance();
 
       cards.forEach((card, i) => {
@@ -60,16 +69,14 @@ const DesktopCommunity = () => {
 
     const cardsScroll = SCROLL_PER_CARD * cards.length;
     const totalScroll = cardsScroll + ARC_SCROLL;
-    const cardsEnd = cardsScroll / totalScroll; // progress where cards part ends and arc part starts
+    const cardsEnd = cardsScroll / totalScroll;
 
     const trigger = ScrollTrigger.create({
       trigger: sectionRef.current,
       start: "top top",
       end: `+=${totalScroll}`,
       pin: true,
-
       scrub: 0.15,
-
       snap: {
         // Snap only between cards; arc part scrolls freely
         snapTo: (value) =>
@@ -83,7 +90,6 @@ const DesktopCommunity = () => {
         },
         ease: "power2.out",
       },
-
       onUpdate: (self) => {
         const cardsProgress = Math.min(1, self.progress / cardsEnd);
         const frame = Math.round(cardsProgress * (FRAME_COUNT - 1));
@@ -100,13 +106,14 @@ const DesktopCommunity = () => {
 
         animateCards(step);
 
-        arcTl.progress(gsap.utils.clamp(0, 1, (self.progress - cardsEnd) / (1 - cardsEnd)));
+        setArcProgress(gsap.utils.clamp(0, 1, (self.progress - cardsEnd) / (1 - cardsEnd)));
       },
     });
 
     return () => {
       cleanup();
       trigger.kill();
+      gsap.killTweensOf(arcTl);
       arcTl.kill();
       gsap.killTweensOf(cards);
     };
@@ -115,7 +122,7 @@ const DesktopCommunity = () => {
   return (
     <section
       ref={sectionRef}
-      className="relative flex h-screen w-full items-center max-w-[120rem] mx-auto justify-center overflow-hidden"
+      className="relative mx-auto flex h-screen w-full max-w-[120rem] items-center justify-center overflow-hidden"
     >
       <div className="relative mx-auto h-full w-full">
         <div className="absolute inset-0 flex items-center justify-center">
@@ -125,7 +132,7 @@ const DesktopCommunity = () => {
             <CommunityArc
               dashRefs={arcDashRefs}
               iconRefs={arcIconRefs}
-              className="absolute left-0 top-[-15%] w-full"
+              className="absolute inset-0 h-full w-full"
             />
           </div>
         </div>

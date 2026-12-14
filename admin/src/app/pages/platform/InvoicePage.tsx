@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Content } from "../../../_metronic/layout/components/content";
 import { PageHeader } from "../../modules/apps/shared_table/entity-list/components/header/PageHeader";
+import { SearchFilterBar, type SearchFilterField } from "../../modules/apps/shared_table/entity-list/components/header/SearchFilterBar";
 import Pagination from "../../modules/apps/shared_table/entity-list/components/Pagination";
 import { EntityTable, type RowAction } from "../../modules/apps/shared_table/entity-list/table/EntityTable";
 import type { Column } from "../../modules/apps/shared_table/entity-list/types";
@@ -111,6 +112,14 @@ const invoiceActions: RowAction<CompanySubscription>[] = [
   },
 ];
 
+const invoiceFields: SearchFilterField[] = [
+  { key: "search", label: "Search", type: "search", span: 2, placeholder: "Search company, plan, or invoice..." },
+  { key: "organization_id", label: "Company ID", placeholder: "e.g. CMP-1042" },
+  { key: "plan_id", label: "Plan ID", placeholder: "e.g. PLN-01" },
+  { key: "status", label: "Status", type: "select", options: [{ label: "All", value: "" }, { label: "Paid", value: "paid" }, { label: "Unpaid", value: "unpaid" }, { label: "Active", value: "active" }, { label: "Cancelled", value: "canceled" }] },
+  { key: "billing_cycle", label: "Billing Cycle", type: "select", options: [{ label: "All", value: "" }, { label: "Monthly", value: "monthly" }, { label: "Yearly", value: "yearly" }] },
+];
+
 const InvoicePage = () => {
   const [filters, setFilters] = useState<InvoiceFilters>(initialFilters);
   const { rows: items, total, params, setParams, loading, error } =
@@ -140,65 +149,16 @@ const InvoicePage = () => {
         subtitle="Stripe invoice records synced into the superadmin area for audit and support."
       />
 
+      <SearchFilterBar
+        fields={invoiceFields}
+        values={filters}
+        onChange={(next) => setFilters(next as InvoiceFilters)}
+        onApply={() => apply(filters)}
+        onReset={() => { setFilters(initialFilters); apply(initialFilters); }}
+      />
+
       <div className="card">
         <div className="card-body">
-          <div className="row g-3 mb-5">
-            <div className="col-md-4">
-              <input
-                className="form-control form-control-solid"
-                placeholder="Search company, plan, or invoice"
-                value={filters.search}
-                onChange={(e) => setFilters((current) => ({ ...current, search: e.target.value }))}
-              />
-            </div>
-            <div className="col-md-2">
-              <input
-                className="form-control form-control-solid"
-                placeholder="Company ID"
-                value={filters.organization_id}
-                onChange={(e) => setFilters((current) => ({ ...current, organization_id: e.target.value }))}
-              />
-            </div>
-            <div className="col-md-2">
-              <input
-                className="form-control form-control-solid"
-                placeholder="Plan ID"
-                value={filters.plan_id}
-                onChange={(e) => setFilters((current) => ({ ...current, plan_id: e.target.value }))}
-              />
-            </div>
-            <div className="col-md-2">
-              <input
-                className="form-control form-control-solid"
-                placeholder="Status"
-                value={filters.status}
-                onChange={(e) => setFilters((current) => ({ ...current, status: e.target.value }))}
-              />
-            </div>
-            <div className="col-md-2">
-              <input
-                className="form-control form-control-solid"
-                placeholder="Billing cycle"
-                value={filters.billing_cycle}
-                onChange={(e) => setFilters((current) => ({ ...current, billing_cycle: e.target.value }))}
-              />
-            </div>
-            <div className="col-12 d-flex justify-content-end gap-2">
-              <button
-                type="button"
-                className="btn btn-light"
-                onClick={() => {
-                  setFilters(initialFilters);
-                  apply(initialFilters);
-                }}
-              >
-                Reset
-              </button>
-              <button type="button" className="btn btn-primary" onClick={() => apply(filters)}>
-                Apply Filters
-              </button>
-            </div>
-          </div>
 
           <div className="d-flex flex-wrap gap-4 mb-5">
             <button

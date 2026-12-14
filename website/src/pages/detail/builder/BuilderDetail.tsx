@@ -369,6 +369,7 @@ const BuilderDetail = () => {
                 <div id="homes">
                   <BuilderHomes
                     homes={homes}
+                    organizationName={builder.name}
                     propertiesHref={`/result?type=property&organization_slug=${encodeURIComponent(builder.slug || "")}`}
                     description={`${propertyCount} published propert${propertyCount === 1 ? "y" : "ies"} for ${builder.name}.`}
                   />

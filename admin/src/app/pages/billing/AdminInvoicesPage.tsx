@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Content } from "../../../_metronic/layout/components/content";
 import { PageHeader } from "../../modules/apps/shared_table/entity-list/components/header/PageHeader";
+import { SearchFilterBar } from "../../modules/apps/shared_table/entity-list/components/header/SearchFilterBar";
 import { EntityTable, type RowAction } from "../../modules/apps/shared_table/entity-list/table/EntityTable";
 import type { Column } from "../../modules/apps/shared_table/entity-list/types";
 import { fetchBillingInvoicesApi } from "../../services/features/billing/billing.api";
@@ -163,52 +164,39 @@ const AdminInvoicesPage = () => {
   return (
     <Content>
       <PageHeader title="Invoices" subtitle="View and download your previously generated invoices." />
-      <div className="card border-0 shadow-sm mb-6">
-        <div className="card-body">
-          <div className="d-flex flex-wrap align-items-end gap-4">
-            <div>
-              <label className="form-label fw-semibold">Statement period</label>
-              <select
-                className="form-select"
-                value={preset}
-                onChange={(event) => handlePresetChange(event.target.value as RangePreset)}
-              >
-                <option value="lifetime">All available history</option>
-                <option value="previous_month">Previous month</option>
-                <option value="previous_quarter">Previous quarter</option>
-                <option value="previous_half_year">Previous half year</option>
-                <option value="previous_year">Previous year</option>
-                <option value="custom">Custom range</option>
-              </select>
-            </div>
-            <div>
-              <label className="form-label fw-semibold">From</label>
-              <input
-                className="form-control"
-                type="date"
-                value={range.start}
-                disabled={preset !== "custom"}
-                onChange={(event) => setRange((current) => ({ ...current, start: event.target.value }))}
-              />
-            </div>
-            <div>
-              <label className="form-label fw-semibold">To</label>
-              <input
-                className="form-control"
-                type="date"
-                value={range.end}
-                disabled={preset !== "custom"}
-                onChange={(event) => setRange((current) => ({ ...current, end: event.target.value }))}
-              />
-            </div>
-            <button className="btn btn-light-primary" type="button" onClick={downloadStatement} disabled={!filteredInvoices.length}>
-              Download statement
-            </button>
-          </div>
-          <div className="text-muted fs-7 mt-3">
-            Showing spending from {range.start || "the beginning"} to {range.end || "today"}.
-          </div>
-        </div>
+      <SearchFilterBar
+        values={{ preset, start: range.start, end: range.end }}
+        onChange={(next) => {
+          if (next.preset !== preset) handlePresetChange(next.preset as RangePreset);
+          else setRange({ start: next.start ?? "", end: next.end ?? "" });
+        }}
+        onApply={() => undefined}
+        onReset={() => handlePresetChange("lifetime")}
+        extraActions={
+          <button className="briksy-popover-btn-reset" type="button" onClick={downloadStatement} disabled={!filteredInvoices.length}>
+            Download statement
+          </button>
+        }
+        fields={[
+          {
+            key: "preset",
+            label: "Statement period",
+            type: "select",
+            options: [
+              { label: "All available history", value: "lifetime" },
+              { label: "Previous month", value: "previous_month" },
+              { label: "Previous quarter", value: "previous_quarter" },
+              { label: "Previous half year", value: "previous_half_year" },
+              { label: "Previous year", value: "previous_year" },
+              { label: "Custom range", value: "custom" },
+            ],
+          },
+          { key: "start", label: "From", type: "date", disabled: preset !== "custom" },
+          { key: "end", label: "To", type: "date", disabled: preset !== "custom" },
+        ]}
+      />
+      <div className="text-muted fs-7 mb-4">
+        Showing spending from {range.start || "the beginning"} to {range.end || "today"}.
       </div>
       <div className="row g-4 mb-6">
         <div className="col-md-3">
