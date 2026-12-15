@@ -16,6 +16,7 @@ import type { RootState, AppDispatch } from "../../services/store";
 import { useEntityTable } from "../../modules/apps/shared_table/hooks/useEntityTable";
 import { EntityList } from "../../modules/apps/shared_table/entity-list/EntityList";
 import { PageHeader } from "../../modules/apps/shared_table/entity-list/components/header/PageHeader";
+import { SearchFilterBar } from "../../modules/apps/shared_table/entity-list/components/header/SearchFilterBar";
 import { Content } from "../../../_metronic/layout/components/content";
 
 import { getRolePortalBaseRoute, useRoleAccess } from "../../modules/auth";
@@ -43,14 +44,16 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
   const [mapError, setMapError] = useState<string | null>(null);
   const [savedProperty, setSavedProperty] = useState<Property | null>(null);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
-  const [mapFilters, setMapFilters] = useState({
+  const emptyMapFilters = {
     status: "",
     suburb: "",
     state: "",
     postcode: "",
     property_type_id: "",
     search: "",
-  });
+  };
+  const [mapFilters, setMapFilters] = useState(emptyMapFilters);
+  const [mapDraft, setMapDraft] = useState<Record<string, string>>(emptyMapFilters);
 
   const { isSuperAdmin } = useRoleAccess();
   const location = useLocation();
@@ -306,82 +309,25 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
                   rowActions={propertyRowActions}
                 />
               ) : (
-                <div className="d-flex flex-column gap-5">
-                  <div className="card shadow-sm border-0">
-                    <div className="card-body">
-                      <div className="row g-4">
-                        <div className="col-md-3">
-                          <label className="form-label">Search</label>
-                          <input
-                            className="form-control form-control-solid"
-                            value={mapFilters.search}
-                            onChange={(e) => setMapFilters((prev) => ({ ...prev, search: e.target.value }))}
-                            placeholder="Search properties"
-                          />
-                        </div>
-                        <div className="col-md-2">
-                          <label className="form-label">Status</label>
-                          <select
-                            className="form-select form-select-solid"
-                            value={mapFilters.status}
-                            onChange={(e) => setMapFilters((prev) => ({ ...prev, status: e.target.value }))}
-                          >
-                            <option value="">All</option>
-                            <option value="Draft">Draft</option>
-                            <option value="Pending Review">Pending Review</option>
-                            <option value="Approved">Approved</option>
-                            <option value="Rejected">Rejected</option>
-                            <option value="Published">Published</option>
-                            <option value="Archived">Archived</option>
-                          </select>
-                        </div>
-                        <div className="col-md-2">
-                          <label className="form-label">Suburb</label>
-                          <input
-                            className="form-control form-control-solid"
-                            value={mapFilters.suburb}
-                            onChange={(e) => setMapFilters((prev) => ({ ...prev, suburb: e.target.value }))}
-                          />
-                        </div>
-                        <div className="col-md-2">
-                          <label className="form-label">State</label>
-                          <select className="form-select form-select-solid" value={mapFilters.state} onChange={(e) => setMapFilters((prev) => ({ ...prev, state: e.target.value }))}>
-                            <option value="">All states</option>
-                            {AUSTRALIAN_STATES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
-                          </select>
-                        </div>
-                        <div className="col-md-2">
-                          <label className="form-label">Postcode</label>
-                          <input
-                            className="form-control form-control-solid"
-                            value={mapFilters.postcode}
-                            onChange={(e) => setMapFilters((prev) => ({ ...prev, postcode: e.target.value }))}
-                          />
-                        </div>
-                        <div className="col-md-1 d-flex align-items-end">
-                          <button
-                            type="button"
-                            className="btn btn-light w-100"
-                            onClick={() =>
-                              setMapFilters({
-                                status: "",
-                                suburb: "",
-                                state: "",
-                                postcode: "",
-                                property_type_id: "",
-                                search: "",
-                              })
-                            }
-                          >
-                            Reset
-                          </button>
-                        </div>
-                      </div>
-                      <div className="text-muted fs-7 mt-3">
-                        {mappedCount} mapped property markers, {mapProperties.length - mappedCount} missing coordinates.
-                      </div>
-                    </div>
-                  </div>
+                <div className="d-flex flex-column gap-4">
+                  <SearchFilterBar
+                    values={mapDraft}
+                    onChange={setMapDraft}
+                    onApply={() => setMapFilters(mapDraft as typeof mapFilters)}
+                    onReset={() => { setMapDraft(emptyMapFilters); setMapFilters(emptyMapFilters); }}
+                    fields={[
+                      { key: "search", label: "Search", type: "search", span: 2, placeholder: "Search properties..." },
+                      { key: "status", label: "Status", type: "select", options: [{ label: "All", value: "" }, "Draft", "Pending Review", "Approved", "Rejected", "Published", "Archived"] },
+                      { key: "suburb", label: "Suburb", placeholder: "Filter by suburb..." },
+                      { key: "state", label: "State", type: "select", options: [{ label: "All states", value: "" }, ...AUSTRALIAN_STATES.map(([value, label]) => ({ label, value }))] },
+                      { key: "postcode", label: "Postcode", placeholder: "e.g. 3000" },
+                    ]}
+                    extraActions={
+                      <span className="text-muted fs-8 me-2">
+                        {mappedCount} mapped, {mapProperties.length - mappedCount} missing coords
+                      </span>
+                    }
+                  />
 
                   {mapLoading ? <div className="alert alert-light">Loading property map...</div> : null}
                   {mapError ? <div className="alert alert-danger">{mapError}</div> : null}

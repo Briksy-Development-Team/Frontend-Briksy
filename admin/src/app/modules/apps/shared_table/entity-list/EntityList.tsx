@@ -120,8 +120,7 @@ export function EntityList<T extends { id: number | string }>({
     setSelectedRows(checked ? new Set(data.filter((row) => canSelectRow?.(row) ?? true).map((r) => r.id)) : new Set());
 
   const exportAll = async (): Promise<void> => {
-    if (!onExportAll) return;
-    const allRows = await onExportAll();
+    const allRows = onExportAll ? await onExportAll() : data;
     await exportToExcel(
       allRows as Record<string, unknown>[],
       columns
@@ -202,6 +201,8 @@ export function EntityList<T extends { id: number | string }>({
           isMobile={isMobile}
           onExport={() => setIsExportOpen(true)}
           selectedCount={selectedRows.size}
+          sort={params.sort}
+          direction={params.direction}
           onSortChange={(config) =>
             onParamsChange({
               ...params,
@@ -215,6 +216,7 @@ export function EntityList<T extends { id: number | string }>({
           filtersConfig={toolbarFilters}
           appliedFilters={listingSummary || summaryCards?.some((card) => card.filterKey) ? params.filters : undefined}
           onFilterChange={applyFilters}
+          total={total}
           searchPlaceholder={searchPlaceholder}
           showActionsInToolbar={!showPageHeader}
         />
@@ -250,6 +252,8 @@ export function EntityList<T extends { id: number | string }>({
       {isExportOpen && (
         <ExportModal
           selectedCount={selectedRows.size}
+          currentCount={data.length}
+          totalCount={total}
           onClose={() => setIsExportOpen(false)}
           onExportSelected={exportSelected}
           onExportCurrent={exportCurrentPage}

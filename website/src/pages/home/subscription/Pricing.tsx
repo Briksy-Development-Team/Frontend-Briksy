@@ -261,11 +261,17 @@ const Pricing = () => {
       <WhyChooseBriksy />
 
       <section id="pricing-plans" className="w-full max-w-[1920px] mx-auto px-4 sm:px-8 lg:px-20 pt-8 pb-12">
-        <div className="text-center max-w-2xl mx-auto">
-          <h2 className="text-[1.75rem] md:text-[2.375rem] font-medium tracking-tight leading-tight text-primary-brown">
+        <div className="text-left md:text-center max-w-2xl md:mx-auto">
+          <h2 className="text-[1.5rem] md:text-[2.375rem] font-medium tracking-tight leading-tight text-primary-brown md:hidden">
+            Choose Your Business Category
+          </h2>
+          <h2 className="hidden md:block text-[2.375rem] font-medium tracking-tight leading-tight text-primary-brown">
             Pricing for professionals and businesses
           </h2>
-          <p className="mt-2.5 text-[0.875rem] md:text-[0.9375rem] text-primary-brown/80 leading-relaxed">
+          <p className="mt-2 text-[0.875rem] text-primary-brown/80 md:hidden">
+            Select a category to view plans, features and inclusions.
+          </p>
+          <p className="mt-2.5 hidden md:block text-[0.9375rem] text-primary-brown/80 leading-relaxed">
             We&apos;re Australia&apos;s only portal with hyper-local street and suburb reviews, plus
             maximised branding opportunities right across the site to bring you more leads.
           </p>
@@ -303,8 +309,14 @@ const Pricing = () => {
               activeId={activeTab.id}
               onChange={(nextTabId) => setSearchParams({ tab: nextTabId }, { replace: true })}
             />
-            <div key={activeTab.id} className="animate-fade-in rounded-[20px] border border-[#807568] px-4 sm:px-6 lg:px-8 py-6 md:py-8">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
+            <div className="mt-3 mb-4 md:hidden">
+              <h3 className="text-[1.125rem] font-semibold text-primary-brown">{activeTab.label} Plans</h3>
+              <p className="mt-0.5 text-xs text-[#6B543E]">
+                Compare {activeTab.label.toLowerCase()} plans, features and inclusions.
+              </p>
+            </div>
+            <div key={activeTab.id} className="animate-fade-in md:rounded-[20px] md:border md:border-primary-bleach lg:mx-[5%] xl:mx-[15%] 2xl:mx-[7%] px-0 md:px-6 lg:px-4 py-2 md:py-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 2xl:grid-cols-4 gap-4 lg:gap-5">
                 {activeTab.plans.map((plan) => (
                   <PlanCard key={plan.id} plan={plan} onContact={handlePlanSelect} />
                 ))}

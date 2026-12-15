@@ -1,88 +1,54 @@
-import { useEffect, useState, useRef } from "react";
-import { KTIcon } from "../../../../../../../_metronic/helpers";
-import { MenuComponent } from "../../../../../../../_metronic/assets/ts/components";
+import { useEffect, useState } from "react";
+import { PopoverMenu, PopoverSearch, Switch } from "./PopoverMenu";
+import { dotColor } from "../../types";
 
 type Range = { min?: number; max?: number };
 type DateRange = { from?: string; to?: string };
 type FilterValue = (string | number)[] | Range | DateRange | string | boolean;
-
 export type FilterOption = string | number | { label: string; value: string | number };
-
-export type FilterConfig = {
-  key: string;
-  label: string;
-  type?: string;
-  options?: FilterOption[] | unknown;
-  [key: string]: unknown;
-};
-
+export type FilterConfig = { key: string; label: string; type?: string; options?: FilterOption[] | unknown; [key: string]: unknown };
 export type { FilterValue };
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;
-
-// ── Date preset helpers ──────────────────────────────────────────────────
-const fmt = (d: Date) => {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-};
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
+const omit = <T extends Record<string, unknown>>(obj: T, key: string) => { const next = { ...obj }; delete next[key]; return next; };
+const fmt = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 const getPresetRange = (preset: string): DateRange => {
   const now = new Date();
-  switch (preset) {
-    case "today": {
-      const d = fmt(now);
-      return { from: d, to: d };
-    }
-    case "week": {
-      const day = now.getDay();
-      const mon = new Date(now);
-      mon.setDate(now.getDate() - ((day + 6) % 7));
-      const sun = new Date(mon);
-      sun.setDate(mon.getDate() + 6);
-      return { from: fmt(mon), to: fmt(sun) };
-    }
-    case "month": {
-      const first = new Date(now.getFullYear(), now.getMonth(), 1);
-      const last = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-      return { from: fmt(first), to: fmt(last) };
-    }
-    case "year": {
-      return {
-        from: `${now.getFullYear()}-01-01`,
-        to: `${now.getFullYear()}-12-31`,
-      };
-    }
-    default:
-      return {};
+  if (preset === "today") return { from: fmt(now), to: fmt(now) };
+  if (preset === "week") {
+    const mon = new Date(now);
+    mon.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+    const sun = new Date(mon);
+    sun.setDate(mon.getDate() + 6);
+    return { from: fmt(mon), to: fmt(sun) };
   }
+  if (preset === "month") return { from: fmt(new Date(now.getFullYear(), now.getMonth(), 1)), to: fmt(new Date(now.getFullYear(), now.getMonth() + 1, 0)) };
+  if (preset === "year") return { from: `${now.getFullYear()}-01-01`, to: `${now.getFullYear()}-12-31` };
+  return {};
 };
 
-const PRESETS = [
-  { value: "today", label: "Today" },
-  { value: "week", label: "This Week" },
-  { value: "month", label: "This Month" },
-  { value: "year", label: "This Year" },
-] as const;
+const PRESETS = [["today", "Today"], ["week", "This Week"], ["month", "This Month"], ["year", "This Year"]] as const;
+
+const FilterIcon = (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+  </svg>
+);
 
 type Props = {
   filters: FilterConfig[];
   appliedFilters?: Record<string, unknown>;
   onFilterChange: (filters: Record<string, FilterValue>) => void;
   onReset?: () => void;
+  total?: number;
 };
 
-const FilterDropdown = ({ filters, appliedFilters, onFilterChange, onReset }: Props) => {
+const FilterDropdown = ({ filters, appliedFilters, onFilterChange, onReset, total }: Props) => {
   const [values, setValues] = useState<Record<string, FilterValue>>({});
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(filters[0]?.key ?? null);
   const [activePreset, setActivePreset] = useState<Record<string, string>>({});
-  const triggerRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    setTimeout(() => MenuComponent.reinitialization(), 0);
-  }, [filters]);
+  const [query, setQuery] = useState("");
 
   useEffect(() => {
     if (!appliedFilters) return;
@@ -90,296 +56,165 @@ const FilterDropdown = ({ filters, appliedFilters, onFilterChange, onReset }: Pr
     setActivePreset({});
   }, [appliedFilters]);
 
-  const selectedOptions = (value: FilterValue | undefined) =>
-    Array.isArray(value) ? value : typeof value === "string" || typeof value === "number" ? [value] : [];
+  const selected = (v: FilterValue | undefined) => (Array.isArray(v) ? v : typeof v === "string" || typeof v === "number" ? [v] : []);
 
   const toggleValue = (key: string, value: string | number, single: boolean) =>
     setValues((prev) => {
-      const current = selectedOptions(prev[key]);
-      const next = current.includes(value) ? current.filter((item) => item !== value) : [...current, value];
-      if (!single) return { ...prev, [key]: next };
-      const filters = { ...prev };
-      if (current.includes(value)) delete filters[key];
-      else filters[key] = String(value);
-      return filters;
+      const cur = selected(prev[key]);
+      const has = cur.includes(value);
+      if (!single) return { ...prev, [key]: has ? cur.filter((x) => x !== value) : [...cur, value] };
+      return has ? omit(prev, key) : { ...prev, [key]: String(value) };
     });
 
-  const setRange = (
-    key: string,
-    field: "min" | "max" | "from" | "to",
-    val: string,
-  ) => {
-    if (field === "from" || field === "to") {
-      setActivePreset((p) => {
-        const next = { ...p };
-        delete next[key];
-        return next;
-      });
-    }
+  const setRange = (key: string, field: "min" | "max" | "from" | "to", val: string) => {
+    if (field === "from" || field === "to") setActivePreset((p) => omit(p, key));
     setValues((prev) => ({
       ...prev,
-      [key]: {
-        ...(typeof prev[key] === "object" && prev[key] !== null ? (prev[key] as Record<string, unknown>) : {}),
-        [field]:
-          val === ""
-            ? undefined
-            : field === "min" || field === "max"
-              ? Number(val)
-              : val,
-      },
+      [key]: { ...(isRecord(prev[key]) ? prev[key] : {}), [field]: val === "" ? undefined : field === "min" || field === "max" ? Number(val) : val },
     }));
-  };
-
-  const applyPreset = (key: string, preset: string) => {
-    if (activePreset[key] === preset) {
-      setActivePreset((p) => {
-        const next = { ...p };
-        delete next[key];
-        return next;
-      });
-      setValues((prev) => {
-        const next = { ...prev };
-        delete next[key];
-        return next;
-      });
-    } else {
-      setActivePreset((p) => ({ ...p, [key]: preset }));
-      setValues((prev) => ({ ...prev, [key]: getPresetRange(preset) }));
-    }
   };
 
   const getCount = (key: string) => {
     const val = values[key];
     if (!val) return 0;
     if (Array.isArray(val)) return val.length;
-    if (isRecord(val) && ("min" in val || "max" in val)) {
-      const range = val as Partial<Range>;
-      return range.min || range.max ? 1 : 0;
-    }
-    if (isRecord(val) && ("from" in val || "to" in val)) {
-      const range = val as Partial<DateRange>;
-      return range.from || range.to ? 1 : 0;
-    }
-    if (typeof val === "string") return val.trim().length > 0 ? 1 : 0;
-    if (typeof val === "boolean") return val ? 1 : 0;
-    return 0;
+    if (isRecord(val)) return Number(Boolean((val as Range).min || (val as Range).max || (val as DateRange).from || (val as DateRange).to));
+    if (typeof val === "string") return Number(val.trim().length > 0);
+    return Number(Boolean(val));
   };
 
-  const handleReset = () => {
-    setValues({});
-    setActivePreset({});
-    if (onReset) {
-      onReset();
-    } else {
-      onFilterChange({});
-    }
-  };
-
-  const activeFiltersCount = filters.filter(({ key }) => getCount(key) > 0).length;
+  const activeCount = filters.filter(({ key }) => getCount(key) > 0).length;
+  const q = query.trim().toLowerCase();
+  const visible = filters.filter(
+    (f) => !q || f.label.toLowerCase().includes(q) || (Array.isArray(f.options) && (f.options as FilterOption[]).some((o) => (isRecord(o) ? String(o.label) : String(o)).toLowerCase().includes(q))),
+  );
 
   return (
-    <div className="position-relative">
-      <button
-        ref={triggerRef}
-        type="button"
-        className={`briksy-pill-btn ${activeFiltersCount > 0 ? "briksy-pill-btn--active" : ""}`}
-        data-kt-menu-trigger="click"
-        data-kt-menu-placement="bottom-end"
-      >
-        <svg
-          width="15"
-          height="15"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
-        </svg>
-        <span>Filter</span>
-        {activeFiltersCount > 0 && <span className="badge bg-secondary ms-1">{activeFiltersCount}</span>}
-      </button>
+    <PopoverMenu
+      icon={FilterIcon}
+      label="Filter"
+      title="Filters"
+      badge={`${activeCount} active`}
+      triggerActive={activeCount > 0}
+      triggerBadge={activeCount > 0 ? activeCount : undefined}
+      onReset={() => { setValues({}); setActivePreset({}); setQuery(""); onReset ? onReset() : onFilterChange({}); }}
+      onApply={() => onFilterChange(values)}
+    >
+      <PopoverSearch
+        value={query}
+        onChange={setQuery}
+        placeholder="Find a filter..."
+        actionLabel="Clear all"
+        onAction={() => { setValues({}); setActivePreset({}); }}
+        meta={total !== undefined ? `${total} results` : undefined}
+      />
 
-      <div
-        className="menu menu-sub menu-sub-dropdown w-300px w-md-350px"
-        data-kt-menu="true"
-      >
-        <div className="px-5 py-4 fw-bold text-gray-800 fs-6 d-flex justify-content-between align-items-center">
-          Filters
-        </div>
-        <div className="separator mx-3" />
+      <div className="briksy-filter-list">
+        {visible.map((f) => {
+          const isOpen = open === f.key;
+          const count = getCount(f.key);
+          return (
+            <div key={f.key} className="briksy-filter-group">
+              <button type="button" className="briksy-filter-trigger" onClick={() => setOpen((p) => (p === f.key ? null : f.key))}>
+                <span className="d-inline-flex align-items-center gap-2">
+                  <span>{f.label}</span>
+                  {count > 0 && <span className="briksy-popover-pill">{count}</span>}
+                </span>
+                <span style={{ fontSize: 16, fontWeight: 400, color: "#7C5F42" }}>{isOpen ? "−" : "+"}</span>
+              </button>
 
-        <div className="px-0 mh-350px overflow-auto">
-          {filters.map((f) => (
-            <div key={f.key} className="border-bottom">
-              <div
-                className="d-flex justify-content-between px-5 py-5 cursor-pointer"
-                onClick={() => setOpen((prev) => (prev === f.key ? null : f.key))}
-              >
-                <div className="fw-bold fs-6">
-                  {f.label}
-                  {getCount(f.key) > 0 && (
-                    <span className="badge badge-light-primary ms-2">
-                      {getCount(f.key)}
-                    </span>
-                  )}
-                </div>
-                <KTIcon
-                  iconName={open === f.key ? "minus" : "plus"}
-                  className="fs-2 text-muted"
-                />
-              </div>
-
-              {open === f.key && (
-                <div className="pb-6 px-5">
-                  {f.type === "select" && (
-                    <div className="mh-200px overflow-auto pe-2">
-                      {Array.isArray(f.options) &&
-                        (f.options as FilterOption[]).map((opt) => {
-                          const isObj = typeof opt === "object" && opt !== null;
-                          const label = isObj && "label" in opt ? (opt as { label: string }).label : String(opt);
-                          const value = isObj && "value" in opt ? (opt as { value: string | number }).value : (opt as string | number);
-                          return (
-                            <label key={String(value)} className="form-check form-check-custom form-check-solid mb-4 mt-2">
-                              <input
-                                type="checkbox"
-                                className="form-check-input"
-                                checked={selectedOptions(values[f.key]).includes(value)}
-                                onChange={() => toggleValue(f.key, value, f.single === true)}
-                              />
-                            <span className="mx-3 form-check-label text-gray-800">{label}</span>
-                          </label>
+              {isOpen && (
+                <div className="briksy-filter-body">
+                  {f.type === "select" && Array.isArray(f.options) && (
+                    <div style={{ maxHeight: 220, overflowY: "auto" }}>
+                      {(f.options as FilterOption[]).map((opt) => {
+                        const label = isRecord(opt) && "label" in opt ? String(opt.label) : String(opt);
+                        const value = isRecord(opt) && "value" in opt ? (opt.value as string | number) : (opt as string | number);
+                        const dot = dotColor(`${label} ${value}`);
+                        return (
+                          <div key={String(value)} className="briksy-filter-opt">
+                            <span className="briksy-filter-opt-label">
+                              {dot && <span className="briksy-filter-dot" style={{ background: dot }} />}
+                              <span className="text-truncate">{label}</span>
+                            </span>
+                            <Switch checked={selected(values[f.key]).includes(value)} label={`Toggle ${label}`} onChange={() => toggleValue(f.key, value, f.single === true)} />
+                          </div>
                         );
                       })}
                     </div>
                   )}
 
                   {f.type === "range" && (
-                    <div className="d-flex flex-column gap-4 mt-2">
-                      <input
-                        type="number"
-                        placeholder="Min"
-                        className="form-control"
-                        min="0"
-                        onKeyDown={(e) => { if (e.key === "-" || e.key === "e") e.preventDefault(); }}
-                        value={(values[f.key] as Range)?.min ?? ""}
-                        onChange={(e) => setRange(f.key, "min", e.target.value)}
-                      />
-                      <input
-                        type="number"
-                        placeholder="Max"
-                        className="form-control"
-                        min="0"
-                        onKeyDown={(e) => { if (e.key === "-" || e.key === "e") e.preventDefault(); }}
-                        value={(values[f.key] as Range)?.max ?? ""}
-                        onChange={(e) => setRange(f.key, "max", e.target.value)}
-                      />
+                    <div className="briksy-filter-grid">
+                      {(["min", "max"] as const).map((field) => (
+                        <div key={field}>
+                          <label className="briksy-filter-field-label">{field === "min" ? "Min" : "Max"}</label>
+                          <input
+                            type="number"
+                            placeholder={field === "min" ? "Min" : "Max"}
+                            className="briksy-filter-input"
+                            min="0"
+                            onKeyDown={(e) => { if (e.key === "-" || e.key === "e") e.preventDefault(); }}
+                            value={(values[f.key] as Range)?.[field] ?? ""}
+                            onChange={(e) => setRange(f.key, field, e.target.value)}
+                          />
+                        </div>
+                      ))}
                     </div>
                   )}
 
                   {f.type === "dateRange" && (
-                    <div className="d-flex flex-column gap-4 mt-2">
-                      <div className="d-flex flex-wrap gap-3">
-                        {PRESETS.map((p) => (
+                    <div>
+                      <div className="briksy-filter-presets">
+                        {PRESETS.map(([id, label]) => (
                           <button
-                            key={p.value}
+                            key={id}
                             type="button"
-                            className={`btn btn-sm ${
-                              activePreset[f.key] === p.value
-                                ? "btn-primary"
-                                : "btn-light-primary"
-                            }`}
-                            onClick={() => applyPreset(f.key, p.value)}
+                            className={`briksy-filter-chip${activePreset[f.key] === id ? " is-active" : ""}`}
+                            onClick={() => {
+                              const off = activePreset[f.key] === id;
+                              setActivePreset((p) => (off ? omit(p, f.key) : { ...p, [f.key]: id }));
+                              setValues((p) => (off ? omit(p, f.key) : { ...p, [f.key]: getPresetRange(id) }));
+                            }}
                           >
-                            {p.label}
+                            {label}
                           </button>
                         ))}
                       </div>
-                      <div className="separator my-1" />
-                      <div className="d-flex flex-column gap-3">
-                        <div>
-                          <label className="text-muted fs-7 mb-2 d-block">From</label>
-                          <input
-                            type="date"
-                            className="form-control"
-                            value={(values[f.key] as DateRange)?.from ?? ""}
-                            onChange={(e) => setRange(f.key, "from", e.target.value)}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-muted fs-7 mb-2 d-block">To</label>
-                          <input
-                            type="date"
-                            className="form-control"
-                            value={(values[f.key] as DateRange)?.to ?? ""}
-                            onChange={(e) => setRange(f.key, "to", e.target.value)}
-                          />
-                        </div>
+                      <div className="briksy-filter-grid">
+                        {(["from", "to"] as const).map((field) => (
+                          <div key={field}>
+                            <label className="briksy-filter-field-label">{field === "from" ? "From" : "To"}</label>
+                            <input type="date" className="briksy-filter-input" value={(values[f.key] as DateRange)?.[field] ?? ""} onChange={(e) => setRange(f.key, field, e.target.value)} />
+                          </div>
+                        ))}
                       </div>
                     </div>
                   )}
 
                   {f.type === "text" && (
-                    <div className="mt-2">
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder={`Filter by ${f.label.toLowerCase()}`}
-                        value={(values[f.key] as string) ?? ""}
-                        onChange={(e) => setValues(prev => ({ ...prev, [f.key]: e.target.value }))}
-                      />
-                    </div>
+                    <input
+                      type="text"
+                      className="briksy-filter-input"
+                      placeholder={`Filter by ${f.label.toLowerCase()}...`}
+                      value={(values[f.key] as string) ?? ""}
+                      onChange={(e) => setValues((prev) => ({ ...prev, [f.key]: e.target.value }))}
+                    />
                   )}
 
                   {f.type === "boolean" && (
-                    <div className="mt-2">
-                      <label className="form-check form-check-custom form-check-solid mb-2">
-                        <input
-                          type="checkbox"
-                          className="form-check-input"
-                          checked={(values[f.key] as boolean) ?? false}
-                          onChange={(e) => setValues(prev => {
-                            const next = { ...prev };
-                            if (e.target.checked) {
-                              next[f.key] = true;
-                            } else {
-                              delete next[f.key];
-                            }
-                            return next;
-                          })}
-                        />
-                        <span className="mx-3 form-check-label text-gray-800">Yes / Enabled</span>
-                      </label>
+                    <div className="briksy-filter-opt">
+                      <span className="briksy-filter-opt-label">Yes / Enabled</span>
+                      <Switch checked={Boolean(values[f.key])} label={`Toggle ${f.label}`} onChange={() => setValues((p) => (p[f.key] ? omit(p, f.key) : { ...p, [f.key]: true }))} />
                     </div>
                   )}
                 </div>
               )}
             </div>
-          ))}
-        </div>
-
-        <div className="px-5 py-4 d-flex gap-2 border-top">
-          <button className="btn btn-light btn-sm w-100" onClick={() => {
-            handleReset();
-            triggerRef.current?.click();
-          }}>
-            Reset
-          </button>
-          <button
-            className="btn btn-primary btn-sm w-100"
-            onClick={() => {
-              onFilterChange(values);
-              triggerRef.current?.click();
-            }}
-          >
-            Apply
-          </button>
-        </div>
+          );
+        })}
       </div>
-    </div>
+    </PopoverMenu>
   );
 };
 

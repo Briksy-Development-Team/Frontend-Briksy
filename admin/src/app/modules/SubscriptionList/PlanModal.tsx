@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
-import { ModalShell } from "../apps/component/ModalShell";
+import { ModalShell, ModalSection } from "../apps/component/ModalShell";
 import { KTIcon } from "../../../_metronic/helpers";
 import type { PermissionGroup } from "../../services/features/permissions/permission.types";
 import type { Addon } from "../../services/features/billing/billing.types";
@@ -344,12 +344,18 @@ const PlanModal = ({
   return (
     <ModalShell
       title={isEdit ? "Edit Plan" : "Add Plan"}
+      badge="Subscription"
+      dialogClassName="mw-900px"
       onClose={onClose}
       onSubmit={handleSubmit}
       isSubmitting={isSubmitting}
       submitLabel={isEdit ? "Update Plan" : "Create Plan"}
       isValid={isValid}
     >
+      <ModalSection
+        title="1. Plan Basics & Pricing"
+        description="Define the plan category, display name, billing cycle rates, and visibility rules."
+      >
       <div className="fv-row mb-7">
         <label className="fw-bold fs-6 mb-2">Category</label>
         <select
@@ -517,8 +523,13 @@ const PlanModal = ({
         </label>
       </div>
 
-      <div className="fv-row mb-7">
-        <label className="fw-bold fs-6 mb-4 d-block">Features & Limits</label>
+      </ModalSection>
+
+      <ModalSection
+        title="2. Features & Limits"
+        description="Set numeric quotas for plan resources, toggle included capabilities, or add custom feature keys."
+      >
+        <div className="fv-row mb-2">
 
         <div className="d-flex flex-column gap-3 mb-4">
           {form.features.map((feature, index) => {
@@ -665,10 +676,14 @@ const PlanModal = ({
             This is a numeric limit (e.g. a quantity)
           </span>
         </label>
+      </div>
+      </ModalSection>
 
         {availableAddons.length > 0 ? (
-          <div className="mt-8">
-            <label className="fw-bold fs-6 mb-4 d-block">Included Add-ons</label>
+          <ModalSection
+            title="3. Included Add-ons"
+            description="Bundle optional modules or usage-based entitlements directly into this plan."
+          >
             <div className="row g-3">
               {availableAddons.map((addon) => {
                 const checked = form.addon_ids?.includes(addon.id) ?? false;
@@ -693,19 +708,15 @@ const PlanModal = ({
                 );
               })}
             </div>
-          </div>
+          </ModalSection>
         ) : null}
 
         {permissionGroups.length > 0 ? (
-          <div className="mt-8">
-            <div className="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
-              <div>
-                <label className="fw-bold fs-6 mb-1 d-block">Plan Permissions</label>
-                <div className="text-muted fs-7">
-                  Choose the access this plan should grant to admins.
-                </div>
-              </div>
-
+          <ModalSection
+            title="4. Plan Permissions"
+            description="Choose the access this plan should grant to admins."
+          >
+            <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
               <div className="d-flex align-items-center gap-2">
                 <span className="badge badge-light-primary">
                   {selectedPermissionsCount} selected
@@ -818,9 +829,8 @@ const PlanModal = ({
               This section controls role-like access for the plan. Permissions are matched by name, so keep them
               aligned with the backend permission catalog.
             </div>
-          </div>
+          </ModalSection>
         ) : null}
-      </div>
     </ModalShell>
   );
 };

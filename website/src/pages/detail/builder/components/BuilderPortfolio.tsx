@@ -8,7 +8,7 @@ import ServicePlaceholder from '../../../../assets/place holder/serviceholder.sv
 import { SafeImage } from '../../../../components/custom/SafeImage';
 import { PhotoTourModal, type Media } from '../../../../components/custom/PhotoTourModal';
 import { resolveMediaUrl } from '../../../../utils/mediaUrl';
-import { ChevronRight, Play } from 'lucide-react';
+import { Bath, BedDouble, CarFront, ChevronDown, ChevronRight, House, Play } from 'lucide-react';
 import { useState } from 'react';
 import { ServiceAreaMap, type ServiceAreaGeometry } from '../../shared/ServiceAreaMap';
 import StaffGrid from '../../../../components/grids/StaffGrid';
@@ -292,72 +292,256 @@ export function BuilderServiceArea({
   );
 }
 
-export function BuilderHomes({ homes, description, propertiesHref }: { homes: Property[]; description?: string; propertiesHref?: string }) {
-  if (!homes.length) return null;
-  return (
-    <SwiperSection
-      title="Our homes"
-      subtitle={description || "Real Estate currently published by this organisation."}
-      viewAllHref={propertiesHref || '/search?tab=properties'}
-      viewAllText="Show all Real Estate"
-      items={homes.slice(0, 3)}
-      spaceBetween={14}
-      variant="detail"
-      renderItem={(item) => <PropertyGridCard item={item} />}
-    />
-  );
-}
+type PropertyFilterTab = 'for_sale' | 'sold' | 'for_rent';
 
-export function BuilderHomeDesigns({ designs, builderName }: { designs: PublicHomeDesign[]; builderName?: string }) {
-  if (!designs.length) return null;
-  const money = (value: unknown) => {
-    const amount = Number(value);
-    return Number.isFinite(amount) && amount > 0 ? "From $" + amount.toLocaleString() + " AUD" : "Contact builder for pricing";
-  };
+const PROPERTY_FILTER_TABS: { key: PropertyFilterTab; label: string }[] = [
+  { key: 'for_sale', label: 'For Sale' },
+  { key: 'sold', label: 'Sold' },
+  { key: 'for_rent', label: 'For rent' },
+];
+
+const matchesPropertyTab = (item: Property, tab: PropertyFilterTab) => {
+  const status = item.transactionStatus?.toUpperCase();
+  const purpose = item.purpose?.toUpperCase();
+  if (tab === 'sold') return status === 'SOLD' || status === 'LEASED';
+  if (tab === 'for_rent') return (purpose === 'RENT' || status === 'LEASE') && status !== 'SOLD' && status !== 'LEASED';
+  return status !== 'SOLD' && status !== 'LEASED' && purpose !== 'RENT' && status !== 'LEASE';
+};
+
+export function BuilderHomes({
+  homes,
+  organizationName,
+}: {
+  homes: Property[];
+  organizationName?: string;
+  description?: string;
+  propertiesHref?: string;
+}) {
+  const defaultTab = PROPERTY_FILTER_TABS.find((t) => homes.some((h) => matchesPropertyTab(h, t.key)))?.key ?? 'for_sale';
+  const [activeTab, setActiveTab] = useState<PropertyFilterTab>(defaultTab);
+
+  if (!homes.length) return null;
+
+  const filteredHomes = homes.filter((item) => matchesPropertyTab(item, activeTab));
+
   return (
-    <section className="flex flex-col gap-4 w-full" aria-labelledby="builder-home-designs-title">
-      <div className="flex items-end justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <p className="text-xs font-medium uppercase tracking-[0.16em] text-primary-light-brown">Design catalogue</p>
-          <h2 id="builder-home-designs-title" className="text-[1.25rem] sm:text-[1.375rem] font-medium text-[#222222]">Home designs</h2>
-          <p className="text-[0.875rem] text-primary-light-brown">Explore reusable designs and approved options from {builderName || "this builder"}.</p>
-        </div>
-        <Link to="/home-designs" className="hidden shrink-0 items-center gap-1 text-sm font-medium text-primary-light-brown hover:text-primary-brown sm:inline-flex">
-          View all <ChevronRight size={16} />
-        </Link>
-      </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {designs.slice(0, 6).map((design) => {
-          const specs = design.specifications ?? {};
-          const pricing = design.pricing ?? {};
-          const image = design.media?.find((item) => item.type === 'image' && item.is_primary)?.url
-            || design.media?.find((item) => item.type === 'image')?.url
-            || design.facades?.[0]?.images?.[0];
+    <section className="flex flex-col gap-4 w-full" aria-labelledby="builder-homes-title">
+      <h2 id="builder-homes-title" className="text-[1.25rem] sm:text-[1.375rem] font-medium text-[#222222]">
+        {organizationName ? `Properties by ${organizationName} on Briksy` : 'Properties on Briksy'}
+      </h2>
+
+      <div className="flex flex-wrap items-center gap-2">
+        {PROPERTY_FILTER_TABS.map((tab) => {
+          const isActive = activeTab === tab.key;
           return (
-            <article key={design.id} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#EDE8E4] bg-white shadow-2xs transition-shadow hover:shadow-md">
-              <Link to={`/home-design/${design.slug || design.id}`} className="relative block h-[180px] overflow-hidden bg-[#EFEAE3]">
-                {image ? <SafeImage src={image} fallback={ProjectPlaceholder} alt={design.name} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" /> : <img src={ProjectPlaceholder} alt="" className="h-full w-full object-cover" />}
-                <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-medium text-primary-brown">Home design</span>
-              </Link>
-              <div className="flex flex-1 flex-col p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <Link to={`/home-design/${design.slug || design.id}`} className="font-medium text-primary-brown hover:underline">{design.name}</Link>
-                  {design.reference && <span className="shrink-0 text-xs text-primary-light-brown">{design.reference}</span>}
-              </div>
-                <p className="text-sm text-primary-light-brown line-clamp-2">{design.short_description || design.description || "Builder home design"}</p>
-                <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-primary-light-brown">
-                  {specs.bedrooms != null && <span>{String(specs.bedrooms)} beds</span>}
-                  {specs.bathrooms != null && <span>{String(specs.bathrooms)} baths</span>}
-                  {specs.car_spaces != null && <span>{String(specs.car_spaces)} cars</span>}
-                  {specs.total_floor_area_sqm != null && <span>{String(specs.total_floor_area_sqm)} sqm</span>}
-                </div>
-                <div className="font-medium text-primary-brown">{pricing.type === 'contact_builder' ? 'Contact builder for pricing' : money(pricing.starting_price ?? pricing.base_price)}</div>
-                <Link to={`/home-design/${design.slug || design.id}`} className="mt-1 inline-flex w-fit rounded-full border border-primary-brown px-3 py-1.5 text-xs font-medium text-primary-brown">View design</Link>
-              </div>
-            </article>
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setActiveTab(tab.key)}
+              className={`rounded-full border px-4 py-1.5 text-xs sm:text-[0.8125rem] font-medium transition-colors cursor-pointer ${
+                isActive
+                  ? 'border-[#342511] bg-[#342511] text-white'
+                  : 'border-[#EDE8E4] bg-white text-primary-brown hover:border-primary-brown/40'
+              }`}
+            >
+              {tab.label}
+            </button>
           );
         })}
       </div>
+
+      {filteredHomes.length > 0 ? (
+        <SwiperScroll slideClassName="!w-auto" spaceBetween={14} fadeColor="#F8F4EE">
+          {filteredHomes.map((item) => (
+            <PropertyGridCard key={item.id} item={item} />
+          ))}
+        </SwiperScroll>
+      ) : (
+        <p className="rounded-2xl border border-[#EDE8E4] bg-white px-5 py-8 text-center text-sm text-primary-light-brown">
+          No properties in this category.
+        </p>
+      )}
+    </section>
+  );
+}
+
+const DesignFilterSelect = ({
+  value,
+  onChange,
+  placeholder,
+  options,
+}: {
+  value: string;
+  onChange: (val: string) => void;
+  placeholder: string;
+  options: { value: string; label: string }[];
+}) => {
+  const isActive = Boolean(value);
+  return (
+    <div className="relative inline-flex items-center">
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-label={placeholder}
+        className={`appearance-none rounded-full border py-1.5 pl-4 pr-8 text-xs sm:text-[0.8125rem] font-medium transition-colors cursor-pointer focus:outline-none ${
+          isActive
+            ? 'border-[#342511] bg-[#342511] text-white'
+            : 'border-[#EDE8E4] bg-white text-primary-brown hover:border-primary-brown/40'
+        }`}
+      >
+        <option value="" className="bg-white text-primary-brown">
+          {placeholder}
+        </option>
+        {options.map((opt) => (
+          <option key={opt.value} value={opt.value} className="bg-white text-primary-brown">
+            {opt.label}
+          </option>
+        ))}
+      </select>
+      <ChevronDown
+        size={14}
+        className={`pointer-events-none absolute right-3 ${isActive ? 'text-white' : 'text-primary-brown'}`}
+      />
+    </div>
+  );
+};
+
+export function BuilderHomeDesigns({ designs }: { designs: PublicHomeDesign[]; builderName?: string }) {
+  const [beds, setBeds] = useState('');
+  const [baths, setBaths] = useState('');
+  const [cars, setCars] = useState('');
+  const [storeys, setStoreys] = useState('');
+
+  if (!designs.length) return null;
+
+  const filteredDesigns = designs.filter((design) => {
+    const specs = design.specifications ?? {};
+    if (beds && Number(specs.bedrooms ?? 0) < Number(beds)) return false;
+    if (baths && Number(specs.bathrooms ?? 0) < Number(baths)) return false;
+    if (cars && Number(specs.car_spaces ?? 0) < Number(cars)) return false;
+    if (storeys) {
+      const s = Number(specs.storeys ?? 0);
+      if (storeys === '3' ? s < 3 : s !== Number(storeys)) return false;
+    }
+    return true;
+  });
+
+  const hasFilters = Boolean(beds || baths || cars || storeys);
+
+  return (
+    <section className="flex flex-col gap-4 w-full" aria-labelledby="builder-home-designs-title">
+      <h2 id="builder-home-designs-title" className="text-[1.25rem] sm:text-[1.375rem] font-medium text-[#222222]">
+        Our Homes
+      </h2>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <DesignFilterSelect
+          value={beds}
+          onChange={setBeds}
+          placeholder="Beds"
+          options={[1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: `${n}+ Beds` }))}
+        />
+        <DesignFilterSelect
+          value={baths}
+          onChange={setBaths}
+          placeholder="Baths"
+          options={[1, 2, 3, 4].map((n) => ({ value: String(n), label: `${n}+ Baths` }))}
+        />
+        <DesignFilterSelect
+          value={cars}
+          onChange={setCars}
+          placeholder="Cars"
+          options={[1, 2, 3].map((n) => ({ value: String(n), label: `${n}+ Cars` }))}
+        />
+        <DesignFilterSelect
+          value={storeys}
+          onChange={setStoreys}
+          placeholder="Storeys"
+          options={[
+            { value: '1', label: '1 Storey' },
+            { value: '2', label: '2 Storeys' },
+            { value: '3', label: '3+ Storeys' },
+          ]}
+        />
+      </div>
+
+      {filteredDesigns.length > 0 ? (
+        <SwiperScroll slideClassName="!w-auto" spaceBetween={14} fadeColor="#F8F4EE">
+          {filteredDesigns.map((design) => {
+            const specs = design.specifications ?? {};
+            const image =
+              design.media?.find((item) => item.type === 'image' && item.is_primary)?.url ||
+              design.media?.find((item) => item.type === 'image')?.url ||
+              design.facades?.[0]?.images?.[0];
+            const specItems = [
+              { Icon: BedDouble, value: specs.bedrooms },
+              { Icon: Bath, value: specs.bathrooms },
+              { Icon: CarFront, value: specs.car_spaces },
+            ].filter((s) => s.value != null);
+
+            return (
+              <Link
+                key={design.id}
+                to={`/home-design/${design.slug || design.id}`}
+                className="group flex w-[250px] sm:w-[280px] lg:w-[295px] flex-col overflow-hidden rounded-[20px] border border-[#EBEBEB] bg-white text-left transition-colors hover:border-primary"
+              >
+                <div className="h-[155px] sm:h-[170px] w-full shrink-0 overflow-hidden bg-[#EFEAE3]">
+                  <SafeImage
+                    loading="lazy"
+                    src={image}
+                    fallback={ProjectPlaceholder}
+                    alt={design.name}
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
+                </div>
+                <div className="flex flex-1 flex-col p-4">
+                  <h3 className="truncate text-[1rem] font-semibold text-primary-brown">{design.name}</h3>
+                  <div className="mt-2 flex items-center gap-2 overflow-hidden whitespace-nowrap text-xs text-primary-brown">
+                    {specItems.map(({ Icon, value }, idx) => (
+                      <div key={idx} className="flex shrink-0 items-center gap-1">
+                        <Icon className="h-3.5 w-3.5 text-primary-brown" />
+                        <span>{String(value)}</span>
+                        {(idx < specItems.length - 1 || specs.total_floor_area_sqm != null) && (
+                          <span className="text-[#BF9F7D] ml-0.5">·</span>
+                        )}
+                      </div>
+                    ))}
+                    {specs.total_floor_area_sqm != null && (
+                      <div className="flex min-w-0 items-center gap-1">
+                        <House className="h-3.5 w-3.5 shrink-0 text-primary-brown" />
+                        <span className="truncate">{String(specs.total_floor_area_sqm)} sqm</span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="mt-3 border-t border-[#EDE8E1]" />
+                  <div className="mt-2.5 flex items-center justify-between gap-2 text-[0.8125rem] font-medium text-primary-brown">
+                    <span>Contact us today !</span>
+                    <ChevronRight size={16} className="shrink-0 text-[#8B6F54]" />
+                  </div>
+                </div>
+              </Link>
+            );
+          })}
+        </SwiperScroll>
+      ) : (
+        <div className="flex items-center justify-between rounded-2xl border border-[#EDE8E4] bg-white px-5 py-6 text-sm text-primary-light-brown">
+          <span>No home designs match the selected filters.</span>
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={() => {
+                setBeds('');
+                setBaths('');
+                setCars('');
+                setStoreys('');
+              }}
+              className="font-medium text-primary-brown underline cursor-pointer"
+            >
+              Reset
+            </button>
+          )}
+        </div>
+      )}
     </section>
   );
 }

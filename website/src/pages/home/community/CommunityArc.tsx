@@ -1,5 +1,5 @@
-import type { MutableRefObject } from "react";
-import { ARC_DASHES, ARC_ICONS, ARC_POINTS } from "./communityData";
+import { useId, type MutableRefObject } from "react";
+import { ARC_DASHES, ARC_ICONS, ARC_POINTS, ARC_VIEWBOX } from "./communityData";
 
 type Props = {
   className?: string;
@@ -7,38 +7,49 @@ type Props = {
   iconRefs: MutableRefObject<(SVGGElement | null)[]>;
 };
 
-const CommunityArc = ({ className = "", dashRefs, iconRefs }: Props) => (
-  <svg viewBox="-10 0 1020 410" className={`pointer-events-none ${className}`}>
-    <defs>
-      <filter id="arc-icon-white">
-        <feFlood floodColor="white" />
-        <feComposite in2="SourceAlpha" operator="in" />
-      </filter>
-    </defs>
+const CommunityArc = ({ className = "", dashRefs, iconRefs }: Props) => {
+  const uid = useId();
+  const filterId = `${uid}-icon-white`;
 
-    {ARC_DASHES.map((dash, i) => (
-      <line
-        key={i}
-        ref={(el) => { dashRefs.current[i] = el; }}
-        x1={dash.from.x}
-        y1={dash.from.y}
-        x2={dash.to.x}
-        y2={dash.to.y}
-        stroke="#C4A27F"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-    ))}
+  return (
+    <svg viewBox={ARC_VIEWBOX} className={`pointer-events-none overflow-visible ${className}`}>
+      <defs>
+        <filter id={filterId}>
+          <feFlood floodColor="#E7E7E4" />
+          <feComposite in2="SourceAlpha" operator="in" />
+        </filter>
+      </defs>
 
-    {ARC_ICONS.map((icon, i) => (
-      <g key={i} transform={`translate(${ARC_POINTS[i].x} ${ARC_POINTS[i].y})`}>
-        <g ref={(el) => { iconRefs.current[i] = el; }}>
-          <circle r="40" fill="#8B6B4E" />
-          <image href={icon} x="-20" y="-20" width="40" height="40" filter="url(#arc-icon-white)" />
+      {ARC_DASHES.map((d, i) => (
+        <line
+          key={i}
+          ref={(el) => {
+            dashRefs.current[i] = el;
+          }}
+          x1={d.x1}
+          y1={d.y1}
+          x2={d.x2}
+          y2={d.y2}
+          stroke="#BF9F7D"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+      ))}
+
+      {ARC_ICONS.map((icon, i) => (
+        <g key={i} transform={`translate(${ARC_POINTS[i].x} ${ARC_POINTS[i].y})`}>
+          <g
+            ref={(el) => {
+              iconRefs.current[i] = el;
+            }}
+          >
+            <circle r="33" fill="#8B6F54" />
+            <image href={icon} x="-16" y="-16" width="32" height="32" filter={`url(#${filterId})`} />
+          </g>
         </g>
-      </g>
-    ))}
-  </svg>
-);
+      ))}
+    </svg>
+  );
+};
 
 export default CommunityArc;
