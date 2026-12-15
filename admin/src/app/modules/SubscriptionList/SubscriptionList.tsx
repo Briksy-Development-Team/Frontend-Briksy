@@ -1,10 +1,12 @@
+import { useMemo, useState } from 'react'
 import { KTIcon } from '../../../_metronic/helpers'
-import type { Plan } from '../../services/features/subscriptions/plan.types'
+import type { Plan, PlanFeature } from '../../services/features/subscriptions/plan.types'
 import type { BillingCycle } from '../../services/features/billing/billing.types'
 
 type Props = {
   plans: Plan[]
   canManage: boolean
+  hideHeader?: boolean
   onAdd?: () => void
   onEdit?: (plan: Plan) => void
   onDelete?: (plan: Plan) => void
@@ -12,81 +14,421 @@ type Props = {
   billingCycle?: BillingCycle
 }
 
-export const SubscriptionList = ({ plans, canManage, onAdd, onEdit, onDelete, onSelectPlan, billingCycle = 'monthly' }: Props) => {
+type FeatureCategory = {
+  id: string
+  label: string
+  icon: JSX.Element
+  keywords: string[]
+}
+
+const featureLabel = (name: string) => {
+  if (name === 'Property Images' || name === 'Portfolio Photos') return 'Images Limit'
+  if (name === 'Property Videos' || name === 'Portfolio Videos') return 'Videos Limit'
+  return name
+}
+
+const familyLabel = (family?: string) => {
+  if (family === 'trades_professional') return 'Trades & Professionals'
+  if (family === 'buyers_agent') return 'Buyers Agent'
+  if (family === 'builders') return 'Builders'
+  return 'Real Estate'
+}
+
+const formatFeatureValue = (value?: number | null) => {
+  if (value === undefined || value === null) return ''
+  return value < 0 ? 'Unlimited' : String(value)
+}
+
+const getDisplayPrice = (plan: Plan, billingCycle: BillingCycle) => {
+  const annualPrice = plan.yearly_price ?? plan.monthly_price ?? plan.price
+  return billingCycle === 'yearly'
+    ? Math.round(annualPrice / 12)
+    : (plan.monthly_price ?? plan.price)
+}
+
+const FEATURE_CATEGORIES: FeatureCategory[] = [
+  {
+    id: 'profile',
+    label: 'Profile & Verification',
+    keywords: ['buyer brief', 'propert', 'home design', 'project', 'service', 'business profile', 'verified', 'agent profile', 'branding'],
+    icon: (
+      <svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.8' strokeLinecap='round' strokeLinejoin='round'>
+        <path d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' />
+        <path d='m9 12 2 2 4-4' />
+      </svg>
+    ),
+  },
+  {
+    id: 'reach',
+    label: 'Reach & Discovery',
+    keywords: ['saved search', 'shortlist', 'service area', 'suburb', 'promo', 'featured'],
+    icon: (
+      <svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.8' strokeLinecap='round' strokeLinejoin='round'>
+        <circle cx='12' cy='12' r='10' />
+        <polygon points='16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76' />
+      </svg>
+    ),
+  },
+  {
+    id: 'portfolio',
+    label: 'Portfolio & Content',
+    keywords: ['image', 'photo', 'video', 'reel'],
+    icon: (
+      <svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.8' strokeLinecap='round' strokeLinejoin='round'>
+        <circle cx='12' cy='12' r='10' />
+        <polygon points='10 8 16 12 10 16 10 8' />
+      </svg>
+    ),
+  },
+  {
+    id: 'team',
+    label: 'Team & Enquiries',
+    keywords: ['team', 'staff', 'seat', 'lead inbox', 'client update', 'private note', 'enquir'],
+    icon: (
+      <svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.8' strokeLinecap='round' strokeLinejoin='round'>
+        <path d='M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2' />
+        <circle cx='9' cy='7' r='4' />
+        <path d='M23 21v-2a4 4 0 0 0-3-3.87' />
+        <path d='M16 3.13a4 4 0 0 1 0 7.75' />
+      </svg>
+    ),
+  },
+  {
+    id: 'analytics',
+    label: 'Analytics & Growth',
+    keywords: ['analytics', 'crm'],
+    icon: (
+      <svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.8' strokeLinecap='round' strokeLinejoin='round'>
+        <polyline points='22 7 13.5 15.5 8.5 10.5 2 17' />
+        <polyline points='16 7 22 7 22 13' />
+      </svg>
+    ),
+  },
+  {
+    id: 'support',
+    label: 'Support & Additional Features',
+    keywords: ['support', 'lead management'],
+    icon: (
+      <svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.8' strokeLinecap='round' strokeLinejoin='round'>
+        <circle cx='12' cy='12' r='10' />
+        <circle cx='12' cy='12' r='4' />
+        <line x1='4.93' y1='4.93' x2='9.17' y2='9.17' />
+        <line x1='14.83' y1='14.83' x2='19.07' y2='19.07' />
+        <line x1='14.83' y1='9.17' x2='19.07' y2='4.93' />
+        <line x1='4.93' y1='19.07' x2='9.17' y2='14.83' />
+      </svg>
+    ),
+  },
+]
+
+const resolveCategoryId = (label: string) => {
+  const lower = label.toLowerCase()
+  const matched = FEATURE_CATEGORIES.find((cat) => cat.keywords.some((kw) => lower.includes(kw)))
+  return matched ? matched.id : 'support'
+}
+
+export const SubscriptionList = ({
+  plans,
+  canManage,
+  hideHeader = false,
+  onAdd,
+  onEdit,
+  onDelete,
+  onSelectPlan,
+  billingCycle = 'monthly',
+}: Props) => {
   const currentPlan = plans.find((p) => p.is_current)
-  const featureLabel = (name: string) => {
-    if (name === 'Property Images' || name === 'Portfolio Photos') return 'Images Limit'
-    if (name === 'Property Videos' || name === 'Portfolio Videos') return 'Videos Limit'
-    return name
+  const [showDifferencesOnly, setShowDifferencesOnly] = useState(false)
+  const [collapsedCategories, setCollapsedCategories] = useState<Record<string, boolean>>({})
+
+  const toggleCategory = (id: string) => {
+    setCollapsedCategories((prev) => ({ ...prev, [id]: !prev[id] }))
   }
-  const familyLabel = (family?: string) => {
-    if (family === 'trades_professional') {
-      return 'Trades & Professionals'
-    }
 
-    if (family === 'buyers_agent') {
-      return 'Buyers Agent'
-    }
+  const comparisonGroups = useMemo(() => {
+    const featureMap = new Map<string, string>()
+    plans.forEach((plan) => {
+      plan.features.forEach((feature) => {
+        const label = featureLabel(feature.name)
+        if (!featureMap.has(label)) {
+          featureMap.set(label, resolveCategoryId(label))
+        }
+      })
+    })
 
-    if (family === 'builders') {
-      return 'Builders'
-    }
+    const getPlanFeature = (plan: Plan, label: string): PlanFeature | undefined =>
+      plan.features.find((f) => featureLabel(f.name) === label)
 
-    return 'Real Estate'
-  }
+    const grouped = FEATURE_CATEGORIES.map((category) => {
+      const items = Array.from(featureMap.entries())
+        .filter(([, catId]) => catId === category.id)
+        .map(([label]) => label)
+        .filter((label) => {
+          if (!showDifferencesOnly || plans.length <= 1) return true
+          const signatures = plans.map((plan) => {
+            const f = getPlanFeature(plan, label)
+            return f?.enabled ? `1:${f.value ?? ''}` : '0'
+          })
+          return new Set(signatures).size > 1
+        })
+
+      return { ...category, items }
+    }).filter((group) => group.items.length > 0)
+
+    return grouped
+  }, [plans, showDifferencesOnly])
 
   return (
-    <div style={{ fontFamily: 'Inter, Helvetica, sans-serif' }}>
+    <div className='briksy-sub-root'>
       <style>{`
-        .briksy-plan-card {
-          transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease !important;
-            border: 2px solid #F8F4EE !important;
-          }
-        .briksy-plan-card:hover {
-          border: 2px solid #f5551a !important;
-          box-shadow: 0 16px 40px rgba(245, 85, 26, 0.22) !important;
+        .briksy-sub-root {
+          font-family: Inter, Helvetica, sans-serif;
+          color: #1f160d;
         }
-        .briksy-plan-card.popular:hover {
-          border: 2px solid #f5551a !important;
-          box-shadow: 0 24px 60px rgba(245, 85, 26, 0.35) !important;
+        .briksy-sub-shell {
+          background: #f8f4ee;
+          border: 1px solid #ece4da;
+          border-radius: 16px;
+          padding: 22px;
+        }
+        .briksy-sub-card {
+          background: #ffffff;
+          border: 1px solid #e6ddd2;
+          border-radius: 14px;
+          padding: 20px;
+          position: relative;
+          height: 100%;
+          display: flex;
+          flex-direction: column;
+          transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .briksy-sub-card:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 10px 28px rgba(46, 34, 20, 0.08);
+        }
+        .briksy-sub-card.popular {
+          background: linear-gradient(180deg, #2e2214 0%, #241a0f 100%);
+          border-color: #2e2214;
+          color: #ffffff;
+          box-shadow: 0 16px 36px rgba(36, 26, 15, 0.22);
+        }
+        .briksy-sub-card.popular:hover {
+          box-shadow: 0 20px 44px rgba(36, 26, 15, 0.28);
+        }
+        .briksy-sub-card.current:not(.popular) {
+          border: 1.5px solid #2e2214;
+        }
+        .briksy-sub-popular-pill {
+          position: absolute;
+          top: -11px;
+          left: 50%;
+          transform: translateX(-50%);
+          background: #efe8dc;
+          color: #2e2214;
+          border: 1px solid #dfd6ca;
+          border-radius: 999px;
+          font-size: 10px;
+          font-weight: 700;
+          letter-spacing: 0.06em;
+          padding: 3px 12px;
+          text-transform: uppercase;
+          white-space: nowrap;
+        }
+        .briksy-sub-icon-btn {
+          width: 28px;
+          height: 28px;
+          border-radius: 7px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          border: 1px solid #e6ddd2;
+          background: #ffffff;
+          color: #6b5a48;
+          cursor: pointer;
+          transition: background 0.15s ease, color 0.15s ease;
+        }
+        .briksy-sub-icon-btn:hover {
+          background: #f5efe6;
+          color: #1f160d;
+        }
+        .briksy-sub-card.popular .briksy-sub-icon-btn {
+          background: rgba(255, 255, 255, 0.1);
+          border-color: rgba(255, 255, 255, 0.16);
+          color: #ffffff;
+        }
+        .briksy-sub-card.popular .briksy-sub-icon-btn:hover {
+          background: rgba(255, 255, 255, 0.2);
+        }
+        .briksy-sub-edit-btn {
+          width: 100%;
+          padding: 9px 14px;
+          border-radius: 8px;
+          border: 1px solid #dfd6ca;
+          background: #ffffff;
+          color: #2e2214;
+          font-size: 12.5px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .briksy-sub-edit-btn:hover {
+          background: #f6f1ea;
+          border-color: #cfc3b4;
+        }
+        .briksy-sub-card.popular .briksy-sub-edit-btn {
+          background: #ffffff;
+          border-color: #ffffff;
+          color: #241a0f;
+        }
+        .briksy-sub-card.popular .briksy-sub-edit-btn:hover {
+          background: #f5efe6;
+        }
+        .briksy-compare-card {
+          background: #ffffff;
+          border: 1px solid #e6ddd2;
+          border-radius: 14px;
+          overflow: hidden;
+        }
+        .briksy-compare-scroll {
+          overflow-x: auto;
+        }
+        .briksy-compare-grid {
+          min-width: 680px;
+          width: 100%;
+        }
+        .briksy-compare-head {
+          display: grid;
+          align-items: center;
+          background: #efe9df;
+          border-bottom: 1px solid #e2d9cd;
+        }
+        .briksy-compare-head-cell {
+          padding: 14px 16px;
+          font-size: 13px;
+          font-weight: 700;
+          color: #2e2214;
+        }
+        .briksy-compare-cat-btn {
+          width: 100%;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          background: #fbf9f5;
+          border: none;
+          border-bottom: 1px solid #efe9e0;
+          padding: 11px 16px;
+          font-size: 12.5px;
+          font-weight: 700;
+          color: #2e2214;
+          text-align: left;
+          cursor: pointer;
+          user-select: none;
+          transition: background 0.15s ease;
+        }
+        .briksy-compare-cat-btn:hover {
+          background: #f6f2eb;
+        }
+        .briksy-compare-collapse {
+          display: grid;
+          grid-template-rows: 1fr;
+          opacity: 1;
+          transition: grid-template-rows 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+        }
+        .briksy-compare-collapse.collapsed {
+          grid-template-rows: 0fr;
+          opacity: 0;
+        }
+        .briksy-compare-collapse-inner {
+          overflow: hidden;
+        }
+        .briksy-compare-row {
+          display: grid;
+          align-items: center;
+          border-bottom: 1px solid #f2ede5;
+        }
+        .briksy-compare-group:last-child .briksy-compare-row:last-child {
+          border-bottom: none;
+        }
+        .briksy-compare-cell {
+          padding: 11px 16px;
+          font-size: 12.5px;
+          color: #4a3d31;
+        }
+        .briksy-toggle-switch {
+          position: relative;
+          width: 36px;
+          height: 20px;
+          border-radius: 999px;
+          border: none;
+          background: #dfd7cc;
+          padding: 2px;
+          cursor: pointer;
+          transition: background 0.2s ease;
+          display: inline-flex;
+          align-items: center;
+        }
+        .briksy-toggle-switch.on {
+          background: #2e2214;
+        }
+        .briksy-toggle-thumb {
+          width: 16px;
+          height: 16px;
+          border-radius: 50%;
+          background: #ffffff;
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+          transition: transform 0.2s ease;
+        }
+        .briksy-toggle-switch.on .briksy-toggle-thumb {
+          transform: translateX(16px);
         }
       `}</style>
 
-      {/* ── Header ── */}
-      <div className='d-flex justify-content-between align-items-center mb-10 flex-wrap gap-4'>
-        <div>
-          <h2 className='fw-bold mb-1' style={{ fontSize: 26, letterSpacing: '-0.3px' }}>
-            {canManage ? 'Plan Catalog' : 'Choose Your Plan'}
-          </h2>
-          <p className='mb-0' style={{ color: '#8b6f54', fontSize: 14 }}>
-            {canManage
-              ? 'Manage and configure subscription plans'
-              : currentPlan
-                ? `Current plan: ${currentPlan.name} — upgrade anytime`
-                : 'Pick the plan that fits your agency best'}
-          </p>
+      {/* ── Optional Header (used on non-super-admin billing view) ── */}
+      {!hideHeader && (
+        <div className='d-flex justify-content-between align-items-center mb-6 flex-wrap gap-4'>
+          <div>
+            <h2 className='fw-bold mb-1' style={{ fontSize: 22, letterSpacing: '-0.3px', color: '#1f160d' }}>
+              {canManage ? 'Subscription Plans' : 'Choose Your Plan'}
+            </h2>
+            <p className='mb-0' style={{ color: '#7a6b5d', fontSize: 13 }}>
+              {canManage
+                ? 'Manage and configure platform plans, pricing tiers, and feature quotas.'
+                : currentPlan
+                  ? `Current plan: ${currentPlan.name} — upgrade anytime`
+                  : 'Pick the plan that fits your agency best'}
+            </p>
+          </div>
+          {canManage && (
+            <button
+              type='button'
+              className='btn d-flex align-items-center gap-2'
+              onClick={onAdd}
+              style={{
+                background: '#2e2214',
+                color: '#ffffff',
+                borderRadius: 8,
+                padding: '9px 16px',
+                fontSize: 13,
+                fontWeight: 600,
+                border: 'none',
+              }}
+            >
+              <KTIcon iconName='plus' className='fs-5 text-white' />
+              Add Plan
+            </button>
+          )}
         </div>
-        {canManage && (
-          <button
-            className='btn btn-primary d-flex align-items-center gap-2'
-            onClick={onAdd}
-            style={{ borderRadius: 10, padding: '10px 20px', fontWeight: 600 }}
-          >
-            <KTIcon iconName='plus' className='fs-4' />
-            Add Plan
-          </button>
-        )}
-      </div>
+      )}
 
       {/* ── Trust bar (shown to buyers only) ── */}
       {!canManage && (
         <div
-          className='d-flex align-items-center justify-content-center gap-8 mb-10 flex-wrap'
+          className='d-flex align-items-center justify-content-center gap-8 mb-8 flex-wrap'
           style={{
             background: 'rgba(245,85,26,0.06)',
             border: '1px solid rgba(245,85,26,0.15)',
-            borderRadius: 14,
-            padding: '14px 24px',
+            borderRadius: 12,
+            padding: '12px 20px',
           }}
         >
           {[
@@ -96,348 +438,376 @@ export const SubscriptionList = ({ plans, canManage, onAdd, onEdit, onDelete, on
             { icon: '🎯', text: 'Cancel anytime' },
           ].map((item) => (
             <div key={item.text} className='d-flex align-items-center gap-2' style={{ fontSize: 13, color: '#342511', fontWeight: 500 }}>
-              <span style={{ fontSize: 16 }}>{item.icon}</span>
+              <span style={{ fontSize: 15 }}>{item.icon}</span>
               {item.text}
             </div>
           ))}
         </div>
       )}
 
-      {/* ── Plan Cards ── */}
-      <div className='row g-5 align-items-stretch'>
-        {plans.map((plan, index) => {
-          const isCurrent = !!plan.is_current
-          const isPopular = !!plan.popular
-          const annualPrice = plan.yearly_price ?? plan.monthly_price ?? plan.price
-          const displayedPrice = billingCycle === 'yearly'
-            ? Math.round(annualPrice / 12)
-            : (plan.monthly_price ?? plan.price)
+      {/* ── Plan Cards Container ── */}
+      <div className='briksy-sub-shell'>
+        {plans.length === 0 ? (
+          <div className='text-center py-10' style={{ color: '#7a6b5d', fontSize: 14 }}>
+            No plans configured for this category yet.
+          </div>
+        ) : (
+          <div className='row g-4 align-items-stretch'>
+            {plans.map((plan, index) => {
+              const isCurrent = !!plan.is_current
+              const isPopular = !!plan.popular
+              const displayedPrice = getDisplayPrice(plan, billingCycle)
+              const enabledFeatures = plan.features.filter((f) => f.enabled).slice(0, 5)
 
-          const accentColor = '#f5551a'
-          const popularGradient = 'linear-gradient(145deg, #342511 0%, #5c3d1a 100%)'
-
-          return (
-            <div className='col-xl-3 col-md-6 col-12' key={plan.id}>
-              <div
-                className={`briksy-plan-card ${isPopular ? 'popular' : ''}`}
-                onClick={() => !canManage && onSelectPlan?.(plan)}
-                style={{
-                  background: isPopular ? popularGradient : '#fff',
-                  border: isPopular ? 'none' : isCurrent ? `2px solid ${accentColor}` : '1.5px solid #ede8e4',
-                  borderRadius: 20,
-                  position: 'relative',
-                  height: '100%',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  transform: isPopular ? 'translateY(-10px)' : 'none',
-                  boxShadow: isPopular
-                    ? '0 24px 60px rgba(52,37,17,0.30)'
-                    : isCurrent
-                      ? '0 8px 30px rgba(245,85,26,0.12)'
-                      : '0 4px 20px rgba(52,37,17,0.06)',
-                  transition: 'transform 0.2s, box-shadow 0.2s',
-                  overflow: 'visible',
-                  cursor: canManage ? 'default' : 'pointer',
-                }}
-              >
-                {/* Popular badge */}
-                {isPopular && (
+              return (
+                <div className='col-xl-3 col-md-6 col-12' key={plan.id}>
                   <div
-                    style={{
-                      position: 'absolute',
-                      top: -16,
-                      left: '50%',
-                      transform: 'translateX(-50%)',
-                      background: accentColor,
-                      color: '#fff',
-                      fontSize: 11,
-                      fontWeight: 700,
-                      padding: '5px 18px',
-                      borderRadius: 20,
-                      letterSpacing: '0.05em',
-                      textTransform: 'uppercase',
-                      whiteSpace: 'nowrap',
-                      boxShadow: '0 4px 12px rgba(245,85,26,0.4)',
-                    }}
+                    className={`briksy-sub-card ${isPopular ? 'popular' : ''} ${isCurrent ? 'current' : ''}`}
+                    onClick={() => !canManage && onSelectPlan?.(plan)}
+                    style={{ cursor: canManage ? 'default' : 'pointer' }}
                   >
-                    Most Popular
-                  </div>
-                )}
+                    {isPopular && <div className='briksy-sub-popular-pill'>Most Popular</div>}
 
-                {/* Current plan badge */}
-                {!canManage && isCurrent && (
-                  <div
-                    style={{
-                      position: 'absolute',
-                      top: 16,
-                      right: 16,
-                      background: 'rgba(58,132,81,0.12)',
-                      color: '#3a8451',
-                      fontSize: 11,
-                      fontWeight: 700,
-                      padding: '4px 12px',
-                      borderRadius: 20,
-                    }}
-                  >
-                    ✓ Active
-                  </div>
-                )}
+                    {/* Top row: family badge + actions */}
+                    <div className='d-flex align-items-center justify-content-between gap-2 mb-3'>
+                      <span
+                        style={{
+                          background: isPopular ? 'rgba(255,255,255,0.14)' : '#f5f0e8',
+                          color: isPopular ? '#f5efe6' : '#6b5a48',
+                          fontSize: 11,
+                          fontWeight: 600,
+                          padding: '3px 10px',
+                          borderRadius: 6,
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {familyLabel(plan.plan_family)}
+                      </span>
 
-                {/* Admin action buttons */}
-                {canManage && (
-                  <div style={{ position: 'absolute', top: 14, right: 14, display: 'flex', gap: 6, zIndex: 3 }}>
-                    <button
-                      className='btn btn-icon btn-sm'
-                      style={{
-                        background: isPopular ? 'rgba(255,255,255,0.15)' : '#f8f4ee',
-                        border: 'none',
-                        borderRadius: 8,
-                        width: 32,
-                        height: 32,
-                        color: isPopular ? '#fff' : '#8b6f54',
-                      }}
-                      onClick={() => onEdit?.(plan)}
-                      title='Edit plan'
-                    >
-                      <KTIcon iconName='pencil' className='fs-5' />
-                    </button>
-                    <button
-                      className='btn btn-icon btn-sm'
-                      style={{
-                        background: isPopular ? 'rgba(255,255,255,0.15)' : '#fbeae8',
-                        border: 'none',
-                        borderRadius: 8,
-                        width: 32,
-                        height: 32,
-                        color: isPopular ? '#fff' : '#c0392b',
-                      }}
-                      onClick={() => onDelete?.(plan)}
-                      title='Delete plan'
-                    >
-                      <KTIcon iconName='trash' className='fs-5' />
-                    </button>
-                  </div>
-                )}
+                      {canManage ? (
+                        <div className='d-flex align-items-center gap-1'>
+                          <button
+                            type='button'
+                            className='briksy-sub-icon-btn'
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              onEdit?.(plan)
+                            }}
+                            title='Edit plan'
+                          >
+                            <svg width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round'>
+                              <path d='M12 20h9' />
+                              <path d='M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z' />
+                            </svg>
+                          </button>
+                          <button
+                            type='button'
+                            className='briksy-sub-icon-btn'
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              onDelete?.(plan)
+                            }}
+                            title='Delete plan'
+                          >
+                            <svg width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round'>
+                              <polyline points='3 6 5 6 21 6' />
+                              <path d='M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2' />
+                            </svg>
+                          </button>
+                        </div>
+                      ) : isCurrent ? (
+                        <span
+                          style={{
+                            background: isPopular ? 'rgba(255,255,255,0.18)' : 'rgba(58,132,81,0.12)',
+                            color: isPopular ? '#fff' : '#3a8451',
+                            fontSize: 10.5,
+                            fontWeight: 700,
+                            padding: '3px 9px',
+                            borderRadius: 999,
+                          }}
+                        >
+                          ✓ Active
+                        </span>
+                      ) : null}
+                    </div>
 
-                {/* Card content */}
-                <div style={{ padding: '32px 28px 28px', display: 'flex', flexDirection: 'column', flex: 1 }}>
-
-                  {/* Plan icon + name */}
-                  <div style={{ marginBottom: 20 }}>
-                    <span
-                      className='badge badge-light mb-3'
-                      style={{ background: isPopular ? 'rgba(255,255,255,0.14)' : '#f6f1ea', color: isPopular ? '#fff' : '#6b5846' }}
-                    >
-                      {familyLabel(plan.plan_family)}
-                    </span>
-
+                    {/* Title & Description */}
                     <h4
                       style={{
-                        fontSize: 28,
+                        fontSize: 20,
                         fontWeight: 700,
-                        color: isPopular ? '#fff' : '#342511',
-                        marginBottom: 4,
+                        color: isPopular ? '#ffffff' : '#1f160d',
+                        marginBottom: 6,
+                        letterSpacing: '-0.2px',
                       }}
                     >
                       {plan.name}
                     </h4>
-                    <p style={{ fontSize: 12, color: isPopular ? 'rgba(255,255,255,0.6)' : '#8b6f54', margin: 0 }}>
+                    <p
+                      style={{
+                        fontSize: 12,
+                        lineHeight: 1.45,
+                        color: isPopular ? 'rgba(255,255,255,0.72)' : '#7a6b5d',
+                        marginBottom: 16,
+                        minHeight: 36,
+                      }}
+                    >
                       {plan.description ??
                         (index === 0
-                          ? 'Perfect for small agencies'
+                          ? 'Perfect for small agencies starting out.'
                           : index === 1
-                            ? 'Best for growing teams'
-                            : 'For large organizations')}
+                            ? 'Best for growing teams and workflows.'
+                            : 'Full-scale plan for larger teams.')}
                     </p>
-                  </div>
 
-                  {/* Price */}
-                  <div style={{ marginBottom: 24 }}>
-                    <div style={{ display: 'flex', alignItems: 'flex-end', gap: 4 }}>
-                      <span style={{ fontSize: 13, color: isPopular ? 'rgba(255,255,255,0.7)' : '#8b6f54', marginBottom: 6 }}>$</span>
-                      <span
-                        style={{
-                          fontSize: 42,
-                          fontWeight: 800,
-                          color: isPopular ? '#fff' : '#342511',
-                          letterSpacing: '-1px',
-                          lineHeight: 1,
-                        }}
-                      >
-                        {(displayedPrice || 0).toLocaleString('en-IN')}
-                      </span>
-                    </div>
-                    <div
-                      style={{
-                        color: isPopular ? 'rgba(255,255,255,0.75)' : '#8b6f54',
-                        fontSize: 11,
-                        fontWeight: 600,
-                        marginTop: 6,
-                      }}
-                    >
-                      Inclusive of GST
-                    </div>
-                    <p style={{ fontSize: 12, color: isPopular ? 'rgba(255,255,255,0.5)' : '#8b6f54', margin: '6px 0 0' }}>
-                      {billingCycle === 'yearly'
-                        ? 'Monthly equivalent · billed annually'
-                        : plan.monthly_price
-                          ? `Monthly $${plan.monthly_price.toLocaleString('en-IN')}`
-                          : 'Monthly pricing unavailable'}
-                    </p>
-                    {plan.yearly_price ? (
-                      <div className='d-flex align-items-center gap-2 mt-2 flex-wrap'>
-                        <span style={{ fontSize: 12, color: isPopular ? '#fff' : '#342511', fontWeight: 700 }}>
-                          Annual $<span>{Math.round(Number(plan.yearly_price)).toLocaleString('en-IN')}</span>
-                        </span>
+                    {/* Pricing */}
+                    <div className='mb-3'>
+                      <div className='d-flex align-items-baseline gap-1'>
                         <span
-                          className='badge'
                           style={{
-                            background: isPopular ? 'rgba(255,255,255,0.2)' : 'rgba(245,85,26,0.12)',
-                            color: isPopular ? '#fff' : '#f5551a',
-                            fontSize: 10,
-                            fontWeight: 700,
+                            fontSize: 32,
+                            fontWeight: 800,
+                            color: isPopular ? '#ffffff' : '#1f160d',
+                            letterSpacing: '-0.8px',
+                            lineHeight: 1.05,
                           }}
                         >
-                          Save 20% annually
+                          ${(displayedPrice || 0).toLocaleString('en-IN')}
+                        </span>
+                        <span style={{ fontSize: 12.5, color: isPopular ? 'rgba(255,255,255,0.68)' : '#7a6b5d' }}>
+                          / mo
                         </span>
                       </div>
-                    ) : null}
-                  </div>
-
-                  {plan.addons?.length ? (
-                    <div className='d-flex flex-wrap gap-2 mb-4'>
-                      {plan.addons.map((addon) => (
-                        <span
-                          key={addon.id}
-                          className='badge badge-light'
-                          style={{ background: isPopular ? 'rgba(255,255,255,0.14)' : '#f6f1ea', color: isPopular ? '#fff' : '#6b5846' }}
-                        >
-                          {addon.name}
+                      <div className='d-flex align-items-center gap-2 flex-wrap mt-2'>
+                        <span style={{ fontSize: 11, color: isPopular ? 'rgba(255,255,255,0.72)' : '#7a6b5d' }}>
+                          Inclusive of GST
+                          {plan.yearly_price
+                            ? ` · Annual $${Math.round(Number(plan.yearly_price)).toLocaleString('en-IN')}`
+                            : ''}
                         </span>
-                      ))}
+                        {plan.yearly_price ? (
+                          <span
+                            style={{
+                              background: isPopular ? 'rgba(255,255,255,0.16)' : '#f2ede5',
+                              color: isPopular ? '#ffffff' : '#5c4e41',
+                              fontSize: 10,
+                              fontWeight: 600,
+                              padding: '2px 8px',
+                              borderRadius: 999,
+                            }}
+                          >
+                            Save 20%
+                          </span>
+                        ) : null}
+                      </div>
                     </div>
-                  ) : null}
 
-                  {/* CTA Button */}
-                  {!canManage && (
-                    <button
-                      disabled={isCurrent}
-                      onClick={() => onSelectPlan?.(plan)}
+                    {/* Addon badges if present */}
+                    {plan.addons?.length ? (
+                      <div className='d-flex flex-wrap gap-1 mb-3'>
+                        {plan.addons.map((addon) => (
+                          <span
+                            key={addon.id}
+                            style={{
+                              background: isPopular ? 'rgba(255,255,255,0.14)' : '#f6f1ea',
+                              color: isPopular ? '#fff' : '#6b5846',
+                              fontSize: 10.5,
+                              fontWeight: 600,
+                              padding: '2px 8px',
+                              borderRadius: 6,
+                            }}
+                          >
+                            {addon.name}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
+
+                    {/* Divider */}
+                    <div
                       style={{
-                        width: '100%',
-                        padding: '13px 0',
-                        borderRadius: 10,
-                        border: 'none',
-                        background: isCurrent
-                          ? 'rgba(58,132,81,0.12)'
-                          : isPopular
-                            ? accentColor
-                            : `rgba(245,85,26,0.10)`,
-                        color: isCurrent
-                          ? '#3a8451'
-                          : isPopular
-                            ? '#fff'
-                            : accentColor,
-                        fontWeight: 700,
-                        fontSize: 14,
-                        cursor: isCurrent ? 'default' : 'pointer',
-                        marginBottom: 24,
-                        boxShadow: !isCurrent && isPopular ? '0 6px 20px rgba(245,85,26,0.35)' : 'none',
-                        transition: 'all 0.2s',
-                        letterSpacing: '0.01em',
+                        height: 1,
+                        background: isPopular ? 'rgba(255,255,255,0.14)' : '#efe9e0',
+                        margin: '4px 0 14px',
+                      }}
+                    />
+
+                    {/* Key features */}
+                    <ul style={{ listStyle: 'none', margin: '0 0 18px', padding: 0, flex: 1 }}>
+                      {enabledFeatures.map((feature) => (
+                        <li
+                          key={feature.name}
+                          className='d-flex align-items-start gap-2 mb-2'
+                          style={{ fontSize: 12, lineHeight: 1.4 }}
+                        >
+                          <span
+                            style={{
+                              color: isPopular ? 'rgba(255,255,255,0.75)' : '#7a6b5d',
+                              fontWeight: 700,
+                              fontSize: 11,
+                              marginTop: 1,
+                              flexShrink: 0,
+                            }}
+                          >
+                            ✓
+                          </span>
+                          <span style={{ color: isPopular ? 'rgba(255,255,255,0.9)' : '#3d3024' }}>
+                            {featureLabel(feature.name)}
+                            {feature.value !== undefined && feature.value !== null && (
+                              <strong style={{ marginLeft: 3, color: isPopular ? '#ffffff' : '#1f160d' }}>
+                                : {formatFeatureValue(feature.value)}
+                              </strong>
+                            )}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    {/* Card CTA */}
+                    <button
+                      type='button'
+                      className='briksy-sub-edit-btn'
+                      disabled={!canManage && isCurrent}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        if (canManage) {
+                          onEdit?.(plan)
+                        } else {
+                          onSelectPlan?.(plan)
+                        }
                       }}
                     >
-                      {isCurrent ? '✓ Current Plan' : isPopular ? '🚀 Get Started' : 'Select Plan →'}
+                      {canManage ? 'Edit Plan' : isCurrent ? 'Current Plan' : isPopular ? 'Get Started' : 'Select Plan'}
                     </button>
-                  )}
-
-                  {/* Divider */}
-                  <div
-                    style={{
-                      width: '100%',
-                      height: 1,
-                      background: isPopular ? 'rgba(255,255,255,0.12)' : '#ede8e4',
-                      marginBottom: 20,
-                    }}
-                  />
-
-                  {/* Features */}
-                  <ul style={{ listStyle: 'none', margin: 0, padding: 0, flex: 1 }}>
-                    {plan.features.map((feature) => (
-                      <li
-                        key={feature.name}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 10,
-                          marginBottom: 11,
-                          opacity: feature.enabled ? 1 : 0.45,
-                        }}
-                      >
-                        <span
-                          style={{
-                            width: 20,
-                            height: 20,
-                            borderRadius: '50%',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: 10,
-                            fontWeight: 700,
-                            flexShrink: 0,
-                            background: feature.enabled
-                              ? isPopular
-                                ? 'rgba(255,255,255,0.2)'
-                                : 'rgba(245,85,26,0.12)'
-                              : 'rgba(139,111,84,0.1)',
-                            color: feature.enabled
-                              ? isPopular
-                                ? '#fff'
-                                : accentColor
-                              : '#8b6f54',
-                          }}
-                        >
-                          {feature.enabled ? '✓' : '✕'}
-                        </span>
-                        <span
-                          style={{
-                            fontSize: 13,
-                            color: feature.enabled
-                              ? isPopular
-                                ? '#fff'
-                                : '#342511'
-                              : isPopular
-                                ? 'rgba(255,255,255,0.4)'
-                                : '#8b6f54',
-                            fontWeight: feature.enabled ? 500 : 400,
-                          }}
-                        >
-                          {featureLabel(feature.name)}
-                          {feature.value !== undefined && (
-                            <span style={{ fontWeight: 700, marginLeft: 4 }}>
-                              : {feature.value}
-                            </span>
-                          )}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+                  </div>
                 </div>
-              </div>
-            </div>
-          )
-        })}
+              )
+            })}
+          </div>
+        )}
       </div>
 
-      {/* ── Bottom reassurance (buyers only) ── */}
-      {!canManage && (
-        <div className='text-center mt-12'>
-          <p style={{ fontSize: 13, color: '#8b6f54' }}>
-            All plans include a <strong style={{ color: '#342511' }}>14-day free trial</strong>. No credit card required to start.&nbsp;
-            <a href='#' style={{ color: '#f5551a', fontWeight: 600, textDecoration: 'underline' }}>
-              Compare all features →
-            </a>
-          </p>
+      {/* ── Compare Plan Features Table ── */}
+      {plans.length > 0 && (
+        <div className='mt-8'>
+          <div className='d-flex align-items-center justify-content-between gap-3 flex-wrap mb-4'>
+            <h3 className='mb-0' style={{ fontSize: 15, fontWeight: 700, color: '#1f160d' }}>
+              Compare Plan Features
+            </h3>
+            <label className='d-flex align-items-center gap-2 mb-0' style={{ cursor: 'pointer', fontSize: 12, color: '#6b5a48' }}>
+              <span>Show differences only</span>
+              <button
+                type='button'
+                role='switch'
+                aria-checked={showDifferencesOnly}
+                className={`briksy-toggle-switch ${showDifferencesOnly ? 'on' : ''}`}
+                onClick={() => setShowDifferencesOnly((prev) => !prev)}
+              >
+                <span className='briksy-toggle-thumb' />
+              </button>
+            </label>
+          </div>
+
+          <div className='briksy-compare-card'>
+            <div className='briksy-compare-scroll'>
+              <div className='briksy-compare-grid'>
+                <div
+                  className='briksy-compare-head'
+                  style={{ gridTemplateColumns: `minmax(220px, 32%) repeat(${plans.length}, minmax(110px, 1fr))` }}
+                >
+                  <div className='briksy-compare-head-cell' style={{ textAlign: 'left' }}>Features</div>
+                  {plans.map((plan) => (
+                    <div key={plan.id} className='briksy-compare-head-cell' style={{ textAlign: 'center' }}>
+                      <div style={{ fontSize: 13, fontWeight: 700, color: '#1f160d' }}>{plan.name}</div>
+                      <div style={{ fontSize: 11, fontWeight: 500, color: '#7a6b5d', marginTop: 2 }}>
+                        ${(getDisplayPrice(plan, billingCycle) || 0).toLocaleString('en-IN')}/mo
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {comparisonGroups.length === 0 ? (
+                  <div className='text-center py-8' style={{ color: '#7a6b5d', fontSize: 13 }}>
+                    {showDifferencesOnly ? 'All plans share the same features.' : 'No features configured yet.'}
+                  </div>
+                ) : (
+                  comparisonGroups.map((group) => {
+                    const isCollapsed = !!collapsedCategories[group.id]
+                    const gridCols = `minmax(220px, 32%) repeat(${plans.length}, minmax(110px, 1fr))`
+                    return (
+                      <div key={group.id} className='briksy-compare-group'>
+                        <button
+                          type='button'
+                          aria-expanded={!isCollapsed}
+                          className='briksy-compare-cat-btn'
+                          onClick={() => toggleCategory(group.id)}
+                        >
+                          <span
+                            style={{
+                              display: 'inline-flex',
+                              color: '#7a6b5d',
+                              transform: isCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)',
+                              transition: 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)',
+                            }}
+                          >
+                            <svg width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2.2' strokeLinecap='round' strokeLinejoin='round'>
+                              <polyline points='18 15 12 9 6 15' />
+                            </svg>
+                          </span>
+                          <span style={{ display: 'inline-flex', color: '#6b5a48' }}>{group.icon}</span>
+                          <span>{group.label}</span>
+                        </button>
+
+                        <div className={`briksy-compare-collapse ${isCollapsed ? 'collapsed' : ''}`}>
+                          <div className='briksy-compare-collapse-inner'>
+                            {group.items.map((label) => (
+                              <div
+                                key={`${group.id}-${label}`}
+                                className='briksy-compare-row'
+                                style={{ gridTemplateColumns: gridCols }}
+                              >
+                                <div className='briksy-compare-cell' style={{ paddingLeft: 42 }}>{label}</div>
+                                {plans.map((plan) => {
+                                  const f = plan.features.find((feat) => featureLabel(feat.name) === label)
+                                  const hasNumericValue = f?.enabled && f.value !== undefined && f.value !== null
+                                  return (
+                                    <div key={`${plan.id}-${label}`} className='briksy-compare-cell' style={{ textAlign: 'center' }}>
+                                      {!f || !f.enabled ? (
+                                        <span style={{ color: '#b8aca0' }}>–</span>
+                                      ) : hasNumericValue ? (
+                                        <strong style={{ color: '#1f160d', fontWeight: 700 }}>
+                                          {formatFeatureValue(f.value)}
+                                        </strong>
+                                      ) : (
+                                        <span
+                                          style={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            color: '#5c4e41',
+                                          }}
+                                          title='Included'
+                                        >
+                                          <svg width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.9' strokeLinecap='round' strokeLinejoin='round'>
+                                            <circle cx='12' cy='12' r='9' />
+                                            <path d='m9 12 2 2 4-4' />
+                                          </svg>
+                                        </span>
+                                      )}
+                                    </div>
+                                  )
+                                })}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  })
+                )}
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>
