@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
-const iconSource = join(root, "resources", "android-icons", "with-bg");
+const iconSource = join(root, "resources", "android-icons");
 const resRoot = join(root, "android", "app", "src", "main", "res");
 
 const densities = [

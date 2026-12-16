@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.example.app',
-  appName: 'Briksy',
+  appId: 'com.hariomelectronics.app',
+  appName: 'Hariom Electronics',
   webDir: '../dist'
 };
 
