@@ -4,7 +4,21 @@ import { isAustralianMobile, normalizeAustralianMobile, australianMobileError } 
 type Control = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 const ignored = new Set(["checkbox", "radio", "file", "submit", "button", "hidden"]);
 
-const labelFor = (control: Control): HTMLElement | null => control.closest("div")?.querySelector("label") ?? null;
+const CONTROL_SELECTOR = "input, textarea, select";
+const isActiveControl = (el: Control) => !ignored.has((el as HTMLInputElement).type);
+
+const labelFor = (control: Control): HTMLElement | null => {
+  if (control.labels?.[0]) return control.labels[0];
+  let cur: HTMLElement | null = control.parentElement;
+  while (cur && cur !== document.body && cur.tagName !== "FORM" && cur.tagName !== "ASIDE") {
+    const controls = Array.from(cur.querySelectorAll<Control>(CONTROL_SELECTOR)).filter(isActiveControl);
+    if (controls.length > 1) return null;
+    const label = cur.querySelector("label");
+    if (label) return label;
+    cur = cur.parentElement;
+  }
+  return null;
+};
 const descriptor = (control: Control) => `${control.type} ${control.name} ${control.id} ${labelFor(control)?.textContent ?? ""}`.toLowerCase();
 const isEmail = (control: Control) => control.type === "email" || descriptor(control).includes("email");
 const isMobile = (control: Control) => control.type === "tel" || /(mobile|phone|telephone)/.test(descriptor(control));
@@ -50,26 +64,39 @@ const validate = (control: Control) => {
 
 export const FormValidation = () => {
   useEffect(() => {
+    const observer = new MutationObserver(() => {
+      observer.disconnect();
+      markRequiredFields();
+      observer.observe(document.body, { childList: true, subtree: true });
+    });
+
     const markRequiredFields = () => {
-      document.querySelectorAll<Control>("input, textarea, select").forEach((control) => {
-        if (ignored.has((control as HTMLInputElement).type)) return;
-        if (control.required) {
-          markRequired(control);
-          return;
-        }
+      const requiredLabels = new Set<HTMLElement>();
+      const controls = Array.from(document.querySelectorAll<Control>(CONTROL_SELECTOR)).filter(isActiveControl);
+
+      controls.forEach((control) => {
+        if (!control.required) return;
         const label = labelFor(control);
-        const marker = label?.querySelector<HTMLElement>("[data-required-marker]");
-        if (marker) marker.remove();
+        if (label) requiredLabels.add(label);
+        markRequired(control);
+      });
+
+      controls.forEach((control) => {
+        if (control.required) return;
+        const label = labelFor(control);
+        if (label && !requiredLabels.has(label)) {
+          label.querySelector<HTMLElement>("[data-required-marker]")?.remove();
+        }
         control.removeAttribute("aria-required");
       });
     };
     const onInput = (event: Event) => {
       const control = event.target as Control;
-      if (control?.matches?.("input, textarea, select") && !ignored.has((control as HTMLInputElement).type)) validate(control);
+      if (control?.matches?.(CONTROL_SELECTOR) && isActiveControl(control)) validate(control);
     };
     const onSubmit = (event: SubmitEvent) => {
       const form = event.target as HTMLFormElement;
-      const controls = Array.from(form.querySelectorAll<Control>("input, textarea, select")).filter((control) => !ignored.has((control as HTMLInputElement).type));
+      const controls = Array.from(form.querySelectorAll<Control>(CONTROL_SELECTOR)).filter(isActiveControl);
       controls.forEach((control) => validate(control));
       const invalid = controls.some((control) => !control.checkValidity());
       if (invalid) {
@@ -81,7 +108,6 @@ export const FormValidation = () => {
     document.addEventListener("blur", onInput, true);
     document.addEventListener("submit", onSubmit, true);
     markRequiredFields();
-    const observer = new MutationObserver(markRequiredFields);
     observer.observe(document.body, { childList: true, subtree: true });
     return () => {
       document.removeEventListener("input", onInput, true);

@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { BriksySelect } from "../../../modules/apps/component/BriksySelect";
+import { BriksyDateRangePicker } from "../../../modules/apps/component/BriksyDatePicker";
 import { fetchPropertyAnalyticsApi, type PropertyAnalytics } from "./property.analytics.api";
 
 type RangePreset = "7d" | "30d" | "90d" | "lifetime" | "custom";
@@ -19,7 +21,7 @@ const labels: Record<string, string> = {
   phone_reveals: "Phone reveals", email_clicks: "Email clicks",
 };
 
-export default function PropertyAnalyticsPanel({ data }: { data: any }) {
+export default function PropertyAnalyticsPanel({ data }: { data: { id?: string } }) {
   const [preset, setPreset] = useState<RangePreset>("30d");
   const [range, setRange] = useState(() => rangeFor("30d"));
   const [analytics, setAnalytics] = useState<PropertyAnalytics | null>(null);
@@ -53,11 +55,19 @@ export default function PropertyAnalyticsPanel({ data }: { data: any }) {
   return <div className="d-flex flex-column gap-5">
     <div className="card border-0 shadow-sm"><div className="card-body">
       <div className="d-flex flex-wrap align-items-end gap-3">
-        <div><label className="form-label fw-semibold">Reporting period</label><select className="form-select" value={preset} onChange={(e) => setPresetValue(e.target.value as RangePreset)}>
-          <option value="7d">Last 7 days</option><option value="30d">Last 30 days</option><option value="90d">Last 90 days</option><option value="lifetime">Lifetime</option><option value="custom">Custom</option>
-        </select></div>
-        <div><label className="form-label fw-semibold">From</label><input type="date" className="form-control" disabled={preset !== "custom"} value={range.from} onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))} /></div>
-        <div><label className="form-label fw-semibold">To</label><input type="date" className="form-control" disabled={preset !== "custom"} value={range.to} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} /></div>
+        <div style={{ minWidth: 180 }}><label className="form-label fw-semibold">Reporting period</label><BriksySelect
+          label="Period"
+          value={preset}
+          onChange={(val) => setPresetValue(val as RangePreset)}
+          options={[
+            { value: "7d", label: "Last 7 days" },
+            { value: "30d", label: "Last 30 days" },
+            { value: "90d", label: "Last 90 days" },
+            { value: "lifetime", label: "Lifetime" },
+            { value: "custom", label: "Custom" },
+          ]}
+        /></div>
+        <div style={{ minWidth: 250 }}><label className="form-label fw-semibold">Date range</label><BriksyDateRangePicker ariaLabel="Date range" disabled={preset !== "custom"} startValue={range.from} endValue={range.to} onRangeChange={(from, to) => setRange({ from, to })} /></div>
       </div>
       <div className="text-muted fs-7 mt-3">Metrics are based on recorded Briksy events. Historical coverage begins {analytics.coverage_start ?? "when tracking starts"}.</div>
     </div></div>

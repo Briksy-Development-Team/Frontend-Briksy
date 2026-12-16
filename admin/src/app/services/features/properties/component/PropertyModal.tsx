@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ModalShell, ModalSection } from "../../../../modules/apps/component/ModalShell";
+import { BriksyDatePicker } from "../../../../modules/apps/component/BriksyDatePicker";
 import type { Property, PropertyFormValues, PropertyImage, PropertyVideo } from "../property.types";
 import { LocationAutocomplete, type LocationSelection } from "../../maps/LocationAutocomplete";
 import { LocationMapPreview } from "../../maps/LocationMapPreview";
@@ -648,7 +649,7 @@ const PropertyModal = ({
                     <div className="row">
                         <div className="col-md-6 fv-row mb-4">
                             <label className="required form-label">Auction date</label>
-                            <input type="date" className="form-control form-control-solid" value={form.auction_date ?? ""} onChange={(e) => setForm((prev) => ({ ...prev, auction_date: e.target.value }))} required />
+                            <BriksyDatePicker ariaLabel="Auction date" value={form.auction_date ?? ""} onChange={(val) => setForm((prev) => ({ ...prev, auction_date: val }))} />
                         </div>
                         <div className="col-md-6 fv-row mb-4">
                             <label className="form-label">Auction time</label>
@@ -676,15 +677,9 @@ const PropertyModal = ({
             </ModalSection>
 
             <ModalSection
-                title="3. Property Features & Floorplan"
-                description="Upload a floorplan and select all indoor, outdoor, sustainability, and accessibility attributes."
+                title="3. Property Features"
+                description="Select all indoor, outdoor, sustainability, and accessibility attributes."
             >
-            <div className="fv-row mb-7">
-                <label className="form-label">Floorplan</label>
-                {existingFloorplan ? <div className="mb-3 d-flex align-items-center gap-3"><img src={existingFloorplan.url} alt="Current floorplan" style={{ width: 120, height: 80, objectFit: "contain" }} className="rounded border" /><button type="button" className="btn btn-sm btn-light-danger" onClick={() => void handleDeleteFloorplan()}>Remove</button></div> : null}
-                <input type="file" accept="image/*" className="form-control form-control-solid" onChange={(e) => setFloorplan(e.target.files?.[0] ?? null)} />
-                <div className="text-muted fs-7 mt-2">Upload an image separately from the property gallery.</div>
-            </div>
 
             <div className="fv-row mb-7">
                 <label className="form-label">Property Features</label>
@@ -878,8 +873,8 @@ const PropertyModal = ({
             </ModalSection>
 
             <ModalSection
-                title="5. Media & Reels"
-                description="Upload property images, videos, and marketing reels within your plan allowance."
+                title="5. Media, Floorplan & Reels"
+                description="Upload property images, videos, floorplan, and marketing reels within your plan allowance."
             >
             {/* Existing Images */}
             {existingImages.length ? (
@@ -997,6 +992,13 @@ const PropertyModal = ({
                     ))}
                 </div>
             )}
+
+            <div className="fv-row mb-7 mt-4">
+                <label className="form-label">Floorplan</label>
+                {existingFloorplan ? <div className="mb-3 d-flex align-items-center gap-3"><img src={existingFloorplan.url} alt="Current floorplan" style={{ width: 120, height: 80, objectFit: "contain" }} className="rounded border" /><button type="button" className="btn btn-sm btn-light-danger" onClick={() => void handleDeleteFloorplan()}>Remove</button></div> : null}
+                <input type="file" accept="image/*" className="form-control form-control-solid" onChange={(e) => setFloorplan(e.target.files?.[0] ?? null)} />
+                <div className="text-muted fs-7 mt-2">Upload a floorplan image separately from the property gallery.</div>
+            </div>
 
             <MarketingReelsSection existing={existingReels} selected={marketingReels} limit={allowance.reels} included={allowance.reelsIncluded} onChange={(files, thumbnails) => { setMarketingReels(files); setMarketingReelThumbnails(thumbnails ?? []); }} onDelete={async (id) => { await deleteMarketingReelApi(id); setExistingReels((items) => items.filter((item) => item.id !== id)); }} />
             </ModalSection>

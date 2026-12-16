@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import "./ModalShell.css";
 
-export type BriksySelectOption = { value: string; label: string };
+export type BriksySelectOption = { value: string; label: string; icon?: ReactNode };
 
 export const BriksySelect = ({
   label,
@@ -49,7 +49,10 @@ export const BriksySelect = ({
         style={compact ? { width: "auto", minHeight: 32, padding: "4px 10px", minWidth: 96, flexShrink: 0 } : undefined}
         onClick={() => setOpen((p) => !p)}
       >
-        <span className="text-truncate">{selected?.label ?? placeholder}</span>
+        <span className="d-inline-flex align-items-center gap-2 text-truncate">
+          {selected?.icon && <span className="d-inline-flex flex-shrink-0">{selected.icon}</span>}
+          <span className="text-truncate">{selected?.label ?? placeholder}</span>
+        </span>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ flexShrink: 0, transform: open ? "rotate(180deg)" : undefined }}>
           <polyline points="6 9 12 15 18 9" />
         </svg>
@@ -77,7 +80,10 @@ export const BriksySelect = ({
                 className={`briksy-select-opt${opt.value === value ? " is-selected" : ""}`}
                 onClick={() => { onChange(opt.value); setOpen(false); }}
               >
-                <span className="text-truncate">{opt.label}</span>
+                <span className="d-inline-flex align-items-center gap-2 text-truncate">
+                  {opt.icon && <span className="d-inline-flex flex-shrink-0">{opt.icon}</span>}
+                  <span className="text-truncate">{opt.label}</span>
+                </span>
                 {opt.value === value && <span>✓</span>}
               </button>
             ))}

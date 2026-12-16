@@ -91,12 +91,18 @@ const ModalShell = ({
           setOpenSelect((p) => (p?.select === s ? null : { select: s, rect: btn!.getBoundingClientRect(), label }))
         }
       }
-      btn.disabled = s.disabled
+      if (btn.disabled !== s.disabled) btn.disabled = s.disabled
       btn.classList.toggle("is-open", openSelect?.select === s)
-      btn.querySelector("span")!.textContent = s.selectedOptions[0]?.textContent?.trim() || s.options[0]?.textContent?.trim() || "Select"
+      const span = btn.querySelector("span")
+      const nextText = s.selectedOptions[0]?.textContent?.trim() || s.options[0]?.textContent?.trim() || "Select"
+      if (span && span.textContent !== nextText) span.textContent = nextText
+    })
+    const obs = new MutationObserver(() => {
+      obs.disconnect()
+      enhance()
+      obs.observe(form, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled", "value"] })
     })
     enhance()
-    const obs = new MutationObserver(enhance)
     obs.observe(form, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled", "value"] })
     return () => obs.disconnect()
   }, [children, openSelect])

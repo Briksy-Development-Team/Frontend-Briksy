@@ -45,7 +45,6 @@ type Props = {
   onFilterChange?: (filters: Record<string, FilterValue>) => void;
   total?: number;
   searchPlaceholder?: string;
-  showActionsInToolbar?: boolean;
 };
 
 const EntityHeader = ({
@@ -66,7 +65,6 @@ const EntityHeader = ({
   onFilterChange,
   total,
   searchPlaceholder = "Search name, ID, ABN or email",
-  showActionsInToolbar = false,
 }: Props) => {
   const [searchInput, setSearchInput] = useState(search);
   useEffect(() => setSearchInput(search), [search]);
@@ -146,8 +144,8 @@ const EntityHeader = ({
         onSortChange={onSortChange}
       />
 
-      {/* Fallback Export / Add Buttons in Toolbar if not rendered in PageHeader */}
-      {showActionsInToolbar && onExport && (
+      {/* Export & Add Buttons in Toolbar beside Sort */}
+      {onExport && (
         <button
           onClick={onExport}
           type="button"
@@ -173,8 +171,7 @@ const EntityHeader = ({
         </button>
       )}
 
-      {showActionsInToolbar &&
-        visibleHeaderActions.map((action) => (
+      {visibleHeaderActions.map((action) => (
           <button
             key={action.label}
             type="button"
