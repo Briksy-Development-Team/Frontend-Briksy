@@ -10,9 +10,10 @@ const verification = [
   { label: "Rejected", value: "rejected" },
 ];
 const publication = [
-  { label: "Published", value: "Published" },
+  { label: "Active", value: "Published" },
   { label: "Pending", value: "Pending Review" },
   { label: "Rejected", value: "Rejected" },
+  { label: "Archived", value: "Archived" },
 ];
 
 const summary = (resource: string, filterKey: string, options: NonNullable<ListingSummary["options"]>): ListingSummary =>
@@ -32,7 +33,11 @@ export const listingSummaries = {
   agentTypes: summary("organization-types", "is_active", active),
   coupons: summary("coupons", "status", ["active", "inactive", "expired"]),
   planRequests: summary("plan-requests", "status", ["pending", "approved", "rejected", "cancelled"]),
-  inquiries: summary("inquiries", "status", ["new", "contacted", "in_discussion", "checkout_sent", "payment_pending", "paid", "closed", "expired"]),
+  inquiries: summary("inquiries", "status", [
+    { label: "Urgent enquiries", value: "1", filterKey: "is_urgent" },
+    { label: "Pending enquiries", value: "new", filterKey: "status" },
+    { label: "Responded enquiries", value: "contacted,in_discussion,checkout_sent,payment_pending,paid,closed,expired", filterKey: "status" },
+  ]),
   orders: summary("orders", "order_status", ["draft", "confirmed", "active", "expired", "cancelled"]),
   staff: { endpoint: "/super-admin/staff", resetKeys: ["organization_id", "roles", "created_at"] },
   seekers: summary("seekers", "email_verified", [

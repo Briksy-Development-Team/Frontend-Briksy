@@ -18,6 +18,8 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   getProperty,
+  getNearbyPlaces,
+  type NearbyPlace,
   type PublicProperty,
 } from "../../../api/property/property.api";
 import { createInquiry } from "../../../api/seeker/inquiry.api";
@@ -42,6 +44,7 @@ const PropertyDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [propertyData, setPropertyData] = useState<PublicProperty | null>(null);
+  const [nearbyPlaces, setNearbyPlaces] = useState<NearbyPlace[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isEnquiryOpen, setIsEnquiryOpen] = useState(false);
@@ -66,7 +69,10 @@ const PropertyDetail = () => {
     setLoading(true);
     getProperty(id)
       .then(({ data }) => {
-        if (active) setPropertyData(data);
+        if (active) {
+          setPropertyData(data);
+          getNearbyPlaces(data.id).then(setNearbyPlaces).catch(() => setNearbyPlaces([]));
+        }
       })
       .catch((reason: unknown) => {
         if (active)
@@ -131,30 +137,31 @@ const PropertyDetail = () => {
           videoSrc: item.type === "video" ? resolveMediaUrl(item.url) : undefined,
         }));
 
-      const floorplanUrl = resolveMediaUrl(propertyData.floorplan?.url);
-      if (!floorplanUrl) return formattedMedia;
-
-      const floorplanMedia = {
-        id: propertyData.floorplan?.id || "floorplan",
-        src: floorplanUrl,
-        type: "image" as const,
-      };
-      const withoutDuplicateFloorplan = formattedMedia.filter((item) => item.id !== floorplanMedia.id && item.src !== floorplanMedia.src);
-
-      return withoutDuplicateFloorplan.length > 0
-        ? [withoutDuplicateFloorplan[0], floorplanMedia, ...withoutDuplicateFloorplan.slice(1)]
-        : [floorplanMedia];
+      // Floorplans are shown through the dedicated Floor plan control below;
+      // they should not be inserted into the regular property image gallery.
+      return formattedMedia;
     })(),
-    agent: propertyData.organization
+    agent: propertyData.agents?.[0]
       ? {
-        name: propertyData.organization.name || "Property Management",
-        role: "Property Management",
-        verified: propertyData.organization.is_verified ? "Verified" : "",
-        avatar: propertyData.organization.logo_url || "",
-        since:
-          propertyData.organization.established_year || undefined,
+        id: propertyData.agents[0].id,
+        slug: propertyData.agents[0].slug || undefined,
+        name: propertyData.agents[0].name || propertyData.agents[0].display_name || "Real Estate Agent",
+        role: propertyData.agents[0].designation || "Real Estate Agent",
+        verified: propertyData.organization?.is_verified ? "Verified" : "",
+        avatar: propertyData.agents[0].photo_url || propertyData.organization?.logo_url || "",
+        phone: propertyData.agents[0].phone || propertyData.agents[0].professional_phone || undefined,
+        email: propertyData.agents[0].email || propertyData.agents[0].professional_email || undefined,
+        agency: propertyData.agents[0].organization?.name || propertyData.organization?.name || undefined,
       }
-      : null,
+      : propertyData.organization
+        ? {
+          name: propertyData.organization.name || "Property Management",
+          role: "Property Management",
+          verified: propertyData.organization.is_verified ? "Verified" : "",
+          avatar: propertyData.organization.logo_url || "",
+          since: propertyData.organization.established_year || undefined,
+        }
+        : null,
     about: propertyData.description || "",
     amenities: (propertyData.features || []).map((feature) => ({
       name: feature.name,
@@ -214,6 +221,7 @@ const PropertyDetail = () => {
     subject: string;
     message: string;
     interested_in: string[];
+    is_urgent: boolean;
   }) => {
     if (!propertyData.organization?.id) {
       setEnquiryError("This property does not have a company attached yet.");
@@ -228,10 +236,12 @@ const PropertyDetail = () => {
       const result = await createInquiry({
         organization_id: propertyData.organization.id,
         property_listing_id: propertyData.id,
+        agent_profile_id: propertyData.agents?.[0]?.id || null,
         lead_source: "property_listing",
         subject: values.subject,
         interested_in: values.interested_in,
         message: values.message,
+        is_urgent: values.is_urgent,
         seeker_name: values.seeker_name,
         seeker_email: values.seeker_email,
         seeker_phone: values.seeker_phone || null,
@@ -395,7 +405,7 @@ const PropertyDetail = () => {
 
             {property.mapSrc && (
               <div id="map" className="order-6 lg:order-none">
-                <PropertyMap mapSrc={property.mapSrc} address={property.address} />
+                <PropertyMap mapSrc={property.mapSrc} address={property.address} nearbyPlaces={nearbyPlaces} />
               </div>
             )}
 
@@ -411,6 +421,7 @@ const PropertyDetail = () => {
                   <Reviews
                     data={property.reviews}
                     name={property.agent?.name || property.title}
+                    propertyListingId={propertyData.id}
                   />
                 </div>
               )}

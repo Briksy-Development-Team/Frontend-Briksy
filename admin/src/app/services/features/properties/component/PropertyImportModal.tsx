@@ -247,7 +247,7 @@ const PropertyImportModal = ({ onClose, onCompleted }: Props) => {
   const previewSummary = preview?.summary ?? importRecord?.summary;
 
   return (
-    <div className="modal fade show d-block" style={{ background: "rgba(15,23,42,0.72)" }} onClick={resetAndClose}>
+    <div className="modal fade show d-block" style={{ background: "rgba(15,23,42,0.72)" }}>
       <div className="modal-dialog modal-dialog-centered modal-xl" onClick={(event) => event.stopPropagation()}>
         <div className="modal-content shadow-lg" style={{ minHeight: 640 }}>
           <div className="modal-header border-0 pb-0 position-relative pe-15">

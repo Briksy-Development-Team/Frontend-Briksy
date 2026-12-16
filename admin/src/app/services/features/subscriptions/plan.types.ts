@@ -92,6 +92,8 @@ export type PlanFormValues = {
 
 export const DEFAULT_FEATURES: { name: string; numeric?: boolean }[] = [
   { name: "Properties", numeric: true },
+  { name: "Home Designs", numeric: true },
+  { name: "Projects", numeric: true },
   { name: "Services", numeric: true },
   { name: "Staff Seats", numeric: true },
   { name: "Featured Listings" },
@@ -102,6 +104,8 @@ export const DEFAULT_FEATURES: { name: string; numeric?: boolean }[] = [
   { name: "Lead Management" },
   { name: "Property Images", numeric: true },
   { name: "Property Videos", numeric: true },
+  { name: "Images", numeric: true },
+  { name: "Videos", numeric: true },
   { name: "Portfolio Photos", numeric: true },
   { name: "Portfolio Videos", numeric: true },
   { name: "Reels", numeric: true },

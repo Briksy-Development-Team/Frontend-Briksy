@@ -9,6 +9,12 @@ import {
 import { useNavigate } from "react-router-dom";
 
 import Filter from "../filter/Filter";
+import { SelectedFilterChips } from "../filter/SelectedFilterChips";
+import {
+  buildFilterQueryParams,
+  extractFilterChips,
+  removeFilterChipFromRecord,
+} from "../filter/selectedFilterHelpers";
 import { useScrollFade } from "./FloatingSearch";
 
 import { SEARCH_TAB_CATEGORIES, type Category, type PropType } from "../../constants/categories";
@@ -27,6 +33,8 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
   );
   const [typeOpen, setTypeOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
+  const [selectedFilters, setSelectedFilters] = useState<Record<string, unknown>>({});
+  const filterChips = extractFilterChips(selectedFilters);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const typeRef = useRef<HTMLDivElement>(null);
@@ -74,6 +82,7 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
     } else if (activePropType && activePropType.id !== "all") {
       params.set("tab", activePropType.id);
     }
+    buildFilterQueryParams(selectedFilters, params);
 
     navigate(`/result?${params.toString()}`);
   };
@@ -262,12 +271,24 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
             </button>
           </div>
         </div>
+        <SelectedFilterChips
+          chips={filterChips}
+          onRemove={(chip) => setSelectedFilters((prev) => removeFilterChipFromRecord(prev, chip))}
+          variant="light"
+          className="px-3 pb-3"
+        />
       </div>
 
       {/* ── Desktop layout (≥ md) ── */}
       <div className={`hidden md:block ${glass}`}>
         <div className="px-3 pt-3 pb-2">{tabs(SEARCH_TAB_CATEGORIES, "py-2 text-[0.9rem]")}</div>
         <div className="px-3 pb-3">{inputRow}</div>
+        <SelectedFilterChips
+          chips={filterChips}
+          onRemove={(chip) => setSelectedFilters((prev) => removeFilterChipFromRecord(prev, chip))}
+          variant="light"
+          className="px-3 pb-3"
+        />
       </div>
 
       <Filter
@@ -275,6 +296,8 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
         onClose={() => setFilterOpen(false)}
         category={selected.defaultTab ? "real-estate" : selected.id}
         initialTab={selected.defaultTab ? selected.label : (propType?.label || "All")}
+        initialValues={selectedFilters}
+        onApply={setSelectedFilters}
       />
     </div>
   );

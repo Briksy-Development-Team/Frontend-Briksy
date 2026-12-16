@@ -14,7 +14,7 @@ type FavoriteButtonProps = {
   variant?: "overlay" | "inline" | "icon-only";
   showText?: boolean;
   targetId?: string | number;
-  targetType?: FavoriteType;
+  targetType?: Exclude<FavoriteType, 'home_design'>;
 };
 
 export default function FavoriteButton({

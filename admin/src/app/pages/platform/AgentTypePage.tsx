@@ -5,6 +5,8 @@ import { useServerListing } from "../../modules/apps/shared_table/hooks/useServe
 import { listingSummaries } from "../../modules/apps/shared_table/listingSummaries";
 import { ModalShell } from "../../modules/apps/component/ModalShell";
 import axiosInstance from "../../services/api/axiosInstance";
+import { getApiErrorMessage } from "../../utils/apiErrors";
+import { useSlugAvailability } from "../../hooks/useSlugAvailability";
 
 type PlanFamily = "property_owner" | "trades_professional" | "buyers_agent" | "builders";
 type AgentType = {
@@ -41,6 +43,8 @@ export default function AgentTypePage() {
   const [form, setForm] = useState(emptyForm);
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const { available: slugAvailable, checking: checkingSlug } = useSlugAvailability("agent_type", form.slug, editing?.id);
 
   const summary = listingSummaries.agentTypes;
   const { rows, total, params, handleParamsChange, loading, error, reload } =
@@ -66,6 +70,8 @@ export default function AgentTypePage() {
   };
 
   const save = async () => {
+    setFormError(null);
+    if (slugAvailable === false) { setFormError("This slug is already taken."); return; }
     setSaving(true);
     try {
       const payload = { ...form, module: "Agents", sort_order: Number(form.sort_order) || 0 };
@@ -73,7 +79,7 @@ export default function AgentTypePage() {
       else await axiosInstance.post("/super-admin/organization-types", payload);
       setOpen(false);
       reload();
-    } finally {
+    } catch (reason) { setFormError(getApiErrorMessage(reason)); } finally {
       setSaving(false);
     }
   };
@@ -146,18 +152,20 @@ export default function AgentTypePage() {
       {open && (
         <ModalShell
           title={editing ? "Edit Agent Type" : "Add Agent Type"}
-          onClose={() => setOpen(false)}
+          onClose={() => { setFormError(null); setOpen(false); }}
           onSubmit={save}
           isSubmitting={saving}
-          isValid={Boolean(form.name.trim() && form.slug.trim())}
+          isValid={Boolean(form.name.trim() && form.slug.trim() && slugAvailable !== false)}
         >
+          {formError && <div className="alert alert-danger py-3">{formError}</div>}
           <div className="mb-5">
             <label className="form-label">Name</label>
             <input className="form-control" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
           </div>
           <div className="mb-5">
             <label className="form-label">Slug</label>
-            <input className="form-control" value={form.slug} onChange={(event) => setForm({ ...form, slug: event.target.value })} disabled={Boolean(editing)} />
+            <input className={`form-control ${slugAvailable === false ? "is-invalid" : slugAvailable === true ? "is-valid" : ""}`} value={form.slug} onChange={(event) => setForm({ ...form, slug: event.target.value })} disabled={Boolean(editing)} />
+            {checkingSlug && <div className="form-text">Checking slug...</div>}{slugAvailable === false && <div className="invalid-feedback d-block">This slug is already taken.</div>}{slugAvailable === true && <div className="text-success fs-7 mt-1">Slug is available.</div>}
           </div>
           <div className="mb-5">
             <label className="form-label">Display label</label>

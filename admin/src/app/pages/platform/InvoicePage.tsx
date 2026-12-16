@@ -1,7 +1,11 @@
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { Content } from "../../../_metronic/layout/components/content";
 import { PageHeader } from "../../modules/apps/shared_table/entity-list/components/header/PageHeader";
+import { SearchFilterBar, type SearchFilterField } from "../../modules/apps/shared_table/entity-list/components/header/SearchFilterBar";
 import Pagination from "../../modules/apps/shared_table/entity-list/components/Pagination";
+import { EntityTable, type RowAction } from "../../modules/apps/shared_table/entity-list/table/EntityTable";
+import type { Column } from "../../modules/apps/shared_table/entity-list/types";
 import { useServerListing } from "../../modules/apps/shared_table/hooks/useServerListing";
 import { useListingSummary, type ListingSummary } from "../../modules/apps/shared_table/hooks/useListingSummary";
 import type { CompanySubscription } from "../../services/features/billing/billing.types";
@@ -34,6 +38,97 @@ const invoiceSummary: ListingSummary = {
   resetKeys: ["organization_id", "plan_id", "status", "billing_cycle"],
 };
 
+const getSub = (row: CompanySubscription) =>
+  "original" in row ? (row as unknown as { original: CompanySubscription }).original : row;
+
+const getInvoiceId = (item: CompanySubscription) =>
+  item.latest_invoice_id ?? item.stripe_checkout_session_id ?? item.id;
+
+const invoiceColumns: Column<CompanySubscription>[] = [
+  {
+    Header: "Invoice",
+    accessor: "latest_invoice_id",
+    Cell: ({ row }) => {
+      const item = getSub(row);
+      return (
+        <div>
+          <div className="fw-semibold">{getInvoiceId(item)}</div>
+          <div className="text-muted fs-7">{item.stripe_subscription_id ?? "No Stripe subscription"}</div>
+        </div>
+      );
+    },
+  },
+  {
+    Header: "Company",
+    accessor: "organization_id",
+    Cell: ({ row }) => {
+      const item = getSub(row);
+      return item.company ? <Link to={`/super-admin/businesses/${item.company.id}`}>{item.company.name}</Link> : item.organization_id;
+    },
+  },
+  {
+    Header: "Member Since",
+    accessor: "company",
+    Cell: ({ row }) => {
+      const value = getSub(row).company?.member_since;
+      return value ? new Date(value).toLocaleDateString() : "-";
+    },
+  },
+  {
+    Header: "Plan",
+    accessor: "plan",
+    Cell: ({ row }) => getSub(row).plan?.name ?? "-",
+  },
+  { Header: "Cycle", accessor: "billing_cycle" },
+  {
+    Header: "Amount",
+    accessor: "amount",
+    Cell: ({ row }) => {
+      const item = getSub(row);
+      return formatMoney(item.amount, item.currency);
+    },
+  },
+  {
+    Header: "Status",
+    accessor: "payment_status",
+    Cell: ({ row }) => {
+      const item = getSub(row);
+      return (
+        <span className={`badge badge-light-${item.payment_status === "paid" ? "success" : item.payment_status === "unpaid" ? "warning" : "secondary"}`}>
+          {item.payment_status ?? item.status}
+        </span>
+      );
+    },
+  },
+  {
+    Header: "Period End",
+    accessor: "current_period_end",
+    Cell: ({ row }) => {
+      const item = getSub(row);
+      return item.current_period_end ? new Date(item.current_period_end).toLocaleDateString() : "-";
+    },
+  },
+];
+
+const invoiceActions: RowAction<CompanySubscription>[] = [
+  {
+    label: "Open Stripe",
+    showIf: (item) => Boolean(getInvoiceId(item)),
+    onClick: (item) => {
+      const invoiceId = getInvoiceId(item);
+      if (invoiceId) window.open(`https://dashboard.stripe.com/invoices/${invoiceId}`, "_blank", "noopener,noreferrer");
+    },
+  },
+];
+
+const invoiceFields: SearchFilterField[] = [
+  { key: "search", label: "Search", type: "search", span: 2, placeholder: "Search company, plan, or invoice..." },
+  { key: "organization_id", label: "Company ID", placeholder: "e.g. CMP-1042" },
+  { key: "plan_id", label: "Plan ID", placeholder: "e.g. PLN-01" },
+  { key: "status", label: "Status", type: "select", options: [{ label: "All", value: "" }, { label: "Paid", value: "paid" }, { label: "Unpaid", value: "unpaid" }, { label: "Active", value: "active" }, { label: "Cancelled", value: "canceled" }] },
+  { key: "billing_cycle", label: "Billing Cycle", type: "select", options: [{ label: "All", value: "" }, { label: "Monthly", value: "monthly" }, { label: "Yearly", value: "yearly" }] },
+];
+
 const InvoicePage = () => {
   const [filters, setFilters] = useState<InvoiceFilters>(initialFilters);
   const { rows: items, total, params, setParams, loading, error } =
@@ -63,65 +158,16 @@ const InvoicePage = () => {
         subtitle="Stripe invoice records synced into the superadmin area for audit and support."
       />
 
+      <SearchFilterBar
+        fields={invoiceFields}
+        values={filters}
+        onChange={(next) => setFilters(next as InvoiceFilters)}
+        onApply={() => apply(filters)}
+        onReset={() => { setFilters(initialFilters); apply(initialFilters); }}
+      />
+
       <div className="card">
         <div className="card-body">
-          <div className="row g-3 mb-5">
-            <div className="col-md-4">
-              <input
-                className="form-control form-control-solid"
-                placeholder="Search company, plan, or invoice"
-                value={filters.search}
-                onChange={(e) => setFilters((current) => ({ ...current, search: e.target.value }))}
-              />
-            </div>
-            <div className="col-md-2">
-              <input
-                className="form-control form-control-solid"
-                placeholder="Company ID"
-                value={filters.organization_id}
-                onChange={(e) => setFilters((current) => ({ ...current, organization_id: e.target.value }))}
-              />
-            </div>
-            <div className="col-md-2">
-              <input
-                className="form-control form-control-solid"
-                placeholder="Plan ID"
-                value={filters.plan_id}
-                onChange={(e) => setFilters((current) => ({ ...current, plan_id: e.target.value }))}
-              />
-            </div>
-            <div className="col-md-2">
-              <input
-                className="form-control form-control-solid"
-                placeholder="Status"
-                value={filters.status}
-                onChange={(e) => setFilters((current) => ({ ...current, status: e.target.value }))}
-              />
-            </div>
-            <div className="col-md-2">
-              <input
-                className="form-control form-control-solid"
-                placeholder="Billing cycle"
-                value={filters.billing_cycle}
-                onChange={(e) => setFilters((current) => ({ ...current, billing_cycle: e.target.value }))}
-              />
-            </div>
-            <div className="col-12 d-flex justify-content-end gap-2">
-              <button
-                type="button"
-                className="btn btn-light"
-                onClick={() => {
-                  setFilters(initialFilters);
-                  apply(initialFilters);
-                }}
-              >
-                Reset
-              </button>
-              <button type="button" className="btn btn-primary" onClick={() => apply(filters)}>
-                Apply Filters
-              </button>
-            </div>
-          </div>
 
           <div className="d-flex flex-wrap gap-4 mb-5">
             <button
@@ -142,56 +188,13 @@ const InvoicePage = () => {
           {error && <div className="alert alert-danger">{error}</div>}
           {loading ? <div className="alert alert-light">Loading invoices...</div> : null}
 
-          <div className="table-responsive">
-            <table className="table align-middle table-row-bordered table-row-gray-100">
-              <thead>
-                <tr className="text-muted fs-7 text-uppercase">
-                  <th>Invoice</th>
-                  <th>Company</th>
-                  <th>Plan</th>
-                  <th>Cycle</th>
-                  <th>Amount</th>
-                  <th>Status</th>
-                  <th>Period End</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((item) => {
-                  const invoiceId = item.latest_invoice_id ?? item.stripe_checkout_session_id ?? item.id;
-                  const stripeInvoiceUrl = invoiceId ? `https://dashboard.stripe.com/invoices/${invoiceId}` : null;
-
-                  return (
-                    <tr key={item.id}>
-                      <td>
-                        <div className="fw-semibold">{invoiceId}</div>
-                        <div className="text-muted fs-7">{item.stripe_subscription_id ?? "No Stripe subscription"}</div>
-                      </td>
-                      <td>{item.company?.name ?? item.organization_id}</td>
-                      <td>{item.plan?.name ?? "-"}</td>
-                      <td>{item.billing_cycle}</td>
-                      <td>{formatMoney(item.amount, item.currency)}</td>
-                      <td>
-                        <span className={`badge badge-light-${item.payment_status === "paid" ? "success" : item.payment_status === "unpaid" ? "warning" : "secondary"}`}>
-                          {item.payment_status ?? item.status}
-                        </span>
-                      </td>
-                      <td>{item.current_period_end ? new Date(item.current_period_end).toLocaleDateString() : "-"}</td>
-                      <td>
-                        {stripeInvoiceUrl ? (
-                          <a className="btn btn-sm btn-light-primary" href={stripeInvoiceUrl} target="_blank" rel="noreferrer">
-                            Open Stripe
-                          </a>
-                        ) : (
-                          <span className="text-muted">Unavailable</span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <EntityTable<CompanySubscription>
+            data={items}
+            columns={invoiceColumns}
+            rowActions={invoiceActions}
+            profileType="none"
+            storageKey="super-admin-invoices"
+          />
           <Pagination
             entityName="invoices"
             page={params.page}

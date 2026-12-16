@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ModalShell } from "../../../../modules/apps/component/ModalShell";
 import type { PlanRequest, PlanRequestFormValues } from "../plan-request.types";
+import { normalizeAustralianMobile } from "../../../../utils/australianMobile";
 
 type Props = {
   initialValues?: PlanRequest | null;
@@ -86,14 +87,15 @@ export const PlanRequestModal = ({
         <label className="form-label">Contact Phone</label>
 
         <input
-          type="number"
+          type="tel"
           inputMode="numeric"
           className="form-control form-control-solid"
+          placeholder="+61 400 000 000"
           value={form.contact_phone ?? ""}
           onChange={(e) =>
             setForm((prev) => ({
               ...prev,
-              contact_phone: e.target.value,
+              contact_phone: normalizeAustralianMobile(e.target.value),
             }))
           }
         />

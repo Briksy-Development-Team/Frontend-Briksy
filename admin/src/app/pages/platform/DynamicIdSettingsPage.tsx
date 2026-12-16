@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Content } from "../../../_metronic/layout/components/content";
 import { PageHeader } from "../../modules/apps/shared_table/entity-list/components/header/PageHeader";
+import { EntityTable, type RowAction } from "../../modules/apps/shared_table/entity-list/table/EntityTable";
+import type { Column } from "../../modules/apps/shared_table/entity-list/types";
 import { ModalShell } from "../../modules/apps/component/ModalShell";
 import {
   deleteSuperAdminDynamicIdSettingApi,
@@ -8,6 +10,23 @@ import {
   saveSuperAdminDynamicIdSettingApi,
 } from "../../services/features/billing/billing.api";
 import type { DynamicIdSetting } from "../../services/features/billing/billing.types";
+
+const getSetting = (row: DynamicIdSetting) =>
+  "original" in row ? (row as unknown as { original: DynamicIdSetting }).original : row;
+
+const columns: Column<DynamicIdSetting>[] = [
+  { Header: "Entity", accessor: "entity_type", Cell: ({ row }) => <span className="fw-semibold">{getSetting(row).entity_type}</span> },
+  { Header: "Preview", accessor: "sample_preview" },
+  {
+    Header: "Format",
+    accessor: "prefix",
+    Cell: ({ row }) => {
+      const item = getSetting(row);
+      return [item.prefix, item.include_year ? "YYYY" : null, item.include_month ? "MM" : null, "####"].filter(Boolean).join(item.separator ?? "-");
+    },
+  },
+  { Header: "Status", accessor: "is_active", Cell: ({ row }) => (getSetting(row).is_active ? "Active" : "Inactive") },
+];
 
 const emptySetting: Partial<DynamicIdSetting> = {
   entity_type: "",
@@ -40,6 +59,17 @@ export default function DynamicIdSettingsPage() {
     await load();
   };
 
+  const rowActions: RowAction<DynamicIdSetting>[] = [
+    { label: "Edit", onClick: (item) => setEditing(item) },
+    {
+      label: "Delete",
+      className: "text-danger",
+      onClick: (item) => {
+        void deleteSuperAdminDynamicIdSettingApi(item.id).then(load);
+      },
+    },
+  ];
+
   return (
     <Content>
       <PageHeader title="Dynamic ID Syntax" subtitle="Configure auto-generated IDs per entity" />
@@ -49,56 +79,13 @@ export default function DynamicIdSettingsPage() {
           <button className="btn btn-primary" onClick={() => setEditing(emptySetting)}>New Rule</button>
         </div>
         <div className="card-body">
-          <div className="table-responsive">
-            <table className="table align-middle table-row-bordered">
-              <thead>
-                <tr className="text-muted fs-7 text-uppercase">
-                  <th>Entity</th>
-                  <th>Preview</th>
-                  <th>Format</th>
-                  <th>Status</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((item) => (
-                  <tr key={item.id}>
-                    <td className="fw-semibold">{item.entity_type}</td>
-                    <td>{item.sample_preview}</td>
-                    <td>{[item.prefix, item.include_year ? "YYYY" : null, item.include_month ? "MM" : null, "####"].filter(Boolean).join(item.separator ?? "-")}</td>
-                    <td>{item.is_active ? "Active" : "Inactive"}</td>
-                    <td className="text-end">
-                      <div className="dropdown">
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-light btn-active-light-primary"
-                          data-bs-toggle="dropdown"
-                        >
-                          Actions
-                        </button>
-                        <ul className="dropdown-menu">
-                          <li>
-                            <button type="button" className="dropdown-item" onClick={() => setEditing(item)}>
-                              Edit
-                            </button>
-                          </li>
-                          <li>
-                            <button
-                              type="button"
-                              className="dropdown-item text-danger"
-                              onClick={async () => { await deleteSuperAdminDynamicIdSettingApi(item.id); await load(); }}
-                            >
-                              Delete
-                            </button>
-                          </li>
-                        </ul>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <EntityTable<DynamicIdSetting>
+            data={items}
+            columns={columns}
+            rowActions={rowActions}
+            profileType="none"
+            storageKey="dynamic-id-settings"
+          />
         </div>
       </div>
 

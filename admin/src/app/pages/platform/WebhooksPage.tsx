@@ -2,7 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Content } from "../../../_metronic/layout/components/content";
 import { PageHeader } from "../../modules/apps/shared_table/entity-list/components/header/PageHeader";
+import { EntityTable, type RowAction } from "../../modules/apps/shared_table/entity-list/table/EntityTable";
+import type { Column } from "../../modules/apps/shared_table/entity-list/types";
 import { ModalShell } from "../../modules/apps/component/ModalShell";
+import { BriksySelect } from "../../modules/apps/component/BriksySelect";
+import { BriksyDateRangePicker } from "../../modules/apps/component/BriksyDatePicker";
 import { exportToExcel } from "../../modules/apps/shared_table/utils/exportToExcel";
 import { useAuth } from "../../modules/auth";
 import {
@@ -618,29 +622,27 @@ export default function WebhooksPage() {
                   />
                 </div>
                 <div className="col-md-3">
-                  <select
-                    className="form-select form-select-solid"
+                  <BriksySelect
+                    label="Status"
                     value={endpointFilters.status}
-                    onChange={(e) => setEndpointFilters((current) => ({ ...current, status: e.target.value }))}
-                  >
-                    <option value="">All statuses</option>
-                    <option value="active">Active</option>
-                    <option value="disabled">Disabled</option>
-                  </select>
+                    onChange={(val) => setEndpointFilters((current) => ({ ...current, status: val }))}
+                    options={[
+                      { value: "", label: "All statuses" },
+                      { value: "active", label: "Active" },
+                      { value: "disabled", label: "Disabled" },
+                    ]}
+                  />
                 </div>
                 <div className="col-md-3">
-                  <select
-                    className="form-select form-select-solid"
+                  <BriksySelect
+                    label="Event"
                     value={endpointFilters.event}
-                    onChange={(e) => setEndpointFilters((current) => ({ ...current, event: e.target.value }))}
-                  >
-                    <option value="">All events</option>
-                    {Object.entries(supportedEvents).map(([key, label]) => (
-                      <option key={key} value={key}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => setEndpointFilters((current) => ({ ...current, event: val }))}
+                    options={[
+                      { value: "", label: "All events" },
+                      ...Object.entries(supportedEvents).map(([key, label]) => ({ value: key, label })),
+                    ]}
+                  />
                 </div>
                 <div className="col-md-2 d-flex justify-content-md-end gap-2">
                   <button className="btn btn-light" onClick={() => setEndpointFilters(DEFAULT_ENDPOINT_FILTERS)}>
@@ -662,43 +664,46 @@ export default function WebhooksPage() {
               ) : filteredEndpoints.length === 0 ? (
                 <div className="alert alert-info mb-0">No webhook endpoints match the current filters.</div>
               ) : (
-                <div className="table-responsive">
-                  <table className="table align-middle table-row-bordered table-row-dashed">
-                    <thead>
-                      <tr className="text-muted fw-semibold fs-7 text-uppercase">
-                        <th>Name</th>
-                        <th>URL</th>
-                        <th>Events</th>
-                        <th>Status</th>
-                        <th>Last Delivery</th>
-                        <th>Created By</th>
-                        <th className="text-end">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredEndpoints.map((endpoint) => {
-                        const hasFailures = (stats?.problem_endpoints ?? []).some((problem) => problem.id === endpoint.id && problem.failure_count >= 3);
-
+                <EntityTable<WebhookEndpoint>
+                  data={filteredEndpoints}
+                  columns={[
+                    {
+                      Header: "Name",
+                      accessor: "name",
+                      Cell: ({ row }) => {
+                        const endpoint = "original" in row ? (row as unknown as { original: WebhookEndpoint }).original : row;
+                        return <span className="fw-semibold">{endpoint.name}</span>;
+                      },
+                    },
+                    { Header: "URL", accessor: "endpoint_url" },
+                    {
+                      Header: "Events",
+                      accessor: "events",
+                      Cell: ({ row }) => {
+                        const endpoint = "original" in row ? (row as unknown as { original: WebhookEndpoint }).original : row;
                         return (
-                          <tr key={endpoint.id} className={hasFailures ? "table-warning" : undefined}>
-                            <td className="fw-semibold">{endpoint.name}</td>
-                            <td className="text-truncate" style={{ maxWidth: 280 }}>
-                              {endpoint.endpoint_url}
-                            </td>
-                            <td>
-                              <div className="d-flex flex-wrap gap-2">
-                                {endpoint.events.map((event) => (
-                                  <span key={event} className="badge badge-light-primary">
-                                    {supportedEvents[event] ?? event}
-                                  </span>
-                                ))}
-                              </div>
-                            </td>
-                            <td>
-                              <span className={`badge ${endpoint.status === "active" ? "badge-light-success" : "badge-light-secondary"}`}>
-                                {endpoint.status}
+                          <div className="d-flex flex-wrap gap-2">
+                            {endpoint.events.map((event) => (
+                              <span key={event} className="badge badge-light-primary">
+                                {supportedEvents[event] ?? event}
                               </span>
-                              <div className={`badge mt-2 ${
+                            ))}
+                          </div>
+                        );
+                      },
+                    },
+                    {
+                      Header: "Status",
+                      accessor: "status",
+                      Cell: ({ row }) => {
+                        const endpoint = "original" in row ? (row as unknown as { original: WebhookEndpoint }).original : row;
+                        return (
+                          <div className="d-flex align-items-center gap-2">
+                            <span className={`badge ${endpoint.status === "active" ? "badge-light-success" : "badge-light-secondary"}`}>
+                              {endpoint.status}
+                            </span>
+                            <span
+                              className={`badge ${
                                 endpoint.health_status === "healthy"
                                   ? "badge-light-success"
                                   : endpoint.health_status === "warning"
@@ -706,60 +711,60 @@ export default function WebhooksPage() {
                                     : endpoint.health_status === "critical"
                                       ? "badge-light-danger"
                                       : "badge-light-secondary"
-                              }`}>
-                                {endpoint.health_status}
-                              </div>
-                            </td>
-                            <td>
-                              {endpoint.last_delivery ? (
-                                <div>
-                                  <div className="fw-semibold text-capitalize">{endpoint.last_delivery.delivery_status}</div>
-                                  <div className="text-muted fs-8">{formatDate(endpoint.last_delivery.created_at)}</div>
-                                </div>
-                              ) : (
-                                <span className="text-muted">No deliveries yet</span>
-                              )}
-                            </td>
-                            <td>{endpoint.created_by_user?.name ?? "System"}</td>
-                            <td className="text-end">
-                              <div className="dropdown">
-                                <button
-                                  type="button"
-                                  className="btn btn-sm btn-light btn-active-light-primary"
-                                  data-bs-toggle="dropdown"
-                                >
-                                  Actions
-                                </button>
-                                <ul className="dropdown-menu">
-                                  <li>
-                                    <button type="button" className="dropdown-item" onClick={() => startEdit(endpoint)}>
-                                      Edit
-                                    </button>
-                                  </li>
-                                  <li>
-                                    <button type="button" className="dropdown-item" onClick={() => void sendTestEvent(endpoint)} disabled={busyId === endpoint.id}>
-                                      Send Test Event
-                                    </button>
-                                  </li>
-                                  <li>
-                                    <button type="button" className="dropdown-item" onClick={() => void regenerateSecret(endpoint)} disabled={busyId === endpoint.id}>
-                                      Regenerate Secret
-                                    </button>
-                                  </li>
-                                  <li>
-                                    <button type="button" className="dropdown-item text-danger" onClick={() => void remove(endpoint)} disabled={busyId === endpoint.id}>
-                                      Delete
-                                    </button>
-                                  </li>
-                                </ul>
-                              </div>
-                            </td>
-                          </tr>
+                              }`}
+                            >
+                              {endpoint.health_status}
+                            </span>
+                          </div>
                         );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                      },
+                    },
+                    {
+                      Header: "Last Delivery",
+                      accessor: "last_delivery",
+                      Cell: ({ row }) => {
+                        const endpoint = "original" in row ? (row as unknown as { original: WebhookEndpoint }).original : row;
+                        return endpoint.last_delivery ? (
+                          <div>
+                            <div className="fw-semibold text-capitalize">{endpoint.last_delivery.delivery_status}</div>
+                            <div className="text-muted fs-8">{formatDate(endpoint.last_delivery.created_at)}</div>
+                          </div>
+                        ) : (
+                          <span className="text-muted">No deliveries yet</span>
+                        );
+                      },
+                    },
+                    {
+                      Header: "Created By",
+                      accessor: "created_by_user",
+                      Cell: ({ row }) => {
+                        const endpoint = "original" in row ? (row as unknown as { original: WebhookEndpoint }).original : row;
+                        return endpoint.created_by_user?.name ?? "System";
+                      },
+                    },
+                  ] as Column<WebhookEndpoint>[]}
+                  rowActions={[
+                    { label: "Edit", onClick: (endpoint) => startEdit(endpoint) },
+                    {
+                      label: "Send Test Event",
+                      showIf: (endpoint) => busyId !== endpoint.id,
+                      onClick: (endpoint) => void sendTestEvent(endpoint),
+                    },
+                    {
+                      label: "Regenerate Secret",
+                      showIf: (endpoint) => busyId !== endpoint.id,
+                      onClick: (endpoint) => void regenerateSecret(endpoint),
+                    },
+                    {
+                      label: "Delete",
+                      className: "text-danger",
+                      showIf: (endpoint) => busyId !== endpoint.id,
+                      onClick: (endpoint) => void remove(endpoint),
+                    },
+                  ] as RowAction<WebhookEndpoint>[]}
+                  profileType="none"
+                  storageKey="webhooks-endpoints"
+                />
               )}
             </>
           ) : (
@@ -776,51 +781,42 @@ export default function WebhooksPage() {
                 </div>
                 <div className="col-md-2">
                   <label className="form-label">Status</label>
-                  <select
-                    className="form-select form-select-solid"
+                  <BriksySelect
+                    label="Status"
                     value={logFilters.status}
-                    onChange={(e) => setLogFilters((current) => ({ ...current, status: e.target.value }))}
-                  >
-                    <option value="">All</option>
-                    <option value="pending">Pending</option>
-                    <option value="retrying">Retrying</option>
-                    <option value="delivered">Delivered</option>
-                    <option value="failed">Failed</option>
-                    <option value="dead_letter">Dead Letter</option>
-                  </select>
-                </div>
-                <div className="col-md-2">
-                  <label className="form-label">From</label>
-                  <input
-                    type="date"
-                    className="form-control form-control-solid"
-                    value={logFilters.date_from}
-                    onChange={(e) => setLogFilters((current) => ({ ...current, date_from: e.target.value }))}
+                    onChange={(val) => setLogFilters((current) => ({ ...current, status: val }))}
+                    options={[
+                      { value: "", label: "All" },
+                      { value: "pending", label: "Pending" },
+                      { value: "retrying", label: "Retrying" },
+                      { value: "delivered", label: "Delivered" },
+                      { value: "failed", label: "Failed" },
+                      { value: "dead_letter", label: "Dead Letter" },
+                    ]}
                   />
                 </div>
-                <div className="col-md-2">
-                  <label className="form-label">To</label>
-                  <input
-                    type="date"
-                    className="form-control form-control-solid"
-                    value={logFilters.date_to}
-                    onChange={(e) => setLogFilters((current) => ({ ...current, date_to: e.target.value }))}
+                <div className="col-md-4">
+                  <label className="form-label">Date range</label>
+                  <BriksyDateRangePicker
+                    ariaLabel="Date range"
+                    startValue={logFilters.date_from}
+                    endValue={logFilters.date_to}
+                    onRangeChange={(date_from, date_to) =>
+                      setLogFilters((current) => ({ ...current, date_from, date_to }))
+                    }
                   />
                 </div>
                 <div className="col-md-3">
                   <label className="form-label">Endpoint</label>
-                  <select
-                    className="form-select form-select-solid"
+                  <BriksySelect
+                    label="Endpoint"
                     value={logFilters.endpoint_id}
-                    onChange={(e) => setLogFilters((current) => ({ ...current, endpoint_id: e.target.value }))}
-                  >
-                    <option value="">All endpoints</option>
-                    {endpoints.map((endpoint) => (
-                      <option key={endpoint.id} value={endpoint.id}>
-                        {endpoint.name}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => setLogFilters((current) => ({ ...current, endpoint_id: val }))}
+                    options={[
+                      { value: "", label: "All endpoints" },
+                      ...endpoints.map((endpoint) => ({ value: String(endpoint.id), label: endpoint.name })),
+                    ]}
+                  />
                 </div>
                 {isSuperAdmin ? (
                   <div className="col-md-3">
@@ -853,94 +849,85 @@ export default function WebhooksPage() {
               ) : visibleLogs.length === 0 ? (
                 <div className="alert alert-info mb-0">No webhook deliveries match the current filters.</div>
               ) : (
-                <div className="table-responsive">
-                  <table className="table align-middle table-row-bordered table-row-dashed">
-                    <thead>
-                      <tr className="text-muted fw-semibold fs-7 text-uppercase">
-                        <th>Event</th>
-                        <th>Endpoint</th>
-                        <th>Status</th>
-                        <th>HTTP</th>
-                        <th>Response Time</th>
-                        <th>Retries</th>
-                        <th>Timestamp</th>
-                        <th className="text-end">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {visibleLogs.map((log) => {
+                <EntityTable<WebhookDeliveryLog>
+                  data={visibleLogs}
+                  columns={[
+                    {
+                      Header: "Event",
+                      accessor: "event",
+                      Cell: ({ row }) => {
+                        const log = "original" in row ? (row as unknown as { original: WebhookDeliveryLog }).original : row;
+                        return <span className="fw-semibold">{supportedEvents[log.event] ?? log.event}</span>;
+                      },
+                    },
+                    { Header: "Endpoint", accessor: "endpoint_url" },
+                    {
+                      Header: "Status",
+                      accessor: "delivery_status",
+                      Cell: ({ row }) => {
+                        const log = "original" in row ? (row as unknown as { original: WebhookDeliveryLog }).original : row;
                         const displayStatus = log.dead_lettered_at ? "dead_letter" : log.delivery_status;
-
                         return (
-                          <tr key={log.id}>
-                            <td className="fw-semibold">{supportedEvents[log.event] ?? log.event}</td>
-                            <td className="text-truncate" style={{ maxWidth: 260 }}>
-                              {log.endpoint_url}
-                            </td>
-                            <td>
-                              <span
-                                className={`badge ${
-                                  displayStatus === "delivered"
-                                    ? "badge-light-success"
-                                    : ["failed", "dead_letter"].includes(displayStatus)
-                                      ? "badge-light-danger"
-                                      : "badge-light-warning"
-                                }`}
-                              >
-                                {displayStatus}
-                              </span>
-                            </td>
-                            <td>{log.http_status ?? "-"}</td>
-                            <td>{log.response_time_ms ? `${log.response_time_ms} ms` : "-"}</td>
-                            <td>
-                              {log.attempt_count}/{log.retry_count}
-                            </td>
-                            <td>{formatDate(log.created_at)}</td>
-                            <td className="text-end">
-                              <div className="d-flex flex-wrap justify-content-end gap-2">
-                                <button
-                                  className="btn btn-sm btn-light"
-                                  onClick={async () => {
-                                    try {
-                                      setSelectedLog(await fetchWebhookLogApi(log.id));
-                                    } catch (err) {
-                                      setError(err instanceof Error ? err.message : "Failed to load webhook log.");
-                                    }
-                                  }}
-                                >
-                                  View
-                                </button>
-                                <button
-                                  className="btn btn-sm btn-light-primary"
-                                  onClick={() => void copyText(flattenPayload(log.payload))}
-                                >
-                                  Copy Payload
-                                </button>
-                                <button
-                                  className="btn btn-sm btn-light-primary"
-                                  onClick={() => void copyText(log.response_body ?? "")}
-                                >
-                                  Copy Response
-                                </button>
-                                <button
-                                  className="btn btn-sm btn-light-primary"
-                                  onClick={() => void copyText(log.signature ?? "")}
-                                >
-                                  Copy Signature
-                                </button>
-                                {displayStatus !== "delivered" ? (
-                                  <button className="btn btn-sm btn-light-warning" onClick={() => void retryDelivery(log)} disabled={busyId === log.id}>
-                                    Retry
-                                  </button>
-                                ) : null}
-                              </div>
-                            </td>
-                          </tr>
+                          <span
+                            className={`badge ${
+                              displayStatus === "delivered"
+                                ? "badge-light-success"
+                                : ["failed", "dead_letter"].includes(displayStatus)
+                                  ? "badge-light-danger"
+                                  : "badge-light-warning"
+                            }`}
+                          >
+                            {displayStatus}
+                          </span>
                         );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                      },
+                    },
+                    { Header: "HTTP", accessor: "http_status", Cell: ({ row }) => ("original" in row ? (row as unknown as { original: WebhookDeliveryLog }).original : row).http_status ?? "-" },
+                    {
+                      Header: "Response Time",
+                      accessor: "response_time_ms",
+                      Cell: ({ row }) => {
+                        const log = "original" in row ? (row as unknown as { original: WebhookDeliveryLog }).original : row;
+                        return log.response_time_ms ? `${log.response_time_ms} ms` : "-";
+                      },
+                    },
+                    {
+                      Header: "Retries",
+                      accessor: "attempt_count",
+                      Cell: ({ row }) => {
+                        const log = "original" in row ? (row as unknown as { original: WebhookDeliveryLog }).original : row;
+                        return `${log.attempt_count}/${log.retry_count}`;
+                      },
+                    },
+                    {
+                      Header: "Timestamp",
+                      accessor: "created_at",
+                      Cell: ({ row }) => formatDate(("original" in row ? (row as unknown as { original: WebhookDeliveryLog }).original : row).created_at),
+                    },
+                  ] as Column<WebhookDeliveryLog>[]}
+                  rowActions={[
+                    {
+                      label: "View",
+                      onClick: async (log) => {
+                        try {
+                          setSelectedLog(await fetchWebhookLogApi(log.id));
+                        } catch (err) {
+                          setError(err instanceof Error ? err.message : "Failed to load webhook log.");
+                        }
+                      },
+                    },
+                    { label: "Copy Payload", onClick: (log) => void copyText(flattenPayload(log.payload)) },
+                    { label: "Copy Response", onClick: (log) => void copyText(log.response_body ?? "") },
+                    { label: "Copy Signature", onClick: (log) => void copyText(log.signature ?? "") },
+                    {
+                      label: "Retry",
+                      showIf: (log) => (log.dead_lettered_at ? "dead_letter" : log.delivery_status) !== "delivered" && busyId !== log.id,
+                      onClick: (log) => void retryDelivery(log),
+                    },
+                  ] as RowAction<WebhookDeliveryLog>[]}
+                  profileType="none"
+                  storageKey="webhooks-deliveries"
+                />
               )}
             </>
           )}

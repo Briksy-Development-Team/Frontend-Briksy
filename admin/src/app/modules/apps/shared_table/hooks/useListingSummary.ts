@@ -7,13 +7,16 @@ import type { SummaryCardItem } from "../entity-list/components/header/SummaryFi
 export type ListingSummary = {
   endpoint: string;
   filterKey?: string;
-  options?: readonly (string | { label: string; value: string })[];
+  options?: readonly (string | { label: string; value: string; filterKey?: string })[];
   resetKeys?: readonly string[];
 };
 
 export function getSummaryFilters(filters: QueryParams["filters"], config: ListingSummary) {
   const remaining = { ...filters };
-  for (const key of config.filterKey ? [config.filterKey] : config.resetKeys ?? []) {
+  const optionKeys = (config.options ?? [])
+    .filter((option): option is { label: string; value: string; filterKey: string } => typeof option !== "string" && Boolean(option.filterKey))
+    .map((option) => option.filterKey);
+  for (const key of new Set(config.filterKey ? [config.filterKey, ...optionKeys] : [...(config.resetKeys ?? []), ...optionKeys])) {
     delete remaining[key];
   }
   return remaining;
@@ -37,7 +40,7 @@ export async function fetchListingCounts(
   // Reuse the listing endpoint for every count, including its permission and relationship scopes.
   const filters = [base.filters, ...(options ?? []).map((option) => ({
     ...base.filters,
-    [filterKey!]: typeof option === "string" ? option : option.value,
+    [typeof option === "string" ? filterKey! : option.filterKey ?? filterKey!]: typeof option === "string" ? option : option.value,
   }))];
   const pages = await Promise.all(filters.map((filter) => fetchListingPage(endpoint, {
     ...base, filters: filter, page: 1, per_page: 1, direction: "desc",
@@ -51,6 +54,7 @@ export function useListingSummary(
   rows: unknown[],
   entityName = "records",
 ): SummaryCardItem[] | undefined {
+  const displayEntityName = entityName === "inquiries" ? "enquiries" : entityName;
   const endpoint = config?.endpoint;
   const filterKey = config?.filterKey;
   const options = config?.options;
@@ -74,25 +78,29 @@ export function useListingSummary(
 
   if (!config) return undefined;
   const values = counts?.key === requestKey ? counts.values : [];
-  const current = filterKey ? params.filters?.[filterKey] : undefined;
+  const currentFilters = params.filters ?? {};
+  const optionKeys = (options ?? []).map((option) => typeof option === "string" ? filterKey : option.filterKey ?? filterKey).filter(Boolean) as string[];
   const colors = ["#1F7A4D", "#8A5A00", "#B42318"];
   return [
     {
       id: "all",
-      label: `All ${entityName}`,
+      label: `All ${displayEntityName}`,
       count: values[0] ?? "—",
-      active: filterKey ? current == null || current === "" : JSON.stringify(baseFilters) === JSON.stringify(params.filters ?? {}),
+      active: optionKeys.every((key) => currentFilters[key] == null || currentFilters[key] === ""),
       filterKey,
+      filterKeys: Array.from(new Set(optionKeys)),
     },
     ...(options ?? []).map((option, index) => {
       const value = typeof option === "string" ? option : option.value;
+      const optionFilterKey = typeof option === "string" ? filterKey : option.filterKey ?? filterKey;
       return {
         id: value,
         label: typeof option === "string" ? option[0].toUpperCase() + option.slice(1).replace(/_/g, " ") : option.label,
         count: values[index + 1] ?? "—",
         dotColor: colors[index % colors.length],
-        active: String(current) === value,
-        filterKey,
+        active: String(currentFilters[optionFilterKey ?? ""]) === value,
+        filterKey: optionFilterKey,
+        filterKeys: Array.from(new Set(optionKeys)),
         filterValue: value,
       };
     }),

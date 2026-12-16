@@ -1,12 +1,54 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Content } from "../../../_metronic/layout/components/content";
 import { PageHeader } from "../../modules/apps/shared_table/entity-list/components/header/PageHeader";
+import { SearchFilterBar, type SearchFilterField } from "../../modules/apps/shared_table/entity-list/components/header/SearchFilterBar";
+import { EntityTable } from "../../modules/apps/shared_table/entity-list/table/EntityTable";
+import type { Column } from "../../modules/apps/shared_table/entity-list/types";
 import { fetchSuperAdminSubscriptionsApi } from "../../services/features/billing/billing.api";
 import type { CompanySubscription } from "../../services/features/billing/billing.types";
 
+const getSub = (row: CompanySubscription) =>
+  "original" in row ? (row as unknown as { original: CompanySubscription }).original : row;
+
+const columns: Column<CompanySubscription>[] = [
+  {
+    Header: "Company",
+    accessor: "organization_id",
+    Cell: ({ row }) => {
+      const item = getSub(row);
+      return item.company ? <Link to={`/super-admin/businesses/${item.company.id}`}>{item.company.name}</Link> : item.organization_id;
+    },
+  },
+  {
+    Header: "Member Since",
+    accessor: "company",
+    Cell: ({ row }) => {
+      const value = getSub(row).company?.member_since;
+      return value ? new Date(value).toLocaleDateString() : "-";
+    },
+  },
+  { Header: "Category", accessor: "company", Cell: ({ row }) => getSub(row).company?.type?.name ?? getSub(row).company?.type?.module ?? "-" },
+  { Header: "Plan", accessor: "plan", Cell: ({ row }) => getSub(row).plan?.name ?? "-" },
+  { Header: "Cycle", accessor: "billing_cycle" },
+  { Header: "Amount", accessor: "amount", Cell: ({ row }) => `${getSub(row).currency} ${getSub(row).amount ?? 0}` },
+  { Header: "Status", accessor: "status" },
+  { Header: "Start Date", accessor: "current_period_start", Cell: ({ row }) => { const s = getSub(row).current_period_start; return s ? new Date(s).toLocaleDateString() : "-"; } },
+  { Header: "Period End", accessor: "current_period_end", Cell: ({ row }) => { const e = getSub(row).current_period_end; return e ? new Date(e).toLocaleDateString() : "-"; } },
+];
+
+const emptyFilters = { organization_id: "", plan_id: "", status: "", billing_cycle: "" };
+
+const subFields: SearchFilterField[] = [
+  { key: "organization_id", label: "Company ID", placeholder: "e.g. CMP-1042" },
+  { key: "plan_id", label: "Plan ID", placeholder: "e.g. PLN-01" },
+  { key: "status", label: "Status", type: "select", options: [{ label: "All", value: "" }, { label: "Active", value: "active" }, { label: "Trialing", value: "trialing" }, { label: "Past Due", value: "past_due" }, { label: "Cancelled", value: "canceled" }] },
+  { key: "billing_cycle", label: "Billing Cycle", type: "select", options: [{ label: "All", value: "" }, { label: "Monthly", value: "monthly" }, { label: "Yearly", value: "yearly" }] },
+];
+
 export default function SubscriptionsPage() {
   const [items, setItems] = useState<CompanySubscription[]>([]);
-  const [filters, setFilters] = useState({ organization_id: "", plan_id: "", status: "", billing_cycle: "" });
+  const [filters, setFilters] = useState<Record<string, string>>(emptyFilters);
 
   const load = async (nextFilters = filters) => {
     const params = Object.fromEntries(Object.entries(nextFilters).filter(([, value]) => value)) as Record<string, string>;
@@ -20,57 +62,20 @@ export default function SubscriptionsPage() {
   return (
     <Content>
       <PageHeader title="Subscribers" subtitle="View all company subscribers" />
-      <div className="card">
-        <div className="card-body">
-          <div className="row g-3 mb-5">
-            <div className="col-md-3">
-              <input className="form-control form-control-solid" placeholder="Company ID" value={filters.organization_id} onChange={(e) => setFilters((current) => ({ ...current, organization_id: e.target.value }))} />
-            </div>
-            <div className="col-md-3">
-              <input className="form-control form-control-solid" placeholder="Plan ID" value={filters.plan_id} onChange={(e) => setFilters((current) => ({ ...current, plan_id: e.target.value }))} />
-            </div>
-            <div className="col-md-3">
-              <input className="form-control form-control-solid" placeholder="Status" value={filters.status} onChange={(e) => setFilters((current) => ({ ...current, status: e.target.value }))} />
-            </div>
-            <div className="col-md-3">
-              <input className="form-control form-control-solid" placeholder="Billing Cycle" value={filters.billing_cycle} onChange={(e) => setFilters((current) => ({ ...current, billing_cycle: e.target.value }))} />
-            </div>
-            <div className="col-12 d-flex justify-content-end">
-              <button className="btn btn-light me-2" onClick={() => { const next = { organization_id: "", plan_id: "", status: "", billing_cycle: "" }; setFilters(next); void load(next); }}>Reset</button>
-              <button className="btn btn-primary" onClick={() => void load()}>Apply Filters</button>
-            </div>
-          </div>
-          <div className="table-responsive">
-            <table className="table align-middle table-row-bordered">
-              <thead>
-                <tr className="text-muted fs-7 text-uppercase">
-                  <th>Company</th>
-                  <th>Category</th>
-                  <th>Plan</th>
-                  <th>Cycle</th>
-                  <th>Amount</th>
-                  <th>Status</th>
-                  <th>Start Date</th>
-                  <th>Period End</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((item) => (
-                  <tr key={item.id}>
-                    <td>{item.company?.name ?? item.organization_id}</td>
-                    <td>{item.company?.type?.name ?? item.company?.type?.module ?? "-"}</td>
-                    <td>{item.plan?.name ?? "-"}</td>
-                    <td>{item.billing_cycle}</td>
-                    <td>{item.currency} {item.amount ?? 0}</td>
-                    <td>{item.status}</td>
-                    <td>{item.current_period_start ? new Date(item.current_period_start).toLocaleDateString() : "-"}</td>
-                    <td>{item.current_period_end ? new Date(item.current_period_end).toLocaleDateString() : "-"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+      <SearchFilterBar
+        fields={subFields}
+        values={filters}
+        onChange={setFilters}
+        onApply={() => void load()}
+        onReset={() => { setFilters(emptyFilters); void load(emptyFilters); }}
+      />
+      <div className="briksy-table-card">
+        <EntityTable<CompanySubscription>
+          data={items}
+          columns={columns}
+          profileType="none"
+          storageKey="super-admin-subscriptions"
+        />
       </div>
     </Content>
   );

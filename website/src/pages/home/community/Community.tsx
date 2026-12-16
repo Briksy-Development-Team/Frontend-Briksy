@@ -22,7 +22,12 @@ const Community = () => {
     );
   }
 
-  return <MobileCommunity />;
+  return <>
+    <div className="bg-[#F0EAE5]">
+
+      <MobileCommunity />
+    </div>
+  </>;
 };
 
 export default Community;

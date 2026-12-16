@@ -6,6 +6,8 @@ import PropertyOffersSection from "./PropertyOffersSection";
 import { fetchInquiries } from "../inquiries/inquiry.slice";
 import { inquiryConfig } from "../inquiries/inquiry.config";
 import { store, type RootState } from "../../store";
+import PropertyAnalyticsPanel from "./PropertyAnalyticsPanel";
+import NearbyPlacesPanel from "./component/NearbyPlacesPanel";
 
 const transactionStatusLabels: Record<string, string> = {
   BUY: "For Sale",
@@ -51,12 +53,17 @@ export const propertyDetailConfig: DetailConfig<any> = {
     {
       id: "overview",
       label: "Overview",
-      sections: ["property_info", "location_map", "builder_info"],
+      sections: ["property_info", "location_map", "nearby_places", "builder_info"],
     },
     {
       id: "gallery",
       label: "Gallery",
-      sections: ["property_gallery", "floorplan_gallery", "video_gallery"],
+      sections: ["property_gallery", "floorplan_gallery", "video_gallery", "reels_gallery"],
+    },
+    {
+      id: "performance",
+      label: "Performance & Insights",
+      sections: ["property_analytics"],
     },
     {
       id: "inquiries",
@@ -113,6 +120,7 @@ export const propertyDetailConfig: DetailConfig<any> = {
       gridColumnSpan: 6,
       fields: [
         { label: "Organization", accessor: (data) => data?.organization?.name ?? "—", colSpan: 6 },
+        { label: "Assigned Agent(s)", accessor: (data) => Array.isArray(data?.agents) && data.agents.length ? data.agents.map((agent: any) => agent.name || agent.email || "Unnamed agent").join(", ") : "No agents assigned", colSpan: 12 },
         { label: "Creator", accessor: (data) => data?.creator?.name ?? "—", colSpan: 6 },
         { label: "Creator Email", accessor: (data) => data?.creator?.email ?? "—", colSpan: 6 },
         { label: "Rating", accessor: (data) => data?.rating ?? "—", colSpan: 6 },
@@ -127,19 +135,28 @@ export const propertyDetailConfig: DetailConfig<any> = {
       lngAccessor: "longitude",
     },
     {
+      id: "nearby_places",
+      type: "custom",
+      title: "Nearby Schools & Child Care",
+      gridColumnSpan: 12,
+      showIf: (data) => data?.latitude != null && data?.longitude != null,
+      component: ({ data }) => React.createElement(NearbyPlacesPanel, { data }),
+    },
+    {
       id: "property_gallery",
       type: "gallery",
       title: "Image Gallery",
       gridColumnSpan: 12,
       imagesAccessor: (data) => (Array.isArray(data?.images) ? data.images.map((image: any) => image.url).filter(Boolean) : []),
     },
-    // {
-    //   id: "floorplan_gallery",
-    //   type: "gallery",
-    //   title: "Floor Plan",
-    //   gridColumnSpan: 12,
-    //   imagesAccessor: (data) => (data?.floorplan?.url ? [data.floorplan.url] : []),
-    // },
+    {
+      id: "floorplan_gallery",
+      type: "gallery",
+      title: "Floor Plan",
+      gridColumnSpan: 12,
+      showIf: (data) => Boolean(data?.floorplan?.url),
+      imagesAccessor: (data) => (data?.floorplan?.url ? [data.floorplan.url] : []),
+    },
     {
       id: "video_gallery",
       type: "gallery",
@@ -147,6 +164,14 @@ export const propertyDetailConfig: DetailConfig<any> = {
       mediaType: "video",
       gridColumnSpan: 12,
       imagesAccessor: (data) => (Array.isArray(data?.videos) ? data.videos.map((video: any) => video.url).filter(Boolean) : []),
+    },
+    {
+      id: "reels_gallery",
+      type: "gallery",
+      title: "Marketing Reels",
+      mediaType: "video",
+      gridColumnSpan: 12,
+      imagesAccessor: (data) => (Array.isArray(data?.shorts) ? data.shorts.map((reel: any) => reel.url).filter(Boolean) : []),
     },
     {
       id: "property_inquiries",
@@ -167,6 +192,13 @@ export const propertyDetailConfig: DetailConfig<any> = {
       dataSelector: (state: RootState) => state.inquiries.data,
       totalSelector: (state: RootState) => state.inquiries.total,
       columns: inquiryConfig.columns,
+    },
+    {
+      id: "property_analytics",
+      type: "custom",
+      title: "Property Performance",
+      gridColumnSpan: 12,
+      component: (props) => React.createElement(PropertyAnalyticsPanel, { data: props.data }),
     },
     {
       id: "activity_timeline",

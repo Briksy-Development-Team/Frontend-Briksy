@@ -13,9 +13,8 @@ import ResultsSkeleton from "../../skeletons/ResultsSkeleton";
 import { organizationToBuilder, organizationToTrader, propertyToCard } from "../../../api/public.mappers";
 import PropertyGridCard from "../../cards/property/PropertyGridCard";
 import PropertyListCard from "../../cards/property/PropertyListCard";
-import TraderGridCard from "../../cards/trader/TraderGridCard";
+import ProfileGridCard from "../../cards/ProfileGridCard";
 import TraderListCard from "../../cards/trader/TraderListCard";
-import BuilderGridCard from "../../cards/builder/BuilderGridCard";
 import BuilderListCard from "../../cards/builder/BuilderListCard";
 import type { PublicOrganization } from "../../../api/seeker/organization.api";
 import type { PublicProperty } from "../../../api/property/property.api";
@@ -134,7 +133,7 @@ export default function CollectionDetailPage({ showBack = true }: { showBack?: b
           }}
           renderGridCard={(item) => {
             const org = organizationForItem(item);
-            return org ? <TraderGridCard item={organizationToTrader(org)} /> : null;
+            return org ? <ProfileGridCard item={organizationToTrader(org)} /> : null;
           }}
         />
 
@@ -147,7 +146,7 @@ export default function CollectionDetailPage({ showBack = true }: { showBack?: b
               <BuilderListCard item={organizationToBuilder(item.target as PublicOrganization)} />
             )}
             renderGridCard={(item) => (
-              <BuilderGridCard item={organizationToBuilder(item.target as PublicOrganization)} />
+              <ProfileGridCard item={organizationToBuilder(item.target as PublicOrganization)} />
             )}
           />
         )}

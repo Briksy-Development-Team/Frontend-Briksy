@@ -54,7 +54,11 @@ export default function ShortsSection({
         {loading ? (
           <ShortCardSkeleton count={4} gridClassName={pwa ? undefined : "grid grid-cols-2 md:grid-cols-4 gap-4"} />
         ) : (
-          <SwiperScroll slideClassName={pwa ? "!w-[9.5rem]" : "!w-[19.6667rem]"} spaceBetween={pwa ? 12 : 16} fadeColor={fadeColor}>
+          <SwiperScroll
+            slideClassName={pwa ? "!w-[9.5rem]" : "!w-[10rem] sm:!w-[13rem] md:!w-[14rem] xl:!w-[17rem] 2xl:!w-[19.6667rem]"}
+            spaceBetween={pwa ? 12 : 16}
+            fadeColor={fadeColor}
+          >
             {(pwa ? items : items.slice(0, 4)).map((s, i) => (
               <button key={s.id} type="button" onClick={() => setOpen(i)} className="group block w-full text-left cursor-pointer">
                 <div className={`aspect-[2/3] w-full overflow-hidden bg-neutral-900 relative ${pwa ? "rounded-2xl" : "rounded-3xl shadow-sm hover:shadow-xl transition-all duration-300"}`}>

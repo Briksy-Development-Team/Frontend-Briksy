@@ -2,7 +2,8 @@ import { Link } from "react-router-dom";
 import type { AdminDashboardSummary } from "../../../services/features/dashboard/dashboard.api";
 import DashboardChart from "./DashboardChart";
 import { DashboardStatGrid } from "./DashboardStatGrid";
-import { computeTrend, type StatCardProps } from "./statUtils";
+import { ExportCsvButton } from "./DashboardSections";
+import { computeTrend, downloadCsv, formatPercent, type StatCardProps } from "./statUtils";
 
 type Props = { summary: AdminDashboardSummary };
 type DashboardConfig = {
@@ -16,22 +17,6 @@ type DashboardConfig = {
   linkLabel: string;
 };
 
-const formatPercent = (value: number | null | undefined) => `${(value ?? 0).toFixed(1)}%`;
-
-const downloadCsv = (filename: string, headers: string[], rows: Array<Array<unknown>>) => {
-  const csvCell = (value: unknown) => `"${String(value ?? "").replace(/"/g, '""')}"`;
-  const csv = [headers, ...rows].map((row) => row.map(csvCell).join(",")).join("\n");
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-};
-
 const CategoryDashboard = ({ summary }: Props) => {
   const category = summary.category ?? "business";
   const rows = summary.trend_series;
@@ -40,16 +25,16 @@ const CategoryDashboard = ({ summary }: Props) => {
       title: "Briksy Control Center",
       description: "Monitor listings, property approvals, and buyer enquiries.",
       metrics: [
-        { label: "New Enquiries", value: summary.metrics.new_inquiries, changePercent: computeTrend(rows, "inquiries", "+18%").value, to: "/admin/inquiry" },
-        { label: "Properties", value: summary.metrics.properties, changePercent: computeTrend(rows, "properties", "+12%").value, to: "/admin/property-management" },
-        { label: "Active Listings", value: summary.metrics.published_properties, changePercent: "+8%", to: "/admin/property-management" },
-        { label: "Team Members", value: summary.metrics.team_members, changePercent: "+4%", to: "/admin/users" },
+        { label: "New Enquiries", value: summary.metrics.new_inquiries, trend: computeTrend(rows, "inquiries"), to: "/admin/inquiry" },
+        { label: "Active Listings", value: summary.metrics.published_properties, trend: computeTrend(rows, "active_properties"), to: "/admin/property-management" },
+        { label: "Properties", value: summary.metrics.properties, trend: computeTrend(rows, "properties"), to: "/admin/property-management" },
+        { label: "Team Members", value: summary.metrics.team_members, trend: computeTrend(rows, "team_members"), to: "/admin/users" },
       ],
       chartTitle: "Active Properties vs Enquiries",
       chartSubtitle: "Active listings and new enquiries over the last six months",
       series: [
-        { name: "Active Properties", data: rows.map((row) => Number(row.active_properties ?? row.properties ?? 0)), color: "#bf9f7d" },
-        { name: "Enquiries", data: rows.map((row) => row.inquiries), color: "#df4235" },
+        { name: "Active Properties", data: rows.map((row) => Number(row.active_properties ?? row.properties ?? 0)), color: "#2e2214" },
+        { name: "Enquiries", data: rows.map((row) => row.inquiries), color: "#1f7a4c" },
       ],
       link: "/admin/property-management",
       linkLabel: "Manage Properties",
@@ -58,10 +43,10 @@ const CategoryDashboard = ({ summary }: Props) => {
       title: "Briksy Control Center",
       description: "Manage buyer briefs, preferences, and enquiry activity.",
       metrics: [
-        ["Team Members", summary.metrics.team_members, "+4%"],
-        ["Buyer Briefs", summary.metrics.buyer_briefs ?? 0, computeTrend(rows, "buyer_briefs", "+10%").value],
-        ["New Enquiries", summary.metrics.new_inquiries, computeTrend(rows, "inquiries", "+18%").value],
-        ["Total Enquiries", summary.metrics.inquiries, "+12%"],
+        { label: "Team Members", value: summary.metrics.team_members, trend: computeTrend(rows, "team_members") },
+        { label: "Buyer Briefs", value: summary.metrics.buyer_briefs ?? 0, trend: computeTrend(rows, "buyer_briefs") },
+        { label: "New Enquiries", value: summary.metrics.new_inquiries, trend: computeTrend(rows, "inquiries") },
+        { label: "Total Enquiries", value: summary.metrics.inquiries, trend: computeTrend(rows, "inquiries") },
       ],
       chartTitle: "Buyer Network Activity",
       chartSubtitle: "Buyer briefs and enquiries created over the last six months",
@@ -76,9 +61,9 @@ const CategoryDashboard = ({ summary }: Props) => {
       title: "Briksy Control Center",
       description: "Manage your agent brief and enquiry activity.",
       metrics: [
-        ["Team Members", summary.metrics.team_members, "+4%"],
-        ["Agent Briefs", summary.metrics.buyer_briefs ?? 0, computeTrend(rows, "buyer_briefs", "+10%").value],
-        ["New Enquiries", summary.metrics.new_inquiries, computeTrend(rows, "inquiries", "+18%").value],
+        { label: "Team Members", value: summary.metrics.team_members, trend: computeTrend(rows, "team_members") },
+        { label: "Agent Briefs", value: summary.metrics.buyer_briefs ?? 0, trend: computeTrend(rows, "buyer_briefs") },
+        { label: "New Enquiries", value: summary.metrics.new_inquiries, trend: computeTrend(rows, "inquiries") },
       ],
       chartTitle: "Agent Activity",
       chartSubtitle: "Briefs and enquiries created over the last six months",
@@ -93,12 +78,10 @@ const CategoryDashboard = ({ summary }: Props) => {
       title: "Briksy Control Center",
       description: "Manage builder organisations, projects, verification and subscriptions.",
       metrics: [
-        ["Total Builders", summary.metrics.team_members, "+9%"],
-        ["Verified Builders", summary.metrics.approved_properties ?? summary.metrics.properties ?? 0, "+12%"],
-        ["Pending Review", summary.metrics.pending_review_properties ?? 0, "0%"],
-        ["Active Projects", summary.metrics.builder_projects ?? 0, computeTrend(rows, "builder_projects", "+8%").value],
-        ["Active Subscribers", summary.current_subscription ? 1 : 0, "+14%"],
-        ["Monthly Enquiries", summary.metrics.new_inquiries, computeTrend(rows, "inquiries", "+18%").value],
+        { label: "Active Projects", value: summary.metrics.builder_projects ?? 0, trend: computeTrend(rows, "builder_projects") },
+        { label: "Total Properties", value: summary.metrics.properties, trend: computeTrend(rows, "properties") },
+        { label: "Active Properties", value: summary.metrics.published_properties, trend: computeTrend(rows, "active_properties") },
+        { label: "Monthly Enquiries", value: summary.metrics.new_inquiries, trend: computeTrend(rows, "inquiries") },
       ],
       chartTitle: "Project Activity",
       chartSubtitle: "Building projects and enquiries created over the last six months",
@@ -113,10 +96,10 @@ const CategoryDashboard = ({ summary }: Props) => {
       title: "Briksy Control Center",
       description: "Manage services, service providers, coverage regions, and leads.",
       metrics: [
-        ["Team Members", summary.metrics.team_members, "+4%"],
-        ["Services", summary.metrics.services, computeTrend(rows, "services", "+7%").value],
-        ["Service Regions", summary.metrics.service_regions ?? 0, computeTrend(rows, "service_regions", "+5%").value],
-        ["New Enquiries", summary.metrics.new_inquiries, computeTrend(rows, "inquiries", "+18%").value],
+        { label: "Team Members", value: summary.metrics.team_members, trend: computeTrend(rows, "team_members") },
+        { label: "Services", value: summary.metrics.services, trend: computeTrend(rows, "services") },
+        { label: "Service Regions", value: summary.metrics.service_regions ?? 0, trend: computeTrend(rows, "service_regions") },
+        { label: "New Enquiries", value: summary.metrics.new_inquiries, trend: computeTrend(rows, "inquiries") },
       ],
       chartTitle: "Service Coverage Activity",
       chartSubtitle: "Services, coverage regions, and enquiries created over the last six months",
@@ -132,10 +115,10 @@ const CategoryDashboard = ({ summary }: Props) => {
     title: "Briksy Control Center",
     description: "Monitor your business activity and enquiries.",
     metrics: [
-      ["Team Members", summary.metrics.team_members, "+4%"],
-      ["New Enquiries", summary.metrics.new_inquiries, computeTrend(rows, "inquiries", "+18%").value],
-      ["Total Enquiries", summary.metrics.inquiries, "+12%"],
-      ["Referrals", summary.metrics.referrals, "+6%"],
+      { label: "Team Members", value: summary.metrics.team_members, trend: computeTrend(rows, "team_members") },
+      { label: "New Enquiries", value: summary.metrics.new_inquiries, trend: computeTrend(rows, "inquiries") },
+      { label: "Total Enquiries", value: summary.metrics.inquiries, trend: computeTrend(rows, "inquiries") },
+      { label: "Referrals", value: summary.metrics.referrals, trend: computeTrend(rows, "referrals") },
     ],
     chartTitle: "Business Activity",
     chartSubtitle: "Enquiries created over the last six months",
@@ -146,45 +129,93 @@ const CategoryDashboard = ({ summary }: Props) => {
 
   return (
     <>
-      <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-5">
-        <div>
-        </div>
-        <Link to={config.link} className="btn btn-primary">{config.linkLabel}</Link>
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div style={{ fontSize: 12.5, color: "#7a6b5d" }}>{config.description}</div>
+        <Link
+          to={config.link}
+          className="btn btn-sm"
+          style={{
+            background: "#2e2214",
+            color: "#ffffff",
+            borderRadius: 8,
+            padding: "8px 14px",
+            fontSize: 12.5,
+            fontWeight: 600,
+            border: "none",
+          }}
+        >
+          {config.linkLabel} →
+        </Link>
       </div>
 
-      <div className="mb-8">
+      <div className="mb-5">
         <DashboardStatGrid items={config.metrics} />
       </div>
 
-      <div className="row g-5 mb-8">
+      <div className="row g-4 mb-5">
         <div className="col-xl-8">
           <DashboardChart
-            className="h-100 shadow-sm border-0"
+            className="h-100"
             title={config.chartTitle}
             subtitle={config.chartSubtitle}
             chartType="area"
+            height={230}
             categories={rows.map((row) => row.label)}
             series={config.series}
-            actions={<button type="button" className="btn btn-sm btn-light" onClick={() => downloadCsv(`${category}-activity.csv`, ["Month", ...config.series.map((series) => series.name)], rows.map((row, index) => [row.label, ...config.series.map((series) => series.data[index])] ))}>Export CSV</button>}
+            actions={
+              <ExportCsvButton
+                onClick={() =>
+                  downloadCsv(
+                    `${category}-activity.csv`,
+                    ["Month", ...config.series.map((series) => series.name)],
+                    rows.map((row, index) => [row.label, ...config.series.map((series) => series.data[index])]),
+                  )
+                }
+              />
+            }
           />
         </div>
         <div className="col-xl-4">
-          <div className="card h-100 shadow-sm border-0">
-            <div className="card-header border-0 pt-5">
-              <h3 className="card-title flex-column align-items-start">
-                <span className="card-label fw-bold fs-3 mb-1">Current Snapshot</span>
-                <span className="text-muted fw-semibold fs-7">Plan and workflow performance</span>
-              </h3>
-            </div>
-            <div className="card-body pt-0">
-              <div className="d-flex flex-column gap-4">
-                <div className="d-flex justify-content-between"><span className="text-muted">Plan</span><strong>{summary.current_subscription?.plan_name ?? "—"}</strong></div>
-                <div className="d-flex justify-content-between"><span className="text-muted">Status</span><strong className="text-capitalize">{summary.current_subscription?.status ?? "—"}</strong></div>
-                <div className="d-flex justify-content-between"><span className="text-muted">Lead conversion</span><strong>{formatPercent(summary.lead_conversion_rate)}</strong></div>
-                <div className="d-flex justify-content-between"><span className="text-muted">Referrals</span><strong>{summary.metrics.referrals}</strong></div>
+          <div className="briksy-dash-card h-100 p-5 d-flex flex-column justify-content-between">
+            <div>
+              <div className="mb-4">
+                <div className="fw-bold" style={{ fontSize: 15, color: "#1f160d" }}>Current Snapshot</div>
+                <div style={{ fontSize: 12, color: "#7a6b5d" }}>Plan and workflow performance</div>
               </div>
-              <Link to="/admin/billing" className="btn btn-light w-100 mt-6">View Billing</Link>
+              <div className="d-flex flex-column gap-3">
+                <div className="d-flex justify-content-between align-items-center py-2" style={{ borderBottom: "1px solid #f2ede5", fontSize: 13 }}>
+                  <span style={{ color: "#7a6b5d" }}>Plan</span>
+                  <strong style={{ color: "#1f160d" }}>{summary.current_subscription?.plan_name ?? "—"}</strong>
+                </div>
+                <div className="d-flex justify-content-between align-items-center py-2" style={{ borderBottom: "1px solid #f2ede5", fontSize: 13 }}>
+                  <span style={{ color: "#7a6b5d" }}>Status</span>
+                  <strong className="text-capitalize" style={{ color: "#1f7a4c" }}>{summary.current_subscription?.status ?? "—"}</strong>
+                </div>
+                <div className="d-flex justify-content-between align-items-center py-2" style={{ borderBottom: "1px solid #f2ede5", fontSize: 13 }}>
+                  <span style={{ color: "#7a6b5d" }}>Lead conversion</span>
+                  <strong style={{ color: "#1f160d" }}>{formatPercent(summary.lead_conversion_rate)}</strong>
+                </div>
+                <div className="d-flex justify-content-between align-items-center py-2" style={{ fontSize: 13 }}>
+                  <span style={{ color: "#7a6b5d" }}>Referrals</span>
+                  <strong style={{ color: "#1f160d" }}>{summary.metrics.referrals}</strong>
+                </div>
+              </div>
             </div>
+            <Link
+              to="/admin/invoices"
+              className="btn w-100 mt-4"
+              style={{
+                background: "#fbfaf8",
+                border: "1px solid #e6ddd2",
+                borderRadius: 8,
+                color: "#2e2214",
+                fontSize: 12.5,
+                fontWeight: 600,
+                padding: "9px 14px",
+              }}
+            >
+              View Billing
+            </Link>
           </div>
         </div>
       </div>

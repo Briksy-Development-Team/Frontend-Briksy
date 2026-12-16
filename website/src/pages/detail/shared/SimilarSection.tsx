@@ -1,8 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { SwiperSection } from "../../../components/swiper";
 import PropertyGridCard from "../../../components/cards/property/PropertyGridCard";
-import BuilderGridCard from "../../../components/cards/builder/BuilderGridCard";
-import TraderGridCard from "../../../components/cards/trader/TraderGridCard";
+import ProfileGridCard from "../../../components/cards/ProfileGridCard";
 import ResultsSkeleton from "../../../components/skeletons/ResultsSkeleton";
 import { getProperties } from "../../../api/property/property.api";
 import { getOrganizations } from "../../../api/seeker/organization.api";
@@ -173,9 +172,8 @@ export default function SimilarSection<T = any>({
         return <PropertyGridCard item={item} />;
       case "builder":
       case "agent":
-        return <BuilderGridCard item={item} />;
       case "trader":
-        return <TraderGridCard item={item} />;
+        return <ProfileGridCard item={item} />;
       default:
         return <PropertyGridCard item={item} />;
     }

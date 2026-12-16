@@ -23,3 +23,25 @@ export type QueryParams = {
   direction?: "asc" | "desc";
   filters?: Record<string, unknown>;
 };
+
+export const isPinnedCol = (col: { accessor: string; Header: string; alwaysVisible?: boolean }) =>
+  Boolean(col.alwaysVisible) || /^(id|display_id)$/i.test(col.accessor) || /^id$/i.test(col.Header.trim());
+
+const DOTS: [RegExp, string][] = [
+  [/published|verified|active|completed|enabled|paid/, "#1F7A4D"],
+  [/pending|review|waiting|unpaid|unverified/, "#B4690E"],
+  [/approved/, "#1D5FA7"],
+  [/rejected|failed|suspended|cancelled|lost|closed/, "#B42318"],
+  [/archived|inactive/, "#6E685F"],
+  [/draft|new/, "#B8ACA0"],
+];
+
+const FALLBACK_DOTS = ["#1D5FA7", "#7C5F42", "#0E7490", "#9333EA", "#B4690E", "#1F7A4D", "#C2410C", "#4F46E5"];
+
+export const dotColor = (s: string) => {
+  const matched = DOTS.find(([re]) => re.test(s.toLowerCase()))?.[1];
+  if (matched) return matched;
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return FALLBACK_DOTS[Math.abs(h) % FALLBACK_DOTS.length];
+};

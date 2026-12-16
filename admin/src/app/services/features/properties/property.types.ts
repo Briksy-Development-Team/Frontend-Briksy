@@ -219,6 +219,7 @@ export type PropertyFormValues = {
   images?: (File | string)[];
   videos?: (File | string)[];
   marketing_reels?: File[];
+  marketing_reel_thumbnails?: Array<File | null>;
   features?: string[];
   feature_values?: Record<string, string | number | null>;
   floorplan?: File | string | null;

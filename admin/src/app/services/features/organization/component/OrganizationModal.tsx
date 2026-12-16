@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ModalShell } from "../../../../modules/apps/component/ModalShell";
 import type { Organization, OrganizationFormValues } from "../organization.types";
 import { LocationAutocomplete, type LocationSelection } from "../../maps/LocationAutocomplete";
+import { normalizeAustralianMobile } from "../../../../utils/australianMobile";
 
 type Props = {
   initialValues?: Organization | null;
@@ -16,6 +17,7 @@ const OrganizationModal = ({ initialValues, isSubmitting, enableMediaUpload = fa
     name: initialValues?.name ?? "",
     contact_email: initialValues?.contact_email ?? "",
     contact_phone: initialValues?.contact_phone ?? "",
+    google_reviews_url: initialValues?.google_reviews_url ?? "",
     address: initialValues?.address ?? "",
     latitude: initialValues?.latitude ?? undefined,
     longitude: initialValues?.longitude ?? undefined,
@@ -42,6 +44,7 @@ const OrganizationModal = ({ initialValues, isSubmitting, enableMediaUpload = fa
       name: initialValues?.name ?? "",
       contact_email: initialValues?.contact_email ?? "",
       contact_phone: initialValues?.contact_phone ?? "",
+      google_reviews_url: initialValues?.google_reviews_url ?? "",
       address: initialValues?.address ?? "",
       latitude: initialValues?.latitude ?? undefined,
       longitude: initialValues?.longitude ?? undefined,
@@ -74,7 +77,12 @@ const OrganizationModal = ({ initialValues, isSubmitting, enableMediaUpload = fa
       </div>
       <div className="fv-row mb-4">
         <label className="form-label">Phone</label>
-        <input type="number" inputMode="numeric" className="form-control form-control-solid" value={form.contact_phone ?? ""} onChange={(e) => setForm((prev) => ({ ...prev, contact_phone: e.target.value }))} />
+        <input type="tel" inputMode="numeric" placeholder="+61 400 000 000" className="form-control form-control-solid" value={form.contact_phone ?? ""} onChange={(e) => setForm((prev) => ({ ...prev, contact_phone: normalizeAustralianMobile(e.target.value) }))} />
+      </div>
+      <div className="fv-row mb-4">
+        <label className="form-label">Google reviews profile link</label>
+        <input type="url" className="form-control form-control-solid" placeholder="https://www.google.com/maps/..." value={form.google_reviews_url ?? ""} onChange={(e) => setForm((prev) => ({ ...prev, google_reviews_url: e.target.value }))} />
+        <div className="form-text">Customers can open this link from the Average Rating field on your public profile.</div>
       </div>
       <LocationAutocomplete
         value={form.address ?? ""}

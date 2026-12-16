@@ -3,9 +3,11 @@ import api from "../clients.api";
 export type CreateInquiryPayload = {
   organization_id: string;
   property_listing_id?: string | null;
+  agent_profile_id?: string | null;
   staff_id?: string | null;
   lead_source?: string | null;
   subject: string;
+  is_urgent?: boolean;
   interested_in?: string[];
   message?: string | null;
   seeker_name?: string | null;

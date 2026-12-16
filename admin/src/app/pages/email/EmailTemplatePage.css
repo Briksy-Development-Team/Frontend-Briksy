@@ -1,0 +1,156 @@
+.briksy-email-page {
+  background: #FAF5EE;
+  min-height: 100%;
+}
+
+.briksy-email-shell {
+  background: #FFFFFF;
+  border: 1px solid #EDE8E4;
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.briksy-email-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 10px;
+  background: #BF9F7D;
+  color: #342511;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.briksy-email-add-btn:hover:not(:disabled) {
+  background: #b5916b;
+}
+
+.briksy-email-add-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.briksy-email-search {
+  height: 38px;
+  min-width: 220px;
+  background: #FAF5EE;
+  border: 1px solid #EDE8E4;
+  border-radius: 10px;
+  padding: 0 12px 0 34px;
+  font-size: 13px;
+  color: #342511;
+  outline: none;
+}
+
+.briksy-email-search::placeholder {
+  color: #6B543E;
+}
+
+.briksy-email-card {
+  background: #FFFFFF;
+  border: 1px solid #EDE8E4;
+  border-radius: 14px;
+  transition: border-color 0.15s ease;
+}
+
+.briksy-email-card:hover {
+  border-color: #BF9F7D;
+}
+
+.briksy-email-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.briksy-email-status--active {
+  background: #E2CBB3;
+  color: #342511;
+}
+
+.briksy-email-status--inactive {
+  background: #F3EDE6;
+  color: #6B543E;
+}
+
+.briksy-email-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.briksy-email-preview-box {
+  background: #FAF5EE;
+  border: 1px solid #EDE8E4;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.briksy-email-var-pill {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #E2CBB3;
+  color: #342511;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.briksy-email-icon-btn {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.briksy-email-icon-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.briksy-email-icon-btn i,
+.briksy-email-icon-btn svg {
+  color: inherit;
+}
+
+.briksy-email-icon-btn--preview {
+  background: #F3EDE6;
+  color: #342511;
+}
+
+.briksy-email-icon-btn--action {
+  background: #F5ECE2;
+  color: #342511;
+}
+
+.briksy-email-icon-btn--delete {
+  background: #FEE2E2;
+  color: #DC2626;
+}
+
+.briksy-email-shell .briksy-summary-card {
+  border-color: #EDE8E4;
+  background: #FFFFFF;
+}
+
+.briksy-email-shell .briksy-summary-card--active {
+  border-color: #342511;
+}
+
+.briksy-email-shell .briksy-page-btn--active {
+  background: #342511;
+  border-color: #342511;
+  color: #FFFFFF;
+}

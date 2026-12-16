@@ -18,8 +18,8 @@ gsap.registerPlugin(useGSAP);
 
 const HERO_HIGHLIGHTS = [
   { label: "AI-Powered Searched", icon: AiSearch02Icon },
-  { label: "Multi-language", icon: Globe02Icon },
-  { label: "Verified Help", icon: SecurityCheckIcon },
+  { label: "Search in Your Language", icon: Globe02Icon },
+  { label: "Trusted & Verified Help", icon: SecurityCheckIcon },
 ] as const;
 
 const Heroone = () => {
@@ -55,7 +55,7 @@ const Heroone = () => {
     <>
       <section
         ref={sectionRef}
-        className="relative h-screen portrait:sm:h-[80vh] overflow-clip bg-[#E9E1D7] lg:px-0 font-helvetica"
+        className="relative h-[90vh] md:h-screen portrait:sm:h-[80vh] overflow-clip bg-[#E9E1D7] lg:px-0 font-helvetica"
       >
         <div className="relative z-20 mx-auto flex w-full max-w-[1920px] flex-col items-center top-[16%]">
           <h1
@@ -92,14 +92,14 @@ const Heroone = () => {
             absolute 
             left-[-10%]
             right-[-10%]
-            bottom-[-50px]
-            h-[120px]
-            bg-[#F8F4EE]
-            blur-[25px]
+            bottom-[-80px]
+            h-[150px]
+            bg-[#FFFFFF]
+            blur-[15px]
         "
           />
         </div>
-        <div className="absolute left-1/2 bottom-1/4 sm:bottom-36 lg:bottom-25  z-30 w-full max-w-5xl min-[1442px]:max-w-[1013px] -translate-x-1/2 px-6">
+        <div className="absolute left-1/2 bottom-[23%] sm:bottom-36 lg:bottom-25  z-30 w-full max-w-5xl min-[1442px]:max-w-[1013px] -translate-x-1/2 px-6">
           <HeroSearchBar mode={mode} setMode={setMode} />
 
           <div className="mt-3 md:mt-4 flex flex-wrap items-center justify-center gap-2 sm:gap-3">

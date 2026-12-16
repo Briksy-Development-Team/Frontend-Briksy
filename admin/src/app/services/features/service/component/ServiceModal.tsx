@@ -6,22 +6,17 @@ import { deleteServiceMediaApi, fetchServiceCategoriesApi, type ServiceCategoryO
 import { ServiceAreaGeometryEditor } from "./ServiceAreaGeometryEditor";
 import type { ServiceAreaGeometry } from "../serviceAreaGeometry";
 import { fetchAdminDashboardSummary } from "../../dashboard/dashboard.api";
+import { fetchCurrentOrganizationApi } from "../../organization/organization.api";
 import { useAuth, useRoleAccess } from "../../../../modules/auth";
 import { mediaAllowance } from "../../../../modules/subscription/mediaEntitlements";
 import MarketingReelsSection from "../../../../components/marketing/MarketingReelsSection";
 import { deleteMarketingReelApi } from "../../marketing/marketingReels.api";
+import MediaAllowanceSummary from "../../../../components/marketing/MediaAllowanceSummary";
+import AustralianServiceAreaSelect, { AUSTRALIAN_SERVICE_AREAS } from "../../../../components/forms/AustralianServiceAreaSelect";
 
-const SERVICE_AREA_OPTIONS = [
-    "Australia-wide",
-    "Australian Capital Territory",
-    "New South Wales",
-    "Northern Territory",
-    "Queensland",
-    "South Australia",
-    "Tasmania",
-    "Victoria",
-    "Western Australia",
-];
+// Compatibility alias for already hot-loaded development modules. New renders
+// use AustralianServiceAreaSelect directly.
+const SERVICE_AREA_OPTIONS = AUSTRALIAN_SERVICE_AREAS;
 
 const normaliseCategory = (value?: string | null) => {
     if (!value) return "";
@@ -54,7 +49,9 @@ const ServiceModal = ({
     const [serviceAreaLimit, setServiceAreaLimit] = useState<number | null>(null);
     const [serviceAreasUsed, setServiceAreasUsed] = useState<number | null>(null);
     const [categories, setCategories] = useState<ServiceCategoryOption[]>([]);
+    const [organizationCategory, setOrganizationCategory] = useState<ServiceCategoryOption | null>(null);
     const [form, setForm] = useState<ServiceFormValues>({
+        service_category_id: initialValues?.service_category_id ?? initialValues?.service_category?.id ?? "",
         name: initialValues?.name ?? "",
         slug: initialValues?.slug ?? initialValues?.category ?? "",
         description: initialValues?.description ?? "",
@@ -66,6 +63,7 @@ const ServiceModal = ({
 
     useEffect(() => {
         setForm({
+            service_category_id: initialValues?.service_category_id ?? initialValues?.service_category?.id ?? "",
             name: initialValues?.name ?? "",
             slug: initialValues?.slug ?? initialValues?.category ?? "",
             description: initialValues?.description ?? "",
@@ -106,9 +104,70 @@ const ServiceModal = ({
     }, [isSuperAdmin]);
 
     useEffect(() => {
+        if (isSuperAdmin) {
+            setOrganizationCategory(null);
+            return;
+        }
+
         let active = true;
-        void fetchServiceCategoriesApi().then((response) => {
-            if (active) setCategories(response.categories);
+        void fetchCurrentOrganizationApi()
+            .then((organization) => {
+                if (!active) return;
+                const category = organization?.service_category;
+                if (category?.id) {
+                    const lockedCategory: ServiceCategoryOption = {
+                        id: category.id,
+                        slug: category.slug,
+                        label: category.label ?? category.name,
+                        name: category.name,
+                        is_active: category.is_active,
+                    };
+                    setOrganizationCategory(lockedCategory);
+                    setForm((previous) => ({
+                        ...previous,
+                        service_category_id: lockedCategory.id,
+                        name: lockedCategory.name,
+                        category: lockedCategory.name,
+                    }));
+                }
+            })
+            .catch(() => {
+                if (active) setOrganizationCategory(null);
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [isSuperAdmin]);
+
+    useEffect(() => {
+        let active = true;
+        void fetchServiceCategoriesApi(!initialValues).then((response) => {
+            if (!active) return;
+            const currentId = initialValues?.service_category_id ?? initialValues?.service_category?.id;
+            setCategories(response.categories.some((item) => item.id === currentId) || !currentId
+                ? response.categories
+                : [...response.categories, {
+                    id: currentId,
+                    slug: initialValues?.service_category?.slug ?? initialValues?.slug ?? "legacy",
+                    label: initialValues?.service_category?.name ?? initialValues?.name ?? "Current category",
+                    name: initialValues?.service_category?.name ?? initialValues?.name ?? "Current category",
+                    is_active: false,
+                }]);
+            if (!currentId && initialValues) {
+                const legacyValue = normaliseCategory(initialValues.category);
+                const matched = response.categories.find((item) =>
+                    item.name.toLowerCase() === legacyValue.toLowerCase()
+                    || item.slug.toLowerCase() === String(initialValues.slug ?? "").toLowerCase()
+                );
+                if (matched) {
+                    setForm((previous) => ({
+                        ...previous,
+                        service_category_id: matched.id,
+                        category: matched.name,
+                    }));
+                }
+            }
         }).catch(() => {
             if (active) setCategories([]);
         });
@@ -145,49 +204,53 @@ const ServiceModal = ({
             onSubmit={() =>
                 onSubmit({
                     ...form,
+                    service_category_id: isSuperAdmin ? form.service_category_id : organizationCategory?.id ?? form.service_category_id,
+                    name: (isSuperAdmin ? form.category : organizationCategory?.name ?? form.category)?.trim() || "",
                     images,
                     videos,
                     marketing_reels: marketingReels,
-                    category: form.category?.trim() || form.name.trim(),
+                    category: (isSuperAdmin ? form.category : organizationCategory?.name ?? form.category)?.trim() || "",
                 })
             }
             isSubmitting={isSubmitting}
             submitLabel={initialValues ? "Update Service" : "Create Service"}
-            isValid={!!form.name.trim() && !!form.category}
+            isValid={Boolean((isSuperAdmin ? form.service_category_id : organizationCategory?.id) && form.category?.trim())}
         >
             <div className="fv-row mb-7">
-                <label className="required form-label">Service Name</label>
-
-                <input
-                    className="form-control form-control-solid"
-                    value={form.name}
-                    onChange={(e) =>
-                        setForm((prev) => ({
-                            ...prev,
-                            name: e.target.value,
-                        }))
-                    }
-                />
-            </div>
-
-            <div className="fv-row mb-7">
                 <label className="required form-label">Category</label>
-                <select
-                    className="form-control form-control-solid"
-                    value={form.category ?? ""}
-                    onChange={(e) =>
-                        setForm((prev) => ({
-                            ...prev,
-                            category: e.target.value,
-                        }))
-                    }
-                >
-                    <option value="">Select a category</option>
-                    {categories.map((category) => (
-                        <option value={category.label} key={category.slug}>{category.label}</option>
-                    ))}
-                </select>
-                <div className="form-text">Select the category that best describes this service.</div>
+                {isSuperAdmin ? (
+                    <>
+                        <select
+                            className="form-control form-control-solid"
+                            value={form.service_category_id}
+                            onChange={(e) => {
+                                const selected = categories.find((category) => category.id === e.target.value);
+                                setForm((prev) => ({
+                                    ...prev,
+                                    service_category_id: e.target.value,
+                                    name: selected?.name ?? "",
+                                    category: selected?.name ?? "",
+                                }));
+                            }}
+                        >
+                            <option value="">Select a category</option>
+                            {categories.map((category) => (
+                                <option value={category.id} key={category.id}>{category.name}{category.is_active === false ? " (inactive)" : ""}</option>
+                            ))}
+                        </select>
+                        <div className="form-text">Select the category that best describes this service.</div>
+                    </>
+                ) : (
+                    <>
+                        <input
+                            className="form-control form-control-solid"
+                            value={organizationCategory?.name ?? "Loading onboarding category…"}
+                            readOnly
+                            disabled={!organizationCategory}
+                        />
+                        <div className="form-text">This service is locked to your business category selected during onboarding.</div>
+                    </>
+                )}
             </div>
 
             <div className="fv-row">
@@ -207,38 +270,14 @@ const ServiceModal = ({
             </div>
 
             <div className="fv-row mt-6">
-                <label className="form-label">Service Area</label>
-
-                <input
-                    list="briksy-service-area-options"
-                    className="form-control form-control-solid"
-                    value={form.service_area ?? ""}
-                    disabled={!serviceAreaEnabled}
-                    onChange={(e) =>
-                        setForm((prev) => ({
-                            ...prev,
-                            service_area: e.target.value,
-                        }))
-                    }
-                />
-                <datalist id="briksy-service-area-options">
-                    {SERVICE_AREA_OPTIONS.map((option) => <option value={option} key={option} />)}
-                </datalist>
-                {!serviceAreaEnabled ? (
-                    <div className="form-text text-warning">Service area coverage is not included in your current plan.</div>
-                ) : (
-                    <div className="form-text">
-                        Choose a suggested region or enter a custom area.
-                        {serviceAreaLimit !== null ? ` ${serviceAreasUsed ?? 0} of ${serviceAreaLimit} areas used.` : ""}
-                    </div>
-                )}
+                {serviceAreaEnabled ? <AustralianServiceAreaSelect value={form.service_area ?? ""} onChange={(value) => setForm((current) => ({ ...current, service_area: value }))} limit={serviceAreaLimit} /> : <><label className="form-label">Service Area</label><div className="form-text text-warning">Service area coverage is not included in your current plan.</div></>}
             </div>
 
             <MarketingReelsSection existing={existingReels} selected={marketingReels} limit={allowance.reels} included={allowance.reelsIncluded} onChange={setMarketingReels} onDelete={async (id) => { await deleteMarketingReelApi(id); setExistingReels((items) => items.filter((item) => item.id !== id)); }} />
 
             <div className="fv-row mt-6">
                 <label className="form-label">Images</label>
-                <div className="alert alert-light-info py-2 fs-7">Plan media allowance<br />• {allowance.imagesConfigured ? `Up to ${allowance.images ?? 0} images` : "Image limit is not configured"}<br />• {allowance.videosConfigured ? `Up to ${allowance.videos ?? 0} videos` : "Video limit is not configured"}<br />• Only media within your current plan allowance will be displayed publicly.</div>
+                <MediaAllowanceSummary allowance={allowance} imageCount={existingImages.length + images.length} videoCount={existingVideos.length + videos.length} reelCount={existingReels.length + marketingReels.length} />
                 {existingImages.length > 0 && (
                     <div className="d-flex flex-wrap gap-2 mb-3">
                         {existingImages.map((media) => (

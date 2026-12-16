@@ -36,6 +36,8 @@ export const builderProjectConfig = {
         const badgeClass =
             statusVal === "Published"
             ? "badge-light-success"
+            : statusVal === "Archived"
+            ? "badge-light-secondary"
             : statusVal === "Rejected"
             ? "badge-light-danger"
             : statusVal === "Pending Review"
@@ -78,6 +80,7 @@ export const builderProjectConfig = {
         { label: "Pending Review", value: "Pending Review" },
         { label: "Published", value: "Published" },
         { label: "Rejected", value: "Rejected" },
+        { label: "Archived", value: "Archived" },
         { label: "Planning", value: "planning" },
         { label: "In Delivery", value: "in_delivery" },
         { label: "Completed", value: "completed" },

@@ -4,6 +4,7 @@ import { Route, Routes } from "react-router-dom";
 import { Content } from "../../../_metronic/layout/components/content";
 import { KTCard } from "../../../_metronic/helpers";
 import { PageHeader } from "../../modules/apps/shared_table/entity-list/components/header/PageHeader";
+import { SearchFilterBar } from "../../modules/apps/shared_table/entity-list/components/header/SearchFilterBar";
 import { EntityTable } from "../../modules/apps/shared_table/entity-list/table/EntityTable";
 import Pagination from "../../modules/apps/shared_table/entity-list/components/Pagination";
 import { useRoleAccess } from "../../modules/auth";
@@ -92,18 +93,17 @@ const ActivityLogsPage = () => {
     };
   }, [params, refreshKey]);
 
-  const applyFilters = () => {
-    const filters: Record<string, string> = {};
-
-    Object.entries(filtersDraft).forEach(([key, value]) => {
-      if (value.trim()) {
-        filters[key] = value.trim();
-      }
-    });
+  const applyFilters = (nextValues?: Record<string, string>) => {
+    const src = nextValues ?? filtersDraft;
+    const { search = "", ...rest } = src;
+    const filters = Object.fromEntries(
+      Object.entries(rest).filter(([, value]) => value.trim() !== ""),
+    );
 
     setParams((current) => ({
       ...current,
       page: 1,
+      search,
       filters,
     }));
   };
@@ -125,10 +125,6 @@ const ActivityLogsPage = () => {
       search: "",
       filters: {},
     }));
-  };
-
-  const updateFilter = (key: string, value: string) => {
-    setFiltersDraft((current) => ({ ...current, [key]: value }));
   };
 
   const rowActions = [
@@ -180,119 +176,28 @@ const ActivityLogsPage = () => {
         </div>
       </div>
 
+      <SearchFilterBar
+        values={{ search: params.search ?? "", ...filtersDraft }}
+        onChange={({ search = "", ...rest }) => {
+          setParams((current) => ({ ...current, search }));
+          setFiltersDraft(rest as typeof filtersDraft);
+        }}
+        onApply={() => applyFilters({ search: params.search ?? "", ...filtersDraft })}
+        onReset={clearFilters}
+        fields={[
+          { key: "search", label: "Search", type: "search", span: 2, placeholder: "User, email, action, module, description..." },
+          { key: "action", label: "Action", type: "select", options: [{ label: "All", value: "" }, ...actionOptions.map((a) => ({ label: formatActivityLogAction(a), value: a }))] },
+          { key: "module", label: "Module", type: "select", options: [{ label: "All", value: "" }, ...activityLogModules] },
+          { key: "date_from", label: "Date From", type: "date" },
+          { key: "date_to", label: "Date To", type: "date" },
+          { key: "user", label: "User", placeholder: "Name / email / ID" },
+          { key: "ip_address", label: "IP Address", placeholder: "127.0.0.1" },
+          { key: "device", label: "Device", placeholder: "Browser / device" },
+        ]}
+      />
+
       <KTCard>
-        <div className="card-header border-0 pt-6">
-          <div className="row g-3 w-100">
-            <div className="col-lg-3">
-              <label className="form-label">Search</label>
-              <input
-                type="text"
-                className="form-control form-control-solid"
-                placeholder="User, email, action, module, description"
-                value={params.search ?? ""}
-                onChange={(event) =>
-                  setParams((current) => ({
-                    ...current,
-                    page: 1,
-                    search: event.target.value,
-                  }))
-                }
-              />
-            </div>
-
-            <div className="col-lg-2">
-              <label className="form-label">Date From</label>
-              <input
-                type="date"
-                className="form-control form-control-solid"
-                value={filtersDraft.date_from}
-                onChange={(event) => updateFilter("date_from", event.target.value)}
-              />
-            </div>
-
-            <div className="col-lg-2">
-              <label className="form-label">Date To</label>
-              <input
-                type="date"
-                className="form-control form-control-solid"
-                value={filtersDraft.date_to}
-                onChange={(event) => updateFilter("date_to", event.target.value)}
-              />
-            </div>
-
-            <div className="col-lg-2">
-              <label className="form-label">User</label>
-              <input
-                type="text"
-                className="form-control form-control-solid"
-                placeholder="Name / email / ID"
-                value={filtersDraft.user}
-                onChange={(event) => updateFilter("user", event.target.value)}
-              />
-            </div>
-
-            <div className="col-lg-2">
-              <label className="form-label">Action</label>
-              <select
-                className="form-select form-select-solid"
-                value={filtersDraft.action}
-                onChange={(event) => updateFilter("action", event.target.value)}
-              >
-                <option value="">All</option>
-                {actionOptions.map((action) => (
-                  <option key={action} value={action}>
-                    {formatActivityLogAction(action)}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="col-lg-2">
-              <label className="form-label">Module</label>
-              <select
-                className="form-select form-select-solid"
-                value={filtersDraft.module}
-                onChange={(event) => updateFilter("module", event.target.value)}
-              >
-                <option value="">All</option>
-                {activityLogModules.map((module) => (
-                  <option key={module} value={module}>
-                    {module}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="col-lg-2">
-              <label className="form-label">IP Address</label>
-              <input
-                type="text"
-                className="form-control form-control-solid"
-                placeholder="127.0.0.1"
-                value={filtersDraft.ip_address}
-                onChange={(event) => updateFilter("ip_address", event.target.value)}
-              />
-            </div>
-
-            <div className="col-lg-2">
-              <label className="form-label">Device</label>
-              <input
-                type="text"
-                className="form-control form-control-solid"
-                placeholder="Browser / device"
-                value={filtersDraft.device}
-                onChange={(event) => updateFilter("device", event.target.value)}
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="card-body pt-0">
-          <div className="d-flex justify-content-end gap-2 mb-4">
-            <button type="button" className="btn btn-primary" onClick={applyFilters}>
-              Apply Filters
-            </button>
-          </div>
+        <div className="card-body pt-6">
 
           {loading && (
             <div className="d-flex justify-content-center py-10">

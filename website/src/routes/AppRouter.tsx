@@ -14,6 +14,10 @@ import Help from "../components/help/Help.tsx";
 import PropertyDetail from "../pages/detail/property/PropertyDetail";
 import BuilderDetail from "../pages/detail/builder/BuilderDetail";
 import BuilderProjectDetail from "../pages/detail/builder/BuilderProjectDetail";
+import HomeDesignDetail from "../pages/detail/builder/HomeDesignDetail";
+import BuilderCatalogueDetail from "../pages/detail/builder/BuilderCatalogueDetail";
+import HomeDesignSearchPage from "../pages/home-designs/HomeDesignSearchPage";
+import BuilderCatalogueSearchPage from "../pages/home-designs/BuilderCatalogueSearchPage";
 import ServiceDetail from "../pages/detail/service/ServiceDetail";
 import AgentDetail from "../pages/detail/agent/AgentDetail";
 import Login from "../pages/auth/login/Login.tsx";
@@ -89,6 +93,12 @@ const AppRouter = () => {
         <Route path="/builder/:id" element={<BuilderDetail />} />
         <Route path="/agent/:id" element={<AgentDetail />} />
         <Route path="/builder-project/:id" element={<BuilderProjectDetail />} />
+        <Route path="/home-design/:id" element={<HomeDesignDetail />} />
+        <Route path="/display-home/:id" element={<BuilderCatalogueDetail kind="display" />} />
+        <Route path="/house-land-package/:id" element={<BuilderCatalogueDetail kind="package" />} />
+        <Route path="/home-designs" element={<HomeDesignSearchPage />} />
+        <Route path="/display-homes" element={<BuilderCatalogueSearchPage kind="display" />} />
+        <Route path="/house-and-land" element={<BuilderCatalogueSearchPage kind="package" />} />
         <Route path="/service/:id" element={<ServiceDetail />} />
 
         <Route path="/blogs" element={<BlogsPage />} />

@@ -1,7 +1,7 @@
 import api from '../clients.api'
 import type { ApiEnvelope } from '../../auth/auth.types'
 
-export type FavoriteType = 'property' | 'organization' | 'service'
+export type FavoriteType = 'property' | 'organization' | 'service' | 'home_design'
 
 export interface FavoriteOrganizationTarget {
   id: string
@@ -74,7 +74,7 @@ export interface FavoritePropertyTarget {
   created_at?: string
 }
 
-export type FavoriteTarget = FavoritePropertyTarget | FavoriteOrganizationTarget | FavoriteServiceTarget | null
+export type FavoriteTarget = FavoritePropertyTarget | FavoriteOrganizationTarget | FavoriteServiceTarget | { id: string; name: string; slug?: string | null; reference?: string | null } | null
 
 export interface FavoriteItem {
   id: string

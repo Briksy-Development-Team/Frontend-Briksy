@@ -7,6 +7,9 @@ import { mediaAllowance } from "../../../../modules/subscription/mediaEntitlemen
 import type { BuilderProject, BuilderProjectMedia } from "../builder_project.types";
 import MarketingReelsSection from "../../../../components/marketing/MarketingReelsSection";
 import { deleteMarketingReelApi } from "../../marketing/marketingReels.api";
+import { AustralianStateSelect } from "../../../../components/forms/AustralianStateSelect";
+import { normalizeAustralianState } from "../../../../utils/australianState";
+import MediaAllowanceSummary from "../../../../components/marketing/MediaAllowanceSummary";
 
 export type ProjectFormValues = {
   name: string;
@@ -60,7 +63,7 @@ export const BuilderProjectModal = ({
     project_type: initialValues?.project_type ?? "",
     status: initialValues?.status ?? "planning",
     location: initialValues?.location ?? "",
-    state: initialValues?.state ?? "",
+    state: normalizeAustralianState(initialValues?.state),
     postcode: initialValues?.postcode ?? "",
     description: initialValues?.description ?? "",
     latitude: initialValues?.latitude ?? "",
@@ -78,7 +81,7 @@ export const BuilderProjectModal = ({
       project_type: initialValues?.project_type ?? "",
       status: initialValues?.status ?? "planning",
       location: initialValues?.location ?? "",
-      state: initialValues?.state ?? "",
+      state: normalizeAustralianState(initialValues?.state),
       postcode: initialValues?.postcode ?? "",
       description: initialValues?.description ?? "",
       latitude: initialValues?.latitude ?? "",
@@ -124,7 +127,8 @@ export const BuilderProjectModal = ({
   };
 
   const handleVideoChange = (files: File[]) => {
-    const nextVideos = files.filter((file) => file.type.startsWith("video/"));
+    const videoExtensions = /\.(mp4|mov|avi|mkv|webm|m4v|ogv|3gp)$/i;
+    const nextVideos = files.filter((file) => file.type.startsWith("video/") || videoExtensions.test(file.name));
     const maxVideoSize = 1024 * 1024 * 1024;
     const invalidVideo = nextVideos.find((file) => file.size > maxVideoSize);
     if (invalidVideo) {
@@ -163,6 +167,9 @@ export const BuilderProjectModal = ({
       dialogClassName="mw-650px"
     >
       <div className="row g-4">
+        <div className="col-12">
+          <MediaAllowanceSummary allowance={allowance} imageCount={existingImageCount + images.length} videoCount={existingVideoCount + videos.length} reelCount={existingReels.length + marketingReels.length} />
+        </div>
         <div className="col-md-6">
           <label className="form-label required">Project Name</label>
           <input
@@ -248,14 +255,7 @@ export const BuilderProjectModal = ({
         </div>
 
         <div className="col-md-6">
-          <label className="form-label">State</label>
-          <input
-            className="form-control form-control-solid"
-            maxLength={50}
-            placeholder="New South Wales"
-            value={form.state}
-            onChange={(e) => updateForm("state", e.target.value)}
-          />
+          <AustralianStateSelect value={form.state} onChange={(value) => updateForm("state", value)} />
         </div>
 
         <div className="col-md-6">
@@ -304,7 +304,7 @@ export const BuilderProjectModal = ({
           <input
             type="file"
             multiple
-            accept="video/mp4,video/quicktime,video/x-msvideo,video/x-matroska,video/webm"
+            accept="video/mp4,video/quicktime,video/x-msvideo,video/x-matroska,video/webm,video/x-m4v,video/ogg,video/3gpp,.m4v,.ogv,.3gp"
             className="form-control form-control-solid"
             disabled={videosBlocked}
             onChange={(event) => handleVideoChange(Array.from(event.target.files ?? []))}

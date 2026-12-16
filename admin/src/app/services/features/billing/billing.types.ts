@@ -13,6 +13,7 @@ export type BillingInvoice = {
   period_end?: string | null;
   invoice_pdf?: string | null;
   hosted_invoice_url?: string | null;
+  member_since?: string | null;
 };
 
 export type Addon = {
@@ -82,6 +83,7 @@ export type SubscriptionPlanBilling = {
 export type BillingCheckoutAddonSelection = {
   addon_id: string;
   quantity?: number;
+  duration_months?: number;
 };
 
 export type CompanySubscription = {
@@ -92,6 +94,7 @@ export type CompanySubscription = {
     name: string;
     slug?: string;
     type?: { name?: string | null; slug?: string | null; module?: string | null } | null;
+    member_since?: string | null;
   } | null;
   plan?: SubscriptionPlanBilling | null;
   billing_cycle: BillingCycle;

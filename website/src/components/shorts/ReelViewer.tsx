@@ -92,7 +92,20 @@ export default function ReelViewer({ shorts, initialIndex, isOpen, onClose }: Pr
 
           {/* Background image + gradient */}
           <div className="absolute inset-0 z-0">
-            <img src={s.image} alt={s.title} className="w-full h-full object-cover" />
+            {s.videoUrl ? (
+              <video
+                key={s.videoUrl}
+                src={s.videoUrl}
+                className="w-full h-full object-cover"
+                autoPlay
+                loop
+                playsInline
+                muted={muted}
+                controls={false}
+              />
+            ) : (
+              <img src={s.image} alt={s.title} className="w-full h-full object-cover" />
+            )}
             <div className="absolute inset-0" style={{ background: "linear-gradient(0deg,rgba(0,0,0,.98) 0%,rgba(0,0,0,.8) 32%,rgba(0,0,0,.15) 75%,rgba(0,0,0,.55) 100%)" }} />
           </div>
 

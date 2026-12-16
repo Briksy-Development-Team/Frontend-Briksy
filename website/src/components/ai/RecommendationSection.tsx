@@ -6,7 +6,7 @@ import type { Builder } from "../../types/builder";
 
 import SwiperScroll from "../swiper/SwiperScroll";
 import PropertyGridCard from "../cards/property/PropertyGridCard";
-import BuilderGridCard from "../cards/builder/BuilderGridCard";
+import ProfileGridCard from "../cards/ProfileGridCard";
 import TraderListCard from "../cards/trader/TraderListCard";
 
 import BusinessPlaceholder from "../../assets/place holder/bussinessholder.svg";
@@ -128,7 +128,7 @@ export default function RecommendationSection({ items, visible, onNavigate }: Pr
         <div className="w-full min-w-0">
           <SwiperScroll
             spaceBetween={14}
-            slideClassName="!w-[19.6667rem] shrink-0"
+            slideClassName="!w-auto shrink-0"
             className="w-full !ml-0 py-1"
           >
             {gridItems.map((item) => (
@@ -139,7 +139,7 @@ export default function RecommendationSection({ items, visible, onNavigate }: Pr
                 {item.type === "property" ? (
                   <PropertyGridCard item={toProperty(item)} />
                 ) : (
-                  <BuilderGridCard item={toBuilder(item)} />
+                  <ProfileGridCard item={toBuilder(item)} />
                 )}
               </div>
             ))}

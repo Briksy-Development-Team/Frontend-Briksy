@@ -39,7 +39,7 @@ export const serviceListConfig = {
     {
       Header: "Status",
       accessor: "is_active",
-      Cell: ({ value }: { value: any }) => (value ? "Active" : "Inactive"),
+      Cell: ({ value }: { value: any }) => (value ? "Active" : "Archived"),
     },
     {
       Header: "Organization Type",
@@ -78,7 +78,7 @@ export const serviceListConfig = {
       type: "select" as const,
       options: [
         { label: "Active", value: "1" },
-        { label: "Inactive", value: "0" }
+        { label: "Archived", value: "0" }
       ],
     },
     {

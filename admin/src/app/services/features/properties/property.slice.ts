@@ -108,6 +108,14 @@ const propertySlice = createSlice({
       state.editingProperty = null;
     },
 
+    removePropertyFromList(state, action: PayloadAction<string>) {
+      const previousLength = state.data.length;
+      state.data = state.data.filter((item) => item.id !== action.payload);
+      if (state.data.length !== previousLength) {
+        state.total = Math.max(0, state.total - 1);
+      }
+    },
+
     openDeletePropertyModal(state, action: PayloadAction<Property>) {
       state.deleteModalOpen = true;
       state.deletingProperty = action.payload;
@@ -181,6 +189,7 @@ const propertySlice = createSlice({
 export const {
   openPropertyModal,
   closePropertyModal,
+  removePropertyFromList,
   openDeletePropertyModal,
   closeDeletePropertyModal,
 } = propertySlice.actions;

@@ -1,8 +1,8 @@
 import type { ResultType } from "../../types/search";
 import type { FilterTab } from "../../components/filter/filterTypes";
 import { useEffect, useState } from "react";
-import TraderGridCard from "../../components/cards/trader/TraderGridCard";
-import BuilderGridCard from "../../components/cards/builder/BuilderGridCard";
+import ProfileGridCard from "../../components/cards/ProfileGridCard";
+import AgentGridCard from "../../components/cards/agent/AgentGridCard";
 import PropertyGridCard from "../../components/cards/property/PropertyGridCard";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useListingDataWithLoading } from "./useListingData";
@@ -55,9 +55,15 @@ export default function FullListView({
       ) : (
         <div className={GRID}>
           {currentItems.map((item) => (
-            resultType === "trader" ? <TraderGridCard key={item.id} item={item} /> :
-              resultType === "builder" ? <BuilderGridCard key={item.id} item={item} /> :
-                <PropertyGridCard key={item.id} item={item} />
+            tab === "Real Estate Agents" ? (
+              <AgentGridCard key={item.id} item={item} />
+            ) : tab === "Buyer Agents" ? (
+              <ProfileGridCard key={item.id} item={item} />
+            ) : resultType === "trader" || resultType === "builder" ? (
+              <ProfileGridCard key={item.id} item={item} />
+            ) : (
+              <PropertyGridCard key={item.id} item={item} />
+            )
           ))}
         </div>
       )}

@@ -50,10 +50,10 @@ const SavedSection = ({ title, items }: SavedSectionProps) => (
 );
 
 const Mysavedata = () => {
-    const [favorites, setFavorites] = useState<Record<FavoriteType, FavoriteItem[]>>({ property: [], organization: [], service: [] });
+    const [favorites, setFavorites] = useState<Record<FavoriteType, FavoriteItem[]>>({ property: [], organization: [], service: [], home_design: [] });
 
     useEffect(() => {
-        void Promise.all((['property', 'organization', 'service'] as FavoriteType[]).map(async (type) => {
+        void Promise.all((['property', 'organization', 'service', 'home_design'] as FavoriteType[]).map(async (type) => {
             try { const response = await getSeekerFavorites(type); setFavorites((current) => ({ ...current, [type]: response.data ?? [] })); } catch { /* auth/API errors leave the section empty */ }
         }));
     }, []);
@@ -75,6 +75,7 @@ const Mysavedata = () => {
                 <SavedSection title="Real Estate" items={favorites.property} />
                 <SavedSection title="Services" items={favorites.service} />
                 <SavedSection title="Professionals / Builders" items={favorites.organization} />
+                <SavedSection title="Home Designs" items={favorites.home_design} />
             </div>
 
         </div>

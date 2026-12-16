@@ -1,6 +1,5 @@
 import { FC, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { PageTitle } from "../../../_metronic/layout/core";
 import { ToolbarWrapper } from "../../../_metronic/layout/components/toolbar";
 import { Content } from "../../../_metronic/layout/components/content";
 import { useAuth, useRoleAccess } from "../../modules/auth";
@@ -14,68 +13,33 @@ import {
 import { formatDateTime } from "../../services/utils/dateFormat";
 import DashboardChart from "./components/DashboardChart";
 import CategoryDashboard from "./components/CategoryDashboard";
-import DashboardStatGrid, { DashboardStatCard } from "./components/DashboardStatGrid";
-import { computeTrend } from "./components/statUtils";
-import Logoex from "../../../../public/media/logos/logoex.svg";
-
-const MetricCard = ({
-  label,
-  value,
-  changePercent,
-  changePeriod,
-}: {
-  label: string;
-  value: string | number;
-  tone?: string;
-  changePercent?: number | string;
-  changePeriod?: string;
-}) => (
-  <DashboardStatCard
-    label={label}
-    value={value}
-    changePercent={changePercent}
-    changePeriod={changePeriod}
-  />
-);
-
-const formatMoney = (value: number | null | undefined, currency = "AUD") =>
-  new Intl.NumberFormat("en-AU", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 0,
-  }).format(value ?? 0);
-
-const formatPercent = (value: number | null | undefined) =>
-  `${(value ?? 0).toFixed(1)}%`;
-
-const csvCell = (value: unknown) =>
-  `"${String(value ?? "").replace(/"/g, '""')}"`;
-
-const downloadCsv = (
-  filename: string,
-  headers: string[],
-  rows: Array<Array<unknown>>,
-) => {
-  const csv = [headers, ...rows]
-    .map((row) => row.map(csvCell).join(","))
-    .join("\n");
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.setAttribute("download", filename);
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-};
+import {
+  AgentPerformanceCard,
+  DashboardHeaderAndFilters,
+  DashboardShellStyles,
+  ExportCsvButton,
+  LeadFunnelCard,
+  LeadSourceFunnelCard,
+  ManagementShortcutsCard,
+  MonthlyRevenueVsLeadsCard,
+  SnapshotTableCard,
+  SuperAdminHeroGrid,
+  TopAgentsCard,
+} from "./components/DashboardSections";
+import { downloadCsv, formatMoney, getInitials } from "./components/statUtils";
 
 const DashboardPage: FC = () => {
   const { roles, isSuperAdmin } = useRoleAccess();
   const { auth, currentUser } = useAuth();
-  const subscriptionStatus = currentUser?.subscription?.status ?? auth?.user?.subscription?.status;
-  const subscriptionBlocked = !isSuperAdmin && Boolean(subscriptionStatus && !["active", "trialing"].includes(subscriptionStatus));
+  const subscriptionStatus =
+    currentUser?.subscription?.status ?? auth?.user?.subscription?.status;
+  const subscriptionBlocked =
+    !isSuperAdmin &&
+    Boolean(
+      subscriptionStatus && !["active", "trialing"].includes(subscriptionStatus),
+    );
   const isAgent = roles.includes("admin_staff") && !roles.includes("admin");
+
   const [summary, setSummary] = useState<
     SuperAdminDashboardSummary | AdminDashboardSummary | null
   >(null);
@@ -106,9 +70,7 @@ const DashboardPage: FC = () => {
 
     void loader(filters)
       .then((data) => {
-        if (active) {
-          setSummary(data);
-        }
+        if (active) setSummary(data);
       })
       .catch((err: unknown) => {
         if (active) {
@@ -120,9 +82,7 @@ const DashboardPage: FC = () => {
         }
       })
       .finally(() => {
-        if (active) {
-          setLoading(false);
-        }
+        if (active) setLoading(false);
       });
 
     return () => {
@@ -136,6 +96,7 @@ const DashboardPage: FC = () => {
   const adminSummary = (
     !isSuperAdmin ? (summary as AdminDashboardSummary | null) : null
   ) as AdminDashboardSummary;
+
   const agentOptions =
     (isSuperAdmin
       ? superAdminSummary?.agent_leaderboard
@@ -147,13 +108,9 @@ const DashboardPage: FC = () => {
     primary_metric_key: "new_inquiries",
     recent_title: "Recent Activity",
   };
-  const isRealEstateDashboard = adminSummary?.category === "real-estate";
 
   const setFilter = (key: keyof DashboardFilters, value: string) => {
-    setFilters((current) => ({
-      ...current,
-      [key]: value,
-    }));
+    setFilters((current) => ({ ...current, [key]: value }));
   };
 
   const clearAnalyticsFilters = () => {
@@ -170,1884 +127,420 @@ const DashboardPage: FC = () => {
     <>
       <ToolbarWrapper />
       <Content>
-        {loading && (
-          <div className="alert alert-light">
-            Loading dashboard analytics...
-          </div>
-        )}
-        {error && <div className="alert alert-danger">{error}</div>}
+        <div className="briksy-dash-root">
+          <DashboardShellStyles />
 
-        {superAdminSummary && (
-          <div className="mb-6">
-            <DashboardStatGrid
-              items={[
-                {
-                  label: "Total Companies",
-                  value: superAdminSummary.total_companies,
-                  changePercent: computeTrend(superAdminSummary.trend_series, "companies", "+9%").value,
-                  changePeriod: "vs. last 30 days",
-                },
-                {
-                  label: "Active Plans",
-                  value: superAdminSummary.active_plans,
-                  changePercent: "+12%",
-                  changePeriod: "vs. last 30 days",
-                },
-                {
-                  label: "Total Orders",
-                  value: superAdminSummary.total_orders,
-                  changePercent: "+8%",
-                  changePeriod: "vs. last 30 days",
-                },
-                {
-                  label: "Active Subscribers",
-                  value: superAdminSummary.active_subscriptions,
-                  changePercent: computeTrend(superAdminSummary.trend_series, "subscriptions", "+14%").value,
-                  changePeriod: "vs. last 30 days",
-                },
-              ]}
-            />
-          </div>
-        )}
-
-        {isSuperAdmin && (
-          <>
-            <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-5">
-              <div>
-                <div className="text-gray-600">
-                  Platform-wide monitoring, growth, and governance.
-                </div>
-              </div>
+          {loading && (
+            <div className="alert alert-light border mb-4">
+              Loading dashboard analytics...
             </div>
+          )}
+          {error && <div className="alert alert-danger mb-4">{error}</div>}
 
-            <div className="card shadow-sm border-0 mb-6">
-              <div className="card-body">
-                <div className="row g-3 align-items-end">
-                  <div className="col-lg-3">
-                    <label className="form-label fw-semibold">Date From</label>
-                    <input
-                      type="date"
-                      className="form-control"
-                      value={filters.date_from ?? ""}
-                      onChange={(event) =>
-                        setFilter("date_from", event.target.value)
-                      }
-                    />
-                  </div>
-                  <div className="col-lg-3">
-                    <label className="form-label fw-semibold">Date To</label>
-                    <input
-                      type="date"
-                      className="form-control"
-                      value={filters.date_to ?? ""}
-                      onChange={(event) =>
-                        setFilter("date_to", event.target.value)
-                      }
-                    />
-                  </div>
-                  <div className="col-lg-3">
-                    <label className="form-label fw-semibold">Role</label>
-                    <select
-                      className="form-select"
-                      value={filters.role ?? ""}
-                      onChange={(event) =>
-                        setFilter("role", event.target.value)
-                      }
-                    >
-                      <option value="">All roles</option>
-                      <option value="admin_staff">Admin staff</option>
-                      <option value="super_admin_employee">
-                        Super admin employee
-                      </option>
-                    </select>
-                  </div>
-                  <div className="col-lg-3">
-                    <label className="form-label fw-semibold">
-                      Team / Agent
-                    </label>
-                    <select
-                      className="form-select"
-                      value={filters.agent_id ?? ""}
-                      onChange={(event) =>
-                        setFilter("agent_id", event.target.value)
-                      }
-                    >
-                      <option value="">All agents</option>
-                      {agentOptions.map((agent) => (
-                        <option key={agent.id} value={agent.id}>
-                          {agent.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="col-lg-3">
-                    <label className="form-label fw-semibold">Company</label>
-                    <select
-                      className="form-select"
-                      value={filters.organization_id ?? ""}
-                      onChange={(event) =>
-                        setFilter("organization_id", event.target.value)
-                      }
-                    >
-                      <option value="">All companies</option>
-                      {companyOptions.map((company) => (
-                        <option key={company.id} value={company.id}>
-                          {company.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="col-lg-3">
-                    <button
-                      type="button"
-                      className="btn btn-light w-100"
-                      onClick={clearAnalyticsFilters}
-                    >
-                      Clear filters
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
+          {/* ── SUPER ADMIN DASHBOARD ── */}
+          {isSuperAdmin && (
+            <>
+              <DashboardHeaderAndFilters
+                title="Platform Command"
+                subtitle="Platform-wide monitoring, growth, and governance."
+                filters={filters}
+                onFilterChange={setFilter}
+                onClear={clearAnalyticsFilters}
+                roleOptions={[
+                  { value: "admin_staff", label: "Admin staff" },
+                  {
+                    value: "super_admin_employee",
+                    label: "Super admin employee",
+                  },
+                ]}
+                agentOptions={agentOptions}
+                agentPlaceholder="All agents"
+                companyOptions={companyOptions}
+              />
 
-            {superAdminSummary && (
-              <>
-             
+              {superAdminSummary && (
+                <>
+                  <SuperAdminHeroGrid summary={superAdminSummary} />
 
-                <div className="row g-5 mb-6">
-                  <div className="col-12">
-                    <div
-                      className="card border-0"
-                      style={{
-                        background:
-                          "#342511",
-                        border: "1px solid #e2d1bc",
-                        boxShadow: "0 10px 30px rgba(191, 159, 125, 0.15)",
-                      }}
-                    >
-                      <div className="card-body d-flex flex-wrap align-items-center justify-content-between gap-4 py-6 px-7">
-                        <div className="d-flex align-items-center gap-4">
-                          <img src={Logoex} alt="" />
-
-                          <div>
-                            <div
-                              className="fw-bold  fs-3 mb-1"
-                              style={{
-                                letterSpacing: "-0.02em",
-                                color: "#F8F4EE",
-                              }}
-                            >
-                              Promotional Add-on{" "}
-                            </div>
-                            <div className=" fs-6" style={{ color: "#F8F4EE" }}>
-                              Organisations with an active promotional add-on
-                            </div>
-                          </div>
-                        </div>
-                        <div className="d-flex align-items-center gap-6">
-                          <div
-                            className="text-center px-4"
-                            style={{
-                              borderRight: "1px solid rgba(191, 159, 125, 0.3)",
-                            }}
-                          >
-                            <div
-                              className="fw-bolder fs-1"
-                              style={{ color: "#F8F4EE" }}
-                            >
-                              {superAdminSummary.briksy_exclusive_count}
-                            </div>
-                            <div
-                              className="fw-bold  fs-8 text-uppercase "
-                              style={{
-                                letterSpacing: "0.05em",
-                                color: "#F8F4EE",
-                              }}
-                            >
-                              Active
-                            </div>
-                          </div>
-                          <Link
-                            to="/super-admin/briksy-exclusive"
-                            className="btn btn-sm text-white fw-bold px-6 py-3"
-                            style={{
-                              border: "2px solid #F8F4EE",
-                              borderRadius: "8px",
-                            }}
-                          >
-                            View All
-                          </Link>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mb-8">
-                  <DashboardStatGrid
+                  <ManagementShortcutsCard
                     items={[
                       {
-                        label: "Monthly Revenue",
-                        value: formatMoney(superAdminSummary.revenue_this_month),
-                        changePercent: computeTrend(superAdminSummary.trend_series, "revenue", "+15%").value,
-                        changePeriod: "vs. last 30 days",
+                        title: "Companies",
+                        description: "View and manage organization records.",
+                        to: "/super-admin/companies",
                       },
                       {
-                        label: "Property Count",
-                        value: superAdminSummary.property_summary.total,
-                        changePercent: computeTrend(superAdminSummary.trend_series, "properties", "+6%").value,
-                        changePeriod: "vs. last 30 days",
+                        title: "End Users",
+                        description: "Open end user profiles and details.",
+                        to: "/super-admin/endusers",
                       },
                       {
-                        label: "Pending Review",
-                        value: superAdminSummary.property_summary.pending_review ?? 0,
-                        changePercent: "0%",
-                        changePeriod: "vs. last 30 days",
+                        title: "Invoices",
+                        description:
+                          "Review Stripe invoice records for superadmin.",
+                        to: "/super-admin/invoices",
                       },
                       {
-                        label: "Awaiting Verification",
-                        value:
-                          superAdminSummary.property_summary
-                            .awaiting_location_verification ?? 0,
-                        changePercent: "-2%",
-                        changePeriod: "vs. last 30 days",
+                        title: "Plans",
+                        description: "Edit pricing and feature permissions.",
+                        to: "/super-admin/plans",
+                      },
+                      {
+                        title: "Orders",
+                        description:
+                          "Review subscriptions and billing activity.",
+                        to: "/super-admin/orders",
                       },
                     ]}
                   />
-                </div>
 
-                <div className="row g-5 mb-8">
-                  <div className="col-12">
-                    <div className="card shadow-sm border-0">
-                      <div className="card-header border-0 pt-5">
-                        <h3 className="card-title align-items-start flex-column">
-                          <span className="card-label fw-bold fs-3 mb-1">
-                            Management Shortcuts
-                          </span>
-                          <span className="text-muted mt-1 fw-semibold fs-7">
-                            Jump straight to the main record screens
-                          </span>
-                        </h3>
-                      </div>
-                      <div className="card-body pt-0">
-                        <div className="row g-4">
-                          <div className="col-md-3">
-                            <Link
-                              to="/super-admin/companies"
-                              className="card h-100 border border-light text-decoration-none"
+                  {/* Row: Recent Companies + Platform Revenue + Platform Conversion */}
+                  <div className="row g-4 mb-5">
+                    <div className="col-xl-4">
+                      <div className="briksy-dash-card h-100 p-5">
+                        <div className="d-flex justify-content-between align-items-start gap-2 mb-4">
+                          <div>
+                            <div
+                              className="fw-bold"
+                              style={{ fontSize: 15, color: "#1f160d" }}
                             >
-                              <div className="card-body">
-                                <div className="fw-bold fs-5 text-dark">
-                                  Companies
-                                </div>
-                                <div className="text-gray-600 mt-2">
-                                  View and manage organization records.
-                                </div>
-                              </div>
-                            </Link>
-                          </div>
-                          <div className="col-md-3">
-                            <Link
-                              to="/super-admin/endusers"
-                              className="card h-100 border border-light text-decoration-none"
-                            >
-                              <div className="card-body">
-                                <div className="fw-bold fs-5 text-dark">
-                                  End Users
-                                </div>
-                                <div className="text-gray-600 mt-2">
-                                  Open end user profiles and details.
-                                </div>
-                              </div>
-                            </Link>
-                          </div>
-                          <div className="col-md-3">
-                            <Link
-                              to="/super-admin/invoices"
-                              className="card h-100 border border-light text-decoration-none"
-                            >
-                              <div className="card-body">
-                                <div className="fw-bold fs-5 text-dark">
-                                  Invoices
-                                </div>
-                                <div className="text-gray-600 mt-2">
-                                  Review Stripe invoice records for the
-                                  superadmin team.
-                                </div>
-                              </div>
-                            </Link>
-                          </div>
-                          <div className="col-md-3">
-                            <Link
-                              to="/super-admin/plans"
-                              className="card h-100 border border-light text-decoration-none"
-                            >
-                              <div className="card-body">
-                                <div className="fw-bold fs-5 text-dark">
-                                  Plans
-                                </div>
-                                <div className="text-gray-600 mt-2">
-                                  Edit pricing and feature permissions.
-                                </div>
-                              </div>
-                            </Link>
-                          </div>
-                          <div className="col-md-3">
-                            <Link
-                              to="/super-admin/orders"
-                              className="card h-100 border border-light text-decoration-none"
-                            >
-                              <div className="card-body">
-                                <div className="fw-bold fs-5 text-dark">
-                                  Orders
-                                </div>
-                                <div className="text-gray-600 mt-2">
-                                  Review subscriptions and billing activity.
-                                </div>
-                              </div>
-                            </Link>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="row g-5 gx-xxl-8 mb-8">
-                  <div className="col-xxl-6">
-                    <div className="card h-100">
-                      <div className="card-header border-0 pt-5">
-                        <h3 className="card-title align-items-start flex-column">
-                          <span className="card-label fw-bold fs-3 mb-1">
-                            Recent Companies
-                          </span>
-                          <span className="text-muted mt-1 fw-semibold fs-7">
-                            Latest organizations added
-                          </span>
-                        </h3>
-                      </div>
-                      <div className="card-body pt-0">
-                        <div className="table-responsive">
-                          <table className="table align-middle table-row-dashed fs-6 gy-3">
-                            <tbody>
-                              {superAdminSummary.recent_companies.map(
-                                (company) => (
-                                  <tr key={company.id}>
-                                    <td className="fw-bold">{company.name}</td>
-                                    <td className="text-muted text-end">
-                                      {company.created_at
-                                        ? formatDateTime(company.created_at, {
-                                            withRelative: false,
-                                          })
-                                        : "—"}
-                                    </td>
-                                  </tr>
-                                ),
-                              )}
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="col-xxl-6">
-                    <DashboardChart
-                      className="h-100"
-                      title="Platform Revenue"
-                      subtitle="Monthly platform revenue trend"
-                      chartType="bar"
-                      actions={
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-light"
-                          onClick={() =>
-                            downloadCsv(
-                              "platform_revenue.csv",
-                              ["Month", "Revenue"],
-                              superAdminSummary.trend_series.map((row) => [
-                                row.label,
-                                row.revenue,
-                              ]),
-                            )
-                          }
-                        >
-                          Export CSV
-                        </button>
-                      }
-                      categories={superAdminSummary.trend_series.map(
-                        (row) => row.label,
-                      )}
-                      series={[
-                        {
-                          name: "Revenue",
-                          data: superAdminSummary.trend_series.map(
-                            (row) => row.revenue,
-                          ),
-                        },
-                      ]}
-                    />
-                  </div>
-                </div>
-
-                <div className="row g-5 gx-xxl-8 mb-8">
-                  <div className="col-xxl-6">
-                    <DashboardChart
-                      className="h-100"
-                      title="Platform Conversion"
-                      subtitle="Monthly subscription conversion rate"
-                      chartType="area"
-                      actions={
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-light"
-                          onClick={() =>
-                            downloadCsv(
-                              "platform_conversion.csv",
-                              ["Month", "Conversion %"],
-                              superAdminSummary.trend_series.map((row) => [
-                                row.label,
-                                row.company_conversion_rate,
-                              ]),
-                            )
-                          }
-                        >
-                          Export CSV
-                        </button>
-                      }
-                      categories={superAdminSummary.trend_series.map(
-                        (row) => row.label,
-                      )}
-                      series={[
-                        {
-                          name: "Conversion %",
-                          data: superAdminSummary.trend_series.map(
-                            (row) => row.company_conversion_rate,
-                          ),
-                        },
-                      ]}
-                    />
-                  </div>
-                  <div className="col-xxl-6">
-                    <div className="card h-100">
-                      <div className="card-header border-0 pt-5">
-                        <h3 className="card-title align-items-start flex-column">
-                          <span className="card-label fw-bold fs-3 mb-1">
-                            Platform Snapshot
-                          </span>
-                          <span className="text-muted mt-1 fw-semibold fs-7">
-                            Quick month-over-month summary
-                          </span>
-                        </h3>
-                      </div>
-                      <div className="card-body pt-0">
-                        <div className="table-responsive">
-                          <table className="table align-middle table-row-dashed fs-6 gy-3">
-                            <thead>
-                              <tr className="text-start text-muted fw-bold fs-7 text-uppercase">
-                                <th>Month</th>
-                                <th>Companies</th>
-                                <th>Subscriptions</th>
-                                <th>Revenue</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {superAdminSummary.trend_series.map((row) => (
-                                <tr key={row.label}>
-                                  <td className="fw-semibold">{row.label}</td>
-                                  <td>{row.companies}</td>
-                                  <td>{row.subscriptions}</td>
-                                  <td>{formatMoney(row.revenue)}</td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="row g-5 gx-xxl-8 mb-8">
-                  <div className="col-12">
-                    <DashboardChart
-                      className="h-100 shadow-sm border-0"
-                      title="Lead Funnel"
-                      subtitle="Visited -> enquiry -> qualified -> won"
-                      chartType="bar"
-                      horizontal
-                      showLegend={false}
-                      actions={
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-light"
-                          onClick={() =>
-                            downloadCsv(
-                              "platform_lead_funnel.csv",
-                              ["Stage", "Value"],
-                              superAdminSummary.lead_funnel.map((row) => [
-                                row.stage,
-                                row.value,
-                              ]),
-                            )
-                          }
-                        >
-                          Export CSV
-                        </button>
-                      }
-                      categories={superAdminSummary.lead_funnel.map(
-                        (row) => row.stage,
-                      )}
-                      series={[
-                        {
-                          name: "Leads",
-                          data: superAdminSummary.lead_funnel.map(
-                            (row) => row.value,
-                          ),
-                        },
-                      ]}
-                    />
-                  </div>
-                </div>
-
-                <div className="row g-5 gx-xxl-8 mb-8">
-                  <div className="col-xxl-5">
-                    {superAdminSummary.lead_source_funnel.length > 0 ? (
-                      <DashboardChart
-                        className="h-100 shadow-sm border-0"
-                        title="Lead Source Funnel"
-                        subtitle="Enquiries grouped by source"
-                        chartType="bar"
-                        horizontal
-                        showLegend={false}
-                        actions={
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-light"
-                            onClick={() =>
-                              downloadCsv(
-                                "lead_source_funnel.csv",
-                                ["Source", "Leads", "Share %"],
-                                superAdminSummary.lead_source_funnel.map(
-                                  (row) => [row.label, row.value, row.share],
-                                ),
-                              )
-                            }
-                          >
-                            Export CSV
-                          </button>
-                        }
-                        categories={superAdminSummary.lead_source_funnel.map(
-                          (row) => row.label,
-                        )}
-                        series={[
-                          {
-                            name: "Leads",
-                            data: superAdminSummary.lead_source_funnel.map(
-                              (row) => row.value,
-                            ),
-                          },
-                        ]}
-                      />
-                    ) : (
-                      <div className="card h-100 shadow-sm border-0">
-                        <div className="card-body d-flex flex-column justify-content-center align-items-start">
-                          <div className="fw-bold fs-4 mb-2">
-                            Lead Source Funnel
-                          </div>
-                          <div className="text-gray-600">
-                            No lead source data is available yet.
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                  <div className="col-xxl-7">
-                    <DashboardChart
-                      className="h-100 shadow-sm border-0"
-                      title="Monthly Revenue vs Leads"
-                      subtitle="Revenue, leads, and close rate over time"
-                      chartType="mixed"
-                      actions={
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-light"
-                          onClick={() =>
-                            downloadCsv(
-                              "monthly_revenue_vs_leads.csv",
-                              ["Month", "Revenue", "Leads", "Close Rate %"],
-                              superAdminSummary.monthly_pipeline.map((row) => [
-                                row.label,
-                                row.revenue,
-                                row.inquiries,
-                                row.close_rate,
-                              ]),
-                            )
-                          }
-                        >
-                          Export CSV
-                        </button>
-                      }
-                      categories={superAdminSummary.monthly_pipeline.map(
-                        (row) => row.label,
-                      )}
-                      series={[
-                        {
-                          name: "Revenue",
-                          data: superAdminSummary.monthly_pipeline.map(
-                            (row) => row.revenue,
-                          ),
-                          type: "bar",
-                        },
-                        {
-                          name: "Leads",
-                          data: superAdminSummary.monthly_pipeline.map(
-                            (row) => row.inquiries,
-                          ),
-                          type: "line",
-                        },
-                        {
-                          name: "Close Rate %",
-                          data: superAdminSummary.monthly_pipeline.map(
-                            (row) => row.close_rate,
-                          ),
-                          type: "line",
-                        },
-                      ]}
-                      yaxis={[
-                        {
-                          title: { text: "Revenue / Leads" },
-                        },
-                        {
-                          opposite: true,
-                          title: { text: "Close Rate %" },
-                          labels: {
-                            formatter: (value) => `${value.toFixed(0)}%`,
-                          },
-                        },
-                      ]}
-                    />
-                  </div>
-                </div>
-
-                <div className="row g-5 gx-xxl-8 mb-8">
-                  <div className="col-xxl-5">
-                    {superAdminSummary.agent_leaderboard.length > 0 ? (
-                      <DashboardChart
-                        className="h-100 shadow-sm border-0"
-                        title="Agent Performance"
-                        subtitle="Top employees by revenue and conversion"
-                        chartType="bar"
-                        horizontal
-                        showLegend={false}
-                        actions={
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-light"
-                            onClick={() =>
-                              downloadCsv(
-                                "agent_performance.csv",
-                                [
-                                  "Agent",
-                                  "Company",
-                                  "Leads",
-                                  "Orders",
-                                  "Revenue",
-                                  "Conversion %",
-                                ],
-                                superAdminSummary.agent_leaderboard.map(
-                                  (row) => [
-                                    row.name,
-                                    row.organization ?? "",
-                                    row.inquiries,
-                                    row.orders,
-                                    row.revenue,
-                                    row.conversion_rate,
-                                  ],
-                                ),
-                              )
-                            }
-                          >
-                            Export CSV
-                          </button>
-                        }
-                        categories={superAdminSummary.agent_leaderboard.map(
-                          (row) => row.name,
-                        )}
-                        series={[
-                          {
-                            name: "Revenue",
-                            data: superAdminSummary.agent_leaderboard.map(
-                              (row) => row.revenue,
-                            ),
-                          },
-                        ]}
-                      />
-                    ) : (
-                      <div className="card h-100 shadow-sm border-0">
-                        <div className="card-body d-flex flex-column justify-content-center align-items-start">
-                          <div className="fw-bold fs-4 mb-2">
-                            Agent Performance
-                          </div>
-                          <div className="text-gray-600">
-                            No agent-level activity has been recorded yet.
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                  <div className="col-xxl-7">
-                    <div className="card h-100 shadow-sm border-0">
-                      <div className="card-header border-0 pt-5">
-                        <h3 className="card-title align-items-start flex-column">
-                          <span className="card-label fw-bold fs-3 mb-1">
-                            Top Agents
-                          </span>
-                          <span className="text-muted mt-1 fw-semibold fs-7">
-                            Revenue, leads, orders, and conversion rate
-                          </span>
-                        </h3>
-                        <div className="card-toolbar">
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-light"
-                            onClick={() =>
-                              downloadCsv(
-                                "top_agents.csv",
-                                [
-                                  "Agent",
-                                  "Company",
-                                  "Leads",
-                                  "Orders",
-                                  "Revenue",
-                                  "Conversion %",
-                                ],
-                                superAdminSummary.agent_leaderboard.map(
-                                  (row) => [
-                                    row.name,
-                                    row.organization ?? "",
-                                    row.inquiries,
-                                    row.orders,
-                                    row.revenue,
-                                    row.conversion_rate,
-                                  ],
-                                ),
-                              )
-                            }
-                          >
-                            Export CSV
-                          </button>
-                        </div>
-                      </div>
-                      <div className="card-body pt-0">
-                        <div className="table-responsive">
-                          <table className="table align-middle table-row-dashed fs-6 gy-3">
-                            <thead>
-                              <tr className="text-start text-muted fw-bold fs-7 text-uppercase">
-                                <th>Agent</th>
-                                <th>Company</th>
-                                <th>Leads</th>
-                                <th>Orders</th>
-                                <th>Revenue</th>
-                                <th>Conv.</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {superAdminSummary.agent_leaderboard.map(
-                                (row) => (
-                                  <tr key={row.id}>
-                                    <td className="fw-semibold">{row.name}</td>
-                                    <td>{row.organization ?? "—"}</td>
-                                    <td>{row.inquiries}</td>
-                                    <td>{row.orders}</td>
-                                    <td>{formatMoney(row.revenue)}</td>
-                                    <td>
-                                      {formatPercent(row.conversion_rate)}
-                                    </td>
-                                  </tr>
-                                ),
-                              )}
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </>
-            )}
-          </>
-        )}
-
-        {!isSuperAdmin && adminSummary && (
-          <>
-            <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-5">
-              <div>
-                <div className="text-gray-600">
-                  {isAgent
-                    ? "Work assigned listings, enquiries, and company tasks with your permissions."
-                    : "Track your company performance, billing, and growth in one place."}
-                </div>
-              </div>
-            </div>
-
-            <div className="card shadow-sm border-0 mb-6">
-              <div className="card-body">
-                <div className="row g-3 align-items-end">
-                  <div className="col-lg-3">
-                    <label className="form-label fw-semibold">Date From</label>
-                    <input
-                      type="date"
-                      className="form-control"
-                      value={filters.date_from ?? ""}
-                      onChange={(event) =>
-                        setFilter("date_from", event.target.value)
-                      }
-                    />
-                  </div>
-                  <div className="col-lg-3">
-                    <label className="form-label fw-semibold">Date To</label>
-                    <input
-                      type="date"
-                      className="form-control"
-                      value={filters.date_to ?? ""}
-                      onChange={(event) =>
-                        setFilter("date_to", event.target.value)
-                      }
-                    />
-                  </div>
-                  <div className="col-lg-3">
-                    <label className="form-label fw-semibold">Role</label>
-                    <select
-                      className="form-select"
-                      value={filters.role ?? ""}
-                      onChange={(event) =>
-                        setFilter("role", event.target.value)
-                      }
-                    >
-                      <option value="">All roles</option>
-                      <option value="admin">Admin</option>
-                      <option value="admin_staff">Admin staff</option>
-                    </select>
-                  </div>
-                  <div className="col-lg-3">
-                    <label className="form-label fw-semibold">
-                      Team Member
-                    </label>
-                    <select
-                      className="form-select"
-                      value={filters.agent_id ?? ""}
-                      onChange={(event) =>
-                        setFilter("agent_id", event.target.value)
-                      }
-                    >
-                      <option value="">All team members</option>
-                      {agentOptions.map((agent) => (
-                        <option key={agent.id} value={agent.id}>
-                          {agent.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="col-lg-3">
-                    <button
-                      type="button"
-                      className="btn btn-light w-100"
-                      onClick={clearAnalyticsFilters}
-                    >
-                      Clear filters
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <CategoryDashboard summary={adminSummary} />
-
-            {false && (
-              <>
-                <div className="row g-5 mb-6">
-                  <MetricCard
-                    label="Team Members"
-                    value={adminSummary.metrics.team_members}
-                    tone="#bf9f7d"
-                  />
-                  <MetricCard
-                    label="Properties"
-                    value={adminSummary.metrics.properties}
-                    tone="#bf9f7d"
-                  />
-                  <MetricCard
-                    label="Enquiries"
-                    value={adminSummary.metrics.inquiries}
-                    tone="#bf9f7d"
-                  />
-                  <MetricCard
-                    label="Orders"
-                    value={adminSummary.metrics.orders}
-                    tone="#bf9f7d"
-                  />
-                </div>
-
-                {((
-                  adminSummary as unknown as {
-                    organization?: { is_briksy_exclusive?: boolean };
-                  }
-                )?.organization?.is_briksy_exclusive ??
-                  true) && (
-                  <div className="row g-5 mb-6">
-                    <div className="col-12">
-                      <div
-                        className="card border-0"
-                        style={{
-                          background:
-                            "linear-gradient(135deg, #79241D 0%, #79241D 50%, #DF4235 100%)",
-                          border: "1px solid #e2d1bc",
-                          boxShadow: "0 10px 30px rgba(191, 159, 125, 0.15)",
-                        }}
-                      >
-                        <div className="card-body d-flex flex-wrap align-items-center justify-content-between gap-4 py-5 px-7">
-                          <div className="d-flex align-items-center gap-4">
-                            <img src={Logoex} alt="" />
-
-                            <div>
-                              <div
-                                className="fw-bold text-[#F8F4EE] fs-4 mb-1"
-                                style={{
-                                  letterSpacing: "-0.01em",
-                                  color: "#F8F4EE",
-                                }}
-                              >
-                                Promotional Add-on
-                              </div>
-                              <div
-                                className=" fs-6"
-                                style={{ color: "#F8F4EE" }}
-                              >
-                                Your organisation has the promotional add-on
-                                active
-                              </div>
+                              Recent Companies
+                            </div>
+                            <div style={{ fontSize: 12, color: "#7a6b5d" }}>
+                              Latest organizations added
                             </div>
                           </div>
-                          <span
-                            className="badge fw-bold px-4 py-2"
+                          <Link
+                            to="/super-admin/companies"
                             style={{
-                              background: "rgba(245, 85, 26, 0.1)",
-                              color: "#F8F4EE",
-                              border: "1px solid rgba(245, 85, 26, 0.2)",
                               fontSize: 12,
-                              letterSpacing: "0.05em",
+                              fontWeight: 600,
+                              color: "#4a3d31",
+                              textDecoration: "none",
                             }}
                           >
-                            ★ ACTIVE
-                          </span>
+                            All →
+                          </Link>
                         </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
 
-                <div className="row g-5 mb-8">
-                  <div className="col-lg-3">
-                    <div className="card h-100 shadow-sm border-0">
-                      <div className="card-body">
-                        <div className="text-muted fs-7">Pending Review</div>
-                        <div className="fw-bold fs-2 text-dark">
-                          {adminSummary.metrics.pending_review_properties}
-                        </div>
-                        <div className="text-gray-600 mt-2">
-                          Awaiting super-admin review.
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="col-lg-3">
-                    <div className="card h-100 shadow-sm border-0">
-                      <div className="card-body">
-                        <div className="text-muted fs-7">Approved</div>
-                        <div className="fw-bold fs-2 text-dark">
-                          {adminSummary.metrics.approved_properties}
-                        </div>
-                        <div className="text-gray-600 mt-2">
-                          Approved but not yet published.
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="col-lg-3">
-                    <div className="card h-100 shadow-sm border-0">
-                      <div className="card-body">
-                        <div className="text-muted fs-7">Rejected</div>
-                        <div className="fw-bold fs-2 text-dark">
-                          {adminSummary.metrics.rejected_properties}
-                        </div>
-                        <div className="text-gray-600 mt-2">
-                          Needs edits before resubmission.
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="col-lg-3">
-                    <div className="card h-100 shadow-sm border-0">
-                      <div className="card-body">
-                        <div className="text-muted fs-7">Archived</div>
-                        <div className="fw-bold fs-2 text-dark">
-                          {adminSummary.metrics.archived_properties}
-                        </div>
-                        <div className="text-gray-600 mt-2">
-                          No longer active in the workflow.
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="row g-5 mb-8">
-                  <div className="col-lg-4">
-                    <div className="card h-100 shadow-sm border-0">
-                      <div className="card-body">
-                        <div className="text-muted fs-7">Lead Conversion</div>
-                        <div className="fw-bold fs-2 text-dark">
-                          {formatPercent(adminSummary.lead_conversion_rate)}
-                        </div>
-                        <div className="text-gray-600 mt-2">
-                          Orders divided by enquiries across the selected
-                          period.
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="col-lg-4">
-                    <div className="card h-100 shadow-sm border-0">
-                      <div className="card-body">
-                        <div className="text-muted fs-7">Monthly Revenue</div>
-                        <div className="fw-bold fs-2 text-dark">
-                          {formatMoney(adminSummary.metrics.revenue_this_month)}
-                        </div>
-                        <div className="text-gray-600 mt-2">
-                          Paid revenue generated this month.
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="col-lg-4">
-                    <div className="card h-100 shadow-sm border-0">
-                      <div className="card-body">
-                        <div className="text-muted fs-7">
-                          Average Order Value
-                        </div>
-                        <div className="fw-bold fs-2 text-dark">
-                          {formatMoney(
-                            adminSummary.metrics.average_order_value,
+                        <div className="d-flex flex-column">
+                          {superAdminSummary.recent_companies.length === 0 ? (
+                            <div style={{ fontSize: 13, color: "#7a6b5d" }}>
+                              No companies added yet.
+                            </div>
+                          ) : (
+                            superAdminSummary.recent_companies
+                              .slice(0, 5)
+                              .map((company) => (
+                                <div
+                                  key={company.id}
+                                  className="d-flex align-items-center justify-content-between gap-3 py-3"
+                                  style={{
+                                    borderBottom: "1px solid #f2ede5",
+                                  }}
+                                >
+                                  <div
+                                    className="d-flex align-items-center gap-3"
+                                    style={{ minWidth: 0 }}
+                                  >
+                                    <span
+                                      style={{
+                                        width: 28,
+                                        height: 28,
+                                        borderRadius: "50%",
+                                        background: "#f3eee6",
+                                        color: "#5c4e41",
+                                        fontSize: 10.5,
+                                        fontWeight: 700,
+                                        display: "inline-flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        flexShrink: 0,
+                                      }}
+                                    >
+                                      {getInitials(company.name)}
+                                    </span>
+                                    <span
+                                      className="fw-semibold text-truncate"
+                                      style={{ fontSize: 12.5, color: "#1f160d" }}
+                                    >
+                                      {company.name}
+                                    </span>
+                                  </div>
+                                  <span
+                                    style={{
+                                      fontSize: 11.5,
+                                      color: "#7a6b5d",
+                                      whiteSpace: "nowrap",
+                                    }}
+                                  >
+                                    {company.created_at
+                                      ? formatDateTime(company.created_at, {
+                                          withRelative: false,
+                                        })
+                                      : "—"}
+                                  </span>
+                                </div>
+                              ))
                           )}
                         </div>
-                        <div className="text-gray-600 mt-2">
-                          Average paid order value for your company.
-                        </div>
                       </div>
                     </div>
-                  </div>
-                </div>
 
-                <div className="row g-5 mb-6">
-                  <div className="col-xl-5">
-                    <div className="card h-100 shadow-sm border-0">
-                      <div className="card-header border-0 pt-5">
-                        <h3 className="card-title align-items-start flex-column">
-                          <span className="card-label fw-bold fs-3 mb-1">
-                            Current Subscription
-                          </span>
-                          <span className="text-muted mt-1 fw-semibold fs-7">
-                            Your live billing and plan snapshot
-                          </span>
-                        </h3>
-                      </div>
-                      <div className="card-body pt-0">
-                        {adminSummary.current_subscription ? (
-                          <div className="d-flex flex-column gap-3">
-                            <div className="d-flex justify-content-between gap-3">
-                              <span className="text-muted">Plan</span>
-                              <strong>
-                                {adminSummary.current_subscription!.plan_name ??
-                                  "—"}
-                              </strong>
-                            </div>
-                            <div className="d-flex justify-content-between gap-3">
-                              <span className="text-muted">Billing cycle</span>
-                              <strong className="text-capitalize">
-                                {adminSummary.current_subscription!
-                                  .billing_cycle ?? "—"}
-                              </strong>
-                            </div>
-                            <div className="d-flex justify-content-between gap-3">
-                              <span className="text-muted">Status</span>
-                              <strong className="text-capitalize">
-                                {adminSummary.current_subscription!.status ??
-                                  "—"}
-                              </strong>
-                            </div>
-                            <div className="d-flex justify-content-between gap-3">
-                              <span className="text-muted">Current total</span>
-                              <strong>
-                                {formatMoney(
-                                  adminSummary.current_subscription!.amount,
-                                  adminSummary.current_subscription!.currency ??
-                                    "AUD",
-                                )}
-                              </strong>
-                            </div>
-                            <div className="d-flex justify-content-between gap-3">
-                              <span className="text-muted">Renewal date</span>
-                              <strong>
-                                {adminSummary.current_subscription!
-                                  .current_period_end
-                                  ? formatDateTime(
-                                      adminSummary.current_subscription!
-                                        .current_period_end,
-                                      { withRelative: false },
-                                    )
-                                  : "—"}
-                              </strong>
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="alert alert-light border mb-0">
-                            No active subscription found. Upgrade your plan to
-                            unlock more capacity.
-                          </div>
-                        )}
-                        <div className="d-flex gap-3 mt-5">
-                          <Link to="/admin/billing" className="btn btn-primary">
-                            View Billing
-                          </Link>
-                          <Link to="/admin/referrals" className="btn btn-light">
-                            Referral Insights
-                          </Link>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="col-xl-7">
-                    <DashboardChart
-                      className="h-100 shadow-sm border-0"
-                      title="Monthly Revenue"
-                      subtitle="Paid revenue over the last six months"
-                      chartType="bar"
-                      actions={
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-light"
-                          onClick={() =>
-                            downloadCsv(
-                              "monthly_revenue.csv",
-                              ["Month", "Revenue"],
-                              adminSummary.trend_series.map((row) => [
-                                row.label,
-                                row.revenue,
-                              ]),
-                            )
-                          }
-                        >
-                          Export CSV
-                        </button>
-                      }
-                      categories={adminSummary.trend_series.map(
-                        (row) => row.label,
-                      )}
-                      series={[
-                        {
-                          name: "Revenue",
-                          data: adminSummary.trend_series.map(
-                            (row) => row.revenue,
-                          ),
-                        },
-                      ]}
-                    />
-                  </div>
-                </div>
-
-                <div className="row g-5 gx-xxl-8 mb-8">
-                  <div className="col-xxl-6">
-                    <DashboardChart
-                      className="h-100"
-                      title="Lead Conversion"
-                      subtitle="Orders as a percentage of enquiries"
-                      chartType="area"
-                      actions={
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-light"
-                          onClick={() =>
-                            downloadCsv(
-                              "lead_conversion.csv",
-                              ["Month", "Conversion %"],
-                              adminSummary.trend_series.map((row) => [
-                                row.label,
-                                row.lead_conversion_rate,
-                              ]),
-                            )
-                          }
-                        >
-                          Export CSV
-                        </button>
-                      }
-                      categories={adminSummary.trend_series.map(
-                        (row) => row.label,
-                      )}
-                      series={[
-                        {
-                          name: "Conversion %",
-                          data: adminSummary.trend_series.map(
-                            (row) => row.lead_conversion_rate,
-                          ),
-                        },
-                      ]}
-                    />
-                  </div>
-                  <div className="col-xxl-6">
-                    <div className="card h-100 shadow-sm border-0">
-                      <div className="card-header border-0 pt-5">
-                        <h3 className="card-title align-items-start flex-column">
-                          <span className="card-label fw-bold fs-3 mb-1">
-                            Performance Trends
-                          </span>
-                          <span className="text-muted mt-1 fw-semibold fs-7">
-                            Orders, enquiries, and listings by month
-                          </span>
-                        </h3>
-                        <div className="card-toolbar">
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-light"
-                            onClick={() =>
-                              downloadCsv(
-                                "performance_trends.csv",
-                                [
-                                  "Month",
-                                  "Properties",
-                                  "Enquiries",
-                                  "Orders",
-                                  "Lead Conversion %",
-                                ],
-                                adminSummary.trend_series.map((row) => [
-                                  row.label,
-                                  row.properties,
-                                  row.inquiries,
-                                  row.orders,
-                                  row.lead_conversion_rate,
-                                ]),
-                              )
-                            }
-                          >
-                            Export CSV
-                          </button>
-                        </div>
-                      </div>
-                      <div className="card-body pt-0">
-                        <div className="table-responsive">
-                          <table className="table align-middle table-row-dashed fs-6 gy-4">
-                            <thead>
-                              <tr className="text-start text-muted fw-bold fs-7 text-uppercase">
-                                <th>Month</th>
-                                <th>
-                                  {isRealEstateDashboard
-                                    ? "Properties"
-                                    : "Activity"}
-                                </th>
-                                <th>Enquiries</th>
-                                <th>Orders</th>
-                                <th>Lead Conv.</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {adminSummary.trend_series.map((row) => (
-                                <tr key={row.label}>
-                                  <td className="fw-semibold">{row.label}</td>
-                                  <td>{row.properties}</td>
-                                  <td>{row.inquiries}</td>
-                                  <td>{row.orders}</td>
-                                  <td>
-                                    {formatPercent(row.lead_conversion_rate)}
-                                  </td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="row g-5 gx-xxl-8 mb-8">
-                  <div className="col-12">
-                    <DashboardChart
-                      className="h-100 shadow-sm border-0"
-                      title="Lead Funnel"
-                      subtitle="Visited -> inquiry -> qualified -> won"
-                      chartType="bar"
-                      horizontal
-                      showLegend={false}
-                      actions={
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-light"
-                          onClick={() =>
-                            downloadCsv(
-                              "lead_funnel.csv",
-                              ["Stage", "Value"],
-                              adminSummary.lead_funnel.map((row) => [
-                                row.stage,
-                                row.value,
-                              ]),
-                            )
-                          }
-                        >
-                          Export CSV
-                        </button>
-                      }
-                      categories={adminSummary.lead_funnel.map(
-                        (row) => row.stage,
-                      )}
-                      series={[
-                        {
-                          name: "Leads",
-                          data: adminSummary.lead_funnel.map(
-                            (row) => row.value,
-                          ),
-                        },
-                      ]}
-                    />
-                  </div>
-                </div>
-
-                <div className="row g-5 gx-xxl-8 mb-8">
-                  <div className="col-xxl-5">
-                    {adminSummary.lead_source_funnel.length > 0 ? (
+                    <div className="col-xl-4">
                       <DashboardChart
-                        className="h-100 shadow-sm border-0"
-                        title="Lead Source Funnel"
-                        subtitle="Where your leads are coming from"
+                        className="h-100"
+                        title="Platform Revenue"
+                        subtitle="Monthly platform revenue trend"
                         chartType="bar"
-                        horizontal
+                        height={215}
                         showLegend={false}
                         actions={
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-light"
+                          <ExportCsvButton
                             onClick={() =>
                               downloadCsv(
-                                "admin_lead_source_funnel.csv",
-                                ["Source", "Leads", "Share %"],
-                                adminSummary.lead_source_funnel.map((row) => [
+                                "platform_revenue.csv",
+                                ["Month", "Revenue"],
+                                superAdminSummary.trend_series.map((row) => [
                                   row.label,
-                                  row.value,
-                                  row.share,
+                                  row.revenue,
                                 ]),
                               )
                             }
-                          >
-                            Export CSV
-                          </button>
+                          />
                         }
-                        categories={adminSummary.lead_source_funnel.map(
+                        categories={superAdminSummary.trend_series.map(
                           (row) => row.label,
                         )}
                         series={[
                           {
-                            name: "Leads",
-                            data: adminSummary.lead_source_funnel.map(
-                              (row) => row.value,
+                            name: "Revenue",
+                            data: superAdminSummary.trend_series.map(
+                              (row) => row.revenue,
                             ),
+                            color: "#2e2214",
                           },
                         ]}
                       />
-                    ) : (
-                      <div className="card h-100 shadow-sm border-0">
-                        <div className="card-body d-flex flex-column justify-content-center align-items-start">
-                          <div className="fw-bold fs-4 mb-2">
-                            Lead Source Funnel
-                          </div>
-                          <div className="text-gray-600">
-                            No lead source data is available yet.
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                  <div className="col-xxl-7">
-                    <DashboardChart
-                      className="h-100 shadow-sm border-0"
-                      title="Monthly Revenue vs Leads"
-                      subtitle="Revenue, leads, and close rate over time"
-                      chartType="mixed"
-                      actions={
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-light"
-                          onClick={() =>
-                            downloadCsv(
-                              "admin_monthly_revenue_vs_leads.csv",
-                              ["Month", "Revenue", "Leads", "Close Rate %"],
-                              adminSummary.monthly_pipeline.map((row) => [
-                                row.label,
-                                row.revenue,
-                                row.inquiries,
-                                row.close_rate,
-                              ]),
-                            )
-                          }
-                        >
-                          Export CSV
-                        </button>
-                      }
-                      categories={adminSummary.monthly_pipeline.map(
-                        (row) => row.label,
-                      )}
-                      series={[
-                        {
-                          name: "Revenue",
-                          data: adminSummary.monthly_pipeline.map(
-                            (row) => row.revenue,
-                          ),
-                          type: "bar",
-                        },
-                        {
-                          name: "Leads",
-                          data: adminSummary.monthly_pipeline.map(
-                            (row) => row.inquiries,
-                          ),
-                          type: "line",
-                        },
-                        {
-                          name: "Close Rate %",
-                          data: adminSummary.monthly_pipeline.map(
-                            (row) => row.close_rate,
-                          ),
-                          type: "line",
-                        },
-                      ]}
-                      yaxis={[
-                        {
-                          title: { text: "Revenue / Leads" },
-                        },
-                        {
-                          opposite: true,
-                          title: { text: "Close Rate %" },
-                          labels: {
-                            formatter: (value) => `${value.toFixed(0)}%`,
-                          },
-                        },
-                      ]}
-                    />
-                  </div>
-                </div>
+                    </div>
 
-                <div className="row g-5 gx-xxl-8 mb-8">
-                  <div className="col-xxl-5">
-                    {adminSummary.agent_leaderboard.length > 0 ? (
+                    <div className="col-xl-4">
                       <DashboardChart
-                        className="h-100 shadow-sm border-0"
-                        title="Agent Performance"
-                        subtitle="Revenue contribution by staff member"
-                        chartType="bar"
-                        horizontal
+                        className="h-100"
+                        title="Platform Conversion"
+                        subtitle="Monthly subscription conversion rate"
+                        chartType="area"
+                        height={215}
                         showLegend={false}
                         actions={
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-light"
+                          <ExportCsvButton
                             onClick={() =>
                               downloadCsv(
-                                "admin_agent_performance.csv",
-                                [
-                                  "Agent",
-                                  "Leads",
-                                  "Orders",
-                                  "Revenue",
-                                  "Conversion %",
-                                ],
-                                adminSummary.agent_leaderboard.map((row) => [
-                                  row.name,
-                                  row.inquiries,
-                                  row.orders,
-                                  row.revenue,
-                                  row.conversion_rate,
+                                "platform_conversion.csv",
+                                ["Month", "Conversion %"],
+                                superAdminSummary.trend_series.map((row) => [
+                                  row.label,
+                                  row.company_conversion_rate,
                                 ]),
                               )
                             }
-                          >
-                            Export CSV
-                          </button>
+                          />
                         }
-                        categories={adminSummary.agent_leaderboard.map(
-                          (row) => row.name,
+                        categories={superAdminSummary.trend_series.map(
+                          (row) => row.label,
                         )}
                         series={[
                           {
-                            name: "Revenue",
-                            data: adminSummary.agent_leaderboard.map(
-                              (row) => row.revenue,
+                            name: "Conversion %",
+                            data: superAdminSummary.trend_series.map(
+                              (row) => row.company_conversion_rate,
                             ),
+                            color: "#2e2214",
                           },
                         ]}
                       />
-                    ) : (
-                      <div className="card h-100 shadow-sm border-0">
-                        <div className="card-body d-flex flex-column justify-content-center align-items-start">
-                          <div className="fw-bold fs-4 mb-2">
-                            Agent Performance
-                          </div>
-                          <div className="text-gray-600">
-                            No staff activity has been recorded yet.
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                  <div className="col-xxl-7">
-                    <div className="card h-100 shadow-sm border-0">
-                      <div className="card-header border-0 pt-5">
-                        <h3 className="card-title align-items-start flex-column">
-                          <span className="card-label fw-bold fs-3 mb-1">
-                            Top Agents
-                          </span>
-                          <span className="text-muted mt-1 fw-semibold fs-7">
-                            Leads, orders, revenue, and conversion rate
-                          </span>
-                        </h3>
-                        <div className="card-toolbar">
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-light"
-                            onClick={() =>
-                              downloadCsv(
-                                "admin_top_agents.csv",
-                                [
-                                  "Agent",
-                                  "Leads",
-                                  "Orders",
-                                  "Revenue",
-                                  "Conversion %",
-                                ],
-                                adminSummary.agent_leaderboard.map((row) => [
-                                  row.name,
-                                  row.inquiries,
-                                  row.orders,
-                                  row.revenue,
-                                  row.conversion_rate,
-                                ]),
-                              )
-                            }
-                          >
-                            Export CSV
-                          </button>
-                        </div>
-                      </div>
-                      <div className="card-body pt-0">
-                        <div className="table-responsive">
-                          <table className="table align-middle table-row-dashed fs-6 gy-3">
-                            <thead>
-                              <tr className="text-start text-muted fw-bold fs-7 text-uppercase">
-                                <th>Agent</th>
-                                <th>Leads</th>
-                                <th>Orders</th>
-                                <th>Revenue</th>
-                                <th>Conv.</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {adminSummary.agent_leaderboard.map((row) => (
-                                <tr key={row.id}>
-                                  <td className="fw-semibold">{row.name}</td>
-                                  <td>{row.inquiries}</td>
-                                  <td>{row.orders}</td>
-                                  <td>{formatMoney(row.revenue)}</td>
-                                  <td>{formatPercent(row.conversion_rate)}</td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
                     </div>
                   </div>
+
+                  {/* Row: Platform Snapshot + Lead Funnel */}
+                  <div className="row g-4 mb-5">
+                    <div className="col-xl-5">
+                      <SnapshotTableCard
+                        title="Platform Snapshot"
+                        subtitle="Quick month-over-month summary"
+                        columns={["Month", "Companies", "Subs", "Revenue"]}
+                        rows={superAdminSummary.trend_series.map((row) => ({
+                          key: row.label,
+                          col1: row.label,
+                          col2: row.companies,
+                          col3: row.subscriptions,
+                          col4: formatMoney(row.revenue),
+                          highlight:
+                            row.revenue > 0 ||
+                            row.companies > 0 ||
+                            row.subscriptions > 0,
+                        }))}
+                      />
+                    </div>
+                    <div className="col-xl-7">
+                      <LeadFunnelCard
+                        rows={superAdminSummary.lead_funnel}
+                        csvFilename="platform_lead_funnel.csv"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Row: Lead Source Funnel + Monthly Revenue vs Leads */}
+                  <div className="row g-4 mb-5">
+                    <div className="col-xl-5">
+                      <LeadSourceFunnelCard
+                        rows={superAdminSummary.lead_source_funnel}
+                        csvFilename="lead_source_funnel.csv"
+                      />
+                    </div>
+                    <div className="col-xl-7">
+                      <MonthlyRevenueVsLeadsCard
+                        rows={superAdminSummary.monthly_pipeline}
+                        csvFilename="monthly_revenue_vs_leads.csv"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Row: Agent Performance + Top Agents */}
+                  <div className="row g-4 mb-4">
+                    <div className="col-xl-5">
+                      <AgentPerformanceCard
+                        rows={superAdminSummary.agent_leaderboard}
+                        csvFilename="agent_performance.csv"
+                      />
+                    </div>
+                    <div className="col-xl-7">
+                      <TopAgentsCard
+                        rows={superAdminSummary.agent_leaderboard}
+                        csvFilename="top_agents.csv"
+                        showCompany
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
+            </>
+          )}
+
+          {/* ── ADMIN DASHBOARD (PAIRED UI) ── */}
+          {!isSuperAdmin && adminSummary && (
+            <>
+              <DashboardHeaderAndFilters
+                title={dashboardConfig.title}
+                subtitle={
+                  isAgent
+                    ? "Work assigned listings, enquiries, and company tasks with your permissions."
+                    : "Track your company performance, billing, and growth in one place."
+                }
+                filters={filters}
+                onFilterChange={setFilter}
+                onClear={clearAnalyticsFilters}
+                roleOptions={[
+                  { value: "admin", label: "Admin" },
+                  { value: "admin_staff", label: "Admin staff" },
+                ]}
+                agentOptions={agentOptions}
+                agentPlaceholder="All team members"
+              />
+
+              <CategoryDashboard summary={adminSummary} />
+
+              <div className="row g-4 mb-5">
+                <div className="col-xl-5">
+                  <SnapshotTableCard
+                    title="Monthly Snapshot"
+                    subtitle="Orders, enquiries, and revenue by month"
+                    columns={["Month", "Enquiries", "Orders", "Revenue"]}
+                    rows={adminSummary.trend_series.map((row) => ({
+                      key: row.label,
+                      col1: row.label,
+                      col2: row.inquiries,
+                      col3: row.orders,
+                      col4: formatMoney(row.revenue),
+                      highlight:
+                        row.revenue > 0 || row.inquiries > 0 || row.orders > 0,
+                    }))}
+                  />
                 </div>
-
-                <div className="row g-5 mb-8">
-                  <div className="col-lg-4">
-                    <div className="card h-100 shadow-sm border-0">
-                      <div className="card-body">
-                        <div className="text-muted fs-7">
-                          {dashboardConfig.primary_metric}
-                        </div>
-                        <div className="fw-bold fs-2 text-dark">
-                          {Number(
-                            adminSummary.metrics[
-                              dashboardConfig.primary_metric_key as keyof typeof adminSummary.metrics
-                            ] ?? 0,
-                          )}
-                        </div>
-                        <div className="text-gray-600 mt-2">
-                          {isRealEstateDashboard
-                            ? "Active listings currently visible to end users."
-                            : "Live records in this category workflow."}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="col-lg-4">
-                    <div className="card h-100 shadow-sm border-0">
-                      <div className="card-body">
-                        <div className="text-muted fs-7">New Enquiries</div>
-                        <div className="fw-bold fs-2 text-dark">
-                          {adminSummary.metrics.new_inquiries}
-                        </div>
-                        <div className="text-gray-600 mt-2">
-                          Fresh leads waiting for a response.
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="col-lg-4">
-                    <div className="card h-100 shadow-sm border-0">
-                      <div className="card-body">
-                        <div className="text-muted fs-7">
-                          Referral Driven Growth
-                        </div>
-                        <div className="fw-bold fs-2 text-dark">
-                          {adminSummary.metrics.referrals}
-                        </div>
-                        <div className="text-gray-600 mt-2">
-                          Companies onboarded from your referral network.
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                <div className="col-xl-7">
+                  <LeadFunnelCard
+                    rows={adminSummary.lead_funnel}
+                    csvFilename="admin_lead_funnel.csv"
+                  />
                 </div>
+              </div>
 
-                <div className="row g-5 gx-xxl-8 mb-8">
-                  <div className="col-xxl-4">
-                    <div className="card h-100 shadow-sm border-0">
-                      <div className="card-header border-0 pt-5">
-                        <h3 className="card-title align-items-start flex-column">
-                          <span className="card-label fw-bold fs-3 mb-1">
-                            {dashboardConfig.recent_title}
-                          </span>
-                          <span className="text-muted mt-1 fw-semibold fs-7">
-                            {isRealEstateDashboard
-                              ? "Newest listings in your account"
-                              : "Newest activity in your account"}
-                          </span>
-                        </h3>
-                      </div>
-                      <div className="card-body pt-0">
-                        {!isRealEstateDashboard ? (
-                          <div className="alert alert-light border mb-0">
-                            Category-specific activity records are not available
-                            in the current schema.
-                          </div>
-                        ) : adminSummary.recent_properties.length === 0 ? (
-                          <div className="alert alert-light border mb-0">
-                            No recent properties found.
-                          </div>
-                        ) : (
-                          <div className="table-responsive">
-                            <table className="table align-middle table-row-dashed fs-6 gy-3">
-                              <tbody>
-                                {adminSummary.recent_properties.map(
-                                  (property) => (
-                                    <tr key={property.id}>
-                                      <td className="fw-semibold">
-                                        {property.title}
-                                      </td>
-                                      <td className="text-muted text-end">
-                                        {formatDateTime(
-                                          property.created_at ?? undefined,
-                                          { withRelative: false },
-                                        )}
-                                      </td>
-                                    </tr>
-                                  ),
-                                )}
-                              </tbody>
-                            </table>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="col-xxl-4">
-                    <div className="card h-100 shadow-sm border-0">
-                      <div className="card-header border-0 pt-5">
-                        <h3 className="card-title align-items-start flex-column">
-                          <span className="card-label fw-bold fs-3 mb-1">
-                            Recent Enquiries
-                          </span>
-                          <span className="text-muted mt-1 fw-semibold fs-7">
-                            Fresh lead volume and pipeline activity
-                          </span>
-                        </h3>
-                      </div>
-                      <div className="card-body pt-0">
-                        {adminSummary.recent_inquiries.length === 0 ? (
-                          <div className="alert alert-light border mb-0">
-                            No recent enquiries found.
-                          </div>
-                        ) : (
-                          <div className="table-responsive">
-                            <table className="table align-middle table-row-dashed fs-6 gy-3">
-                              <tbody>
-                                {adminSummary.recent_inquiries.map(
-                                  (inquiry) => (
-                                    <tr key={inquiry.id}>
-                                      <td>
-                                        <div className="fw-semibold">
-                                          {inquiry.subject ?? "Enquiry"}
-                                        </div>
-                                        <div className="text-muted fs-7 text-capitalize">
-                                          {inquiry.status ?? "—"}
-                                        </div>
-                                      </td>
-                                      <td className="text-muted text-end">
-                                        {formatDateTime(
-                                          inquiry.created_at ?? undefined,
-                                          { withRelative: false },
-                                        )}
-                                      </td>
-                                    </tr>
-                                  ),
-                                )}
-                              </tbody>
-                            </table>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="col-xxl-4">
-                    <div className="card h-100 shadow-sm border-0">
-                      <div className="card-header border-0 pt-5">
-                        <h3 className="card-title align-items-start flex-column">
-                          <span className="card-label fw-bold fs-3 mb-1">
-                            Recent Orders
-                          </span>
-                          <span className="text-muted mt-1 fw-semibold fs-7">
-                            Recent billing and subscription transactions
-                          </span>
-                        </h3>
-                      </div>
-                      <div className="card-body pt-0">
-                        {adminSummary.recent_orders.length === 0 ? (
-                          <div className="alert alert-light border mb-0">
-                            No recent orders found.
-                          </div>
-                        ) : (
-                          <div className="table-responsive">
-                            <table className="table align-middle table-row-dashed fs-6 gy-3">
-                              <tbody>
-                                {adminSummary.recent_orders.map((order) => (
-                                  <tr key={order.id}>
-                                    <td>
-                                      <div className="fw-semibold">
-                                        {order.reference_no ?? order.id}
-                                      </div>
-                                      <div className="text-muted fs-7 text-capitalize">
-                                        {order.payment_status ?? "—"} /{" "}
-                                        {order.order_status ?? "—"}
-                                      </div>
-                                    </td>
-                                    <td className="text-end">
-                                      <div className="fw-semibold">
-                                        {formatMoney(order.total_amount, "AUD")}
-                                      </div>
-                                      <div className="text-muted fs-7">
-                                        {order.created_at
-                                          ? formatDateTime(order.created_at, {
-                                              withRelative: false,
-                                            })
-                                          : "—"}
-                                      </div>
-                                    </td>
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
+              <div className="row g-4 mb-5">
+                <div className="col-xl-5">
+                  <LeadSourceFunnelCard
+                    rows={adminSummary.lead_source_funnel}
+                    csvFilename="admin_lead_source_funnel.csv"
+                    subtitle="Where your leads are coming from"
+                  />
                 </div>
-
-                <div className="row g-5 mb-6">
-                  <div className="col-md-4">
-                    <Link
-                      to="/admin/businesses"
-                      className="card h-100 shadow-sm border-0 text-decoration-none"
-                    >
-                      <div className="card-body">
-                        <div className="text-muted fs-7">Module</div>
-                        <div className="fw-bold fs-3 text-dark">
-                          Business Details
-                        </div>
-                        <div className="text-gray-600 mt-2">
-                          Edit your organization profile and plan-facing company
-                          information.
-                        </div>
-                      </div>
-                    </Link>
-                  </div>
-
-                  <div className="col-md-4">
-                    <Link
-                      to="/admin/referrals"
-                      className="card h-100 shadow-sm border-0 text-decoration-none"
-                    >
-                      <div className="card-body">
-                        <div className="text-muted fs-7">Module</div>
-                        <div className="fw-bold fs-3 text-dark">Referrals</div>
-                        <div className="text-gray-600 mt-2">
-                          Track onboarding growth coming from your invite link.
-                        </div>
-                      </div>
-                    </Link>
-                  </div>
-
-                  <div className="col-md-4">
-                    <Link
-                      to="/admin/billing"
-                      className="card h-100 shadow-sm border-0 text-decoration-none"
-                    >
-                      <div className="card-body">
-                        <div className="text-muted fs-7">Module</div>
-                        <div className="fw-bold fs-3 text-dark">Billing</div>
-                        <div className="text-gray-600 mt-2">
-                          Review your subscription, add-ons, and renewal
-                          timeline.
-                        </div>
-                      </div>
-                    </Link>
-                  </div>
+                <div className="col-xl-7">
+                  <MonthlyRevenueVsLeadsCard
+                    rows={adminSummary.monthly_pipeline}
+                    csvFilename="admin_monthly_revenue_vs_leads.csv"
+                  />
                 </div>
-              </>
-            )}
-          </>
-        )}
+              </div>
+
+              <div className="row g-4 mb-5">
+                <div className="col-xl-5">
+                  <AgentPerformanceCard
+                    rows={adminSummary.agent_leaderboard}
+                    csvFilename="admin_agent_performance.csv"
+                    subtitle="Revenue contribution by staff member"
+                  />
+                </div>
+                <div className="col-xl-7">
+                  <TopAgentsCard
+                    rows={adminSummary.agent_leaderboard}
+                    csvFilename="admin_top_agents.csv"
+                    showCompany={false}
+                  />
+                </div>
+              </div>
+
+              <ManagementShortcutsCard
+                title="Quick Shortcuts"
+                subtitle="Jump straight to your company workspace screens"
+                columns={3}
+                items={[
+                  {
+                    title: "Business Details",
+                    description:
+                      "Edit your organization profile and plan-facing company information.",
+                    to: "/admin/businesses",
+                  },
+                  {
+                    title: "Referrals",
+                    description:
+                      "Track onboarding growth coming from your invite link.",
+                    to: "/admin/referrals",
+                  },
+                  {
+                    title: "Billing",
+                    description:
+                      "Review your subscription, add-ons, and renewal timeline.",
+                    to: "/admin/billing",
+                  },
+                ]}
+              />
+            </>
+          )}
+        </div>
       </Content>
     </>
   );
 };
 
-const DashboardWrapper: FC = () => {
-  return (
-    <>
-      <PageTitle breadcrumbs={[]}>
-        Briksy Control Center
-      </PageTitle>
-      <DashboardPage />
-    </>
-  );
-};
+const DashboardWrapper: FC = () => <DashboardPage />;
 
 export { DashboardWrapper };

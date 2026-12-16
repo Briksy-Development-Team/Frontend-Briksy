@@ -13,13 +13,13 @@ import {
   organizationToTrader,
   propertyToCard,
 } from "../../api/public.mappers";
-import TraderGridCard from "../../components/cards/trader/TraderGridCard";
-import BuilderGridCard from "../../components/cards/builder/BuilderGridCard";
+import ProfileGridCard from "../../components/cards/ProfileGridCard";
 import PropertyGridCard from "../../components/cards/property/PropertyGridCard";
 import { useResultSearchParams } from "./useResultSearchParams";
 import { propertyQueryToParams } from "../../api/property/propertySearch";
 import ResultsLoadingSkeleton from "./ResultsLoadingSkeleton";
 import { SwiperSection } from "../../components/swiper";
+import { agentTypeSlugForTab } from "../../constants/categories";
 
 const organizationTypeForResult = (
   resultType: ResultType,
@@ -27,6 +27,8 @@ const organizationTypeForResult = (
   agentType?: string | null,
 ) => {
   if (resultType === "builder" && agentType) return agentType;
+  const normalizedAgentType = agentTypeSlugForTab(tab);
+  if (resultType === "builder" && normalizedAgentType) return normalizedAgentType;
   if (resultType === "builder" && tab === "agents") return "buyers-agent";
   if (resultType === "builder" && tab === "real-estate")
     return "real-estate-agent";
@@ -77,7 +79,7 @@ function Section<T extends { id: string | number }>({
       showViewAll={items.length > 4}
       onViewAll={onViewMore}
       items={items.slice(0, 10)}
-      slideClassName="!w-[20.5rem]"
+      slideClassName="!w-auto"
       spaceBetween={16}
       renderItem={(item) => (
         <div key={item.id}>
@@ -110,6 +112,7 @@ export default function BrowseView({
   const [total, setTotal] = useState(0);
 
   const tab = searchParams.get("tab");
+  const hasSearch = Boolean(searchParams.get("q") || searchParams.get("search") || searchParams.get("suburb"));
   const isAgents =
     searchParams.get("type") === "agents" ||
     (resultType === "builder" &&
@@ -172,7 +175,7 @@ export default function BrowseView({
           direction: "desc",
           verified_only: 1,
         }),
-        getOrganizations({ search: query.search, verified_only: 1 }),
+        getOrganizations({ search: query.search }),
       ])
         .then(([propRes, newlyPropRes, comRes, newlyComRes, orgsRes]: any) => {
           if (!active) return;
@@ -235,7 +238,6 @@ export default function BrowseView({
               service_slug: resultType === "trader" ? serviceSlug : undefined,
               sort: organizationSort(query.sort),
               direction: query.direction,
-              verified_only: 1,
             });
       request
         .then((r: any) => {
@@ -348,14 +350,14 @@ export default function BrowseView({
               title="Trades and professionals"
               count={allTraders.length}
               items={allTraders}
-              Card={TraderGridCard}
+              Card={ProfileGridCard}
               onViewMore={() => onViewMore("popular")}
             />
             <Section
               title="Agencies and builders"
               count={allAgenciesAndBuilders.length}
               items={allAgenciesAndBuilders}
-              Card={BuilderGridCard}
+              Card={ProfileGridCard}
               onViewMore={() => onViewMore("popular")}
             />
             <Section
@@ -376,16 +378,16 @@ export default function BrowseView({
               title="Popular Professionals"
               count={traders.length}
               items={traders.slice(0, 4)}
-              Card={TraderGridCard}
+              Card={ProfileGridCard}
               onViewMore={() => onViewMore("popular")}
             />
-            <Section
+            {!hasSearch && <Section
               title="Newly Traders"
               count={traders.length}
               items={traders.slice(4)}
-              Card={TraderGridCard}
+              Card={ProfileGridCard}
               onViewMore={() => onViewMore("newly")}
-            />
+            />}
           </div>
         </>
       )}
@@ -400,10 +402,10 @@ export default function BrowseView({
               }
               count={builders.length}
               items={builders.slice(0, 4)}
-              Card={BuilderGridCard}
+              Card={ProfileGridCard}
               onViewMore={() => onViewMore("popular")}
             />
-            <Section
+            {!hasSearch && <Section
               title={
                 isAgents
                   ? `Newly Listed ${backendAgentTypeName || tab || "Agents"}`
@@ -411,9 +413,9 @@ export default function BrowseView({
               }
               count={builders.length}
               items={builders.slice(4)}
-              Card={BuilderGridCard}
+              Card={ProfileGridCard}
               onViewMore={() => onViewMore("newly")}
-            />
+            />}
           </div>
         </>
       )}
@@ -427,13 +429,13 @@ export default function BrowseView({
               Card={PropertyGridCard}
               onViewMore={() => onViewMore("popular")}
             />
-            <Section
+            {!hasSearch && <Section
               title="Newly Listed Real Estate"
               count={newlyPropertyCards.length}
               items={newlyPropertyCards}
               Card={PropertyGridCard}
               onViewMore={() => onViewMore("newly")}
-            />
+            />}
           </div>
         </>
       )}
@@ -447,13 +449,13 @@ export default function BrowseView({
               Card={PropertyGridCard}
               onViewMore={() => onViewMore("popular")}
             />
-            <Section
+            {!hasSearch && <Section
               title="Newly Listed Commercial"
               count={newlyCommercialCards.length}
               items={newlyCommercialCards}
               Card={PropertyGridCard}
               onViewMore={() => onViewMore("newly")}
-            />
+            />}
           </div>
         </>
       )}
@@ -467,13 +469,13 @@ export default function BrowseView({
               Card={PropertyGridCard}
               onViewMore={() => onViewMore("popular")}
             />
-            <Section
+            {!hasSearch && <Section
               title="Newly Listed Auctions"
               count={newlyPropertyCards.length}
               items={newlyPropertyCards}
               Card={PropertyGridCard}
               onViewMore={() => onViewMore("newly")}
-            />
+            />}
           </div>
         </>
       )}

@@ -5,6 +5,8 @@ import { useServerListing } from "../../modules/apps/shared_table/hooks/useServe
 import { listingSummaries } from "../../modules/apps/shared_table/listingSummaries";
 import { ModalShell } from "../../modules/apps/component/ModalShell";
 import axiosInstance from "../../services/api/axiosInstance";
+import { getApiErrorMessage } from "../../utils/apiErrors";
+import { useSlugAvailability } from "../../hooks/useSlugAvailability";
 
 type ServiceCategory = {
   id: string;
@@ -23,6 +25,8 @@ const ServiceCategoryPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const { available: slugAvailable, checking: checkingSlug } = useSlugAvailability("service_category", form.slug, editing?.id);
 
   const summary = listingSummaries.categories;
   const { rows, total, params, handleParamsChange, loading, error, reload } =
@@ -48,6 +52,8 @@ const ServiceCategoryPage = () => {
   };
 
   const save = async () => {
+    setFormError(null);
+    if (slugAvailable === false) { setFormError("This slug is already taken."); return; }
     setSaving(true);
     try {
       const payload = { ...form, sort_order: Number(form.sort_order) || 0 };
@@ -59,7 +65,7 @@ const ServiceCategoryPage = () => {
       setEditing(null);
       setIsModalOpen(false);
       reload();
-    } finally {
+    } catch (reason) { setFormError(getApiErrorMessage(reason)); } finally {
       setSaving(false);
     }
   };
@@ -132,13 +138,14 @@ const ServiceCategoryPage = () => {
       {isModalOpen && (
         <ModalShell
           title={editing ? "Edit service category" : "Add service category"}
-          onClose={() => { setEditing(null); setIsModalOpen(false); }}
+          onClose={() => { setFormError(null); setEditing(null); setIsModalOpen(false); }}
           onSubmit={save}
           isSubmitting={saving}
-          isValid={form.name.trim().length > 0}
+          isValid={form.name.trim().length > 0 && slugAvailable !== false}
         >
+          {formError && <div className="alert alert-danger py-3">{formError}</div>}
           <div className="mb-5"><label className="form-label">Name</label><input className="form-control" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} /></div>
-          <div className="mb-5"><label className="form-label">Slug <span className="text-muted">(optional)</span></label><input className="form-control" value={form.slug} onChange={(event) => setForm({ ...form, slug: event.target.value })} /></div>
+          <div className="mb-5"><label className="form-label">Slug <span className="text-muted">(optional)</span></label><input className={`form-control ${slugAvailable === false ? "is-invalid" : slugAvailable === true ? "is-valid" : ""}`} value={form.slug} onChange={(event) => setForm({ ...form, slug: event.target.value })} />{checkingSlug && <div className="form-text">Checking slug...</div>}{slugAvailable === false && <div className="invalid-feedback d-block">This slug is already taken.</div>}{slugAvailable === true && <div className="text-success fs-7 mt-1">Slug is available.</div>}</div>
           <div className="mb-5"><label className="form-label">Description</label><textarea className="form-control" rows={3} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} /></div>
           <div className="row">
             <div className="col-md-6 mb-5"><label className="form-label">Sort order</label><input type="number" className="form-control" value={form.sort_order} onChange={(event) => setForm({ ...form, sort_order: Number(event.target.value) })} /></div>

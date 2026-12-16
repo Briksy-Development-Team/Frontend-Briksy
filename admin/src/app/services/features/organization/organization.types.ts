@@ -15,6 +15,7 @@ export type Organization = {
   contact_email?: string;
   contact_phone?: string;
   created_at?: string;
+  member_since?: string;
   is_verified?: boolean;
   licensed_staff_seats?: number;
   logo_url?: string;
@@ -42,8 +43,17 @@ export type Organization = {
   };
   description?: string | null;
   website?: string | null;
+  google_reviews_url?: string | null;
   social_links?: Record<string, string>;
   service_areas?: string[];
+  service_category_id?: string | null;
+  service_category?: {
+    id: string;
+    name: string;
+    label?: string;
+    slug: string;
+    is_active?: boolean;
+  } | null;
   opening_hours?: Record<string, { closed?: boolean; intervals?: Array<{ open: string; close: string }> }> | null;
   intro_video_url?: string | null;
   reel_urls?: string[];
@@ -79,6 +89,7 @@ export type OrganizationFormValues = {
   banner_image?: File;
   description?: string;
   website?: string;
+  google_reviews_url?: string;
   social_links?: Record<string, string>;
   service_areas?: string[];
   opening_hours?: Record<string, { closed?: boolean; intervals?: Array<{ open: string; close: string }> }> | null;

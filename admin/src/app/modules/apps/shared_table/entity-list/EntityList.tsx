@@ -44,6 +44,7 @@ type Props<T extends { id: number | string }> = {
   storageKey?: string;
   headerActions?: AddAction[];
   bulkActions?: (selectedIds: T["id"][]) => BulkAction[];
+  canSelectRow?: (row: T) => boolean;
   rowActions?: RowAction<T>[];
   onExportAll?: () => Promise<T[]>;
 
@@ -72,6 +73,7 @@ export function EntityList<T extends { id: number | string }>({
   storageKey = "visibleColumns",
   headerActions,
   bulkActions,
+  canSelectRow,
   rowActions,
   onExportAll,
   title,
@@ -115,11 +117,10 @@ export function EntityList<T extends { id: number | string }>({
     });
 
   const toggleAll = (checked: boolean) =>
-    setSelectedRows(checked ? new Set(data.map((r) => r.id)) : new Set());
+    setSelectedRows(checked ? new Set(data.filter((row) => canSelectRow?.(row) ?? true).map((r) => r.id)) : new Set());
 
   const exportAll = async (): Promise<void> => {
-    if (!onExportAll) return;
-    const allRows = await onExportAll();
+    const allRows = onExportAll ? await onExportAll() : data;
     await exportToExcel(
       allRows as Record<string, unknown>[],
       columns
@@ -169,8 +170,6 @@ export function EntityList<T extends { id: number | string }>({
           title={title!}
           subtitle={subtitle}
           breadcrumbs={breadcrumbs}
-          onExport={() => setIsExportOpen(true)}
-          actions={headerActions}
         />
       )}
 
@@ -200,6 +199,8 @@ export function EntityList<T extends { id: number | string }>({
           isMobile={isMobile}
           onExport={() => setIsExportOpen(true)}
           selectedCount={selectedRows.size}
+          sort={params.sort}
+          direction={params.direction}
           onSortChange={(config) =>
             onParamsChange({
               ...params,
@@ -213,8 +214,8 @@ export function EntityList<T extends { id: number | string }>({
           filtersConfig={toolbarFilters}
           appliedFilters={listingSummary || summaryCards?.some((card) => card.filterKey) ? params.filters : undefined}
           onFilterChange={applyFilters}
+          total={total}
           searchPlaceholder={searchPlaceholder}
-          showActionsInToolbar={!showPageHeader}
         />
 
         <EntityTable
@@ -228,6 +229,8 @@ export function EntityList<T extends { id: number | string }>({
           rowActions={rowActions}
           profileType={profileType}
           entityName={entityName}
+          storageKey={storageKey}
+          canSelectRow={canSelectRow}
         />
 
         <Paginations
@@ -246,6 +249,8 @@ export function EntityList<T extends { id: number | string }>({
       {isExportOpen && (
         <ExportModal
           selectedCount={selectedRows.size}
+          currentCount={data.length}
+          totalCount={total}
           onClose={() => setIsExportOpen(false)}
           onExportSelected={exportSelected}
           onExportCurrent={exportCurrentPage}

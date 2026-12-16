@@ -79,6 +79,19 @@ const ServiceDetail = () => {
 
       if (!active) return;
 
+      // A service detail can resolve through its parent organization first.
+      // Fetch the service payload as well so media uploaded from the admin
+      // panel is always available to the dedicated service gallery.
+      if (org && !loadedService) {
+        try {
+          loadedService = (await getService(id)).data;
+          if (!active) return;
+          setService(loadedService);
+        } catch (reason: unknown) {
+          if ((reason as HttpLikeError)?.response?.status !== 404) throw reason;
+        }
+      }
+
       if (org) {
         const [propertyRes, projectRes] = await Promise.all([
           getProperties({
@@ -86,16 +99,23 @@ const ServiceDetail = () => {
             organization_id: org.id,
             per_page: 12,
           }).catch(() => ({ data: [], meta: { pagination: { total: 0 } } })),
-          getBuilderProjects(org.id).catch(() => [] as PublicBuilderProject[]),
+          (org.type?.capability_profile === "builder" || org.type?.slug === "builder")
+            ? getBuilderProjects(org.id).catch(() => [] as PublicBuilderProject[])
+            : Promise.resolve([] as PublicBuilderProject[]),
         ]);
 
         if (!active) return;
-        const mergedServices =
-          loadedService && !org.services?.some((s) => s.id === loadedService?.id)
-            ? [{ ...loadedService, slug: loadedService.slug ?? loadedService.id }, ...(org.services ?? [])]
-            : org.services;
+        // Keep the service returned by the service endpoint in the organization
+        // view so admin-managed service-area geometry is not lost when the
+        // surrounding organization is loaded as well.
+        const organizationService = loadedService
+          ? org.services?.find((item) => item.id === loadedService?.id)
+          : undefined;
+        const mergedServices = loadedService && !organizationService
+          ? [{ ...loadedService, slug: loadedService.slug ?? loadedService.id }, ...(org.services ?? [])]
+          : org.services?.map((item) => item.id === loadedService?.id ? { ...item, ...loadedService } : item);
 
-        setOrganization({ ...org, services: mergedServices });
+        setOrganization({ ...org, services: mergedServices as PublicOrganization["services"] });
         setHomes(propertyRes.data.map(propertyToCard));
         setProjects(projectRes);
         setPropertyCount(propertyRes.meta?.pagination?.total ?? propertyRes.data.length);

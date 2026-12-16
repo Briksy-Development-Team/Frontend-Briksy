@@ -81,8 +81,8 @@ export const organizationConfig = {
       Cell: ({ value }) => (value ? String(value) : "—"),
     },
     {
-      Header: "Created At",
-      accessor: "created_at",
+      Header: "Member Since",
+      accessor: "member_since",
       sortable: true,
       Cell: ({ value }) => safeDate(value),
     },

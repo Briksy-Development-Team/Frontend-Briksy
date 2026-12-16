@@ -17,7 +17,8 @@ export const DetailsScreen = ({ go, onBack, referralCode }: { go: (s: RegisterSt
 
   const hasLength = pw.length >= 10;
   const hasSymbol = /[\d!@#$%^&*]/.test(pw);
-  const valid = firstName && email && pw && hasLength && hasSymbol && agreed;
+  const emailError = email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()) ? 'Enter a valid email address' : '';
+  const valid = firstName && email && !emailError && pw && hasLength && hasSymbol && agreed;
 
   const submit = async () => {
     if (!valid) return;
@@ -47,7 +48,7 @@ export const DetailsScreen = ({ go, onBack, referralCode }: { go: (s: RegisterSt
         <Field label="First name" placeholder="First name" value={firstName} onChange={e => setFirstName(e.target.value)} />
         <Field label="Last name" placeholder="Last name" value={lastName} onChange={e => setLastName(e.target.value)} />
       </div>
-      <Field label="Email Address" type="email" placeholder="Email address" value={email} onChange={e => setEmail(e.target.value)} />
+      <Field label="Email Address" type="email" placeholder="Email address" value={email} onChange={e => setEmail(e.target.value)} error={emailError} />
       <Field label="Password" type={showPw ? 'text' : 'password'} placeholder="Create a password" value={pw} onChange={e => { setPw(e.target.value); setError(''); }}>
         <button type="button" onClick={() => setShowPw(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-primary-light-brown hover:text-primary-brown transition-colors">
           {showPw ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}

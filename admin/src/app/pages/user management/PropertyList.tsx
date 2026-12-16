@@ -5,22 +5,22 @@ import { fetchPropertyList } from "../../services/features/properties/property.s
 import {
   openPropertyModal,
   closePropertyModal,
-  openDeletePropertyModal,
-  closeDeletePropertyModal,
+  removePropertyFromList,
   saveProperty,
-  deleteProperty,
 } from "../../services/features/properties/property.slice";
 
 import { propertyListConfig } from "../../services/features/properties/property.config";
-import { fetchPropertyMapApi } from "../../services/features/properties/property.api";
+import { archivePropertyApi, fetchPropertyMapApi, restorePropertyApi } from "../../services/features/properties/property.api";
 import type { RootState, AppDispatch } from "../../services/store";
 
 import { useEntityTable } from "../../modules/apps/shared_table/hooks/useEntityTable";
 import { EntityList } from "../../modules/apps/shared_table/entity-list/EntityList";
 import { PageHeader } from "../../modules/apps/shared_table/entity-list/components/header/PageHeader";
+import { SearchFilterBar } from "../../modules/apps/shared_table/entity-list/components/header/SearchFilterBar";
 import { Content } from "../../../_metronic/layout/components/content";
 
 import { getRolePortalBaseRoute, useRoleAccess } from "../../modules/auth";
+import { AUSTRALIAN_STATES } from "../../utils/australianState";
 
 import { Routes, Route, useSearchParams } from "react-router-dom";
 import { useLocation } from "react-router-dom";
@@ -29,10 +29,11 @@ import PropertyModal from "../../services/features/properties/component/Property
 import PropertyImportModal from "../../services/features/properties/component/PropertyImportModal";
 import PropertyMapView from "../../services/features/properties/component/PropertyMapView";
 import { fetchPropertyApi } from "../../services/features/properties/property.api";
-import { DeleteConfirmModal } from "../../modules/apps/component/DeleteConfirmModal";
 import { useToast } from "../../services/ui/toast/useToast";
 import type { Property, PropertyList } from "../../services/features/properties/property.types";
 import { usePropertyReviewActions } from "../../services/features/properties/usePropertyReviewActions";
+import PropertyAgentAssignmentModal from "../../services/features/properties/component/PropertyAgentAssignmentModal";
+import axiosInstance from "../../services/api/axiosInstance";
 
 const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
   const dispatch = useDispatch<AppDispatch>();
@@ -44,15 +45,18 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
   const [mapLoading, setMapLoading] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
   const [savedProperty, setSavedProperty] = useState<Property | null>(null);
+  const [assignmentProperty, setAssignmentProperty] = useState<any | null>(null);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
-  const [mapFilters, setMapFilters] = useState({
+  const emptyMapFilters = {
     status: "",
     suburb: "",
     state: "",
     postcode: "",
     property_type_id: "",
     search: "",
-  });
+  };
+  const [mapFilters, setMapFilters] = useState(emptyMapFilters);
+  const [mapDraft, setMapDraft] = useState<Record<string, string>>(emptyMapFilters);
 
   const { isSuperAdmin } = useRoleAccess();
   const location = useLocation();
@@ -66,8 +70,6 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
     loading,
     isModalOpen,
     editingProperty,
-    deleteModalOpen,
-    deletingProperty,
     saving,
   } = useSelector((s: RootState) => s.propertyList);
   const { rowActions: reviewRowActions, modal: reviewModal } = usePropertyReviewActions({
@@ -196,13 +198,56 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
         },
       },
       {
-        label: "Delete",
-        className: "text-danger",
-        permission: "property.delete",
-        onClick: (row: PropertyList) => dispatch(openDeletePropertyModal(row)),
+        label: "Archive",
+        className: "text-warning",
+        permission: "property.update",
+        showIf: (row: PropertyList) => row.status !== "Archived",
+        onClick: async (row: PropertyList) => {
+          if (!window.confirm("Archive this property?")) return;
+          try {
+            await archivePropertyApi(row.id);
+            toast.success("Property archived.");
+            dispatch(removePropertyFromList(row.id));
+            if (location.pathname !== `${portalBase}/property-management`) {
+              window.location.reload();
+            } else {
+              await dispatch(fetchPropertyList(listParams));
+            }
+          } catch (reason: any) { toast.danger(reason?.response?.data?.message ?? "Unable to update property status."); }
+        },
+      },
+      {
+        label: "Restore",
+        className: "text-success",
+        permission: "property.update",
+        showIf: (row: PropertyList) => row.status === "Archived",
+        onClick: async (row: PropertyList) => {
+          if (!window.confirm("Restore this property?")) return;
+          try {
+            await restorePropertyApi(row.id);
+            toast.success("Property restored.");
+            if (location.pathname !== `${portalBase}/property-management`) {
+              window.location.reload();
+            } else {
+              await dispatch(fetchPropertyList(listParams));
+            }
+          } catch (reason: any) { toast.danger(reason?.response?.data?.message ?? "Unable to update property status."); }
+        },
       },
     ];
-  const propertyRowActions = isSuperAdmin ? [...reviewRowActions, ...defaultPropertyRowActions] : defaultPropertyRowActions;
+  const assignAgentsAction = {
+    label: "Assign agents",
+    permission: "user.update",
+    onClick: async (row: any) => {
+      try {
+        const response = await axiosInstance.get<{ data: any[] }>(`/admin/properties/${row.id}/agents`);
+        setAssignmentProperty({ ...row, agents: response.data.data ?? [] });
+      } catch (reason: any) {
+        toast.danger(reason?.response?.data?.message ?? "Unable to load property agents.");
+      }
+    },
+  };
+  const propertyRowActions = isSuperAdmin ? [...reviewRowActions, ...defaultPropertyRowActions] : [assignAgentsAction, ...defaultPropertyRowActions];
   const headerActions = [
     !isSuperAdmin ? {
           label: "Import Properties",
@@ -279,83 +324,25 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
                   rowActions={propertyRowActions}
                 />
               ) : (
-                <div className="d-flex flex-column gap-5">
-                  <div className="card shadow-sm border-0">
-                    <div className="card-body">
-                      <div className="row g-4">
-                        <div className="col-md-3">
-                          <label className="form-label">Search</label>
-                          <input
-                            className="form-control form-control-solid"
-                            value={mapFilters.search}
-                            onChange={(e) => setMapFilters((prev) => ({ ...prev, search: e.target.value }))}
-                            placeholder="Search properties"
-                          />
-                        </div>
-                        <div className="col-md-2">
-                          <label className="form-label">Status</label>
-                          <select
-                            className="form-select form-select-solid"
-                            value={mapFilters.status}
-                            onChange={(e) => setMapFilters((prev) => ({ ...prev, status: e.target.value }))}
-                          >
-                            <option value="">All</option>
-                            <option value="Draft">Draft</option>
-                            <option value="Pending Review">Pending Review</option>
-                            <option value="Approved">Approved</option>
-                            <option value="Rejected">Rejected</option>
-                            <option value="Published">Published</option>
-                            <option value="Archived">Archived</option>
-                          </select>
-                        </div>
-                        <div className="col-md-2">
-                          <label className="form-label">Suburb</label>
-                          <input
-                            className="form-control form-control-solid"
-                            value={mapFilters.suburb}
-                            onChange={(e) => setMapFilters((prev) => ({ ...prev, suburb: e.target.value }))}
-                          />
-                        </div>
-                        <div className="col-md-2">
-                          <label className="form-label">State</label>
-                          <input
-                            className="form-control form-control-solid"
-                            value={mapFilters.state}
-                            onChange={(e) => setMapFilters((prev) => ({ ...prev, state: e.target.value }))}
-                          />
-                        </div>
-                        <div className="col-md-2">
-                          <label className="form-label">Postcode</label>
-                          <input
-                            className="form-control form-control-solid"
-                            value={mapFilters.postcode}
-                            onChange={(e) => setMapFilters((prev) => ({ ...prev, postcode: e.target.value }))}
-                          />
-                        </div>
-                        <div className="col-md-1 d-flex align-items-end">
-                          <button
-                            type="button"
-                            className="btn btn-light w-100"
-                            onClick={() =>
-                              setMapFilters({
-                                status: "",
-                                suburb: "",
-                                state: "",
-                                postcode: "",
-                                property_type_id: "",
-                                search: "",
-                              })
-                            }
-                          >
-                            Reset
-                          </button>
-                        </div>
-                      </div>
-                      <div className="text-muted fs-7 mt-3">
-                        {mappedCount} mapped property markers, {mapProperties.length - mappedCount} missing coordinates.
-                      </div>
-                    </div>
-                  </div>
+                <div className="d-flex flex-column gap-4">
+                  <SearchFilterBar
+                    values={mapDraft}
+                    onChange={setMapDraft}
+                    onApply={() => setMapFilters(mapDraft as typeof mapFilters)}
+                    onReset={() => { setMapDraft(emptyMapFilters); setMapFilters(emptyMapFilters); }}
+                    fields={[
+                      { key: "search", label: "Search", type: "search", span: 2, placeholder: "Search properties..." },
+                      { key: "status", label: "Status", type: "select", options: [{ label: "All", value: "" }, "Draft", "Pending Review", "Approved", "Rejected", "Published", "Archived"] },
+                      { key: "suburb", label: "Suburb", placeholder: "Filter by suburb..." },
+                      { key: "state", label: "State", type: "select", options: [{ label: "All states", value: "" }, ...AUSTRALIAN_STATES.map(([value, label]) => ({ label, value }))] },
+                      { key: "postcode", label: "Postcode", placeholder: "e.g. 3000" },
+                    ]}
+                    extraActions={
+                      <span className="text-muted fs-8 me-2">
+                        {mappedCount} mapped, {mapProperties.length - mappedCount} missing coords
+                      </span>
+                    }
+                  />
 
                   {mapLoading ? <div className="alert alert-light">Loading property map...</div> : null}
                   {mapError ? <div className="alert alert-danger">{mapError}</div> : null}
@@ -403,20 +390,19 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
         />
       )}
 
-      {deleteModalOpen && deletingProperty && (
-        <DeleteConfirmModal
-          title="Delete Property"
-          message={`Are you sure you want to delete "${deletingProperty.title}"?`}
-          onClose={() => dispatch(closeDeletePropertyModal())}
-          onConfirm={async () => {
-            const action = await dispatch(deleteProperty(deletingProperty.id));
-            if (isSuperAdmin && deleteProperty.fulfilled.match(action)) {
-              void dispatch(fetchPropertyList(listParams));
-            }
+      {assignmentProperty && !isSuperAdmin && (
+        <PropertyAgentAssignmentModal
+          propertyId={assignmentProperty.id}
+          selectedAgents={assignmentProperty.agents ?? []}
+          onClose={() => setAssignmentProperty(null)}
+          onSaved={(agents) => {
+            setAssignmentProperty(null);
+            setSavedProperty((current) => current ? { ...current, agents } : current);
+            if (location.pathname !== `${portalBase}/property-management`) window.location.reload();
           }}
-          isSubmitting={saving}
         />
       )}
+
       {reviewModal}
       {isImportModalOpen ? (
         <PropertyImportModal

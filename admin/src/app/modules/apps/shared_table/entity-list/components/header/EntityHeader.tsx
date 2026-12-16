@@ -35,14 +35,16 @@ type Props = {
   isMobile: boolean;
   onExport?: () => void;
   selectedCount?: number;
+  sort?: string;
+  direction?: "asc" | "desc";
   onSortChange: (config: { key: ColumnKey; direction: "asc" | "desc" }) => void;
   headerActions?: AddAction[];
   bulkActions?: BulkAction[];
   filtersConfig?: FilterConfig[];
   appliedFilters?: Record<string, unknown>;
   onFilterChange?: (filters: Record<string, FilterValue>) => void;
+  total?: number;
   searchPlaceholder?: string;
-  showActionsInToolbar?: boolean;
 };
 
 const EntityHeader = ({
@@ -53,14 +55,16 @@ const EntityHeader = ({
   setVisibleColumns,
   onExport,
   selectedCount = 0,
+  sort,
+  direction,
   onSortChange,
   headerActions,
   bulkActions,
   filtersConfig,
   appliedFilters,
   onFilterChange,
+  total,
   searchPlaceholder = "Search name, ID, ABN or email",
-  showActionsInToolbar = false,
 }: Props) => {
   const [searchInput, setSearchInput] = useState(search);
   useEffect(() => setSearchInput(search), [search]);
@@ -90,7 +94,17 @@ const EntityHeader = ({
           </svg>
         </span>
         <input
-          type="text"
+          // Search controls must not be treated as contact fields by browser
+          // autofill. In particular, saved email suggestions can otherwise
+          // write into this field while a create/edit modal is open above it.
+          type="search"
+          name="listing-search"
+          id="listing-search"
+          autoComplete="off"
+          data-form-type="other"
+          inputMode="search"
+          autoCapitalize="none"
+          spellCheck={false}
           className="briksy-search-input"
           placeholder={searchPlaceholder}
           value={searchInput}
@@ -103,7 +117,12 @@ const EntityHeader = ({
 
       {/* Filter Dropdown */}
       {filtersConfig && onFilterChange && (
-        <FilterDropdown filters={filtersConfig} appliedFilters={appliedFilters} onFilterChange={onFilterChange} />
+        <FilterDropdown
+          filters={filtersConfig}
+          appliedFilters={appliedFilters}
+          onFilterChange={onFilterChange}
+          total={total}
+        />
       )}
 
       {/* Column Selector */}
@@ -117,12 +136,16 @@ const EntityHeader = ({
 
       {/* Sort Selector */}
       <SortSelector
-        columns={columns.filter((c) => c.sortable)}
+        columns={columns.filter(
+          (c) => c.sortable || /^(id|display_id)$/i.test(c.accessor) || /^id$/i.test(c.Header.trim()),
+        )}
+        sort={sort}
+        direction={direction}
         onSortChange={onSortChange}
       />
 
-      {/* Fallback Export / Add Buttons in Toolbar if not rendered in PageHeader */}
-      {showActionsInToolbar && onExport && (
+      {/* Export & Add Buttons in Toolbar beside Sort */}
+      {onExport && (
         <button
           onClick={onExport}
           type="button"
@@ -148,8 +171,7 @@ const EntityHeader = ({
         </button>
       )}
 
-      {showActionsInToolbar &&
-        visibleHeaderActions.map((action) => (
+      {visibleHeaderActions.map((action) => (
           <button
             key={action.label}
             type="button"

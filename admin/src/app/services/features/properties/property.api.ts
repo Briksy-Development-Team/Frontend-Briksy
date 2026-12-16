@@ -138,6 +138,9 @@ export type PropertyTypeOption = {
   name: string;
   slug?: string | null;
   category?: string | null;
+  capabilities?: {
+    measurements?: string[];
+  };
 };
 
 export const fetchPropertyTypesApi = async (): Promise<PropertyTypeOption[]> => {
@@ -189,6 +192,21 @@ export const fetchPropertyApi = async (id: string): Promise<Property | null> => 
   return res.data.data;
 };
 
+export type AdminNearbyPlace = {
+  id: string;
+  name: string;
+  address?: string | null;
+  category: string;
+  type?: string;
+  distance_km: number;
+  google_maps_uri?: string | null;
+};
+
+export const fetchPropertyNearbyPlacesApi = async (id: string): Promise<AdminNearbyPlace[]> => {
+  const res = await axiosInstance.get<ApiResponse<AdminNearbyPlace[]>>(`${getBasePath()}/${id}/nearby-places`);
+  return Array.isArray(res.data.data) ? res.data.data : [];
+};
+
 export const fetchPropertyMapApi = async (params: PropertyListParams) => {
   const res = await axiosInstance.get<ApiResponse<Property[]>>(`${getBasePath()}/map`, {
     params: buildApiParams(params),
@@ -205,7 +223,7 @@ export const createPropertyApi = async (payload: PropertyFormValues) => {
 
   const property = res.data.data;
   if (payload.marketing_reels?.length && property?.id) {
-    property.shorts = [...(property.shorts ?? []), ...(await uploadMarketingReelsApi("property", property.id, payload.marketing_reels))];
+    property.shorts = [...(property.shorts ?? []), ...(await uploadMarketingReelsApi("property", property.id, payload.marketing_reels, payload.marketing_reel_thumbnails ?? []))];
   }
   return property;
 };
@@ -219,14 +237,14 @@ export const updatePropertyApi = async (
   );
 
   if (!hasFiles) {
-    const { images: _images, videos: _videos, floorplan: _floorplan, marketing_reels: _marketingReels, ...jsonPayload } = payload;
+    const { images: _images, videos: _videos, floorplan: _floorplan, marketing_reels: _marketingReels, marketing_reel_thumbnails: _marketingReelThumbnails, ...jsonPayload } = payload;
     const res = await axiosInstance.put<ApiResponse<Property>>(
       `${getBasePath()}/${id}`,
       jsonPayload,
     );
 
     const property = res.data.data;
-    if (payload.marketing_reels?.length) property.shorts = [...(property.shorts ?? []), ...(await uploadMarketingReelsApi("property", id, payload.marketing_reels))];
+    if (payload.marketing_reels?.length) property.shorts = [...(property.shorts ?? []), ...(await uploadMarketingReelsApi("property", id, payload.marketing_reels, payload.marketing_reel_thumbnails ?? []))];
     return property;
   }
 
@@ -239,12 +257,20 @@ export const updatePropertyApi = async (
   );
 
   const property = res.data.data;
-  if (payload.marketing_reels?.length) property.shorts = [...(property.shorts ?? []), ...(await uploadMarketingReelsApi("property", id, payload.marketing_reels))];
+  if (payload.marketing_reels?.length) property.shorts = [...(property.shorts ?? []), ...(await uploadMarketingReelsApi("property", id, payload.marketing_reels, payload.marketing_reel_thumbnails ?? []))];
   return property;
 };
 
 export const deletePropertyApi = async (id: string) => {
   await axiosInstance.delete(`${getBasePath()}/${id}`);
+};
+
+export const archivePropertyApi = async (id: string) => {
+  await axiosInstance.patch(`${getBasePath()}/${id}/archive`);
+};
+
+export const restorePropertyApi = async (id: string) => {
+  await axiosInstance.patch(`${getBasePath()}/${id}/restore`);
 };
 
 export const approvePropertyApi = async (id: string) => {

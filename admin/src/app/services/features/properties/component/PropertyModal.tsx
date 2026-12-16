@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { ModalShell } from "../../../../modules/apps/component/ModalShell";
+import { useEffect, useMemo, useState } from "react";
+import { ModalShell, ModalSection } from "../../../../modules/apps/component/ModalShell";
+import { BriksyDatePicker } from "../../../../modules/apps/component/BriksyDatePicker";
 import type { Property, PropertyFormValues, PropertyImage, PropertyVideo } from "../property.types";
 import { LocationAutocomplete, type LocationSelection } from "../../maps/LocationAutocomplete";
 import { LocationMapPreview } from "../../maps/LocationMapPreview";
@@ -12,6 +13,10 @@ import type { Organization } from "../../organization/organization.types";
 import type { PropertyFeatureGroup } from "../property.types";
 import MarketingReelsSection from "../../../../components/marketing/MarketingReelsSection";
 import { deleteMarketingReelApi } from "../../marketing/marketingReels.api";
+import { formatPropertyAddress } from "../propertyAddress";
+import { AustralianStateSelect } from "../../../../components/forms/AustralianStateSelect";
+import { normalizeAustralianState } from "../../../../utils/australianState";
+import MediaAllowanceSummary from "../../../../components/marketing/MediaAllowanceSummary";
 
 type Props = {
     initialValues?: Property | null;
@@ -21,13 +26,14 @@ type Props = {
 };
 
 const countInputValue = (value?: string | null) => value === "studio" ? "0" : (value ?? "").replace("_plus", "");
-type MeasurementField = "bedroom_option" | "bathroom_option" | "car_space_option" | "land_area_sqm" | "floor_area_sqm";
+type MeasurementField = "bedroom_option" | "bathroom_option" | "car_space_option" | "land_area_sqm" | "floor_area_sqm" | "carpet_area";
 const measurementFields: Array<[MeasurementField, string, string]> = [
     ["bedroom_option", "Bedrooms", "0"],
     ["bathroom_option", "Bathrooms", "0"],
     ["car_space_option", "Car spaces", "0"],
     ["land_area_sqm", "Land area (sqm)", "0.01"],
     ["floor_area_sqm", "Building / floor area (sqm)", "0.01"],
+    ["carpet_area", "Internal / carpet area (sqm)", "0.01"],
 ];
 
 const PropertyModal = ({
@@ -87,7 +93,7 @@ const PropertyModal = ({
         latitude: initialValues?.latitude ?? "",
         longitude: initialValues?.longitude ?? "",
         suburb: initialValues?.suburb ?? "",
-        state: initialValues?.state ?? "",
+            state: normalizeAustralianState(initialValues?.state),
         postcode: initialValues?.postcode ?? "",
         country: initialValues?.country ?? "Australia",
         property_type_id: initialValues?.property_type_id ?? "",
@@ -101,6 +107,7 @@ const PropertyModal = ({
     const [images, setImages] = useState<File[]>([]);
     const [videos, setVideos] = useState<File[]>([]);
     const [marketingReels, setMarketingReels] = useState<File[]>([]);
+    const [marketingReelThumbnails, setMarketingReelThumbnails] = useState<Array<File | null>>([]);
     const [existingImages, setExistingImages] = useState<PropertyImage[]>(initialValues?.images ?? []);
     const [existingVideos, setExistingVideos] = useState<PropertyVideo[]>(initialValues?.videos ?? []);
     const [existingReels, setExistingReels] = useState<PropertyVideo[]>(initialValues?.shorts ?? []);
@@ -111,6 +118,21 @@ const PropertyModal = ({
     const [imagePreviews, setImagePreviews] = useState<string[]>([]);
     const [videoPreviews, setVideoPreviews] = useState<string[]>([]);
     const [mediaError, setMediaError] = useState<string | null>(null);
+    const [locationMapError, setLocationMapError] = useState<string | null>(null);
+
+    const selectedPropertyType = useMemo(
+        () => propertyTypes.find((type) => type.id === form.property_type_id),
+        [form.property_type_id, propertyTypes],
+    );
+    const applicableMeasurements = useMemo(() => {
+        const configured = selectedPropertyType?.capabilities?.measurements;
+        if (configured?.length) return new Set(configured);
+        if (propertyCategory === "commercial") return new Set<MeasurementField>(["car_space_option", "land_area_sqm", "floor_area_sqm"]);
+        if (selectedPropertyType?.slug === "land") return new Set<MeasurementField>(["land_area_sqm"]);
+        if (selectedPropertyType?.slug === "apartment-unit") return new Set<MeasurementField>(["bedroom_option", "bathroom_option", "car_space_option", "floor_area_sqm"]);
+        return new Set<MeasurementField>(measurementFields.map(([field]) => field));
+    }, [propertyCategory, selectedPropertyType]);
+    const generatedTitle = useMemo(() => formatPropertyAddress(form), [form]);
 
     const handleMediaChange = (files: File[]) => {
         const invalidVideo = files.find((file) => file.type.startsWith("video/") && (!ALLOWED_VIDEO_TYPES.has(file.type) || file.size > MAX_VIDEO_SIZE));
@@ -219,6 +241,7 @@ const PropertyModal = ({
             setImages([]);
             setVideos([]);
             setMarketingReels([]);
+            setMarketingReelThumbnails([]);
             setExistingImages([]);
             setExistingVideos([]);
             setExistingReels([]);
@@ -264,7 +287,7 @@ const PropertyModal = ({
             latitude: initialValues.latitude ?? "",
             longitude: initialValues.longitude ?? "",
             suburb: initialValues.suburb ?? "",
-            state: initialValues.state ?? "",
+            state: normalizeAustralianState(initialValues.state),
             postcode: initialValues.postcode ?? "",
             country: initialValues.country ?? "Australia",
             property_type_id: initialValues.property_type_id ?? "",
@@ -277,6 +300,7 @@ const PropertyModal = ({
         setImages([]);
         setVideos([]);
         setMarketingReels([]);
+        setMarketingReelThumbnails([]);
         setExistingImages(initialValues.images ?? []);
         setExistingVideos(initialValues.videos ?? []);
         setExistingReels(initialValues.shorts ?? []);
@@ -347,24 +371,35 @@ const PropertyModal = ({
     }, [isSuperAdmin, form.organization_id, organizations]);
 
     const handleSubmit = () => {
+        const applicableForm = { ...form };
+        (['bedroom_option', 'bathroom_option', 'car_space_option', 'land_area_sqm', 'floor_area_sqm', 'carpet_area'] as MeasurementField[]).forEach((field) => {
+            if (!applicableMeasurements.has(field)) applicableForm[field] = undefined;
+        });
         onSubmit({
-            ...form,
-            address: form.address || form.address_line_1 || form.full_address,
-            address_line_1: form.address_line_1 || form.address || form.full_address,
-            full_address: form.full_address || form.address || form.address_line_1,
-            formatted_address: form.formatted_address || form.full_address || form.address,
-            country: form.country || "Australia",
+            ...applicableForm,
+            title: generatedTitle,
+            address: applicableForm.address || applicableForm.address_line_1 || applicableForm.full_address,
+            address_line_1: applicableForm.address_line_1 || applicableForm.address || applicableForm.full_address,
+            full_address: applicableForm.full_address || applicableForm.address || applicableForm.address_line_1,
+            formatted_address: applicableForm.formatted_address || applicableForm.full_address || applicableForm.address,
+            country: applicableForm.country || "Australia",
+            land_area_unit: "sqm",
+            floor_area_unit: "sqm",
+            carpet_area_unit: "sqm",
             listing_purpose: propertyCategory === "commercial" || !!form.transaction_status
                 ? (["LEASE", "LEASED"].includes(form.transaction_status ?? "") ? "RENT" : "SELL")
                 : form.listing_purpose,
-            transaction_status: form.transaction_status,
-            status: isSuperAdmin ? form.status : "Pending Review",
+            transaction_status: applicableForm.transaction_status,
+            // Only a new property enters the initial review queue. Editing an
+            // existing property must preserve its current publication state.
+            status: isSuperAdmin || initialValues ? form.status : "Pending Review",
             // Location verification is controlled by the dedicated review
             // endpoint and is intentionally not part of CRUD payloads.
             location_verified: undefined,
             images,
             videos,
             marketing_reels: marketingReels,
+            marketing_reel_thumbnails: marketingReelThumbnails,
             floorplan: floorplan ?? undefined,
         });
     };
@@ -381,7 +416,7 @@ const PropertyModal = ({
             latitude: selection.latitude ?? prev.latitude,
             longitude: selection.longitude ?? prev.longitude,
             suburb: selection.suburb ?? prev.suburb,
-            state: selection.state ?? prev.state,
+            state: normalizeAustralianState(selection.state ?? prev.state),
             postcode: selection.postcode ?? prev.postcode,
             country: selection.country ?? prev.country ?? "Australia",
             location_verified: selection.location_verified ?? prev.location_verified,
@@ -447,12 +482,14 @@ const PropertyModal = ({
     return (
         <ModalShell
             title={initialValues ? "Edit Property" : "Add Property"}
+            badge={form.status}
+            dialogClassName="mw-900px"
             onClose={onClose}
             onSubmit={handleSubmit}
             isSubmitting={isSubmitting}
             submitLabel={initialValues ? "Update Property" : "Create Property"}
             isValid={
-                !!form.title
+                !!generatedTitle.trim()
                 && !!form.property_type_id
                 && !!propertyCategory
                 && (propertyCategory !== "commercial" || !!form.transaction_status)
@@ -462,6 +499,17 @@ const PropertyModal = ({
                 && (!isSuperAdmin || !!form.organization_id)
             }
         >
+            {locationMapError ? (
+                <div className="alert alert-danger mb-6" role="alert">
+                    <div className="fw-semibold">Google Maps is unavailable</div>
+                    <div className="small mt-1">{locationMapError}</div>
+                    <div className="small mt-1">You can still enter the address and coordinates manually. Property creation is not blocked by the map preview.</div>
+                </div>
+            ) : null}
+            <ModalSection
+                title="1. Basics & Ownership"
+                description="Assign the organization, property classification, and listing description."
+            >
             <div className="fv-row mb-7">
                 {isSuperAdmin ? (
                     <>
@@ -523,21 +571,6 @@ const PropertyModal = ({
                 {propertyTypes.length === 0 ? <div className="text-muted fs-7 mt-2">Property types are loading or unavailable.</div> : null}
             </div>
             <div className="fv-row mb-7">
-                <label className="required form-label">Property Name</label>
-
-                <input
-                    className="form-control form-control-solid"
-                    value={form.title}
-                    onChange={(e) =>
-                        setForm((prev) => ({
-                            ...prev,
-                            title: e.target.value,
-                        }))
-                    }
-                />
-            </div>
-
-            <div className="fv-row mb-7">
                 <label className="form-label">Description</label>
 
                 <textarea
@@ -552,27 +585,21 @@ const PropertyModal = ({
                     }
                 />
             </div>
+            </ModalSection>
 
+            <ModalSection
+                title="2. Measurements & Status"
+                description="Dimensions, room counts, pricing model, and publication status."
+            >
             <div className="fv-row mb-7">
                 <label className="form-label">Property measurements</label>
                 <div className="row g-3">
-                    {measurementFields.map(([field, label, step]) => (
+                    {measurementFields.filter(([field]) => applicableMeasurements.has(field)).map(([field, label, step]) => (
                         <div className="col-md-4" key={field}>
                             <label className="form-label fs-7">{label}</label>
                             <input type="number" min="0" step={step} className="form-control form-control-solid" value={form[field] ?? ""} onChange={(e) => setForm((prev) => ({ ...prev, [field]: e.target.value }))} />
-                            {(field === "land_area_sqm" || field === "floor_area_sqm") ? <select className="form-select form-select-solid mt-2" value={form[field === "land_area_sqm" ? "land_area_unit" : "floor_area_unit"] ?? "sqm"} onChange={(e) => setForm((prev) => ({ ...prev, [field === "land_area_sqm" ? "land_area_unit" : "floor_area_unit"]: e.target.value as "sqm" | "sqft" }))}><option value="sqm">sqm</option><option value="sqft">sqft</option></select> : null}
                         </div>
                     ))}
-                    <div className="col-md-4">
-                        <label className="form-label fs-7">Carpet area</label>
-                        <div className="input-group">
-                            <input type="number" min="0" step="0.01" className="form-control form-control-solid" value={form.carpet_area ?? ""} onChange={(e) => setForm((prev) => ({ ...prev, carpet_area: e.target.value }))} />
-                            <select className="form-select form-select-solid" value={form.carpet_area_unit ?? "sqm"} onChange={(e) => setForm((prev) => ({ ...prev, carpet_area_unit: e.target.value as "sqm" | "sqft" }))}>
-                                <option value="sqm">sqm</option>
-                                <option value="sqft">sqft</option>
-                            </select>
-                        </div>
-                    </div>
                 </div>
             </div>
 
@@ -585,7 +612,7 @@ const PropertyModal = ({
                         onChange={(e) => setForm((prev) => ({ ...prev, transaction_status: e.target.value as PropertyFormValues["transaction_status"] }))}>
                         <option value="">{propertyCategory === "commercial" ? "Select status" : "Use listing purpose"}</option>
                         <option value="BUY">For Sale</option>
-                        <option value="LEASE">For Rent</option>
+                        <option value="LEASE">{propertyCategory === "commercial" ? "For Lease" : "For Rent"}</option>
                         <option value="SOLD">Sold</option>
                         <option value="LEASED">Leased</option>
                     </select>
@@ -623,7 +650,7 @@ const PropertyModal = ({
                     <div className="row">
                         <div className="col-md-6 fv-row mb-4">
                             <label className="required form-label">Auction date</label>
-                            <input type="date" className="form-control form-control-solid" value={form.auction_date ?? ""} onChange={(e) => setForm((prev) => ({ ...prev, auction_date: e.target.value }))} required />
+                            <BriksyDatePicker ariaLabel="Auction date" value={form.auction_date ?? ""} onChange={(val) => setForm((prev) => ({ ...prev, auction_date: val }))} />
                         </div>
                         <div className="col-md-6 fv-row mb-4">
                             <label className="form-label">Auction time</label>
@@ -648,13 +675,12 @@ const PropertyModal = ({
                     </div>
                 </div>
             ) : null}
+            </ModalSection>
 
-            <div className="fv-row mb-7">
-                <label className="form-label">Floorplan</label>
-                {existingFloorplan ? <div className="mb-3 d-flex align-items-center gap-3"><img src={existingFloorplan.url} alt="Current floorplan" style={{ width: 120, height: 80, objectFit: "contain" }} className="rounded border" /><button type="button" className="btn btn-sm btn-light-danger" onClick={() => void handleDeleteFloorplan()}>Remove</button></div> : null}
-                <input type="file" accept="image/*" className="form-control form-control-solid" onChange={(e) => setFloorplan(e.target.files?.[0] ?? null)} />
-                <div className="text-muted fs-7 mt-2">Upload an image separately from the property gallery.</div>
-            </div>
+            <ModalSection
+                title="3. Property Features"
+                description="Select all indoor, outdoor, sustainability, and accessibility attributes."
+            >
 
             <div className="fv-row mb-7">
                 <label className="form-label">Property Features</label>
@@ -711,9 +737,14 @@ const PropertyModal = ({
                     </select>
                 </div>
             ) : null}
+            </ModalSection>
 
+            <ModalSection
+                title="4. Property Location"
+                description="Search and select the address. Suburb, postcode, and coordinates fill automatically."
+            >
             {/* Location */}
-            <div className="border rounded-3 p-4 mb-7">
+            <div className="border rounded-3 p-4 mb-2">
                 <div className="d-flex align-items-start justify-content-between gap-3 mb-3">
                     <div>
                         <h5 className="mb-1">Property location</h5>
@@ -731,6 +762,13 @@ const PropertyModal = ({
                             address_line_1: value,
                             full_address: value,
                             formatted_address: value,
+                            place_id: "",
+                            latitude: "",
+                            longitude: "",
+                            suburb: "",
+                            state: "",
+                            postcode: "",
+                            location_verified: false,
                         }))
                     }
                     onSelect={handleLocationSelect}
@@ -739,7 +777,7 @@ const PropertyModal = ({
                 />
 
                 <details className="mt-2">
-                    <summary className="cursor-pointer text-primary fw-semibold">Edit address details (optional)</summary>
+                    <summary className="cursor-pointer text-primary fw-semibold">Edit address details</summary>
                     <div className="pt-4">
                         <div className="row">
                             <div className="col-md-6">
@@ -760,12 +798,7 @@ const PropertyModal = ({
                                     <input className="form-control form-control-solid" value={form.suburb} onChange={(e) => setForm((prev) => ({ ...prev, suburb: e.target.value }))} />
                                 </div>
                             </div>
-                            <div className="col-md-6">
-                                <div className="fv-row mb-5">
-                                    <label className="form-label">State</label>
-                                    <input className="form-control form-control-solid" value={form.state} onChange={(e) => setForm((prev) => ({ ...prev, state: e.target.value }))} />
-                                </div>
-                            </div>
+                            <div className="col-md-6 mb-5"><AustralianStateSelect value={form.state} onChange={(value) => setForm((prev) => ({ ...prev, state: value }))} /></div>
                             <div className="col-md-6">
                                 <div className="fv-row mb-5">
                                     <label className="form-label">Postcode</label>
@@ -786,14 +819,21 @@ const PropertyModal = ({
                     </div>
                 </details>
 
+                <div className="alert alert-light-primary mt-4 mb-0">
+                    <label className="form-label fw-semibold mb-1">Property Listing Title</label>
+                    <div className="fw-semibold">{generatedTitle}</div>
+                    <div className="text-muted fs-7 mt-1">The listing title is automatically generated from the property address.</div>
+                </div>
+
                 <details className="mt-4">
-                    <summary className="cursor-pointer text-primary fw-semibold">Adjust map position (optional)</summary>
+                    <summary className="cursor-pointer text-primary fw-semibold">Adjust map position</summary>
                     <div className="pt-4">
                         <LocationMapPreview
                             latitude={form.latitude ?? null}
                             longitude={form.longitude ?? null}
                             address={form.formatted_address ?? form.full_address ?? form.address}
                             onChange={handleLocationSelect}
+                            onError={setLocationMapError}
                             height={260}
                         />
                         <div className="text-muted fs-7 mt-2">Coordinates are filled automatically after selecting an address. Drag the marker or click the map only when the pin needs adjusting.</div>
@@ -838,7 +878,12 @@ const PropertyModal = ({
                     </div>
                 </div>
             </div>
+            </ModalSection>
 
+            <ModalSection
+                title="5. Media, Floorplan & Reels"
+                description="Upload property images, videos, floorplan, and marketing reels within your plan allowance."
+            >
             {/* Existing Images */}
             {existingImages.length ? (
                 <>
@@ -883,7 +928,7 @@ const PropertyModal = ({
             <div className="fv-row mb-7">
                 <label className="form-label">Property Media</label>
 
-                <div className="alert alert-light-info py-2 fs-7">Plan media allowance<br />• {allowance.imagesConfigured ? `Up to ${allowance.images ?? 0} images` : "Image limit is not configured"}<br />• {allowance.videosConfigured ? `Up to ${allowance.videos ?? 0} videos` : "Video limit is not configured"}<br />• Only media within your current plan allowance will be displayed publicly.</div>
+                <MediaAllowanceSummary allowance={allowance} imageCount={existingImages.length + images.length} videoCount={existingVideos.length + videos.length} reelCount={existingReels.length + marketingReels.length} />
 
                 <div className="border border-dashed border-gray-300 rounded p-5">
                     <input
@@ -956,7 +1001,15 @@ const PropertyModal = ({
                 </div>
             )}
 
-            <MarketingReelsSection existing={existingReels} selected={marketingReels} limit={allowance.reels} included={allowance.reelsIncluded} onChange={setMarketingReels} onDelete={async (id) => { await deleteMarketingReelApi(id); setExistingReels((items) => items.filter((item) => item.id !== id)); }} />
+            <div className="fv-row mb-7 mt-4">
+                <label className="form-label">Floorplan</label>
+                {existingFloorplan ? <div className="mb-3 d-flex align-items-center gap-3"><img src={existingFloorplan.url} alt="Current floorplan" style={{ width: 120, height: 80, objectFit: "contain" }} className="rounded border" /><button type="button" className="btn btn-sm btn-light-danger" onClick={() => void handleDeleteFloorplan()}>Remove</button></div> : null}
+                <input type="file" accept="image/*" className="form-control form-control-solid" onChange={(e) => setFloorplan(e.target.files?.[0] ?? null)} />
+                <div className="text-muted fs-7 mt-2">Upload a floorplan image separately from the property gallery.</div>
+            </div>
+
+            <MarketingReelsSection existing={existingReels} selected={marketingReels} limit={allowance.reels} included={allowance.reelsIncluded} onChange={(files, thumbnails) => { setMarketingReels(files); setMarketingReelThumbnails(thumbnails ?? []); }} onDelete={async (id) => { await deleteMarketingReelApi(id); setExistingReels((items) => items.filter((item) => item.id !== id)); }} />
+            </ModalSection>
         </ModalShell>
     );
 };
