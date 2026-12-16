@@ -1,0 +1,83 @@
+.briksy-perm-page { overflow-x: clip; }
+
+.briksy-perm-sticky {
+  position: sticky;
+  top: 84px;
+  max-height: calc(100vh - 104px);
+  display: flex;
+  flex-direction: column;
+}
+
+.briksy-perm-sticky .briksy-perm-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.briksy-perm-overrides-list { flex: 1 1 auto; min-height: 0; max-height: 380px; overflow-y: auto; }
+
+.briksy-perm-card {
+  border: 1px solid #E7E7E4;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(52, 37, 17, 0.04);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.briksy-perm-header,
+.briksy-perm-footer {
+  padding: 13px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.briksy-perm-header { background: #F6F1EA; border-bottom: 1px solid #E7E7E4; }
+.briksy-perm-footer { background: #FBF9F6; border-top: 1px solid #E7E7E4; }
+.briksy-perm-title { font-size: 14.5px; font-weight: 700; color: #342511; }
+.briksy-perm-sub { font-size: 12px; color: #7C5F42; margin-top: 2px; }
+.briksy-perm-body { padding: 18px 20px; flex: 1; }
+
+.briksy-perm-modules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 24px; }
+.briksy-perm-module { padding-bottom: 16px; border-bottom: 1px solid #F1EFEA; }
+.briksy-perm-module-title { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #7C5F42; margin-bottom: 10px; }
+
+.briksy-perm-check {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 1.5px solid #D0C9BF;
+  background-color: #ffffff;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.briksy-perm-check:checked { background-color: #342511; border-color: #342511; }
+
+.briksy-perm-override-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #F1EFEA;
+}
+
+.briksy-perm-override-row:last-child { border-bottom: none; }
+
+@media (max-width: 1199px) {
+  .briksy-perm-modules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .briksy-perm-sticky { position: static; max-height: none; }
+}
+
+@media (max-width: 767px) {
+  .briksy-perm-modules { grid-template-columns: 1fr; }
+  .briksy-perm-header, .briksy-perm-body, .briksy-perm-footer { padding-left: 16px; padding-right: 16px; }
+}

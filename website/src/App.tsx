@@ -15,6 +15,7 @@ import { ReadyProvider, useReady } from "./components/utils/ReadyContext";
 
 import { CookieConsentProvider } from "./context/CookieConsentContext";
 import CookieConsent from "./components/consent/CookieConsent";
+import DevPlatformSwitcher from "./components/dev/DevPlatformSwitcher";
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -81,7 +82,7 @@ const AppContent = () => {
       <AndroidBackButtonHandler />
       <AppRouter />
       <CookieConsent />
-      {/* <DevPlatformSwitcher /> */}
+      {import.meta.env.DEV && <DevPlatformSwitcher />}
     </>
   );
 };

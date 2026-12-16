@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ResultType } from "../../types/search";
 import type { FilterTab } from "../../components/filter/filterTypes";
+import { agentTypeForLabel } from "../../api/agentTypes.api";
 import { getOrganizations } from "../../api/seeker/organization.api";
 import { getProperties } from "../../api/property/property.api";
 import {
@@ -10,7 +11,7 @@ import {
 } from "../../api/public.mappers";
 import { useResultSearchParams } from "./useResultSearchParams";
 import { agentTypeSlugForTab, serviceSlugForLabel } from "../../constants/categories";
-import { useServiceCategories } from "../../hooks/useTaxonomy";
+import { useAgentTypes, useServiceCategories } from "../../hooks/useTaxonomy";
 
 const isPropertyType = (resultType: ResultType) =>
   resultType === "property" || resultType === "commercial" || resultType === "auction";
@@ -49,19 +50,25 @@ export function useListingDataWithLoading(
   filter = "",
   tab: FilterTab | null = null,
   section: "popular" | "newly" = "popular",
+  categoryId?: string,
 ) {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [items, setItems] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [searchParams] = useResultSearchParams();
   const organizationSlug = searchParams.get("organization_slug") || undefined;
   const serviceSlugParam = searchParams.get("service_slug") || undefined;
+  const agentTypeParam = searchParams.get("agent_type") || undefined;
   const { data: serviceCategories = [] } = useServiceCategories();
+  const { data: agentTypes = [] } = useAgentTypes();
+
+  const requestKey = `${resultType}|${filter}|${tab ?? ""}|${section}|${categoryId ?? ""}|${organizationSlug ?? ""}|${serviceSlugParam ?? ""}|${agentTypeParam ?? ""}|${serviceCategories.length}|${agentTypes.length}`;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [state, setState] = useState<{ key: string; items: any[] }>({ key: "", items: [] });
 
   useEffect(() => {
     let active = true;
-    setItems([]);
-    setIsLoading(true);
+    const finish = (nextItems: unknown[]) => {
+      if (active) setState({ key: requestKey, items: nextItems });
+    };
+
     if (isPropertyType(resultType)) {
       getProperties({
         verified_only: 1,
@@ -73,51 +80,44 @@ export function useListingDataWithLoading(
         organization_slug: organizationSlug,
         ...(section === "newly" ? { sort: "created_at", direction: "desc" } : {}),
       })
-        .then((res) => {
-          if (active) setItems(res.data.map(propertyToCard));
-        })
-        .catch(console.error)
-        .finally(() => {
-          if (active) setIsLoading(false);
+        .then((res) => finish(res.data.map(propertyToCard)))
+        .catch((err) => {
+          console.error(err);
+          finish([]);
         });
       return () => { active = false; };
     }
 
+    const sortParams = section === "newly" ? { sort: "created_at", direction: "desc" } : {};
+    const agentSlug = categoryId === "agents" && tab
+      ? agentTypeForLabel(tab, agentTypes)?.slug || agentTypeSlugForTab(tab) || slugify(tab)
+      : undefined;
+    const serviceSlug = resultType === "trader" && tab
+      ? serviceCategories.find((c) => c.slug === tab || c.label.toLowerCase() === tab.toLowerCase())?.slug || serviceSlugForLabel(tab, serviceCategories) || serviceSlugParam || (filter ? slugify(filter) : undefined)
+      : undefined;
+
     getOrganizations({
-      type: searchParams.get("agent_type") || organizationTypeFor(resultType, tab),
-      service_slug:
-        resultType === "trader"
-          ? tab
-            ? serviceSlugForLabel(tab, serviceCategories) || serviceSlugParam || (filter ? slugify(filter) : undefined)
-            : undefined
-          : undefined,
-      ...(section === "newly" ? { sort: "created_at", direction: "desc" } : {}),
+      type: categoryId === "agents" ? agentSlug : agentTypeParam || organizationTypeFor(resultType, tab),
+      service_slug: serviceSlug,
+      ...(categoryId === "agents" ? { verified_only: 1 } : {}),
+      ...sortParams,
     })
       .then((res) => {
-        if (!active) return;
-        if (resultType === "builder") {
-          setItems(res.data.map(organizationToBuilder));
-          return;
-        }
-
-        setItems(res.data.map(organizationToTrader));
+        const rows = categoryId === "agents" && !agentSlug
+          ? res.data.filter((o) => o.type?.module === "Agents" || Boolean(o.type?.slug?.includes("agent")))
+          : res.data;
+        if (categoryId === "agents") return finish(rows.map((o) => ({ ...organizationToBuilder(o), profileType: "agent" as const })));
+        finish(resultType === "builder" ? rows.map(organizationToBuilder) : rows.map(organizationToTrader));
       })
-      .catch(console.error)
-      .finally(() => {
-        if (active) setIsLoading(false);
+      .catch((err) => {
+        console.error(err);
+        finish([]);
       });
     return () => { active = false; };
-  }, [resultType, filter, tab, section, organizationSlug, serviceSlugParam, serviceCategories, searchParams.toString()]);
+  }, [requestKey, resultType, filter, tab, section, categoryId, organizationSlug, serviceSlugParam, agentTypeParam, serviceCategories, agentTypes]);
 
-  return { items, isLoading };
-}
-
-export function useListingData(
-  resultType: ResultType,
-  filter = "",
-  tab: FilterTab | null = null,
-  section: "popular" | "newly" = "popular",
-) {
-  const { items } = useListingDataWithLoading(resultType, filter, tab, section);
-  return items;
+  return {
+    items: state.key === requestKey ? state.items : [],
+    isLoading: state.key !== requestKey,
+  };
 }

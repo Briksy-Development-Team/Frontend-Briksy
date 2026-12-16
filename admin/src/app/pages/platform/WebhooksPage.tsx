@@ -5,6 +5,8 @@ import { PageHeader } from "../../modules/apps/shared_table/entity-list/componen
 import { EntityTable, type RowAction } from "../../modules/apps/shared_table/entity-list/table/EntityTable";
 import type { Column } from "../../modules/apps/shared_table/entity-list/types";
 import { ModalShell } from "../../modules/apps/component/ModalShell";
+import { BriksySelect } from "../../modules/apps/component/BriksySelect";
+import { BriksyDateRangePicker } from "../../modules/apps/component/BriksyDatePicker";
 import { exportToExcel } from "../../modules/apps/shared_table/utils/exportToExcel";
 import { useAuth } from "../../modules/auth";
 import {
@@ -620,29 +622,27 @@ export default function WebhooksPage() {
                   />
                 </div>
                 <div className="col-md-3">
-                  <select
-                    className="form-select form-select-solid"
+                  <BriksySelect
+                    label="Status"
                     value={endpointFilters.status}
-                    onChange={(e) => setEndpointFilters((current) => ({ ...current, status: e.target.value }))}
-                  >
-                    <option value="">All statuses</option>
-                    <option value="active">Active</option>
-                    <option value="disabled">Disabled</option>
-                  </select>
+                    onChange={(val) => setEndpointFilters((current) => ({ ...current, status: val }))}
+                    options={[
+                      { value: "", label: "All statuses" },
+                      { value: "active", label: "Active" },
+                      { value: "disabled", label: "Disabled" },
+                    ]}
+                  />
                 </div>
                 <div className="col-md-3">
-                  <select
-                    className="form-select form-select-solid"
+                  <BriksySelect
+                    label="Event"
                     value={endpointFilters.event}
-                    onChange={(e) => setEndpointFilters((current) => ({ ...current, event: e.target.value }))}
-                  >
-                    <option value="">All events</option>
-                    {Object.entries(supportedEvents).map(([key, label]) => (
-                      <option key={key} value={key}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => setEndpointFilters((current) => ({ ...current, event: val }))}
+                    options={[
+                      { value: "", label: "All events" },
+                      ...Object.entries(supportedEvents).map(([key, label]) => ({ value: key, label })),
+                    ]}
+                  />
                 </div>
                 <div className="col-md-2 d-flex justify-content-md-end gap-2">
                   <button className="btn btn-light" onClick={() => setEndpointFilters(DEFAULT_ENDPOINT_FILTERS)}>
@@ -781,51 +781,42 @@ export default function WebhooksPage() {
                 </div>
                 <div className="col-md-2">
                   <label className="form-label">Status</label>
-                  <select
-                    className="form-select form-select-solid"
+                  <BriksySelect
+                    label="Status"
                     value={logFilters.status}
-                    onChange={(e) => setLogFilters((current) => ({ ...current, status: e.target.value }))}
-                  >
-                    <option value="">All</option>
-                    <option value="pending">Pending</option>
-                    <option value="retrying">Retrying</option>
-                    <option value="delivered">Delivered</option>
-                    <option value="failed">Failed</option>
-                    <option value="dead_letter">Dead Letter</option>
-                  </select>
-                </div>
-                <div className="col-md-2">
-                  <label className="form-label">From</label>
-                  <input
-                    type="date"
-                    className="form-control form-control-solid"
-                    value={logFilters.date_from}
-                    onChange={(e) => setLogFilters((current) => ({ ...current, date_from: e.target.value }))}
+                    onChange={(val) => setLogFilters((current) => ({ ...current, status: val }))}
+                    options={[
+                      { value: "", label: "All" },
+                      { value: "pending", label: "Pending" },
+                      { value: "retrying", label: "Retrying" },
+                      { value: "delivered", label: "Delivered" },
+                      { value: "failed", label: "Failed" },
+                      { value: "dead_letter", label: "Dead Letter" },
+                    ]}
                   />
                 </div>
-                <div className="col-md-2">
-                  <label className="form-label">To</label>
-                  <input
-                    type="date"
-                    className="form-control form-control-solid"
-                    value={logFilters.date_to}
-                    onChange={(e) => setLogFilters((current) => ({ ...current, date_to: e.target.value }))}
+                <div className="col-md-4">
+                  <label className="form-label">Date range</label>
+                  <BriksyDateRangePicker
+                    ariaLabel="Date range"
+                    startValue={logFilters.date_from}
+                    endValue={logFilters.date_to}
+                    onRangeChange={(date_from, date_to) =>
+                      setLogFilters((current) => ({ ...current, date_from, date_to }))
+                    }
                   />
                 </div>
                 <div className="col-md-3">
                   <label className="form-label">Endpoint</label>
-                  <select
-                    className="form-select form-select-solid"
+                  <BriksySelect
+                    label="Endpoint"
                     value={logFilters.endpoint_id}
-                    onChange={(e) => setLogFilters((current) => ({ ...current, endpoint_id: e.target.value }))}
-                  >
-                    <option value="">All endpoints</option>
-                    {endpoints.map((endpoint) => (
-                      <option key={endpoint.id} value={endpoint.id}>
-                        {endpoint.name}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => setLogFilters((current) => ({ ...current, endpoint_id: val }))}
+                    options={[
+                      { value: "", label: "All endpoints" },
+                      ...endpoints.map((endpoint) => ({ value: String(endpoint.id), label: endpoint.name })),
+                    ]}
+                  />
                 </div>
                 {isSuperAdmin ? (
                   <div className="col-md-3">

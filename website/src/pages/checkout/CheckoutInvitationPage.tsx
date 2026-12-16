@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { Check, ChevronLeft, Lock, ShieldCheck } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, Lock, ShieldCheck } from "lucide-react";
 
 import {
   createDirectCheckout,
@@ -67,8 +67,8 @@ const toProduct = (plan: PublicPlan): CheckoutProduct => ({
   show_price: plan.show_price !== false,
 });
 
-const errorMessage = (reason: any, fallback: string) =>
-  reason?.response?.data?.message ?? fallback;
+const errorMessage = (reason: unknown, fallback: string) =>
+  (reason as { response?: { data?: { message?: string } } })?.response?.data?.message ?? fallback;
 
 const CheckoutInvitationPage = () => {
   const { token = "" } = useParams();
@@ -87,6 +87,22 @@ const CheckoutInvitationPage = () => {
   );
   const [selectedAddons, setSelectedAddons] = useState<string[]>([]);
   const [isChangingPlan, setIsChangingPlan] = useState(false);
+  const [isPlanMenuOpen, setIsPlanMenuOpen] = useState(false);
+  const planPickerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isChangingPlan || !isPlanMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setIsPlanMenuOpen(false); };
+    const onDown = (e: MouseEvent) => {
+      if (!planPickerRef.current?.contains(e.target as Node | null)) setIsPlanMenuOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onDown);
+    };
+  }, [isChangingPlan, isPlanMenuOpen]);
   const [form, setForm] = useState({
     ...emptyForm,
     name: auth?.user?.name ?? "",
@@ -334,8 +350,12 @@ const CheckoutInvitationPage = () => {
               {direct && availablePlans.length > 1 && (
                 <button
                   type="button"
-                  onClick={() => setIsChangingPlan(!isChangingPlan)}
-                  className="text-xs font-medium hover:underline"
+                  onClick={() => {
+                    const next = !isChangingPlan;
+                    setIsChangingPlan(next);
+                    setIsPlanMenuOpen(next);
+                  }}
+                  className="text-xs font-medium hover:underline cursor-pointer"
                 >
                   {isChangingPlan ? "Done" : "Change"}
                 </button>
@@ -343,29 +363,83 @@ const CheckoutInvitationPage = () => {
             </div>
 
             {isChangingPlan ? (
-              <select
-                aria-label="Choose plan"
-                className="w-full rounded-xl border border-[#EDE8E4] bg-white px-3 py-2 text-base font-medium outline-none"
-                value={product.id}
-                onChange={(e) => {
-                  const next = availablePlans.find(
-                    (plan) => plan.id === e.target.value,
-                  );
-                  if (!next) return;
-                  setProduct(toProduct(next));
-                  setSelectedAddons([]);
-                  setIsChangingPlan(false);
-                }}
-              >
-                {availablePlans.map((plan) => (
-                  <option key={plan.id} value={plan.id}>
-                    {plan.name} —{" "}
-                    {plan.show_price === false
-                      ? "Contact us"
-                      : `${plan.currency ?? "AUD"} ${plan.monthly_price ?? 0}/mo`}
-                  </option>
-                ))}
-              </select>
+              <div ref={planPickerRef} className="relative">
+                <button
+                  type="button"
+                  aria-label="Choose plan"
+                  aria-expanded={isPlanMenuOpen}
+                  onClick={() => setIsPlanMenuOpen((prev) => !prev)}
+                  className={`flex min-h-[38px] w-full items-center justify-between gap-2 rounded-lg px-3 py-[7px] text-left text-[13px] text-[#342511] transition cursor-pointer ${
+                    isPlanMenuOpen
+                      ? "border-[1.5px] border-[#342511] bg-white"
+                      : "border border-[#E7E7E4] bg-[#FAF8F5]"
+                  }`}
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <ShieldCheck className="h-4 w-4 shrink-0 text-[#7C5F42]" />
+                    <span className="truncate font-medium">
+                      {product.name} —{" "}
+                      {isContactPlan
+                        ? "Contact us"
+                        : `${product.currency} ${product.monthly_price}/mo`}
+                    </span>
+                  </span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 shrink-0 transition-transform ${
+                      isPlanMenuOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {isPlanMenuOpen && (
+                  <div className="absolute left-0 right-0 top-full z-50 mt-1.5 overflow-hidden rounded-xl border border-[#E7E7E4] bg-white shadow-[0_12px_32px_rgba(52,37,17,0.16)]">
+                    <div className="flex items-center justify-between gap-2 border-b border-[#E7E7E4] bg-[#F6F1EA] px-3.5 py-[9px] text-[12.5px] font-medium text-[#7C5F42]">
+                      <span>Select Plan</span>
+                      <span className="rounded-full border border-[#E7E7E4] bg-white px-2.5 py-0.5 text-xs font-medium text-[#7C5F42]">
+                        {availablePlans.length} options
+                      </span>
+                    </div>
+                    <div className="max-h-[240px] space-y-0.5 overflow-y-auto p-1.5">
+                      {availablePlans.map((plan) => {
+                        const isSelected = plan.id === product.id;
+                        const label =
+                          plan.show_price === false
+                            ? "Contact us"
+                            : `${plan.currency ?? "AUD"} ${plan.monthly_price ?? 0}/mo`;
+                        return (
+                          <button
+                            key={plan.id}
+                            type="button"
+                            onClick={() => {
+                              setProduct(toProduct(plan));
+                              setSelectedAddons([]);
+                              setIsPlanMenuOpen(false);
+                              setIsChangingPlan(false);
+                            }}
+                            className={`flex w-full items-center justify-between gap-2.5 rounded-lg px-3 py-[9px] text-left text-[13px] transition cursor-pointer ${
+                              isSelected
+                                ? "bg-[#342511] font-medium text-white"
+                                : "text-[#342511] hover:bg-[#FAF7F2]"
+                            }`}
+                          >
+                            <span className="flex min-w-0 items-center gap-2">
+                              <ShieldCheck
+                                className={`h-4 w-4 shrink-0 ${
+                                  isSelected ? "text-white" : "text-[#7C5F42]"
+                                }`}
+                              />
+                              <span className="truncate">
+                                {plan.name} — {label}
+                              </span>
+                            </span>
+                            {isSelected && <Check className="h-3.5 w-3.5 shrink-0" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
             ) : (
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2.5">

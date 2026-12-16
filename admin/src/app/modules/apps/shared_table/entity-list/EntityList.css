@@ -251,6 +251,13 @@ button.briksy-summary-card:hover {
   flex-shrink: 0;
 }
 
+@media (max-width: 1100px) {
+  .briksy-toolbar {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+
 @media (max-width: 767px) {
   .briksy-toolbar {
     flex-wrap: wrap;
@@ -1253,6 +1260,13 @@ button.briksy-summary-card:hover {
 
 .briksy-sf-span-2 {
   grid-column: span 2;
+}
+
+@media (max-width: 1100px) {
+  .briksy-toolbar {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
 }
 
 @media (max-width: 767px) {

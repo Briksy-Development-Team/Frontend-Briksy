@@ -60,9 +60,49 @@ export function computeTrend(
   }
 
   return {
-    value: "—",
+    value: _fallback ?? "—",
     isPositive: false,
     isNeutral: true,
     period: "insufficient data",
   };
 }
+
+export const formatMoney = (value: number | null | undefined, currency = "AUD") =>
+  new Intl.NumberFormat("en-AU", {
+    style: "currency",
+    currency,
+    maximumFractionDigits: 0,
+  }).format(value ?? 0);
+
+export const formatPercent = (value: number | null | undefined) =>
+  `${(value ?? 0).toFixed(1)}%`;
+
+const csvCell = (value: unknown) =>
+  `"${String(value ?? "").replace(/"/g, '""')}"`;
+
+export const downloadCsv = (
+  filename: string,
+  headers: string[],
+  rows: Array<Array<unknown>>,
+) => {
+  const csv = [headers, ...rows]
+    .map((row) => row.map(csvCell).join(","))
+    .join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.setAttribute("download", filename);
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+};
+
+export const getInitials = (name: string) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("") || "•";

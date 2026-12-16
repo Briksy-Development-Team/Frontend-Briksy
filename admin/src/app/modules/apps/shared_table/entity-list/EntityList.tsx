@@ -170,8 +170,6 @@ export function EntityList<T extends { id: number | string }>({
           title={title!}
           subtitle={subtitle}
           breadcrumbs={breadcrumbs}
-          onExport={() => setIsExportOpen(true)}
-          actions={headerActions}
         />
       )}
 
@@ -218,7 +216,6 @@ export function EntityList<T extends { id: number | string }>({
           onFilterChange={applyFilters}
           total={total}
           searchPlaceholder={searchPlaceholder}
-          showActionsInToolbar={!showPageHeader}
         />
 
         <EntityTable

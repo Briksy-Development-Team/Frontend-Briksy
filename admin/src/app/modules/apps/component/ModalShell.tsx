@@ -91,12 +91,18 @@ const ModalShell = ({
           setOpenSelect((p) => (p?.select === s ? null : { select: s, rect: btn!.getBoundingClientRect(), label }))
         }
       }
-      btn.disabled = s.disabled
+      if (btn.disabled !== s.disabled) btn.disabled = s.disabled
       btn.classList.toggle("is-open", openSelect?.select === s)
-      btn.querySelector("span")!.textContent = s.selectedOptions[0]?.textContent?.trim() || s.options[0]?.textContent?.trim() || "Select"
+      const span = btn.querySelector("span")
+      const nextText = s.selectedOptions[0]?.textContent?.trim() || s.options[0]?.textContent?.trim() || "Select"
+      if (span && span.textContent !== nextText) span.textContent = nextText
+    })
+    const obs = new MutationObserver(() => {
+      obs.disconnect()
+      enhance()
+      obs.observe(form, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled", "value"] })
     })
     enhance()
-    const obs = new MutationObserver(enhance)
     obs.observe(form, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled", "value"] })
     return () => obs.disconnect()
   }, [children, openSelect])
@@ -269,39 +275,48 @@ const ModalShell = ({
 
         </div>
       </div>
-      {openSelect && createPortal(
-        <div
-          className="briksy-select-menu"
-          style={{ top: Math.min(openSelect.rect.bottom + 6, window.innerHeight - 280), left: openSelect.rect.left, width: Math.max(openSelect.rect.width, 220) }}
-        >
-          <div className="briksy-select-header">
-            <span>Select {openSelect.label}</span>
-            <span className="briksy-modal-badge">{openSelect.select.options.length} options</span>
-          </div>
-          <div className="briksy-select-list">
-            {Array.from(openSelect.select.options).map((opt, idx) => {
-              const isSel = opt.value === openSelect.select.value
-              return (
-                <button
-                  key={`${opt.value}-${idx}`}
-                  type="button"
-                  disabled={opt.disabled}
-                  className={`briksy-select-opt${isSel ? " is-selected" : ""}`}
-                  onClick={() => {
-                    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")?.set?.call(openSelect.select, opt.value)
-                    openSelect.select.dispatchEvent(new Event("change", { bubbles: true }))
-                    setOpenSelect(null)
-                  }}
-                >
-                  <span className="text-truncate">{opt.textContent?.trim() || opt.value}</span>
-                  {isSel && <span>✓</span>}
-                </button>
-              )
-            })}
-          </div>
-        </div>,
-        document.body,
-      )}
+      {openSelect && (() => {
+        const spaceBelow = window.innerHeight - openSelect.rect.bottom - 12
+        const openAbove = spaceBelow < 150 && openSelect.rect.top > spaceBelow
+        const w = Math.max(openSelect.rect.width, 220)
+        return createPortal(
+          <div
+            className="briksy-select-menu"
+            style={{
+              ...(openAbove ? { bottom: window.innerHeight - openSelect.rect.top + 6 } : { top: openSelect.rect.bottom + 6 }),
+              left: Math.min(openSelect.rect.left, window.innerWidth - w - 12),
+              width: w,
+            }}
+          >
+            <div className="briksy-select-header">
+              <span>Select {openSelect.label}</span>
+              <span className="briksy-modal-badge">{openSelect.select.options.length} options</span>
+            </div>
+            <div className="briksy-select-list" style={{ maxHeight: Math.min(240, Math.max(120, (openAbove ? openSelect.rect.top - 12 : spaceBelow) - 44)) }}>
+              {Array.from(openSelect.select.options).map((opt, idx) => {
+                const isSel = opt.value === openSelect.select.value
+                return (
+                  <button
+                    key={`${opt.value}-${idx}`}
+                    type="button"
+                    disabled={opt.disabled}
+                    className={`briksy-select-opt${isSel ? " is-selected" : ""}`}
+                    onClick={() => {
+                      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")?.set?.call(openSelect.select, opt.value)
+                      openSelect.select.dispatchEvent(new Event("change", { bubbles: true }))
+                      setOpenSelect(null)
+                    }}
+                  >
+                    <span className="text-truncate">{opt.textContent?.trim() || opt.value}</span>
+                    {isSel && <span>✓</span>}
+                  </button>
+                )
+              })}
+            </div>
+          </div>,
+          document.body,
+        )
+      })()}
     </div>
   )
 }

@@ -3,10 +3,10 @@ import { setMobileWelcomeSeen } from "../../utils/welcome";
 import { Smartphone, Globe, RotateCcw, Sparkles } from "lucide-react";
 
 export default function DevPlatformSwitcher() {
-  if (!import.meta.env.DEV) return null;
-
   const isApp = useIsMobileApp();
   const override = getDevPlatformOverride();
+
+  if (!import.meta.env.DEV) return null;
 
   const togglePlatform = () => {
     // If currently app, switch to web; if web, switch to app

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { PopoverMenu, PopoverSearch, Switch } from "./PopoverMenu";
+import { BriksyDateRangePicker } from "../../../../component/BriksyDatePicker";
 import { dotColor } from "../../types";
 
 type Range = { min?: number; max?: number };
@@ -181,14 +182,16 @@ const FilterDropdown = ({ filters, appliedFilters, onFilterChange, onReset, tota
                           </button>
                         ))}
                       </div>
-                      <div className="briksy-filter-grid">
-                        {(["from", "to"] as const).map((field) => (
-                          <div key={field}>
-                            <label className="briksy-filter-field-label">{field === "from" ? "From" : "To"}</label>
-                            <input type="date" className="briksy-filter-input" value={(values[f.key] as DateRange)?.[field] ?? ""} onChange={(e) => setRange(f.key, field, e.target.value)} />
-                          </div>
-                        ))}
-                      </div>
+                      <BriksyDateRangePicker
+                        ariaLabel={`${f.label} date range`}
+                        placeholder="Select date range"
+                        startValue={(values[f.key] as DateRange)?.from ?? ""}
+                        endValue={(values[f.key] as DateRange)?.to ?? ""}
+                        onRangeChange={(from, to) => {
+                          setActivePreset((p) => omit(p, f.key));
+                          setValues((p) => (!from && !to ? omit(p, f.key) : { ...p, [f.key]: { from, to } }));
+                        }}
+                      />
                     </div>
                   )}
 

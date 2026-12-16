@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { Content } from "../../../_metronic/layout/components/content";
-import { PageHeader } from "../../modules/apps/shared_table/entity-list/components/header/PageHeader";
-import { KTCard } from "../../../_metronic/helpers";
 import { useAuth, useRoleAccess } from "../../modules/auth";
 import type { SettingItem } from "../../services/features/settings/settings.types";
 import type { Organization } from "../../services/features/organization/organization.types";
@@ -14,6 +12,23 @@ import {
 } from "../../services/features/settings/settings.api";
 import { fetchCurrentOrganizationApi, updateOrganizationApi, uploadOrganizationMediaApi } from "../../services/features/organization/organization.api";
 import OpeningHoursEditor, { type OpeningHours } from "../../components/organization/OpeningHoursEditor";
+import { BriksySelect } from "../../modules/apps/component/BriksySelect";
+import { ModalSection } from "../../modules/apps/component/ModalShell";
+import "../../modules/apps/shared_table/entity-list/EntityList.css";
+import "../../modules/apps/component/ModalShell.css";
+import "./PermissionsPage.css";
+
+const GROUP_DESC: Record<string, string> = {
+  billing: "Default tax rate applied to invoices and plan checkouts.",
+  branding: "Public site name and primary customer support email.",
+  system: "Toggle maintenance mode during scheduled platform upgrades.",
+  profile: "Manage your company profile picture and banner.",
+};
+
+const boolOpts = [
+  { value: "true", label: "True" },
+  { value: "false", label: "False" },
+];
 
 const SettingsPage = () => {
   const { isSuperAdmin } = useRoleAccess();
@@ -33,62 +48,41 @@ const SettingsPage = () => {
   useEffect(() => {
     let active = true;
     setLoading(true);
-    const loader = isSuperAdmin ? fetchPlatformSettingsApi : fetchCompanySettingsApi;
-    loader()
+    (isSuperAdmin ? fetchPlatformSettingsApi : fetchCompanySettingsApi)()
       .then((data) => active && setItems(data))
       .catch((err: unknown) => active && setError(err instanceof Error ? err.message : "Failed to load settings"))
       .finally(() => active && setLoading(false));
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, [isSuperAdmin]);
 
   useEffect(() => {
-    if (isSuperAdmin) {
-      setOrganization(null);
-      return;
-    }
-
+    if (isSuperAdmin) { setOrganization(null); return; }
     let active = true;
     void fetchCurrentOrganizationApi()
-      .then((data) => {
-        if (active) {
-          setOrganization(data);
-          setOpeningHours(data?.opening_hours ?? null);
-        }
-      })
-      .catch(() => {
-        if (active) setOrganization(null);
-      });
-
-    return () => {
-      active = false;
-    };
+      .then((data) => { if (active) { setOrganization(data); setOpeningHours(data?.opening_hours ?? null); } })
+      .catch(() => { if (active) setOrganization(null); });
+    return () => { active = false; };
   }, [isSuperAdmin]);
 
-  const grouped = useMemo(() => {
-    return items.reduce<Record<string, SettingItem[]>>((acc, item) => {
-      const group = item.group ?? "general";
-      acc[group] = acc[group] ?? [];
-      acc[group].push(item);
-      return acc;
-    }, {});
-  }, [items]);
+  const grouped = useMemo(
+    () =>
+      items.reduce<Record<string, SettingItem[]>>((acc, item) => {
+        const g = item.group ?? "general";
+        (acc[g] ??= []).push(item);
+        return acc;
+      }, {}),
+    [items],
+  );
 
-  const updateValue = (key: string, value: string) => {
-    setItems((current) => current.map((item) => (item.key === key ? { ...item, value } : item)));
-  };
+  const updateValue = (key: string, value: string) =>
+    setItems((c) => c.map((item) => (item.key === key ? { ...item, value } : item)));
 
   const save = async () => {
     setSaving(true);
     try {
-      const saver = isSuperAdmin ? updatePlatformSettingsApi : updateCompanySettingsApi;
-      const updated = await saver(items);
+      const updated = await (isSuperAdmin ? updatePlatformSettingsApi : updateCompanySettingsApi)(items);
       setItems(updated);
-      if (!isSuperAdmin && organization) {
-        const updatedOrganization = await updateOrganizationApi(organization.id, { opening_hours: openingHours });
-        setOrganization(updatedOrganization);
-      }
+      if (!isSuperAdmin && organization) setOrganization(await updateOrganizationApi(organization.id, { opening_hours: openingHours }));
     } finally {
       setSaving(false);
     }
@@ -96,7 +90,6 @@ const SettingsPage = () => {
 
   const uploadMedia = async () => {
     if (!organization || (!profileImage && !bannerImage)) return;
-
     setMediaLoading(true);
     setMediaMessage(null);
     try {
@@ -107,7 +100,7 @@ const SettingsPage = () => {
       setOrganization(updated);
       setProfileImage(null);
       setBannerImage(null);
-      setMediaInputKey((key) => key + 1);
+      setMediaInputKey((k) => k + 1);
       setMediaMessage("Images uploaded successfully.");
     } catch (err: unknown) {
       setMediaMessage(err instanceof Error ? err.message : "Failed to upload images.");
@@ -119,62 +112,32 @@ const SettingsPage = () => {
   const renderProfileMediaUpload = (group: string) => {
     if (isSuperAdmin || group.toLowerCase() !== "profile") return null;
     const profileEnabled = entitlements?.features?.business_profile?.enabled ?? false;
-
     return (
-      <div className="border-top pt-5 mt-1">
+      <div className="border-top pt-5 mt-3">
         <div className="alert alert-light-info py-2 fs-7">Business profile media allowance<br />• One profile image and one banner image<br />• Only media included with your active plan is available publicly.</div>
         <div className="row g-5">
           <div className="col-12 col-lg-5">
-            <label className="form-label fw-semibold">Profile picture</label>
+            <label className="briksy-filter-field-label">Profile picture</label>
             <div className="d-flex align-items-center gap-4">
               <div className="symbol symbol-80px symbol-circle bg-light">
-                {organization?.logo_url ? (
-                  <img src={organization.logo_url} alt="Company profile" className="object-fit-cover" />
-                ) : (
-                  <span className="text-muted fw-semibold">Logo</span>
-                )}
+                {organization?.logo_url ? <img src={organization.logo_url} alt="Company profile" className="object-fit-cover" /> : <span className="text-muted fw-semibold">Logo</span>}
               </div>
-              <input
-                key={`profile-${mediaInputKey}`}
-                className="form-control form-control-solid"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                disabled={!profileEnabled}
-                onChange={(e) => setProfileImage(e.target.files?.[0] ?? null)}
-              />
+              <input key={`profile-${mediaInputKey}`} className="form-control form-control-solid" type="file" accept="image/jpeg,image/png,image/webp" disabled={!profileEnabled} onChange={(e) => setProfileImage(e.target.files?.[0] ?? null)} />
             </div>
           </div>
-
           <div className="col-12 col-lg-7">
-            <label className="form-label fw-semibold">Banner picture</label>
+            <label className="briksy-filter-field-label">Banner picture</label>
             <div className="d-flex flex-column gap-3">
               <div className="rounded border bg-light overflow-hidden" style={{ height: 96 }}>
-                {organization?.banner_url ? (
-                  <img src={organization.banner_url} alt="Company banner" className="w-100 h-100 object-fit-cover" />
-                ) : (
-                  <div className="d-flex align-items-center justify-content-center h-100 text-muted fw-semibold">Banner preview</div>
-                )}
+                {organization?.banner_url ? <img src={organization.banner_url} alt="Company banner" className="w-100 h-100 object-fit-cover" /> : <div className="d-flex align-items-center justify-content-center h-100 text-muted fw-semibold">Banner preview</div>}
               </div>
-              <input
-                key={`banner-${mediaInputKey}`}
-                className="form-control form-control-solid"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                disabled={!profileEnabled}
-                onChange={(e) => setBannerImage(e.target.files?.[0] ?? null)}
-              />
+              <input key={`banner-${mediaInputKey}`} className="form-control form-control-solid" type="file" accept="image/jpeg,image/png,image/webp" disabled={!profileEnabled} onChange={(e) => setBannerImage(e.target.files?.[0] ?? null)} />
             </div>
           </div>
         </div>
-
         <div className="d-flex align-items-center justify-content-between gap-3 mt-5">
-          {mediaMessage ? <div className="text-muted fs-7">{mediaMessage}</div> : !profileEnabled ? <div className="text-warning fs-7">Business Profile media is not included in your current plan.</div> : <div /> }
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={uploadMedia}
-            disabled={mediaLoading || !organization || !profileEnabled || (!profileImage && !bannerImage)}
-          >
+          {mediaMessage ? <div className="text-muted fs-7">{mediaMessage}</div> : !profileEnabled ? <div className="text-warning fs-7">Business Profile media is not included in your current plan.</div> : <div />}
+          <button type="button" className="briksy-modal-btn-submit" onClick={uploadMedia} disabled={mediaLoading || !organization || !profileEnabled || (!profileImage && !bannerImage)}>
             {mediaLoading ? "Uploading..." : "Upload Images"}
           </button>
         </div>
@@ -184,67 +147,98 @@ const SettingsPage = () => {
 
   return (
     <Content>
-      <PageHeader title="Settings" subtitle={isSuperAdmin ? "Platform settings" : "Company settings"} />
-      <KTCard>
-        <div className="card-body">
-          {loading && <div className="alert alert-light">Loading settings...</div>}
-          {error && <div className="alert alert-danger">{error}</div>}
-          {!loading && !error && (
-            <>
-              {Object.keys(grouped).length === 0 && <div className="alert alert-info">No settings found.</div>}
-              <div className="row g-5">
-                {Object.entries(grouped).map(([group, groupItems]) => (
-                  <div className="col-12 col-xl-6" key={group}>
-                    <div className="card h-100 border">
-                      <div className="card-body">
-                        <h4 className="fw-bold mb-4 text-capitalize">{group}</h4>
-                        <div className="d-flex flex-column gap-4">
-                          {groupItems.map((item) => (
-                            <div key={item.key}>
-                              <label className="form-label">{item.label ?? item.key}</label>
-                              {item.type === "boolean" ? (
-                                <select className="form-select form-select-solid" value={item.value} onChange={(e) => updateValue(item.key, e.target.value)}>
-                                  <option value="true">True</option>
-                                  <option value="false">False</option>
-                                </select>
-                              ) : (
-                                <input className="form-control form-control-solid" value={item.value ?? ""} onChange={(e) => updateValue(item.key, e.target.value)} />
-                              )}
-                            </div>
-                          ))}
-                          {renderProfileMediaUpload(group)}
-                        </div>
-                      </div>
-                    </div>
+      <div className="briksy-page-header">
+        <div className="briksy-header-titles">
+          <h1 className="briksy-page-title">Settings</h1>
+          <p className="briksy-page-subtitle">
+            {isSuperAdmin ? "Platform configuration and notification delivery preferences." : "Company configuration and notification delivery preferences."}
+          </p>
+        </div>
+        <span className="briksy-popover-pill d-inline-flex align-items-center gap-2" style={{ background: "#F6F1EA" }}>
+          <span className="briksy-dot" style={{ background: "#1F7A4D" }} />
+          {saving ? "Syncing..." : "All changes synced"}
+        </span>
+      </div>
+
+      <div className="briksy-perm-card mb-6">
+        <div className="briksy-perm-header">
+          <div className="d-flex align-items-center gap-3">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#342511" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" />
+              <line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" />
+              <line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" /><line x1="17" y1="16" x2="23" y2="16" />
+            </svg>
+            <div>
+              <div className="briksy-perm-title">{isSuperAdmin ? "Platform Settings" : "Company Settings"}</div>
+              <div className="briksy-perm-sub">Billing defaults, brand identity, and maintenance controls.</div>
+            </div>
+          </div>
+
+          <button type="button" className="briksy-modal-btn-submit" onClick={save} disabled={saving || loading}>
+            <span>✓</span>
+            <span>{saving ? "Saving..." : "Save Settings"}</span>
+          </button>
+        </div>
+
+        <div className="briksy-perm-body">
+          {loading && <div className="text-muted py-4">Loading settings...</div>}
+          {error && <div className="alert alert-danger mb-0">{error}</div>}
+          {!loading && !error && Object.keys(grouped).length === 0 && <div className="text-muted py-4">No settings found.</div>}
+
+          {!loading && !error && Object.entries(grouped).map(([group, groupItems], idx) => (
+            <ModalSection
+              key={group}
+              title={`${idx + 1}. ${group.charAt(0).toUpperCase() + group.slice(1)}`}
+              description={GROUP_DESC[group.toLowerCase()] ?? `Configure ${group} settings.`}
+            >
+              <div className="row g-4">
+                {groupItems.map((item) => (
+                  <div className={groupItems.length === 1 ? "col-md-6" : "col-md-6"} key={item.key}>
+                    <label className="briksy-filter-field-label">{item.label ?? item.key}</label>
+                    {item.type === "boolean" ? (
+                      <BriksySelect
+                        label={item.label ?? item.key}
+                        options={boolOpts}
+                        value={item.value}
+                        onChange={(val) => updateValue(item.key, val)}
+                      />
+                    ) : (
+                      <input
+                        className="briksy-filter-input"
+                        style={{ height: 38, background: "#FAF8F5" }}
+                        value={item.value ?? ""}
+                        onChange={(e) => updateValue(item.key, e.target.value)}
+                      />
+                    )}
                   </div>
                 ))}
               </div>
-              <div className="d-flex justify-content-end mt-5">
-                <button className="btn btn-primary" onClick={save} disabled={saving}>
-                  {saving ? "Saving..." : "Save Settings"}
-                </button>
-              </div>
-            </>
-          )}
+              {renderProfileMediaUpload(group)}
+            </ModalSection>
+          ))}
         </div>
-      </KTCard>
+      </div>
 
       {!isSuperAdmin && organization && (
-        <KTCard className="mt-5">
-          <div className="card-body">
-            <h3 className="fw-bold mb-2">Opening hours</h3>
-            <p className="text-muted mb-5">Manage the hours shown on your public Builder or Buyer Agent profile.</p>
-            <OpeningHoursEditor value={openingHours} onChange={setOpeningHours} />
-            <div className="d-flex justify-content-end mt-5">
-              <button className="btn btn-primary" onClick={save} disabled={saving}>{saving ? "Saving..." : "Save Opening Hours"}</button>
+        <div className="briksy-perm-card mb-6">
+          <div className="briksy-perm-header">
+            <div>
+              <div className="briksy-perm-title">Opening hours</div>
+              <div className="briksy-perm-sub">Manage the hours shown on your public Builder or Buyer Agent profile.</div>
             </div>
+            <button type="button" className="briksy-modal-btn-submit" onClick={save} disabled={saving}>
+              <span>✓</span>
+              <span>{saving ? "Saving..." : "Save Opening Hours"}</span>
+            </button>
           </div>
-        </KTCard>
+          <div className="briksy-perm-body">
+            <OpeningHoursEditor value={openingHours} onChange={setOpeningHours} />
+          </div>
+        </div>
       )}
 
-      <div className="mt-5">
-        <NotificationPreferences />
-      </div>
+      <NotificationPreferences />
     </Content>
   );
 };
