@@ -119,6 +119,7 @@ export const propertyDetailConfig: DetailConfig<any> = {
       gridColumnSpan: 6,
       fields: [
         { label: "Organization", accessor: (data) => data?.organization?.name ?? "—", colSpan: 6 },
+        { label: "Assigned Agent(s)", accessor: (data) => Array.isArray(data?.agents) && data.agents.length ? data.agents.map((agent: any) => agent.name || agent.email || "Unnamed agent").join(", ") : "No agents assigned", colSpan: 12 },
         { label: "Creator", accessor: (data) => data?.creator?.name ?? "—", colSpan: 6 },
         { label: "Creator Email", accessor: (data) => data?.creator?.email ?? "—", colSpan: 6 },
         { label: "Rating", accessor: (data) => data?.rating ?? "—", colSpan: 6 },

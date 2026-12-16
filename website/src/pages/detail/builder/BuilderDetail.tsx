@@ -393,7 +393,7 @@ const BuilderDetail = () => {
                 </div>
               )}
               <div id="reviews">
-                <Reviews name={builder.name} data={reviewsData} />
+                <Reviews name={builder.name} data={reviewsData} organizationId={builder.id} />
               </div>
             </div>
           </div>
@@ -442,10 +442,10 @@ const BuilderDetail = () => {
           setEnquiryError(null);
           try {
             if (selectedBuilderEntity) {
-              const result = await submitBuilderEnquiry({ organization_id: builder.id, ...selectedBuilderEntity, name: values.seeker_name, email: values.seeker_email, mobile_number: values.seeker_phone || null, message: values.message, preferences: { interested_in: values.interested_in, other_interest: values.other_interest } });
+              const result = await submitBuilderEnquiry({ organization_id: builder.id, ...selectedBuilderEntity, name: values.seeker_name, email: values.seeker_email, mobile_number: values.seeker_phone || null, message: values.message, is_urgent: values.is_urgent, preferences: { interested_in: values.interested_in, other_interest: values.other_interest } });
               setEnquirySuccess(result.message || "Your enquiry has been sent successfully.");
             } else {
-              const result = await createInquiry({ organization_id: builder.id, lead_source: "builder_profile", subject: values.subject, interested_in: ["property_information"], message: values.message, seeker_name: values.seeker_name, seeker_email: values.seeker_email, seeker_phone: values.seeker_phone || null });
+              const result = await createInquiry({ organization_id: builder.id, lead_source: "builder_profile", subject: values.subject, interested_in: ["property_information"], message: values.message, is_urgent: values.is_urgent, seeker_name: values.seeker_name, seeker_email: values.seeker_email, seeker_phone: values.seeker_phone || null });
               setEnquirySuccess(result.data?.email_delivery?.status !== "sent" ? `${result.message} Our team can still view it.` : "Your enquiry has been sent successfully.");
             }
           } catch (reason: unknown) {

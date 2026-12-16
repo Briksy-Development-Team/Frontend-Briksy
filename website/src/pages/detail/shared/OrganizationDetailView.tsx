@@ -193,6 +193,7 @@ export function OrganizationDetailView({
           label: organization.reviews_count
             ? `Rating (${organization.reviews_count} ${organization.reviews_count === 1 ? "review" : "reviews"})`
             : "Average Rating",
+          href: organization.google_reviews_url || organization.builder_profile?.google_reviews_url || undefined,
         }]
       : []),
     ...(serviceAreaLabel
@@ -401,12 +402,8 @@ export function OrganizationDetailView({
                       key={`${stat.label}-${idx}`}
                       className="flex flex-col items-center justify-center px-2 text-center min-w-0"
                     >
-                      <strong className="text-[15px] font-semibold text-primary-brown truncate max-w-full">
-                        {stat.value}
-                      </strong>
-                      <span className="text-[11px] text-[#7C5F42] truncate max-w-full">
-                        {stat.label}
-                      </span>
+                      {stat.href ? <a href={stat.href} target="_blank" rel="noreferrer" className="text-[15px] font-semibold text-primary-brown underline underline-offset-2 truncate max-w-full">{stat.value}</a> : <strong className="text-[15px] font-semibold text-primary-brown truncate max-w-full">{stat.value}</strong>}
+                      {stat.href ? <a href={stat.href} target="_blank" rel="noreferrer" className="text-[11px] text-[#7C5F42] underline underline-offset-2 truncate max-w-full">{stat.label}</a> : <span className="text-[11px] text-[#7C5F42] truncate max-w-full">{stat.label}</span>}
                     </div>
                   ))}
                 </div>
@@ -451,7 +448,7 @@ export function OrganizationDetailView({
               </div>
             )}
             <div id="reviews" className="order-9 lg:order-none">
-              <Reviews name={organization.name} data={reviewsData} />
+              <Reviews name={organization.name} data={reviewsData} organizationId={organization.id} />
             </div>
             {hasServiceArea && (
               <div id="service-area" className="order-11 lg:order-none">
@@ -532,6 +529,7 @@ export function OrganizationDetailView({
               subject: values.subject,
               interested_in: ["property_information"],
               message: values.message,
+              is_urgent: values.is_urgent,
               seeker_name: values.seeker_name,
               seeker_email: values.seeker_email,
               seeker_phone: values.seeker_phone || null,

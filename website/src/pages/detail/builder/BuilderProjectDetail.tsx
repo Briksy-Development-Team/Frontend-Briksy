@@ -111,6 +111,7 @@ export default function BuilderProjectDetail() {
         preferred_contact_method: values.preferred_contact_method,
         privacy_acknowledged: values.privacy_acknowledged,
         message: values.message,
+        is_urgent: values.is_urgent,
         preferences: { project_id: project.id, project_name: project.name, interested_in: values.interested_in, other_interest: values.other_interest },
       });
       setEnquirySuccess("Your enquiry has been sent to the builder.");

@@ -32,6 +32,8 @@ import { fetchPropertyApi } from "../../services/features/properties/property.ap
 import { useToast } from "../../services/ui/toast/useToast";
 import type { Property, PropertyList } from "../../services/features/properties/property.types";
 import { usePropertyReviewActions } from "../../services/features/properties/usePropertyReviewActions";
+import PropertyAgentAssignmentModal from "../../services/features/properties/component/PropertyAgentAssignmentModal";
+import axiosInstance from "../../services/api/axiosInstance";
 
 const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
   const dispatch = useDispatch<AppDispatch>();
@@ -43,6 +45,7 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
   const [mapLoading, setMapLoading] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
   const [savedProperty, setSavedProperty] = useState<Property | null>(null);
+  const [assignmentProperty, setAssignmentProperty] = useState<any | null>(null);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const emptyMapFilters = {
     status: "",
@@ -232,7 +235,19 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
         },
       },
     ];
-  const propertyRowActions = isSuperAdmin ? [...reviewRowActions, ...defaultPropertyRowActions] : defaultPropertyRowActions;
+  const assignAgentsAction = {
+    label: "Assign agents",
+    permission: "user.update",
+    onClick: async (row: any) => {
+      try {
+        const response = await axiosInstance.get<{ data: any[] }>(`/admin/properties/${row.id}/agents`);
+        setAssignmentProperty({ ...row, agents: response.data.data ?? [] });
+      } catch (reason: any) {
+        toast.danger(reason?.response?.data?.message ?? "Unable to load property agents.");
+      }
+    },
+  };
+  const propertyRowActions = isSuperAdmin ? [...reviewRowActions, ...defaultPropertyRowActions] : [assignAgentsAction, ...defaultPropertyRowActions];
   const headerActions = [
     !isSuperAdmin ? {
           label: "Import Properties",
@@ -371,6 +386,19 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
                 : apiError?.message ?? error?.message ?? "Unable to save property.";
               toast.danger(message);
             }
+          }}
+        />
+      )}
+
+      {assignmentProperty && !isSuperAdmin && (
+        <PropertyAgentAssignmentModal
+          propertyId={assignmentProperty.id}
+          selectedAgents={assignmentProperty.agents ?? []}
+          onClose={() => setAssignmentProperty(null)}
+          onSaved={(agents) => {
+            setAssignmentProperty(null);
+            setSavedProperty((current) => current ? { ...current, agents } : current);
+            if (location.pathname !== `${portalBase}/property-management`) window.location.reload();
           }}
         />
       )}

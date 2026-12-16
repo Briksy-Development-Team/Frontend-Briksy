@@ -4,7 +4,7 @@ import { HeaderUserMenu, ThemeModeSwitcher } from '../../../partials'
 import { useLayout } from '../../core'
 import { NotificationBell } from '../../../../app/services/features/notifications/NotificationBell'
 import { Link } from 'react-router-dom'
-import { useRoleAccess } from '../../../../app/modules/auth'
+import { useAuth, useRoleAccess } from '../../../../app/modules/auth'
 
 const itemClass = 'ms-1 ms-md-4'
 const btnClass =
@@ -15,6 +15,8 @@ const btnIconClass = 'fs-2'
 const Navbar = () => {
   const { config } = useLayout()
   const { isAdmin } = useRoleAccess()
+  const { currentUser, entitlements } = useAuth()
+  const currentPlanName = entitlements?.plan?.name ?? currentUser?.subscription?.plan?.name ?? 'No active plan'
   return (
     <div className='app-navbar flex-shrink-0'>
       {/* <div className={clsx('app-navbar-item', itemClass)}>
@@ -26,6 +28,9 @@ const Navbar = () => {
 
       {isAdmin && (
         <div className={clsx('app-navbar-item', itemClass)}>
+          <span className='text-muted fw-semibold fs-7 me-2'>
+            Current plan: <span className='text-gray-800'>{currentPlanName}</span>
+          </span>
           <Link to="/admin/billing" className="btn btn-sm btn-primary fw-bold">
             Upgrade plan
           </Link>

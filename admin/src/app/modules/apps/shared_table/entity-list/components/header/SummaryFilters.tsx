@@ -8,6 +8,7 @@ export type SummaryCardItem = {
   dotColor?: string;
   active?: boolean;
   filterKey?: string;
+  filterKeys?: string[];
   filterValue?: unknown;
   onClick?: () => void;
 };
@@ -21,10 +22,14 @@ type Props = {
 export function SummaryFilters({ cards, params, onParamsChange }: Props) {
   const apply = (card: SummaryCardItem) => {
     if (card.onClick) return card.onClick();
-    if (!card.filterKey) return;
+    const keys = card.filterKeys ?? (card.filterKey ? [card.filterKey] : []);
+    if (keys.length === 0) return;
     const filters = { ...params.filters };
-    if (card.filterValue === undefined) delete filters[card.filterKey];
-    else filters[card.filterKey] = card.filterValue;
+    if (card.filterValue === undefined) keys.forEach((key) => delete filters[key]);
+    else {
+      keys.forEach((key) => delete filters[key]);
+      if (card.filterKey) filters[card.filterKey] = card.filterValue;
+    }
     onParamsChange({ ...params, filters, page: 1 });
   };
 

@@ -1,9 +1,9 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
-  # Serve Laravel storage files.
-  RewriteRule ^storage/(.*)$ backend/public/storage/$1 [L]
-  RewriteRule ^api/storage/(.*)$ backend/public/storage/$1 [L]
+  # Do not expose the Laravel storage symlink. Public media must go through
+  # the visibility-aware API controllers (for example /api/media/{id}).
+  RewriteRule ^(?:api/)?storage(?:/|$) - [R=404,L]
 
   # Route Laravel API and documentation requests.
   RewriteRule ^api(?:/(.*))?$ backend/public/index.php [L,QSA]

@@ -9,6 +9,7 @@ import MarketingReelsSection from "../../../../components/marketing/MarketingRee
 import { deleteMarketingReelApi } from "../../marketing/marketingReels.api";
 import { AustralianStateSelect } from "../../../../components/forms/AustralianStateSelect";
 import { normalizeAustralianState } from "../../../../utils/australianState";
+import MediaAllowanceSummary from "../../../../components/marketing/MediaAllowanceSummary";
 
 export type ProjectFormValues = {
   name: string;
@@ -166,6 +167,9 @@ export const BuilderProjectModal = ({
       dialogClassName="mw-650px"
     >
       <div className="row g-4">
+        <div className="col-12">
+          <MediaAllowanceSummary allowance={allowance} imageCount={existingImageCount + images.length} videoCount={existingVideoCount + videos.length} reelCount={existingReels.length + marketingReels.length} />
+        </div>
         <div className="col-md-6">
           <label className="form-label required">Project Name</label>
           <input

@@ -431,7 +431,7 @@ export function BuilderHomeDesigns({ designs }: { designs: PublicHomeDesign[]; b
   return (
     <section className="flex flex-col gap-4 w-full" aria-labelledby="builder-home-designs-title">
       <h2 id="builder-home-designs-title" className="text-[1.25rem] sm:text-[1.375rem] font-medium text-[#222222]">
-        Our Homes
+        Our Properties
       </h2>
 
       <div className="flex flex-wrap items-center gap-2">

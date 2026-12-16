@@ -37,11 +37,49 @@ export const AgentDetail = () => {
 
     getAgentProfile(id)
       .then((profile) => {
-        if (active) {
+        const organizationRequest = profile.organization?.id
+          ? getOrganization(profile.organization.id).then((response) => response.data).catch(() => null)
+          : Promise.resolve(null);
+        return Promise.all([
+          organizationRequest,
+          getProperties({ agent_profile_id: profile.id, per_page: 12 }).catch(() => ({ data: [], meta: { pagination: { total: 0 } } })),
+        ]).then(([org, propertyRes]) => {
+          if (!active) return;
+          const specialisations = profile.specialisations ?? [];
+          const normalizedOrganization: PublicOrganization = {
+            ...(org ?? {}),
+            id: org?.id ?? profile.organization?.id ?? profile.id,
+            name: profile.display_name || org?.name || "Real Estate Agent",
+            slug: org?.slug ?? profile.slug,
+            logo_url: profile.photo_url || org?.logo_url || null,
+            banner_url: profile.cover_image_url || org?.banner_url || null,
+            description: profile.biography || profile.short_introduction || org?.description || null,
+            rating: org?.rating ?? 0,
+            reviews_count: org?.reviews_count ?? 0,
+            is_verified: org?.is_verified ?? false,
+            type: org?.type ?? {
+              name: profile.agent_type?.label || profile.designation || "Real Estate Agents",
+              label: profile.agent_type?.label || "Real Estate Agents",
+              slug: profile.agent_type?.slug || "real-estate-agent",
+              module: "Agents",
+            },
+            services: specialisations.length
+              ? specialisations.map((name, index) => ({ id: `agent-specialisation-${index}`, name, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), description: profile.short_introduction || null }))
+              : org?.services,
+            service_areas: profile.service_areas?.length ? profile.service_areas : org?.service_areas,
+            contact: {
+              email: profile.professional_email || org?.contact?.email || null,
+              phone: profile.professional_phone || org?.contact?.phone || null,
+            },
+            google_reviews_url: profile.google_reviews_url || org?.google_reviews_url || null,
+          };
           setAgentProfile(profile);
+          setOrganization(normalizedOrganization);
+          setHomes(propertyRes.data.map(propertyToCard));
+          setPropertyCount(propertyRes.meta?.pagination?.total ?? propertyRes.data.length);
           setLoading(false);
           void trackAgentAnalytics(profile.id, "profile_view").catch(() => undefined);
-        }
+        });
       })
       .catch(() => getOrganization(id)
       .then((orgRes) =>
@@ -86,7 +124,7 @@ export const AgentDetail = () => {
   }, [id]);
 
   if (loading) return <DetailSkeleton gallery={false} />;
-  if (agentProfile) {
+  if (agentProfile && !organization) {
     const experienceText = agentProfile.experience_years == null && agentProfile.experience_months == null
       ? null
       : agentProfile.experience_years === 0
@@ -109,6 +147,7 @@ export const AgentDetail = () => {
           subject: values.subject,
           interested_in: values.interested_in,
           message: values.message,
+          is_urgent: values.is_urgent,
           seeker_name: values.seeker_name,
           seeker_email: values.seeker_email,
           seeker_phone: values.seeker_phone || null,

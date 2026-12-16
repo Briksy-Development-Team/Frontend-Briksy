@@ -19,7 +19,7 @@ import OpeningHoursEditor, { type OpeningHours } from "../../components/organiza
 import { normalizeAustralianMobile } from "../../utils/australianMobile";
 
 const emptyProfile = {
-  name: "", contact_email: "", contact_phone: "", address: "", description: "", website: "",
+  name: "", contact_email: "", contact_phone: "", address: "", description: "", website: "", google_reviews_url: "",
   service_areas: "", instagram: "", facebook: "", linkedin: "", intro_video_url: "", reel_urls: "",
 };
 
@@ -53,6 +53,7 @@ const BuyerAgentProfilePage = () => {
           address: profile?.address ?? "",
           description: profile?.description ?? "",
           website: profile?.website ?? "",
+          google_reviews_url: profile?.google_reviews_url ?? "",
           service_areas: (profile?.service_areas ?? []).join(", "),
           instagram: profile?.social_links?.instagram ?? "",
           facebook: profile?.social_links?.facebook ?? "",
@@ -95,6 +96,7 @@ const BuyerAgentProfilePage = () => {
       const updated = await updateOrganizationApi(organization.id, {
         name: form.name.trim(), contact_email: form.contact_email || undefined, contact_phone: form.contact_phone || undefined,
         address: form.address || undefined, description: form.description || undefined, website: form.website || undefined,
+        google_reviews_url: form.google_reviews_url || undefined,
         service_areas: form.service_areas.split(",").map((item) => item.trim()).filter(Boolean).slice(0, serviceAreaLimit ?? 50),
         social_links: { instagram: form.instagram, facebook: form.facebook, linkedin: form.linkedin },
         intro_video_url: form.intro_video_url || undefined,
@@ -149,7 +151,7 @@ const BuyerAgentProfilePage = () => {
           <h3 className="fw-bold mb-2">About your agency</h3>
           <div className="text-muted fs-7">Required business information and contact details.</div>
         </div>
-        <div className="row"><div className="col-md-6">{field("name", "Agency name")}</div><div className="col-md-6">{field("website", "Website", "url")}</div><div className="col-md-6">{field("contact_email", "Email", "email")}</div><div className="col-md-6"><label className="form-label">Phone</label><input type="tel" inputMode="numeric" placeholder="+61 400 000 000" className="form-control form-control-solid" value={form.contact_phone} onChange={(event) => update("contact_phone", normalizeAustralianMobile(event.target.value))} /></div></div>
+        <div className="row"><div className="col-md-6">{field("name", "Agency name")}</div><div className="col-md-6">{field("website", "Website", "url")}</div><div className="col-md-6">{field("google_reviews_url", "Google reviews profile link", "url")}</div><div className="col-md-6">{field("contact_email", "Email", "email")}</div><div className="col-md-6"><label className="form-label">Phone</label><input type="tel" inputMode="numeric" placeholder="+61 400 000 000" className="form-control form-control-solid" value={form.contact_phone} onChange={(event) => update("contact_phone", normalizeAustralianMobile(event.target.value))} /></div></div>
         <div className="fv-row mb-5"><label className="form-label">Agency description <span className="text-muted">(max 1,500 characters)</span></label><textarea className="form-control form-control-solid" rows={5} maxLength={1500} value={form.description} onChange={(event) => update("description", event.target.value)} /></div>
         {field("address", "Office location")}
 

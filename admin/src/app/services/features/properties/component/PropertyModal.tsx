@@ -16,6 +16,7 @@ import { deleteMarketingReelApi } from "../../marketing/marketingReels.api";
 import { formatPropertyAddress } from "../propertyAddress";
 import { AustralianStateSelect } from "../../../../components/forms/AustralianStateSelect";
 import { normalizeAustralianState } from "../../../../utils/australianState";
+import MediaAllowanceSummary from "../../../../components/marketing/MediaAllowanceSummary";
 
 type Props = {
     initialValues?: Property | null;
@@ -761,6 +762,13 @@ const PropertyModal = ({
                             address_line_1: value,
                             full_address: value,
                             formatted_address: value,
+                            place_id: "",
+                            latitude: "",
+                            longitude: "",
+                            suburb: "",
+                            state: "",
+                            postcode: "",
+                            location_verified: false,
                         }))
                     }
                     onSelect={handleLocationSelect}
@@ -769,7 +777,7 @@ const PropertyModal = ({
                 />
 
                 <details className="mt-2">
-                    <summary className="cursor-pointer text-primary fw-semibold">Edit address details (optional)</summary>
+                    <summary className="cursor-pointer text-primary fw-semibold">Edit address details</summary>
                     <div className="pt-4">
                         <div className="row">
                             <div className="col-md-6">
@@ -818,7 +826,7 @@ const PropertyModal = ({
                 </div>
 
                 <details className="mt-4">
-                    <summary className="cursor-pointer text-primary fw-semibold">Adjust map position (optional)</summary>
+                    <summary className="cursor-pointer text-primary fw-semibold">Adjust map position</summary>
                     <div className="pt-4">
                         <LocationMapPreview
                             latitude={form.latitude ?? null}
@@ -920,7 +928,7 @@ const PropertyModal = ({
             <div className="fv-row mb-7">
                 <label className="form-label">Property Media</label>
 
-                <div className="alert alert-light-info py-2 fs-7">Plan media allowance<br />• {allowance.imagesConfigured ? `Up to ${allowance.images ?? 0} images` : "Image limit is not configured"}<br />• {allowance.videosConfigured ? `Up to ${allowance.videos ?? 0} videos` : "Video limit is not configured"}<br />• Only media within your current plan allowance will be displayed publicly.</div>
+                <MediaAllowanceSummary allowance={allowance} imageCount={existingImages.length + images.length} videoCount={existingVideos.length + videos.length} reelCount={existingReels.length + marketingReels.length} />
 
                 <div className="border border-dashed border-gray-300 rounded p-5">
                     <input

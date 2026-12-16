@@ -1,7 +1,7 @@
 import { listingSummaries } from "../../modules/apps/shared_table/listingSummaries";
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Link, Route, Routes, useLocation } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 
 import type { RootState, AppDispatch } from "../../services/store";
 import { useEntityTable } from "../../modules/apps/shared_table/hooks/useEntityTable";
@@ -15,8 +15,9 @@ import { fetchInquiries } from "../../services/features/inquiries/inquiry.slice"
 import { inquiryConfig } from "../../services/features/inquiries/inquiry.config";
 import { CheckoutLinkModal } from "./CheckoutLinkModal";
 import { InquiryStatusModal } from "./InquiryStatusModal";
+import { InquiryNoteModal } from "./InquiryNoteModal";
 
-const InquiryList = ({ rowActions, pricingOnly = false, auctionOnly = false, serviceOnly = false, agentOnly = false }: { rowActions?: any[]; pricingOnly?: boolean; auctionOnly?: boolean; serviceOnly?: boolean; agentOnly?: boolean }) => {
+const InquiryList = ({ rowActions, pricingOnly = false, auctionOnly = false, serviceOnly = false, agentOnly = false, view = "all" }: { rowActions?: any[]; pricingOnly?: boolean; auctionOnly?: boolean; serviceOnly?: boolean; agentOnly?: boolean; view?: string }) => {
     const dispatch = useDispatch<AppDispatch>();
 
     const { isSuperAdmin } = useRoleAccess();
@@ -51,31 +52,20 @@ const InquiryList = ({ rowActions, pricingOnly = false, auctionOnly = false, ser
     // dedicated builder-enquiries page.
     const propertyOnly = !isSuperAdmin && !pricingOnly && !auctionOnly && !serviceOnly && !agentOnly && (hasModule("property_management") || hasModule("builder_management"));
     const source = pricingOnly ? "pricing" : auctionOnly ? "auction_registration" : serviceOnly ? "service_profile" : agentOnly ? "agent_profile" : propertyOnly ? "property_listing" : undefined;
-    const withSource = (p: QueryParams) => source
-        ? { ...p, filters: { ...p.filters, lead_source: source } }
-        : p;
+    const viewFilters = view === "urgent"
+        ? { is_urgent: "1" }
+        : view === "pending"
+        ? { status: "new" }
+        : view === "responded"
+        ? { status: "contacted,in_discussion,checkout_sent,payment_pending,paid,closed,expired" }
+        : {};
+    const withSource = (p: QueryParams) => ({
+        ...p,
+        filters: { ...p.filters, ...viewFilters, ...(source ? { lead_source: source } : {}) },
+    });
     const { params, handleParamsChange } = useEntityTable(
         (p) => dispatch(fetchInquiries(withSource(p))), undefined, source,
     );
-
-    const tabs = !pricingOnly
-        ? [
-              isSuperAdmin
-                  ? { label: "All enquiries", to: `${portalBase}/inquiry`, active: !auctionOnly && !serviceOnly && !agentOnly, dot: "#342511" }
-                  : (hasModule("property_management") || hasModule("builder_management"))
-                  ? { label: "Real Estate enquiries", to: `${portalBase}/inquiry`, active: !auctionOnly && !serviceOnly && !agentOnly, dot: "#342511" }
-                  : null,
-              (isSuperAdmin || hasModule("property_management") || hasModule("builder_management"))
-                  ? { label: "Auction enquiries", to: `${portalBase}/auction-inquiries`, active: auctionOnly, dot: "#B4690E" }
-                  : null,
-              (isSuperAdmin || hasModule("service_management"))
-                  ? { label: "Service enquiries", to: `${portalBase}/service-inquiries`, active: serviceOnly, dot: "#1D5FA7" }
-                  : null,
-              (isSuperAdmin || hasModule("buyer_management"))
-                  ? { label: "Buyer agent enquiries", to: `${portalBase}/agent-inquiries`, active: agentOnly, dot: "#1F7A4D" }
-                  : null,
-          ].filter((t): t is NonNullable<typeof t> => Boolean(t))
-        : [];
 
     return (
         <Content>
@@ -83,21 +73,6 @@ const InquiryList = ({ rowActions, pricingOnly = false, auctionOnly = false, ser
                 title={inquiryTitle}
                 subtitle="Manage enquiries submitted from the website"
             />
-            {tabs.length > 0 && (
-                <div className="briksy-tab-bar">
-                    {tabs.map((tab) => (
-                        <Link
-                            key={tab.to}
-                            to={tab.to}
-                            className={`briksy-tab-item${tab.active ? " is-active" : ""}`}
-                        >
-                            <span className="briksy-dot" style={{ backgroundColor: tab.active ? "#ffffff" : tab.dot }} />
-                            <span>{tab.label}</span>
-                        </Link>
-                    ))}
-                </div>
-            )}
-
             <EntityList
                 listingSummary={isSuperAdmin ? listingSummaries.inquiries : undefined}
                 entityName="inquiries"
@@ -127,11 +102,13 @@ export default function InquiryPage() {
     const auctionOnly = location.pathname.includes("auction-inquiries");
     const serviceOnly = location.pathname.includes("service-inquiries");
     const agentOnly = location.pathname.includes("agent-inquiries");
+    const view = new URLSearchParams(location.search).get("view") ?? "all";
     const { isSuperAdmin } = useRoleAccess();
     const [selectedInquiry, setSelectedInquiry] = useState<any | null>(null);
     const [statusInquiry, setStatusInquiry] = useState<any | null>(null);
-    const rowActions = isSuperAdmin ? [{ label: "Create Checkout Link", permission: "plan.update", onClick: (row: any) => { setSelectedInquiry(row); } }, { label: "Change Status", permission: "plan.update", onClick: (row: any) => { setStatusInquiry(row); } }] : undefined;
+    const [noteInquiry, setNoteInquiry] = useState<any | null>(null);
+    const rowActions = [{ label: "Add Note", onClick: (row: any) => { setNoteInquiry(row); } }, ...(isSuperAdmin ? [{ label: "Create Checkout Link", permission: "plan.update", onClick: (row: any) => { setSelectedInquiry(row); } }, { label: "Change Status", permission: "plan.update", onClick: (row: any) => { setStatusInquiry(row); } }] : [])];
     return (
-        <><Routes><Route index element={<InquiryList rowActions={rowActions} pricingOnly={pricingOnly} auctionOnly={auctionOnly} serviceOnly={serviceOnly} agentOnly={agentOnly} />} /><Route path=":id" element={<GenericDetailPage rowActions={rowActions} />} /></Routes>{selectedInquiry && <CheckoutLinkModal inquiry={selectedInquiry} onClose={() => setSelectedInquiry(null)} />}{statusInquiry && <InquiryStatusModal inquiry={statusInquiry} onClose={() => setStatusInquiry(null)} />}</>
+        <><Routes><Route index element={<InquiryList rowActions={rowActions} pricingOnly={pricingOnly} auctionOnly={auctionOnly} serviceOnly={serviceOnly} agentOnly={agentOnly} view={view} />} /><Route path=":id" element={<GenericDetailPage rowActions={rowActions} />} /></Routes>{selectedInquiry && <CheckoutLinkModal inquiry={selectedInquiry} onClose={() => setSelectedInquiry(null)} />}{statusInquiry && <InquiryStatusModal inquiry={statusInquiry} onClose={() => setStatusInquiry(null)} />}{noteInquiry && <InquiryNoteModal inquiry={noteInquiry} onClose={() => setNoteInquiry(null)} onAdded={(note) => { setNoteInquiry((current: any) => current ? { ...current, notes: [note, ...(current.notes ?? [])] } : current); }} />}</>
     );
 }

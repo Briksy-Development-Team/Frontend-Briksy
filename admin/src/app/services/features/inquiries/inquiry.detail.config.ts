@@ -1,5 +1,7 @@
 import type { DetailConfig } from "../../../modules/apps/shared_detail/core/DetailTypes";
 import { getDisplayId } from "../../utils/displayId";
+import InquiryContactAction from "./InquiryContactAction";
+import { createElement } from "react";
 
 export const inquiryDetailConfig: DetailConfig<any> = {
   header: {
@@ -38,8 +40,8 @@ export const inquiryDetailConfig: DetailConfig<any> = {
       fields: [
         { label: "ID", accessor: (data) => getDisplayId(data), colSpan: 12 },
         { label: "Customer Name", accessor: "seeker_name", colSpan: 6 },
-        { label: "Customer Email", accessor: "seeker_email", colSpan: 6 },
-        { label: "Customer Phone", accessor: "seeker_phone", colSpan: 6 },
+        { label: "Customer Email", accessor: (data) => createElement(InquiryContactAction, { value: data?.seeker_email, kind: "email" }), colSpan: 6 },
+        { label: "Customer Phone", accessor: (data) => createElement(InquiryContactAction, { value: data?.seeker_phone, kind: "phone" }), colSpan: 6 },
         { label: "Company", accessor: "company_name", colSpan: 6 },
         { label: "Requested Plan", accessor: "plan_name", colSpan: 6 },
         { label: "Status", accessor: "status", colSpan: 6 },

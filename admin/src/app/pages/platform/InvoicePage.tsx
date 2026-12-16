@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { Content } from "../../../_metronic/layout/components/content";
 import { PageHeader } from "../../modules/apps/shared_table/entity-list/components/header/PageHeader";
 import { SearchFilterBar, type SearchFilterField } from "../../modules/apps/shared_table/entity-list/components/header/SearchFilterBar";
@@ -62,7 +63,15 @@ const invoiceColumns: Column<CompanySubscription>[] = [
     accessor: "organization_id",
     Cell: ({ row }) => {
       const item = getSub(row);
-      return item.company?.name ?? item.organization_id;
+      return item.company ? <Link to={`/super-admin/businesses/${item.company.id}`}>{item.company.name}</Link> : item.organization_id;
+    },
+  },
+  {
+    Header: "Member Since",
+    accessor: "company",
+    Cell: ({ row }) => {
+      const value = getSub(row).company?.member_since;
+      return value ? new Date(value).toLocaleDateString() : "-";
     },
   },
   {
