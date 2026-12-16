@@ -7,6 +7,7 @@ import { fetchInquiries } from "../inquiries/inquiry.slice";
 import { inquiryConfig } from "../inquiries/inquiry.config";
 import { store, type RootState } from "../../store";
 import PropertyAnalyticsPanel from "./PropertyAnalyticsPanel";
+import NearbyPlacesPanel from "./component/NearbyPlacesPanel";
 
 const transactionStatusLabels: Record<string, string> = {
   BUY: "For Sale",
@@ -52,7 +53,7 @@ export const propertyDetailConfig: DetailConfig<any> = {
     {
       id: "overview",
       label: "Overview",
-      sections: ["property_info", "location_map", "builder_info"],
+      sections: ["property_info", "location_map", "nearby_places", "builder_info"],
     },
     {
       id: "gallery",
@@ -132,6 +133,14 @@ export const propertyDetailConfig: DetailConfig<any> = {
       gridColumnSpan: 12,
       latAccessor: "latitude",
       lngAccessor: "longitude",
+    },
+    {
+      id: "nearby_places",
+      type: "custom",
+      title: "Nearby Schools & Child Care",
+      gridColumnSpan: 12,
+      showIf: (data) => data?.latitude != null && data?.longitude != null,
+      component: ({ data }) => React.createElement(NearbyPlacesPanel, { data }),
     },
     {
       id: "property_gallery",
