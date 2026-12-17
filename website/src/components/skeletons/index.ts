@@ -8,3 +8,4 @@ export { default as PropertyListCardSkeleton } from "./PropertyListCardSkeleton"
 export { default as PropertyGridCardSkeleton } from "./PropertyGridCardSkeleton";
 export { default as BuilderListCardSkeleton } from "./BuilderListCardSkeleton";
 export { default as ShortCardSkeleton } from "./ShortCardSkeleton";
+export { default as SwiperCardSkeleton } from "./SwiperCardSkeleton";

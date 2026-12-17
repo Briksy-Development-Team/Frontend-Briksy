@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowLeft, Share, Play, Pause, Volume2, VolumeX, ImageIcon, Video, LayoutTemplate } from 'lucide-react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { FreeMode, Mousewheel, Thumbs } from 'swiper/modules';
@@ -10,6 +10,7 @@ import 'swiper/css/thumbs';
 
 import ModalWrapper from '../wrapper/ModalWrapper';
 import FavoriteButton from './FavoriteButton';
+import { SafeImage } from './SafeImage';
 
 interface GalleryImage {
   id?: string;
@@ -114,6 +115,8 @@ function MediaViewer({ items, initialIndex = 0 }: { items: Media[]; initialIndex
     setActive(index);
   };
 
+  const isSingle = items.length === 1;
+
   return (
     <div className="flex-1 min-h-0 flex flex-col gap-3">
       {/* Main slider */}
@@ -122,8 +125,8 @@ function MediaViewer({ items, initialIndex = 0 }: { items: Media[]; initialIndex
           modules={[Mousewheel, Thumbs]}
           thumbs={{ swiper: thumbsSwiper && !thumbsSwiper.destroyed ? thumbsSwiper : null }}
           mousewheel={{ forceToAxis: true }}
-          slidesPerView="auto"
-          spaceBetween={12}
+          slidesPerView={isSingle ? 1 : 'auto'}
+          spaceBetween={isSingle ? 0 : 12}
           initialSlide={initialIndex}
           onSwiper={setMainSwiper}
           onSlideChange={(s) => setActive(s.activeIndex)}
@@ -131,11 +134,11 @@ function MediaViewer({ items, initialIndex = 0 }: { items: Media[]; initialIndex
           style={{ touchAction: 'pan-y' }}
         >
           {items.map((m, i) => (
-            <SwiperSlide key={i} style={{ width: '85%', height: '100%' }}>
+            <SwiperSlide key={i} style={{ width: isSingle ? '100%' : '85%', height: '100%' }}>
               <div className="w-full h-full rounded-xl sm:rounded-[1.25rem] overflow-hidden bg-black/5 shadow-sm">
                 {isVideo(m)
                   ? <VideoCard m={m} />
-                  : <img src={m.src} alt="Property media" draggable={false} className="w-full h-full object-cover" />
+                  : <SafeImage src={m.src} alt="Property media" draggable={false} className="w-full h-full object-cover" />
                 }
               </div>
             </SwiperSlide>
@@ -175,7 +178,7 @@ function MediaViewer({ items, initialIndex = 0 }: { items: Media[]; initialIndex
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <img src={m.src} alt="" draggable={false} className="w-full h-full object-cover" />
+                    <SafeImage size="small" src={m.src} alt="" draggable={false} className="w-full h-full object-cover" />
                   )}
 
                   {active !== i && (
@@ -202,7 +205,7 @@ function FloorplanViewer({ src }: { src: string }) {
   return (
     <div className="flex-1 min-h-0 flex items-center justify-center">
       <div className="w-full h-full rounded-xl sm:rounded-[1.25rem] overflow-hidden bg-[#F8F4EE]">
-        <img src={src} alt="Floor plan" draggable={false} className="w-full h-full object-contain" />
+        <SafeImage src={src} alt="Floor plan" draggable={false} className="w-full h-full object-contain" />
       </div>
     </div>
   );
@@ -248,28 +251,32 @@ export function PhotoTourModal({
     : (videos ?? []);
   const resolvedFloorplan = floorplan ?? null;
 
-  const tabs: { id: Tab; label: string; icon: React.ReactNode; count: number }[] = [
-    { id: 'photos', label: 'Photos', icon: <ImageIcon size={15} />, count: resolvedPhotos.length },
-    { id: 'videos', label: 'Videos', icon: <Video size={15} />, count: resolvedVideos.length },
-    { id: 'floorplans', label: 'Floor Plans', icon: <LayoutTemplate size={15} />, count: resolvedFloorplan ? 1 : 0 },
+  const allTabs: { id: Tab; label: string; icon: React.ReactNode; count: number }[] = [
+    { id: 'photos', label: 'Photos', icon: <ImageIcon className="w-3.5 h-3.5 sm:w-[15px] sm:h-[15px] shrink-0" />, count: resolvedPhotos.length },
+    { id: 'videos', label: 'Videos', icon: <Video className="w-3.5 h-3.5 sm:w-[15px] sm:h-[15px] shrink-0" />, count: resolvedVideos.length },
+    { id: 'floorplans', label: 'Floor Plans', icon: <LayoutTemplate className="w-3.5 h-3.5 sm:w-[15px] sm:h-[15px] shrink-0" />, count: resolvedFloorplan ? 1 : 0 },
   ];
+  const tabs = allTabs.filter((t) => t.count > 0);
 
   // Default to the first tab that has content, or 'photos'
-  const defaultTab: Tab = (() => {
-    if (resolvedPhotos.length > 0) return 'photos';
-    if (resolvedVideos.length > 0) return 'videos';
-    return 'photos';
-  })();
+  const defaultTab: Tab =
+    resolvedPhotos.length > 0
+      ? 'photos'
+      : resolvedVideos.length > 0
+        ? 'videos'
+        : resolvedFloorplan
+          ? 'floorplans'
+          : 'photos';
 
   const initialMedia = useLegacy ? media?.[initialIndex] : undefined;
-  const resolvedTab = initialTab ?? (initialMedia ? (isVideo(initialMedia) ? 'videos' : 'photos') : defaultTab);
-  const [activeTab, setActiveTab] = useState<Tab>(resolvedTab);
-
-  useEffect(() => {
-    if (isOpen) {
-      setActiveTab(resolvedTab);
-    }
-  }, [isOpen, resolvedTab]);
+  const requestedTab = initialTab ?? (initialMedia ? (isVideo(initialMedia) ? 'videos' : 'photos') : defaultTab);
+  const resolvedTab = tabs.some((t) => t.id === requestedTab) ? requestedTab : defaultTab;
+  const [selectedTab, setSelectedTab] = useState<Tab | null>(null);
+  const activeTab = selectedTab && tabs.some((t) => t.id === selectedTab) ? selectedTab : resolvedTab;
+  const handleClose = () => {
+    setSelectedTab(null);
+    onClose();
+  };
 
   const handleShare = async () => {
     try {
@@ -280,7 +287,7 @@ export function PhotoTourModal({
   };
 
   return (
-    <ModalWrapper isOpen={isOpen} onClose={onClose}>
+    <ModalWrapper isOpen={isOpen} onClose={handleClose}>
       {/* Modal card */}
       <div
         className="
@@ -291,26 +298,26 @@ export function PhotoTourModal({
         onClick={(e) => e.stopPropagation()}
       >
           {/* ── Header ── */}
-          <div className="grid grid-cols-3 items-center px-4 sm:px-6 py-3 sm:py-4 shrink-0 border-b border-black/5">
+          <div className="flex items-center justify-between gap-1.5 sm:gap-3 px-2.5 sm:px-6 py-2.5 sm:py-4 shrink-0 border-b border-black/5">
             <button
               type="button"
-              onClick={onClose}
-              className="w-10 h-10 flex items-center justify-center text-primary-brown hover:bg-black/5 rounded-full justify-self-start"
+              onClick={handleClose}
+              className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 flex items-center justify-center text-primary-brown hover:bg-black/5 rounded-full"
             >
-              <ArrowLeft size={20} />
+              <ArrowLeft size={18} className="sm:w-5 sm:h-5" />
             </button>
 
             {/* Center: Tabs */}
-            <div className="flex items-center justify-center gap-1 sm:gap-2">
+            <div className="flex items-center justify-center gap-1 sm:gap-2 min-w-0 flex-1 overflow-x-auto scrollbar-hide">
               {tabs.map((t) => {
                 const isActive = activeTab === t.id;
                 return (
                   <button
                     key={t.id}
                     type="button"
-                    onClick={() => setActiveTab(t.id)}
+                    onClick={() => setSelectedTab(t.id)}
                     className={`
-                      flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium transition
+                      flex items-center gap-1 sm:gap-2 px-2.5 sm:px-4 py-1 sm:py-2 rounded-full text-[11px] sm:text-sm font-medium whitespace-nowrap shrink-0 transition
                       ${isActive
                         ? 'bg-primary-brown text-white shadow-sm'
                         : 'text-primary-brown/70 hover:text-primary-brown hover:bg-black/5'
@@ -319,27 +326,25 @@ export function PhotoTourModal({
                   >
                     {t.icon}
                     <span>{t.label}</span>
-                    {t.count > 0 && (
-                      <span className={`text-[10px] sm:text-xs px-1.5 py-0.2 rounded-full ${
-                        isActive ? 'bg-white/20 text-white' : 'bg-black/5 text-primary-brown/60'
-                      }`}>
-                        {t.count}
-                      </span>
-                    )}
+                    <span className={`text-[10px] sm:text-xs px-1.5 rounded-full ${
+                      isActive ? 'bg-white/20 text-white' : 'bg-black/5 text-primary-brown/60'
+                    }`}>
+                      {t.count}
+                    </span>
                   </button>
                 );
               })}
             </div>
 
             {/* Right: Actions */}
-            <div className="flex items-center gap-2 justify-self-end">
+            <div className="flex items-center gap-0.5 sm:gap-2 shrink-0">
               <button
                 type="button"
                 onClick={handleShare}
                 aria-label="Share property"
-                className="w-10 h-10 flex items-center justify-center text-primary-brown hover:bg-black/5 rounded-full"
+                className="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center text-primary-brown hover:bg-black/5 rounded-full"
               >
-                <Share size={18} />
+                <Share size={17} className="sm:w-[18px] sm:h-[18px]" />
               </button>
               {targetId && (
                 <FavoriteButton

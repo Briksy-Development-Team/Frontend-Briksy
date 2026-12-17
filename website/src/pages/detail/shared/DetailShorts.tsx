@@ -4,6 +4,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { Mousewheel } from "swiper/modules";
 import type { Swiper as SwiperType } from "swiper";
 import "swiper/css";
+import { SafeImage } from "../../../components/custom/SafeImage";
 
 import short1 from "../../../assets/shorts/short_1.png";
 import short2 from "../../../assets/shorts/short_2.png";
@@ -18,6 +19,7 @@ export interface ReelItem {
   videoUrl?: string;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const marketingReelsToItems = (items?: { id?: string; url: string }[] | null): ReelItem[] =>
   (items ?? []).map((item, index) => ({
     id: item.id,
@@ -26,6 +28,7 @@ export const marketingReelsToItems = (items?: { id?: string; url: string }[] | n
     videoUrl: item.url,
   }));
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const DEFAULT_SHORTS: ReelItem[] = [
   {
     id: "short-1",
@@ -158,10 +161,9 @@ export default function DetailShorts({
               >
                 {/* Reel thumbnail */}
                 <div className="relative w-full h-[345px] sm:h-[378px] rounded-xl overflow-hidden bg-[#EAE5DE] shadow-xs">
-                  <img
+                  <SafeImage
                     src={reel.thumbnail}
                     alt={reel.title}
-                    loading="lazy"
                     draggable={false}
                     className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 pointer-events-none"
                   />
@@ -225,7 +227,7 @@ export default function DetailShorts({
                 />
               ) : (
                 <div className="relative w-full h-full">
-                  <img
+                  <SafeImage
                     src={activeReel.thumbnail}
                     alt={activeReel.title}
                     className="w-full h-full object-cover"

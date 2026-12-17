@@ -6,8 +6,8 @@ import type { CalendarEvent, DesktopCategory } from "../../../types/calendar";
 import EventGridCard from "../../cards/event/EventGridCard";
 import EventListCard from "../../cards/event/EventListCard";
 
-import imageFour from "../../../assets/dummy/imagefour.png";
-import defaultAvatar from "../../../assets/agent/reviewer_avatar.png";
+import imageFour from "../../../assets/lazy/largerspace.svg";
+import defaultAvatar from "../../../assets/lazy/smallerspacesvg.svg";
 
 const monthNames = [
   "January", "February", "March", "April", "May", "June",

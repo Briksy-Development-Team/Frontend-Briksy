@@ -3,6 +3,7 @@ import { MapPin, ArrowRight } from "lucide-react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Bookmark02Icon } from "@hugeicons/core-free-icons";
 import type { CalendarEvent } from "../../../types/calendar";
+import { SafeImage } from "../../custom/SafeImage";
 
 type Props = {
   item: CalendarEvent;
@@ -22,7 +23,7 @@ const EventGridCard = ({ item, onFavouriteToggle }: Props) => {
   return (
     <div className="bg-white rounded-[20px] border border-[#EDE8E4] overflow-hidden shadow-sm hover:shadow-md transition-shadow">
       <div className="relative h-[207px] w-full overflow-hidden bg-[#EBE5DC]">
-        <img
+        <SafeImage
           src={item.image}
           alt={item.title}
           className="w-full h-full object-cover"
@@ -58,7 +59,8 @@ const EventGridCard = ({ item, onFavouriteToggle }: Props) => {
 
         <div className="flex items-center justify-between pt-3 border-t border-[#EDE8E4] mt-2">
           <div className="flex items-center gap-2 min-w-0">
-            <img
+            <SafeImage
+              size="small"
               src={item.listedByAvatar}
               alt=""
               className="w-6 h-6 rounded-full object-cover shrink-0"

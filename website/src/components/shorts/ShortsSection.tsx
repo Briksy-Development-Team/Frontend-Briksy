@@ -5,6 +5,7 @@ import ReelViewer from "./ReelViewer";
 import { DEFAULT_SHORTS, type ShortItem } from "./types";
 import { ShortCardSkeleton } from "../skeletons";
 import SwiperScroll from "../swiper/SwiperScroll";
+import { SafeImage } from "../custom/SafeImage";
 
 interface Props {
   title?: string;
@@ -62,7 +63,7 @@ export default function ShortsSection({
             {(pwa ? items : items.slice(0, 4)).map((s, i) => (
               <button key={s.id} type="button" onClick={() => setOpen(i)} className="group block w-full text-left cursor-pointer">
                 <div className={`aspect-[2/3] w-full overflow-hidden bg-neutral-900 relative ${pwa ? "rounded-2xl" : "rounded-3xl shadow-sm hover:shadow-xl transition-all duration-300"}`}>
-                  <img src={s.image} alt={s.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                  <SafeImage src={s.image} alt={s.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/10" />
 
                   <div className={`absolute rounded-full bg-black/40 text-white flex items-center justify-center group-hover:bg-red-600 transition-all ${pwa ? "top-2 right-2 p-1.5" : "top-3 right-3 w-8 h-8 backdrop-blur-md shadow-md"}`}>
@@ -73,7 +74,7 @@ export default function ShortsSection({
                   {!pwa && (
                     <div className="absolute inset-x-0 bottom-0 p-3 text-white space-y-1">
                       <div className="flex items-center gap-1.5 opacity-80">
-                        <img src={s.uploader.avatar} alt={s.uploader.name} className="w-4 h-4 rounded-full object-cover border border-white/40" />
+                        <SafeImage size="small" src={s.uploader.avatar} alt={s.uploader.name} className="w-4 h-4 rounded-full object-cover border border-white/40" />
                         <span className="text-[11px] truncate text-neutral-200">{s.uploader.name}</span>
                       </div>
                       <h3 className="font-bold text-xs sm:text-sm leading-snug line-clamp-2">{s.title}</h3>

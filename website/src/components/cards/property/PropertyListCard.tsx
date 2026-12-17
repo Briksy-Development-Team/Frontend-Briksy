@@ -119,6 +119,7 @@ const PropertyListCard = ({ item }: Props) => {
               <div className="h-6 w-6 shrink-0 overflow-hidden rounded-full bg-[#F8F4EE]">
                 <SafeImage
                   loading="lazy"
+                  size="small"
                   src={item.posterAvatar}
                   alt={item.posterName || "Sunrise"}
                   className="h-full w-full object-cover"

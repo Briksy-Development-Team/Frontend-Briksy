@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import { getHomeDesign, submitBuilderEnquiry, trackBuilderAnalytics, type PublicHomeDesign } from '../../../api/seeker/organization.api';
 import { EnquiryModal, type EnquiryValues } from '../shared/EnquiryModal';
 import { SafeImage } from '../../../components/custom/SafeImage';
-import ProjectPlaceholder from '../../../assets/place holder/builderbg.svg';
+import DetailSkeleton from '../../../components/skeletons/DetailSkeleton';
+import ProjectPlaceholder from '../../../assets/lazy/largerspace.svg';
 import { useSeoMeta } from '../../../utils/seo';
 
 const HomeDesignDetail = () => {
@@ -66,7 +67,7 @@ const HomeDesignDetail = () => {
   });
 
   if (error) return <main className="min-h-screen px-6 pt-32 text-center text-primary-brown">{error}</main>;
-  if (!design) return <main className="min-h-screen px-6 pt-32 text-center text-primary-brown">Loading home design…</main>;
+  if (!design) return <DetailSkeleton gallery />;
 
   const specs = { ...(design.specifications ?? {}) };
   const pricing = { ...(design.pricing ?? {}) };

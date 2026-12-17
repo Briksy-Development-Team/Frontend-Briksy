@@ -47,6 +47,7 @@ const BuilderListCard = ({ item }: Props) => {
           <div className="h-[60px] w-[60px] overflow-hidden rounded-full border-2 border-white bg-[#F8F4EE]">
             <SafeImage
               loading="lazy"
+              size="small"
               src={item.avatar}
               alt={item.name}
               className="h-full w-full object-cover"
@@ -54,6 +55,7 @@ const BuilderListCard = ({ item }: Props) => {
           </div>
           <img
             loading="lazy"
+            decoding="async"
             src={Approves}
             alt="Verified"
             className="absolute -bottom-2 left-1/2 h-6 w-6 -translate-x-1/2 drop-shadow-sm"

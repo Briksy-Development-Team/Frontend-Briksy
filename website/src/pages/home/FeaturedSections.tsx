@@ -15,6 +15,7 @@ export const BuilderListSection = ({ fadeColor }: SectionFadeProps) => (
     subtitle="Meet trusted builders bringing quality homes and projects to life"
     viewAllHref="/builders"
     fadeColor={fadeColor}
+    skeletonVariant="profile"
     fetchItems={() => getOrganizations({ type: "builders", verified_only: 1 }).then((r) => r.data)}
     renderItem={(item) => <ProfileGridCard item={organizationToBuilder(item)} />}
   />

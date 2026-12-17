@@ -11,8 +11,7 @@ import {
   Star,
 } from "lucide-react";
 import { SafeImage } from "../../../../components/custom/SafeImage";
-import AgentAvatar from "../../../../assets/agent/agent_avatar.png";
-import BusinessPlaceholder from "../../../../assets/place holder/bussinessholder.svg";
+import BusinessPlaceholder from "../../../../assets/lazy/smallerspacesvg.svg";
 import Approves from "../../../../assets/logo/apprrove.svg";
 
 const DEFAULT_INSPECTIONS = [
@@ -79,7 +78,7 @@ export const ListedByCard = ({
   const agentRole = agent?.role || "Senior Sales Agent";
   const agencyName = organizationName || agent?.agency || "Carter Real Estate";
   const agencyTag = organizationCategory || "Property Management";
-  const agentAvatar = agent?.avatar || AgentAvatar;
+  const agentAvatar = agent?.avatar || BusinessPlaceholder;
   const agencyLogo = organizationLogo || BusinessPlaceholder;
   const agentPhone = agent?.phone || creator?.mobile_number;
   const displayRating = rating && rating > 0 ? rating : 4.5;
@@ -106,7 +105,7 @@ export const ListedByCard = ({
         <div className="flex items-center gap-3.5">
           <div className="relative shrink-0 flex flex-col items-center">
             <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden border border-white-100 bg-[#F8F4EE]">
-              <SafeImage src={agentAvatar} alt={agentName} className="h-full w-full object-cover" />
+              <SafeImage size="small" src={agentAvatar} alt={agentName} className="h-full w-full object-cover" />
             </div>
             <img
               loading="lazy"
@@ -136,6 +135,7 @@ export const ListedByCard = ({
         >
           <div className="flex items-center gap-2.5 min-w-0">
             <SafeImage
+              size="small"
               src={agencyLogo}
               alt={agencyName}
               className="h-8 w-8 rounded-full object-cover border border-white-100 shrink-0"

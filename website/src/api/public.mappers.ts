@@ -3,11 +3,14 @@ import type { Property } from "../types/property";
 import type { Trader } from "../types/trader";
 import type { PublicOrganization } from "./seeker/organization.api";
 import type { PublicProperty } from "./property/property.api";
-import BusinessPlaceholder from "../assets/place holder/bussinessholder.svg";
-import ServicePlaceholder from "../assets/place holder/serviceholder.svg";
-import BuilderBackground from "../assets/place holder/builderbg.svg";
-import PropertyPlaceholder from "../assets/place holder/propertyimages.svg";
+import SmallLazyPlaceholder from "../assets/lazy/smallerspacesvg.svg";
+import LargeLazyPlaceholder from "../assets/lazy/largerspace.svg";
 import { resolveMediaUrl } from "../utils/mediaUrl";
+
+const BusinessPlaceholder = SmallLazyPlaceholder;
+const ServicePlaceholder = SmallLazyPlaceholder;
+const BuilderBackground = LargeLazyPlaceholder;
+const PropertyPlaceholder = LargeLazyPlaceholder;
 
 const locationOf = (o: PublicOrganization) => [o.address, o.state, o.postcode].filter(Boolean).join(", ") || "Australia";
 const tagsOf = (o: PublicOrganization) => (o.services ?? []).slice(0, 5).map((s) => s.name);

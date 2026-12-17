@@ -34,7 +34,7 @@ function ProjectBuilderCard({ project, onEnquiry }: { project: PublicBuilderProj
     <div className="sticky top-28 rounded-2xl border border-white-100 bg-white p-5 shadow-xs">
       <p className="text-sm text-primary-light-brown">Builder</p>
       <div className="mt-3 flex items-center gap-3">
-        <SafeImage src={builder.logo_url || undefined} alt={builder.name} className="h-12 w-12 rounded-full border border-white-100 bg-[#F8F4EE] object-cover" />
+        <SafeImage size="small" src={builder.logo_url} alt={builder.name} className="h-12 w-12 rounded-full border border-white-100 bg-[#F8F4EE] object-cover" />
         <p className="min-w-0 truncate text-lg font-medium text-primary-brown">{builder.name}</p>
       </div>
       <Link to={`/builder/${builder.slug || builder.id}`} className="mt-5 inline-flex h-10 items-center justify-center rounded-full bg-primary-brown px-5 text-sm font-medium text-white transition hover:opacity-90">View builder profile</Link>
@@ -53,7 +53,7 @@ function RelatedProjects({ projects, currentId }: { projects: PublicBuilderProje
         {items.slice(0, 6).map((item) => {
           const image = item.images?.[0]?.url;
           const itemLocation = [item.location, item.state].filter(Boolean).join(", ");
-          return <Link key={item.id} to={`/builder-project/${item.id}`} className="overflow-hidden rounded-2xl border border-white-100 bg-white transition hover:-translate-y-0.5 hover:shadow-sm"><div className="h-40 bg-[#bed6d7]">{image && <SafeImage src={image} alt={item.name} className="h-full w-full object-cover" />}</div><div className="p-4"><p className="text-xs capitalize text-primary-light-brown">{readableStatus(item.status)}</p><h3 className="mt-1 truncate text-base font-medium text-primary-brown">{item.name}</h3>{itemLocation && <p className="mt-2 truncate text-sm text-primary-light-brown">{itemLocation}</p>}</div></Link>;
+          return <Link key={item.id} to={`/builder-project/${item.id}`} className="overflow-hidden rounded-2xl border border-white-100 bg-white transition hover:-translate-y-0.5 hover:shadow-sm"><div className="h-40 bg-[#bed6d7]"><SafeImage src={image} alt={item.name} className="h-full w-full object-cover" /></div><div className="p-4"><p className="text-xs capitalize text-primary-light-brown">{readableStatus(item.status)}</p><h3 className="mt-1 truncate text-base font-medium text-primary-brown">{item.name}</h3>{itemLocation && <p className="mt-2 truncate text-sm text-primary-light-brown">{itemLocation}</p>}</div></Link>;
         })}
       </div>
     </section>

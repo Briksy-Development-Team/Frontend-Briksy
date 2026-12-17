@@ -1,5 +1,6 @@
 import { Clock, MapPin, ChevronRight } from "lucide-react";
 import type { CalendarEvent } from "../../../types/calendar";
+import { SafeImage } from "../../custom/SafeImage";
 
 type Props = {
   item: CalendarEvent;
@@ -12,7 +13,8 @@ const EventListCard = ({ item, onClick }: Props) => {
       onClick={onClick}
       className="bg-white rounded-2xl p-3 border border-[#EDE8E4] flex items-center gap-3.5 shadow-sm hover:border-primary-brown transition-colors cursor-pointer"
     >
-      <img
+      <SafeImage
+        size="small"
         src={item.image}
         alt=""
         className="w-[72px] h-[72px] rounded-xl object-cover shrink-0 bg-[#EBE5DC]"

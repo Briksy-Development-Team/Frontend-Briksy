@@ -1,5 +1,6 @@
 import { Star, X } from 'lucide-react';
 import ModalWrapper from '../wrapper/ModalWrapper';
+import { SafeImage } from '../custom/SafeImage';
 
 type ReviewsModalProps = {
   isOpen: boolean;
@@ -28,7 +29,7 @@ export default function ReviewsModal({ isOpen, onClose, data, name }: ReviewsMod
             <div className="flex flex-col gap-8">
               {data.list.map((review: any) => (
                 <div key={review.id} className="flex gap-4 border-b border-gray-50 pb-8 last:border-0 last:pb-0">
-                  <img src={review.avatar} alt={review.author} className="w-12 h-12 rounded-full object-cover shrink-0 bg-white-100" />
+                  <SafeImage size="small" src={review.avatar} alt={review.author} className="w-12 h-12 rounded-full object-cover shrink-0 bg-white-100" />
                   <div className="flex flex-col gap-4 w-full">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                       <div>

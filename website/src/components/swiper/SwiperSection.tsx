@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
 import { SwiperScroll } from "./SwiperScroll";
 import { useIsMobileApp } from "../../utils/platform";
+import SwiperCardSkeleton from "../skeletons/SwiperCardSkeleton";
 
 export interface SubCategory {
   id?: string | number;
@@ -27,6 +28,8 @@ export interface SwiperSectionProps<T = unknown> {
   slideClassName?: string;
   spaceBetween?: number;
   fadeColor?: string;
+  isLoading?: boolean;
+  skeletonVariant?: "property" | "profile";
 }
 
 const VARIANTS = {
@@ -77,34 +80,42 @@ export function SwiperSection<T = unknown>({
   slideClassName,
   spaceBetween = 12,
   fadeColor,
+  isLoading,
+  skeletonVariant,
 }: SwiperSectionProps<T>) {
   const navigate = useNavigate();
   const [activeIdx, setActiveIdx] = useState(0);
-  const [fetchedItems, setFetchedItems] = useState<T[]>([]);
+  const activeCategory = categories && categories.length > 0 ? categories[activeIdx] : undefined;
+  const fetchKey = fetchItems
+    ? (categories && categories.length === 0 ? "__waiting__" : `${title}|${activeIdx}|${activeCategory?.slug ?? ""}`)
+    : "";
+  const [fetched, setFetched] = useState<{ key: string; items: T[] }>({ key: "", items: [] });
 
   useEffect(() => {
     if (!fetchItems || (categories && categories.length === 0)) return;
     let active = true;
-    const activeCategory = categories && categories.length > 0 ? categories[activeIdx] : undefined;
 
     fetchItems(activeCategory)
       .then((data) => {
-        if (active) setFetchedItems(data || []);
+        if (active) setFetched({ key: fetchKey, items: data || [] });
       })
       .catch((err) => {
         console.error(`Failed to fetch items for "${title}":`, err);
+        if (active) setFetched({ key: fetchKey, items: [] });
       });
 
     return () => {
       active = false;
     };
-  }, [fetchItems, activeIdx, categories, title]);
+  }, [fetchItems, fetchKey, activeCategory, categories, title]);
 
   const isApp = useIsMobileApp();
   const resolvedVariant = variant === "home" && isApp ? "pwa" : variant;
   const isPwa = resolvedVariant === "pwa";
   const styles = VARIANTS[resolvedVariant];
-  const displayItems = propItems ?? fetchedItems;
+  const loading = isLoading ?? (Boolean(fetchItems) && fetched.key !== fetchKey);
+  const resolvedSkeletonVariant = skeletonVariant ?? (categories ? "profile" : "property");
+  const displayItems = propItems ?? (fetched.key === fetchKey ? fetched.items : []);
   const hasViewAll = showViewAll && Boolean(viewAllHref || onViewAll);
   const resolvedViewAllText = count !== undefined && variant === "search" ? `View more (${count})` : viewAllText;
   const arrowRoll = "block transition-transform duration-300 ease-out group-hover:-translate-y-full";
@@ -196,11 +207,15 @@ export function SwiperSection<T = unknown>({
             fadeColor={fadeColor ?? styles.fadeColor}
             pagination={!isPwa}
           >
-            {displayItems.map((item, index) => (
-              <Fragment key={(item as { id?: string | number })?.id ?? index}>
-                {renderItem(item, index)}
-              </Fragment>
-            ))}
+            {loading
+              ? Array.from({ length: 4 }).map((_, index) => (
+                  <SwiperCardSkeleton key={`skeleton-${index}`} variant={resolvedSkeletonVariant} />
+                ))
+              : displayItems.map((item, index) => (
+                  <Fragment key={(item as { id?: string | number })?.id ?? index}>
+                    {renderItem(item, index)}
+                  </Fragment>
+                ))}
           </SwiperScroll>
         </div>
 

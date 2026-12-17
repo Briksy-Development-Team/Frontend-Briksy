@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { X, Heart, MessageCircle, Share2, Volume2, VolumeX, Send, Check, Music2 } from "lucide-react";
 // ponytail: Up/Down nav arrows removed from UI per user request; swipe + keyboard ArrowUp/Down still work
 import type { ShortItem, ShortComment } from "./types";
+import { SafeImage } from "../custom/SafeImage";
 
 interface Props { shorts: ShortItem[]; initialIndex: number; isOpen: boolean; onClose: () => void; }
 
@@ -104,7 +105,7 @@ export default function ReelViewer({ shorts, initialIndex, isOpen, onClose }: Pr
                 controls={false}
               />
             ) : (
-              <img src={s.image} alt={s.title} className="w-full h-full object-cover" />
+              <SafeImage src={s.image} alt={s.title} className="w-full h-full object-cover" />
             )}
             <div className="absolute inset-0" style={{ background: "linear-gradient(0deg,rgba(0,0,0,.98) 0%,rgba(0,0,0,.8) 32%,rgba(0,0,0,.15) 75%,rgba(0,0,0,.55) 100%)" }} />
           </div>
@@ -123,7 +124,7 @@ export default function ReelViewer({ shorts, initialIndex, isOpen, onClose }: Pr
             <div className="flex-1 min-w-0 text-white space-y-1.5">
               {/* Uploader row */}
               <div className="flex items-center gap-2">
-                <img src={s.uploader.avatar} alt={s.uploader.name} className="w-7 h-7 rounded-full object-cover border border-white/30 shrink-0" />
+                <SafeImage size="small" src={s.uploader.avatar} alt={s.uploader.name} className="w-7 h-7 rounded-full object-cover border border-white/30 shrink-0" />
                 <span className="font-semibold text-xs truncate max-w-[120px]">{s.uploader.name}</span>
                 {s.uploader.isVerified && <span className="bg-white text-black text-[9px] font-bold rounded-full w-3.5 h-3.5 flex items-center justify-center shrink-0">✓</span>}
                 <button type="button" onClick={() => setFollowing(p => ({ ...p, [id]: !isFollowing }))}
@@ -189,7 +190,7 @@ export default function ReelViewer({ shorts, initialIndex, isOpen, onClose }: Pr
               <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4 text-xs">
                 {commentList.map(c => (
                   <div key={c.id} className="flex items-start gap-2.5">
-                    <img src={c.avatar} alt={c.author} className="w-6 h-6 rounded-full object-cover shrink-0 mt-0.5" />
+                    <SafeImage size="small" src={c.avatar} alt={c.author} className="w-6 h-6 rounded-full object-cover shrink-0 mt-0.5" />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="font-semibold text-white/90">{c.author}</span>

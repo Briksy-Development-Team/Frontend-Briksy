@@ -11,6 +11,7 @@ import {
   type PublicOrganization,
 } from "../../../api/seeker/organization.api";
 import DetailSkeleton from "../../../components/skeletons/DetailSkeleton";
+import { SafeImage } from "../../../components/custom/SafeImage";
 import type { Property } from "../../../types/property";
 import { EnquiryModal, OrganizationDetailView } from "../shared";
 import type { EnquiryValues } from "../shared/EnquiryModal";
@@ -123,10 +124,12 @@ export const AgentDetail = () => {
     return (
       <div className="min-h-screen bg-[#f8f4ee] px-[5%] pb-20 pt-32 text-primary-brown">
         <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl bg-white shadow-sm">
-          <div className="h-48 bg-[#d9c4ad]" style={agentProfile.cover_image_url ? { backgroundImage: `url(${agentProfile.cover_image_url})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined} />
+          <div className="h-48 overflow-hidden bg-[#d9c4ad]">
+            <SafeImage src={agentProfile.cover_image_url} alt={agentProfile.display_name || "Agent"} className="h-full w-full object-cover" />
+          </div>
           <div className="px-6 pb-10 md:px-12">
             <div className="-mt-16 flex flex-wrap items-end gap-5">
-              {agentProfile.photo_url ? <img src={agentProfile.photo_url} alt={agentProfile.display_name || "Agent"} className="h-32 w-32 rounded-full border-4 border-white object-cover" /> : <div className="h-32 w-32 rounded-full border-4 border-white bg-[#e8ded3]" />}
+              <SafeImage size="small" src={agentProfile.photo_url} alt={agentProfile.display_name || "Agent"} className="h-32 w-32 rounded-full border-4 border-white bg-[#e8ded3] object-cover" />
               <div className="pb-2"><h1 className="text-3xl font-semibold">{agentProfile.display_name}</h1><p className="text-primary-light-brown">{agentProfile.designation || agentProfile.agent_type?.label || "Real Estate Agent"}</p></div>
             </div>
             {agentProfile.organization && <p className="mt-5 text-lg">{agentProfile.organization.name}</p>}

@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import { getDisplayHome, getHouseLandPackage, submitBuilderEnquiry, trackBuilderAnalytics, type PublicDisplayHome, type PublicHouseLandPackage } from '../../../api/seeker/organization.api';
 import { EnquiryModal, type EnquiryValues } from '../shared/EnquiryModal';
 import { SafeImage } from '../../../components/custom/SafeImage';
-import ProjectPlaceholder from '../../../assets/place holder/builderbg.svg';
+import DetailSkeleton from '../../../components/skeletons/DetailSkeleton';
+import ProjectPlaceholder from '../../../assets/lazy/largerspace.svg';
 import { useSeoMeta } from '../../../utils/seo';
 
 type CatalogueItem = PublicDisplayHome | PublicHouseLandPackage;
@@ -21,7 +22,7 @@ const BuilderCatalogueDetail = ({ kind }: { kind: 'display' | 'package' }) => {
   useEffect(() => { if (!id) return; void (kind === 'display' ? getDisplayHome(id) : getHouseLandPackage(id)).then(setItem).catch(() => setError('This builder listing is unavailable.')); }, [id, kind]);
   useSeoMeta({ title: item ? `${item.name} | ${kind === 'package' ? 'House & Land Package' : 'Display Home'} | Briksy` : `${kind === 'package' ? 'House & Land Packages' : 'Display Homes'} | Briksy`, description: item?.description || `${kind === 'package' ? 'House and land packages' : 'Display homes'} from Australian builders on Briksy.`, image: item?.media?.find((media) => media.type === 'image')?.url });
   if (error) return <main className="min-h-screen px-6 pt-32 text-center text-primary-brown">{error}</main>;
-  if (!item) return <main className="min-h-screen px-6 pt-32 text-center text-primary-brown">Loading builder listing…</main>;
+  if (!item) return <DetailSkeleton gallery />;
 
   const isPackage = kind === 'package';
   const packageItem = isPackage ? item as PublicHouseLandPackage : null;

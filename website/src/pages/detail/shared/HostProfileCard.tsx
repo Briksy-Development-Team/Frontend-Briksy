@@ -1,6 +1,5 @@
 import { Mail, Phone, UserRound } from "lucide-react";
 import { SafeImage } from "../../../components/custom/SafeImage";
-import BusinessPlaceholder from "../../../assets/place holder/bussinessholder.svg";
 
 export type PublicHost = {
   id: string;
@@ -21,7 +20,8 @@ export default function HostProfileCard({ host, avatar, organizationName, role =
     <div className="flex h-[18rem] w-[19.4375rem] flex-col overflow-hidden rounded-[20px] bg-white text-primary-brown">
       <div className="flex items-center gap-4 bg-[#bed6d7] px-5 py-5">
         <SafeImage
-          src={avatar || BusinessPlaceholder}
+          size="small"
+          src={avatar}
           alt={host.name}
           className="h-20 w-20 rounded-full border-4 border-white object-cover"
         />

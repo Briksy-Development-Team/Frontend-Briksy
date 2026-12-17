@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { SwiperScroll } from "../../../components/swiper";
+import { SafeImage } from "../../../components/custom/SafeImage";
 import Blog1 from "../../../assets/reviews/blog1.png";
 import Blog2 from "../../../assets/reviews/blog2.png";
 import Blog3 from "../../../assets/reviews/blog3.png";
@@ -63,8 +64,8 @@ const Blogs = () => {
               to="/blogs"
               className="flex items-center gap-3 rounded-xl border border-[#EBEBEB] bg-white p-[6px]"
             >
-              <img
-                loading="lazy"
+              <SafeImage
+                size="small"
                 src={card.image}
                 alt={card.name}
                 className="h-[85px] w-[85px] shrink-0 rounded-md object-cover"
@@ -111,8 +112,7 @@ const Blogs = () => {
             <SwiperScroll slideClassName="!w-auto" spaceBetween={18} className="pb-4 pt-1">
               {blogCards.map((card) => {
                 const imageElement = (
-                  <img
-                    loading="lazy"
+                  <SafeImage
                     src={card.image}
                     alt={card.name}
                     className={`h-[232px] w-full object-cover ${card.imagePosition === "top"
