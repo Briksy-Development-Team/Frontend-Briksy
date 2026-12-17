@@ -3,7 +3,7 @@ import { FC } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../../app/modules/auth'
 import { toAbsoluteUrl } from '../../../helpers'
-import { getRoleHomeRoute, getRolePortalBaseRoute } from '../../../../app/modules/auth/core/roleRoutes'
+import { getRoleHomeRoute, getRoleLoginRoute, getRolePortalBaseRoute } from '../../../../app/modules/auth/core/roleRoutes'
 
 const HeaderUserMenu: FC = () => {
   const { currentUser, logout } = useAuth()
@@ -55,7 +55,7 @@ const HeaderUserMenu: FC = () => {
           href='#'
           onClick={(event) => {
             event.preventDefault()
-            void logout().finally(() => navigate('/'))
+            void logout(getRoleLoginRoute(roles)).finally(() => navigate(getRoleLoginRoute(roles)))
           }}
           className='menu-link px-5'
         >

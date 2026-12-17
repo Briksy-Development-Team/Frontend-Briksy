@@ -202,7 +202,7 @@ const AgentProfilesPage = () => {
     setLoading(true);
     try {
       const [profileResponse, staffResponse, ownResponse, propertyResponse] = await Promise.all([
-        axiosInstance.get<{ data: AgentProfile[] }>("/admin/agent-profiles", { params: { per_page: 100 } }),
+        axiosInstance.get<{ data: AgentProfile[] }>("/admin/agent-profiles", { params: { per_page: 100, include_archived: 1 } }),
         axiosInstance.get<{ data: Staff[] | { data?: Staff[] } }>("/admin/staff", { params: { per_page: 100 } }),
         axiosInstance.get<{ data: AgentProfile | null }>("/admin/agent-profiles/me").catch(() => null),
         axiosInstance.get<{ data: Property[] | { data?: Property[] } }>("/admin/properties", { params: { per_page: 100 } }).catch(() => null),
@@ -303,6 +303,19 @@ const AgentProfilesPage = () => {
     try { await axiosInstance.post(`/admin/agent-profiles/${profile.id}/submit`); await load(); } catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to publish the profile."); } finally { setSaving(false); }
   };
 
+  const archiveProfile = async (profile: AgentProfile, restore: boolean) => {
+    setSaving(true); setError(null);
+    try {
+      const response = await axiosInstance.patch<{ data: AgentProfile }>(`/admin/agent-profiles/${profile.id}/${restore ? "restore" : "archive"}`);
+      setProfiles((current) => current.map((item) => item.id === profile.id ? { ...item, ...(response.data.data ?? {}) } : item));
+      if (restore) {
+        const { status: _archivedStatus, ...remainingFilters } = params.filters ?? {};
+        setParams((current) => ({ ...current, page: 1, filters: remainingFilters }));
+      }
+    } catch (reason) { setError(reason instanceof Error ? reason.message : `Unable to ${restore ? "restore" : "archive"} the agent profile.`); }
+    finally { setSaving(false); }
+  };
+
   const loadAnalytics = async (profile: AgentProfile) => { setAnalyticsProfile(profile); setAnalytics(null); try { const response = await axiosInstance.get<{ data: AnalyticsSummary }>(`/admin/agent-profiles/${profile.id}/analytics`); setAnalytics(response.data.data); } catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to load agent analytics."); } };
   const loadEvents = async (profile: AgentProfile) => { setEventsProfile(profile); try { const response = await axiosInstance.get<{ data: typeof events }>(`/admin/agent-profiles/${profile.id}/events`); setEvents(response.data.data ?? []); } catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to load approval history."); } };
 
@@ -313,6 +326,7 @@ const AgentProfilesPage = () => {
     let list = profiles.filter((p) => {
       const st = p.status || "draft";
       if (statuses.length && !statuses.includes(st)) return false;
+      if (!statuses.length && st === "archived") return false;
       if (vis === "public" && !p.is_visible) return false;
       if (vis === "private" && p.is_visible) return false;
       if (!q) return true;
@@ -362,6 +376,7 @@ const AgentProfilesPage = () => {
         { label: "Rejected", value: "rejected" },
         { label: "Unpublished", value: "unpublished" },
         { label: "Suspended", value: "suspended" },
+        { label: "Archived", value: "archived" },
       ],
     },
     {
@@ -438,6 +453,8 @@ const AgentProfilesPage = () => {
     },
     { label: "View analytics", onClick: (row) => void loadAnalytics(row) },
     { label: "Approval history", onClick: (row) => void loadEvents(row) },
+    { label: "Archive", className: "text-warning", showIf: (row) => row.status !== "archived", onClick: (row) => void archiveProfile(row, false) },
+    { label: "Restore", className: "text-success", showIf: (row) => row.status === "archived", onClick: (row) => void archiveProfile(row, true) },
   ];
 
   return (

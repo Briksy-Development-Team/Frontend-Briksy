@@ -257,7 +257,12 @@ const HomeDesignPage = () => {
       } else {
         await axiosInstance.patch((reviewMode ? "/super-admin" : "/admin") + "/home-designs/" + design.id + "/" + action);
       }
-      await reload();
+      if (action === "restore") {
+        const { status: _archivedStatus, ...remainingFilters } = params.filters ?? {};
+        handleParamsChange({ ...params, page: 1, filters: remainingFilters });
+      } else {
+        await reload();
+      }
     } catch (reason) { setFormError(getApiErrorMessage(reason)); }
     finally { setSaving(false); }
   };

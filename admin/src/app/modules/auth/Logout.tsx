@@ -1,8 +1,9 @@
 import {useEffect} from 'react'
 import {useAuth} from './core/Auth'
+import {getRoleLoginRoute} from './core/roleRoutes'
 
 export function Logout() {
-  const {logout} = useAuth()
+  const {auth, currentUser, logout} = useAuth()
   useEffect(() => {
     let active = true
 
@@ -10,7 +11,7 @@ export function Logout() {
       if (active) {
         // Redirect before the admin router can turn the current portal URL
         // into /admin/login after the session is cleared.
-        await logout('/')
+        await logout(getRoleLoginRoute(currentUser?.roles ?? auth?.abilities ?? []))
       } else {
         await logout()
       }
@@ -21,7 +22,7 @@ export function Logout() {
     return () => {
       active = false
     }
-  }, [logout])
+  }, [auth?.abilities, currentUser?.roles, logout])
 
   return <div className='d-flex align-items-center justify-content-center min-vh-100'>Signing out...</div>
 }

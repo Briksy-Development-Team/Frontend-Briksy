@@ -49,6 +49,19 @@ const ServiceListPage = ({ rowActions, onBulkDelete, revision }: {
         dispatch(fetchServiceList(p)), undefined, isSuperAdmin ? revision : undefined,
     );
 
+    const visibleRowActions = rowActions?.map((action) =>
+        action.label !== "Restore"
+            ? action
+            : {
+                ...action,
+                onClick: async (row: ServiceList) => {
+                    await action.onClick(row);
+                    const { is_active: _archivedStatus, ...remainingFilters } = params.filters ?? {};
+                    handleParamsChange({ ...params, page: 1, filters: remainingFilters });
+                },
+            },
+    );
+
     const title = "Services";
     const subtitle = isSuperAdmin
         ? "View all services across the platform"
@@ -88,7 +101,7 @@ const ServiceListPage = ({ rowActions, onBulkDelete, revision }: {
                 onClick: () => dispatch(openServiceModal(null)),
             },
         ] : []}
-                rowActions={rowActions}
+                rowActions={visibleRowActions}
                 bulkActions={(ids) => onBulkDelete ? [{
                     label: "Archive selected",
                     permission: "service.update",
@@ -178,6 +191,8 @@ const ServiceListPageWrapper = () => {
                         const action = await dispatch(deleteService(deletingService.id));
                         if (deleteService.fulfilled.match(action)) refreshList();
                     }}
+                    submitLabel="Archive"
+                    showIrreversibleWarning={false}
                     isSubmitting={saving}
                 />
             )}
@@ -195,6 +210,8 @@ const ServiceListPageWrapper = () => {
                             toast.danger("Some services could not be deleted.");
                         }
                     }}
+                    submitLabel="Archive"
+                    showIrreversibleWarning={false}
                     isSubmitting={saving}
                 />
             )}

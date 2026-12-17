@@ -34,6 +34,7 @@ import type { Property, PropertyList } from "../../services/features/properties/
 import { usePropertyReviewActions } from "../../services/features/properties/usePropertyReviewActions";
 import PropertyAgentAssignmentModal from "../../services/features/properties/component/PropertyAgentAssignmentModal";
 import axiosInstance from "../../services/api/axiosInstance";
+import { ModalShell } from "../../modules/apps/component/ModalShell";
 
 const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
   const dispatch = useDispatch<AppDispatch>();
@@ -47,6 +48,7 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
   const [savedProperty, setSavedProperty] = useState<Property | null>(null);
   const [assignmentProperty, setAssignmentProperty] = useState<any | null>(null);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [propertyConfirmation, setPropertyConfirmation] = useState<{ property: PropertyList; action: "archive" | "restore" } | null>(null);
   const emptyMapFilters = {
     status: "",
     suburb: "",
@@ -135,6 +137,33 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
     ? propertyListConfig.filters.filter((filter) => filter.key !== "status")
     : propertyListConfig.filters;
 
+  const updatePropertyArchiveStatus = async (property: PropertyList, action: "archive" | "restore") => {
+    try {
+      if (action === "archive") {
+        await archivePropertyApi(property.id);
+        toast.success("Property archived.");
+        dispatch(removePropertyFromList(property.id));
+        if (location.pathname !== `${portalBase}/property-management`) {
+          window.location.reload();
+        } else {
+          await dispatch(fetchPropertyList(listParams));
+        }
+      } else {
+        await restorePropertyApi(property.id);
+        toast.success("Property restored.");
+        const { status: _archivedStatus, ...remainingFilters } = params.filters ?? {};
+        const refreshedParams = { ...params, page: 1, filters: remainingFilters };
+        if (location.pathname !== `${portalBase}/property-management`) {
+          window.location.reload();
+        } else {
+          handleParamsChange(refreshedParams);
+        }
+      }
+    } catch (reason: any) {
+      toast.danger(reason?.response?.data?.message ?? "Unable to update property status.");
+    }
+  };
+
   useEffect(() => {
     if (viewMode !== "map") {
       return;
@@ -202,37 +231,14 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
         className: "text-warning",
         permission: "property.update",
         showIf: (row: PropertyList) => row.status !== "Archived",
-        onClick: async (row: PropertyList) => {
-          if (!window.confirm("Archive this property?")) return;
-          try {
-            await archivePropertyApi(row.id);
-            toast.success("Property archived.");
-            dispatch(removePropertyFromList(row.id));
-            if (location.pathname !== `${portalBase}/property-management`) {
-              window.location.reload();
-            } else {
-              await dispatch(fetchPropertyList(listParams));
-            }
-          } catch (reason: any) { toast.danger(reason?.response?.data?.message ?? "Unable to update property status."); }
-        },
+        onClick: (row: PropertyList) => setPropertyConfirmation({ property: row, action: "archive" }),
       },
       {
         label: "Restore",
         className: "text-success",
         permission: "property.update",
         showIf: (row: PropertyList) => row.status === "Archived",
-        onClick: async (row: PropertyList) => {
-          if (!window.confirm("Restore this property?")) return;
-          try {
-            await restorePropertyApi(row.id);
-            toast.success("Property restored.");
-            if (location.pathname !== `${portalBase}/property-management`) {
-              window.location.reload();
-            } else {
-              await dispatch(fetchPropertyList(listParams));
-            }
-          } catch (reason: any) { toast.danger(reason?.response?.data?.message ?? "Unable to update property status."); }
-        },
+        onClick: (row: PropertyList) => setPropertyConfirmation({ property: row, action: "restore" }),
       },
     ];
   const assignAgentsAction = {
@@ -404,6 +410,26 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
       )}
 
       {reviewModal}
+      {propertyConfirmation && (
+        <ModalShell
+          title={`${propertyConfirmation.action === "archive" ? "Archive" : "Restore"} Property?`}
+          onClose={() => setPropertyConfirmation(null)}
+          onSubmit={async () => {
+            const confirmation = propertyConfirmation;
+            setPropertyConfirmation(null);
+            await updatePropertyArchiveStatus(confirmation.property, confirmation.action);
+          }}
+          isSubmitting={loading}
+          submitLabel={propertyConfirmation.action === "archive" ? "Archive Property" : "Restore Property"}
+          isValid
+        >
+          <p className="text-gray-700 fs-5">
+            {propertyConfirmation.action === "archive"
+              ? "This property will be hidden from the active listings. Its information and history will be preserved and it can be restored later."
+              : "This property will return to the active listings."}
+          </p>
+        </ModalShell>
+      )}
       {isImportModalOpen ? (
         <PropertyImportModal
           onClose={() => setIsImportModalOpen(false)}
