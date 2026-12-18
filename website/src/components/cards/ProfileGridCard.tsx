@@ -51,6 +51,8 @@ const ProfileGridCard = ({ item }: Props) => {
         {item.isBriksyExclusive && (
           <div className="absolute bottom-0 right-3 z-20 flex translate-y-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#EBEBEB] bg-white px-3 py-1.5 text-primary-brown shadow-[0_2px_8px_rgba(0,0,0,0.10)]">
             <img
+              loading="lazy"
+              decoding="async"
               src={Exclusive}
               alt=""
               aria-hidden="true"
@@ -67,6 +69,7 @@ const ProfileGridCard = ({ item }: Props) => {
         <div className="flex flex-col items-center">
           <SafeImage
             loading="lazy"
+            size="small"
             src={item.avatar}
             alt={item.name}
             className="h-[54px] w-[54px] rounded-full border-2 border-white object-cover md:h-[62px] md:w-[62px] lg:h-[70px] lg:w-[70px]"
@@ -117,14 +120,13 @@ const ProfileGridCard = ({ item }: Props) => {
             )}
             <div className="mt-auto flex items-center justify-between gap-2 pt-2">
               <div className="flex min-w-0 items-center gap-2">
-                {item.organizationAvatar && (
-                  <SafeImage
-                    loading="lazy"
-                    src={item.organizationAvatar}
-                    alt={item.organizationName ?? ""}
-                    className="h-5 w-5 shrink-0 rounded-full object-cover"
-                  />
-                )}
+                <SafeImage
+                  loading="lazy"
+                  size="small"
+                  src={item.organizationAvatar}
+                  alt={item.organizationName ?? ""}
+                  className="h-5 w-5 shrink-0 rounded-full object-cover"
+                />
                 <span className="truncate text-xs text-primary-brown lg:text-[0.8125rem]">
                   From {item.organizationName}
                 </span>

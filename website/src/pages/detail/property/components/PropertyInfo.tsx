@@ -195,7 +195,7 @@ export const BriksyQuickView = ({
       <h2 className="px-1.5 text-[18px] sm:text-[1.25rem] font-medium leading-[28px] tracking-[-0.005em] text-primary-brown">
         Briksy Quick View
       </h2>
-      <div className={`flex overflow-x-auto no-scrollbar gap-2.5 lg:grid ${gridCols} lg:gap-2 lg:overflow-visible w-full`}>
+      <div className={`flex flex-col overflow-x-auto no-scrollbar gap-2.5 lg:grid ${gridCols} lg:gap-2 lg:overflow-visible w-full`}>
         {items.map((item, idx) => (
           <div
             key={idx}

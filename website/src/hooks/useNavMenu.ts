@@ -69,7 +69,7 @@ export const useNavMenu = (): NavItem[] => {
       ],
     ),
     item("Commercial", "/commercials", commercialLinks, [
-      { label: "Find the Right Talent", to: "/commercials", bg: Imagecom },
+      { label: "Find Commercial Spaces", to: "/commercials", bg: Imagecom },
       { label: "View Subscription Plan", to: "/subs", bg: Pricings },
     ]),
   ];

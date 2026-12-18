@@ -40,7 +40,7 @@ const MobileCommunity = () => {
       const stackedCards = cardRefs.current
         .slice(1)
         .filter((card): card is HTMLDivElement => Boolean(card));
-      const getStartY = () => (stageRef.current?.clientHeight ?? 480) + 24;
+      const getStartY = () => (stageRef.current?.clientHeight ?? 480) + 44;
 
       const cardCount = Math.max(stackedCards.length, 1);
       const totalScroll = SCROLL_PER_CARD * cardCount + ARC_SCROLL;

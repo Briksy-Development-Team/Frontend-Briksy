@@ -9,11 +9,14 @@ import PropertyGridCard from "../cards/property/PropertyGridCard";
 import ProfileGridCard from "../cards/ProfileGridCard";
 import TraderListCard from "../cards/trader/TraderListCard";
 
-import BusinessPlaceholder from "../../assets/place holder/bussinessholder.svg";
-import ServicePlaceholder from "../../assets/place holder/serviceholder.svg";
-import BuilderBackground from "../../assets/place holder/builderbg.svg";
-import PropertyPlaceholder from "../../assets/place holder/propertyimages.svg";
+import SmallLazyPlaceholder from "../../assets/lazy/smallerspacesvg.svg";
+import LargeLazyPlaceholder from "../../assets/lazy/largerspace.svg";
 import { resolveMediaUrl } from "../../utils/mediaUrl";
+
+const BusinessPlaceholder = SmallLazyPlaceholder;
+const ServicePlaceholder = SmallLazyPlaceholder;
+const BuilderBackground = LargeLazyPlaceholder;
+const PropertyPlaceholder = LargeLazyPlaceholder;
 
 interface Props {
   items: AiRecommendation[];

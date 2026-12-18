@@ -74,7 +74,7 @@ export const PropertyGallery = ({
         {/* Hero: the only box on mobile */}
         <div className="relative flex-1 min-w-0 h-full md:rounded-xl overflow-hidden" style={{ backgroundColor: COLORS[0] }}>
           <button type="button" aria-label="Open property media" className="relative block w-full h-full cursor-pointer" onClick={() => heroMedia[0] && openTour('photos')}>
-            {heroMedia[0] && <Thumb m={heroMedia[0]} size={64} />}
+            {heroMedia[0] ? <Thumb m={heroMedia[0]} size={64} /> : <SafeImage size="large" alt="Property media" className="w-full h-full object-cover" />}
           </button>
 
           {/* Bottom media pills: centered on mobile, bottom-left on md+ */}
@@ -126,7 +126,7 @@ export const PropertyGallery = ({
                 style={{ backgroundColor: COLORS[i + 1] }}
                 onClick={() => openTour(isVid ? 'videos' : 'photos')}
               >
-                {tile && <Thumb m={tile} />}
+                {tile ? <Thumb m={tile} /> : <SafeImage size="large" alt="Property media" className="w-full h-full object-cover" />}
                 {isVid && (
                   <span className="absolute inset-0 flex items-center justify-center pointer-events-none">
                     <span className="flex items-center justify-center w-10 h-10 rounded-full bg-white/80 shadow">

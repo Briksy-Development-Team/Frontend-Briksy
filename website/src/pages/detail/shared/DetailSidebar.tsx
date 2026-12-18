@@ -2,7 +2,7 @@ import { ChevronRight, Star } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Approves from "../../../assets/logo/apprrove.svg";
 import Verify from "../../../assets/icons/verify.svg";
-import BusinessPlaceholder from "../../../assets/place holder/bussinessholder.svg";
+import BusinessPlaceholder from "../../../assets/lazy/smallerspacesvg.svg";
 import { SafeImage } from "../../../components/custom/SafeImage";
 
 const CARD = "w-full bg-white rounded-[16px] border border-[#EDE8E4] p-4 sm:p-5 flex flex-col gap-3.5 shadow-xs";
@@ -174,6 +174,7 @@ export function AgentProfileCard({
       <div className="flex items-center gap-4">
         <div className="relative shrink-0">
           <SafeImage
+            size="small"
             src={avatar || BusinessPlaceholder}
             fallback={BusinessPlaceholder}
             alt={displayName}

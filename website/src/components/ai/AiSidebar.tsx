@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import type { AuthUser } from "../../auth/auth.types";
 import type { ChatMessageItem } from "./ChatMessage";
+import { SafeImage } from "../custom/SafeImage";
 
 export interface ChatSession {
   id: string;
@@ -198,7 +199,7 @@ export default function AiSidebar({
             {user ? (
               <div className="flex items-center gap-2.5 p-1">
                 {user.avatar_url ? (
-                  <img src={user.avatar_url} alt="" className="h-9 w-9 rounded-full object-cover border border-[#EBEBEB]" />
+                  <SafeImage size="small" src={user.avatar_url} alt="" className="h-9 w-9 rounded-full object-cover border border-[#EBEBEB]" />
                 ) : initials ? (
                   <div aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#342511] text-[13px] font-medium text-white shadow-2xs">
                     {initials}

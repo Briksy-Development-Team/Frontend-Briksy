@@ -1,34 +1,60 @@
-import placeholder from '../../assets/place holder/place.svg';
+import { useState } from 'react';
+import largerspace from '../../assets/lazy/largerspace.svg';
+import smallerspacesvg from '../../assets/lazy/smallerspacesvg.svg';
 import { resolveMediaUrl } from '../../utils/mediaUrl';
 
 /**
- * Drop-in replacement for <img> that falls back to place.svg when the src
- * is empty/null/undefined or the network load fails.
+ * Drop-in replacement for <img> that lazy-loads by default, shows the warm
+ * skeleton shimmer while fetching, and falls back to lazy placeholder SVGs if empty/failed.
  */
 export function SafeImage({
   src,
   alt = '',
-  fallback = placeholder,
+  fallback,
+  size = 'large',
   className = '',
   style,
-  loading,
+  loading = 'lazy',
+  decoding = 'async',
   draggable,
+  onLoad: externalOnLoad,
   onError: externalOnError,
   ...rest
-}: React.ImgHTMLAttributes<HTMLImageElement> & { fallback?: string }) {
+}: Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'src'> & {
+  src?: string | null;
+  fallback?: string;
+  size?: 'large' | 'small';
+}) {
+  const defaultFallback = size === 'small' ? smallerspacesvg : largerspace;
+  const resolvedFallback = fallback ?? defaultFallback;
+  const resolvedSrc = resolveMediaUrl(src) || resolvedFallback;
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+
+  const isFailed = failedSrc === resolvedSrc;
+  const displaySrc = isFailed ? resolvedFallback : resolvedSrc;
+  const showSkeleton = displaySrc !== resolvedFallback && loadedSrc !== displaySrc;
+
+  const handleLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    setLoadedSrc(displaySrc);
+    externalOnLoad?.(e);
+  };
+
   const handleError = (e: React.SyntheticEvent<HTMLImageElement>) => {
-    (e.currentTarget as HTMLImageElement).src = fallback;
+    if (!isFailed) setFailedSrc(resolvedSrc);
     externalOnError?.(e);
   };
 
   return (
     <img
-      src={resolveMediaUrl(src) || fallback}
+      src={displaySrc}
       alt={alt}
       loading={loading}
+      decoding={decoding}
       draggable={draggable}
-      className={className}
+      className={`${showSkeleton ? 'animate-pulse motion-reduce:animate-none bg-[#EAE4DC]' : ''} ${className}`}
       style={style}
+      onLoad={handleLoad}
       onError={handleError}
       {...rest}
     />

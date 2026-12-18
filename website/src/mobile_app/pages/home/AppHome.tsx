@@ -1,6 +1,12 @@
 import AppHomeHero from "../../components/home/AppHomeHero";
 import AppVerifiedPromo from "../../components/home/AppVerifiedPromo";
-import AppPopularNearYou from "../../components/home/AppPopularNearYou";
+// import AppPopularNearYou from "../../components/home/AppPopularNearYou";
+import {
+  BuilderListSection,
+  PropertyListSection,
+  AgentListSection,
+  ServiceListSection,
+} from "../../../pages/home/FeaturedSections";
 import AppShorts from "../../components/home/AppShorts";
 
 export default function AppHome() {
@@ -8,11 +14,24 @@ export default function AppHome() {
     <div className="min-h-screen  pb-24 font-helvetica select-none">
       <AppHomeHero />
 
-      <div className="relative z-20 -mt-7 bg-[#f0eae5] rounded-t-[28px] px-4 pt-3 space-y-6 max-w-5xl mx-auto shadow-[-2px_0_12px_rgba(0,0,0,0.06)]">
+      <div className="relative z-20 -mt-7 bg-[#F8F4EE] rounded-t-[28px] px-4 pt-3 space-y-6 max-w-5xl mx-auto shadow-[-2px_0_12px_rgba(0,0,0,0.06)]">
         <div className="mx-auto w-18 h-1 rounded-full bg-primary-brown" />
 
         <AppVerifiedPromo />
-        <AppPopularNearYou />
+        {/* <AppPopularNearYou /> */}
+        <div className="w-full  ">
+          <PropertyListSection fadeColor="#F8F4EE" />
+        </div>
+        <div className="w-full  ">
+          <AgentListSection fadeColor="#F8F4EE" />
+        </div>
+        <div className="w-full   ">
+          <BuilderListSection fadeColor="#F8F4EE" />
+        </div>
+        <div className="w-full   ">
+          <ServiceListSection fadeColor="#F8F4EE" />
+        </div>
+
         <AppShorts />
       </div>
     </div>

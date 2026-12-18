@@ -1,9 +1,12 @@
 const LOOPBACK_HOST_PATTERN = /^(localhost|127\.0\.0\.1|0\.0\.0\.0)$/i;
+const LOCAL_ASSET_PATH = /^\/(?:src|assets|@fs|@vite|node_modules)\//;
 
 /** Resolve API/storage media without allowing a local development host to leak into production. */
 export function resolveMediaUrl(value?: string | null): string | undefined {
   if (!value) return undefined;
-  if (value.startsWith("data:") || value.startsWith("blob:")) return value;
+  if (value.startsWith("data:") || value.startsWith("blob:") || LOCAL_ASSET_PATH.test(value)) {
+    return value;
+  }
 
   const configuredApi = import.meta.env.VITE_APP_API_URL?.trim().replace(/\/$/, "");
   const apiOrigin = configuredApi && /^https?:\/\//i.test(configuredApi)

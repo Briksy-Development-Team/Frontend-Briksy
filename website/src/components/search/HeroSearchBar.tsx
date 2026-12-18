@@ -167,7 +167,7 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
 
   const inputRow = (
     <div className="flex items-center gap-3">
-      <div className="flex flex-1 items-center bg-white border border-[#EDE8E4] rounded-xl h-16 px-5 gap-3 shadow-sm">
+      <div className="flex flex-1 items-center bg-white border border-[#EDE8E4] rounded-xl h-12 px-5 gap-3 shadow-sm">
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -191,7 +191,7 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
               className="text-gray-500 hover:text-[#342511] transition p-1"
               aria-label="Open filters"
             >
-              <SlidersHorizontal size={20} />
+              <SlidersHorizontal size={16} />
             </button>
           </>
         )}
@@ -200,9 +200,9 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
           type="button"
           onClick={() => goToResults()}
           aria-label="Search"
-          className="flex items-center justify-center w-12 h-12 rounded-xl bg-[#562F00] text-white hover:bg-[#3d2000] transition shrink-0"
+          className="flex items-center justify-center w-10 h-10 rounded-xl bg-[#562F00] text-white hover:bg-[#3d2000] transition shrink-0"
         >
-          <Search size={20} />
+          <Search size={16} />
         </button>
       </div>
 
@@ -210,9 +210,9 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
       <button
         type="button"
         onClick={openAi}
-        className={`group flex shrink-0 items-center gap-2 px-5 py-3 rounded-full text-[15px] whitespace-nowrap hover:scale-105 ${aiButtonColors}`}
+        className={`group flex shrink-0 items-center gap-2 px-4 py-2 rounded-full text-[15px] whitespace-nowrap hover:scale-105 ${aiButtonColors}`}
       >
-        <Sparkles size={17} fill="currentColor" />
+        <Sparkles size={16} fill="currentColor" />
         <p>Ask AI</p>
       </button>
     </div>
@@ -240,8 +240,8 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
           {tabs(SEARCH_TAB_CATEGORIES.slice(0, 5), "py-1.5 text-xs px-1")}
         </div>
 
-        <div className=" pb-3 px-3 flex justify-between items-center space-x-2">
-          <div className="flex items-center gap-2 w-full bg-white border border-[#EDE8E4] rounded-xl px-4 py-[18px] shadow-sm">
+        <div className="pb-3 px-3 flex items-center gap-2">
+          <div className="flex flex-1 min-w-0 items-center gap-2 bg-white border border-[#EDE8E4] rounded-xl px-4 py-[10px] shadow-sm">
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -256,21 +256,21 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
                 className="text-gray-500 hover:text-gray-800 transition"
                 aria-label="Open filters"
               >
-                <SlidersHorizontal size={20} />
+                <SlidersHorizontal size={16} />
               </button>
             )}
           </div>
 
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={openAi}
-              className={`flex shrink-0 items-center justify-center gap-2 h-10 px-3 rounded-3xl font-medium ${aiButtonColors}`}
-            >
-              <Sparkles size={18} fill="currentColor" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={openAi}
+            className={`flex shrink-0 items-center justify-center h-8 px-2 rounded-3xl font-medium ${aiButtonColors}`}
+            aria-label="AI search"
+          >
+            <Sparkles size={14} fill="currentColor" />
+          </button>
         </div>
+
         <SelectedFilterChips
           chips={filterChips}
           onRemove={(chip) => setSelectedFilters((prev) => removeFilterChipFromRecord(prev, chip))}

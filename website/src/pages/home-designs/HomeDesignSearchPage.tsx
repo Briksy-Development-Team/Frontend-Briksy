@@ -2,14 +2,13 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { searchHomeDesigns, type PublicHomeDesign } from '../../api/seeker/organization.api';
 import { SafeImage } from '../../components/custom/SafeImage';
-import ProjectPlaceholder from '../../assets/place holder/builderbg.svg';
+import ResultsSkeleton from '../../components/skeletons/ResultsSkeleton';
+import ProjectPlaceholder from '../../assets/lazy/largerspace.svg';
 import HomeDesignSaveButton from './HomeDesignSaveButton';
 
 const HomeDesignSearchPage = () => {
   const [params, setParams] = useSearchParams();
-  const [designs, setDesigns] = useState<PublicHomeDesign[]>([]);
   const [compare, setCompare] = useState<PublicHomeDesign[]>([]);
-  const [loading, setLoading] = useState(true);
   const value = (key: string) => params.get(key) || '';
   const search = value('search');
   const builderId = value('builder_id');
@@ -33,6 +32,10 @@ const HomeDesignSearchPage = () => {
   const hasDisplayHomes = value('has_display_homes') === '1';
   const hasPackages = value('has_house_land_packages') === '1';
   const hasCustomisations = value('has_customisations') === '1';
+  const requestKey = params.toString();
+  const [loaded, setLoaded] = useState<{ key: string; designs: PublicHomeDesign[] }>({ key: '__init__', designs: [] });
+  const loading = loaded.key !== requestKey;
+  const designs = loaded.key === requestKey ? loaded.designs : [];
 
   const update = (key: string, nextValue: string) => {
     const next = new URLSearchParams(params);
@@ -42,7 +45,7 @@ const HomeDesignSearchPage = () => {
   };
 
   useEffect(() => {
-    setLoading(true);
+    let active = true;
     void searchHomeDesigns({
       search: search || undefined, builder_id: builderId || undefined, state: state || undefined,
       bedrooms: bedrooms || undefined, bathrooms: bathrooms || undefined, car_spaces: carSpaces || undefined, storeys: storeys || undefined,
@@ -53,10 +56,10 @@ const HomeDesignSearchPage = () => {
       category: category || undefined, collection: collection || undefined, service_area: serviceArea || undefined,
       has_display_homes: hasDisplayHomes || undefined, has_house_land_packages: hasPackages || undefined,
       has_customisations: hasCustomisations || undefined, sort: sort || undefined,
-    }).then((response) => setDesigns(response.data || []))
-      .catch(() => setDesigns([]))
-      .finally(() => setLoading(false));
-  }, [search, builderId, state, bedrooms, bathrooms, carSpaces, storeys, minPrice, maxPrice, minArea, maxArea, minLotWidth, minLotDepth, minLotArea, architecturalStyle, category, collection, serviceArea, hasDisplayHomes, hasPackages, hasCustomisations, sort]);
+    }).then((response) => { if (active) setLoaded({ key: requestKey, designs: response.data || [] }); })
+      .catch(() => { if (active) setLoaded({ key: requestKey, designs: [] }); });
+    return () => { active = false; };
+  }, [requestKey, search, builderId, state, bedrooms, bathrooms, carSpaces, storeys, minPrice, maxPrice, minArea, maxArea, minLotWidth, minLotDepth, minLotArea, architecturalStyle, category, collection, serviceArea, hasDisplayHomes, hasPackages, hasCustomisations, sort]);
 
   const toggleCompare = (design: PublicHomeDesign) => setCompare((current) => {
     if (current.some((item) => item.id === design.id)) return current.filter((item) => item.id !== design.id);
@@ -106,7 +109,7 @@ const HomeDesignSearchPage = () => {
         <label className="flex items-center gap-2 px-2 text-sm text-primary-brown"><input type="checkbox" checked={hasCustomisations} onChange={(event) => update('has_customisations', event.target.checked ? '1' : '')} /> Customisation available</label>
       </div>
       {compare.length > 0 && <section className="mb-8 overflow-x-auto rounded-2xl bg-white p-4 shadow-sm"><div className="mb-3 flex items-center justify-between"><h2 className="font-medium text-primary-brown">Compare designs ({compare.length}/4)</h2><button type="button" onClick={() => setCompare([])} className="text-sm text-primary-light-brown">Clear</button></div><table className="w-full min-w-[760px] text-left text-sm"><tbody>{comparisonRows.map(([label, getter]) => <tr key={label} className="border-t border-[#EEE8E2]"><th className="px-2 py-3 font-medium text-primary-light-brown">{label}</th>{compare.map((item) => <td key={item.id} className="px-2 py-3 text-primary-brown">{getter(item)}</td>)}</tr>)}</tbody></table></section>}
-      {loading ? <p className="py-16 text-center text-primary-light-brown">Loading home designs…</p> : designs.length === 0 ? <p className="rounded-2xl bg-white p-12 text-center text-primary-light-brown">No published home designs match those filters.</p> : <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{designs.map((design) => { const image = design.facades?.[0]?.images?.[0]; const selected = compare.some((item) => item.id === design.id); return <article key={design.id} className="overflow-hidden rounded-2xl bg-white shadow-sm"><SafeImage src={image} fallback={ProjectPlaceholder} alt={design.name} className="h-48 w-full object-cover" /><div className="p-4"><div className="flex items-start justify-between gap-2"><h2 className="font-medium text-primary-brown">{design.name}</h2>{design.reference && <span className="text-xs text-primary-light-brown">{design.reference}</span>}</div>{design.organization?.name && <p className="mt-1 text-xs text-primary-light-brown">By {design.organization.name}</p>}<p className="mt-2 line-clamp-2 text-sm text-primary-light-brown">{design.short_description || design.description || 'Builder home design'}</p><div className="mt-3 flex flex-wrap gap-3 text-xs text-primary-light-brown"><span>{spec(design, 'bedrooms')} beds</span><span>{spec(design, 'bathrooms')} baths</span><span>{spec(design, 'car_spaces')} cars</span><span>{spec(design, 'storeys')} storeys</span><span>{spec(design, 'total_floor_area_sqm')} sqm</span></div><p className="mt-4 font-medium text-primary-brown">{money(design)}</p><div className="mt-4 flex items-center gap-3"><HomeDesignSaveButton designId={design.id} builderOrganizationId={design.organization_id} /><button type="button" onClick={() => toggleCompare(design)} className="text-xs text-primary-brown underline">{selected ? 'Remove comparison' : 'Compare'}</button><Link to={'/home-design/' + (design.slug || design.id)} className="inline-flex rounded-full bg-primary-brown px-4 py-2 text-sm font-medium text-white">View design</Link></div></div></article>; })}</div>}
+      {loading ? <ResultsSkeleton count={8} gridClassName="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" /> : designs.length === 0 ? <p className="rounded-2xl bg-white p-12 text-center text-primary-light-brown">No published home designs match those filters.</p> : <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{designs.map((design) => { const image = design.facades?.[0]?.images?.[0]; const selected = compare.some((item) => item.id === design.id); return <article key={design.id} className="overflow-hidden rounded-2xl bg-white shadow-sm"><SafeImage src={image} fallback={ProjectPlaceholder} alt={design.name} className="h-48 w-full object-cover" /><div className="p-4"><div className="flex items-start justify-between gap-2"><h2 className="font-medium text-primary-brown">{design.name}</h2>{design.reference && <span className="text-xs text-primary-light-brown">{design.reference}</span>}</div>{design.organization?.name && <p className="mt-1 text-xs text-primary-light-brown">By {design.organization.name}</p>}<p className="mt-2 line-clamp-2 text-sm text-primary-light-brown">{design.short_description || design.description || 'Builder home design'}</p><div className="mt-3 flex flex-wrap gap-3 text-xs text-primary-light-brown"><span>{spec(design, 'bedrooms')} beds</span><span>{spec(design, 'bathrooms')} baths</span><span>{spec(design, 'car_spaces')} cars</span><span>{spec(design, 'storeys')} storeys</span><span>{spec(design, 'total_floor_area_sqm')} sqm</span></div><p className="mt-4 font-medium text-primary-brown">{money(design)}</p><div className="mt-4 flex items-center gap-3"><HomeDesignSaveButton designId={design.id} builderOrganizationId={design.organization_id} /><button type="button" onClick={() => toggleCompare(design)} className="text-xs text-primary-brown underline">{selected ? 'Remove comparison' : 'Compare'}</button><Link to={'/home-design/' + (design.slug || design.id)} className="inline-flex rounded-full bg-primary-brown px-4 py-2 text-sm font-medium text-white">View design</Link></div></div></article>; })}</div>}
     </div></main>
   );
 };

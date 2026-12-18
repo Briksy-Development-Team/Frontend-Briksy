@@ -10,11 +10,12 @@ type SectionFadeProps = { fadeColor?: string };
 
 export const BuilderListSection = ({ fadeColor }: SectionFadeProps) => (
   <SwiperSection<PublicOrganization>
-    className="-mt-10 md:mt-0 "
+  
     title="Featured Builders"
     subtitle="Meet trusted builders bringing quality homes and projects to life"
     viewAllHref="/builders"
     fadeColor={fadeColor}
+    skeletonVariant="profile"
     fetchItems={() => getOrganizations({ type: "builders", verified_only: 1 }).then((r) => r.data)}
     renderItem={(item) => <ProfileGridCard item={organizationToBuilder(item)} />}
   />

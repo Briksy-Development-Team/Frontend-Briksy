@@ -80,6 +80,8 @@ const PropertyGridCard = ({ item, targetUrl: suppliedTargetUrl }: Props) => {
         {item.isBriksyExclusive && (
           <div className="absolute bottom-0 left-2/3 z-20 flex -translate-x-1/2 translate-y-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#EBEBEB] bg-white px-3 py-1.5 text-primary-brown shadow-[0_2px_8px_rgba(0,0,0,0.10)]">
             <img
+              loading="lazy"
+              decoding="async"
               src={Exclusive}
               alt=""
               aria-hidden="true"
@@ -145,6 +147,7 @@ const PropertyGridCard = ({ item, targetUrl: suppliedTargetUrl }: Props) => {
             <div className="flex min-w-0 items-center gap-2">
               <SafeImage
                 loading="lazy"
+                size="small"
                 src={item.posterAvatar}
                 alt={item.posterName}
                 className="h-6 w-6 shrink-0 rounded-full object-cover md:h-7 md:w-7"

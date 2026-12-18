@@ -4,8 +4,8 @@ import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { Location01Icon } from "@hugeicons/core-free-icons";
 import { useNavigate } from "react-router-dom";
 import Approves from "../../../../assets/logo/apprrove.svg";
-import BuilderBackground from "../../../../assets/place holder/builderbg.svg";
-import BusinessPlaceholder from "../../../../assets/place holder/bussinessholder.svg";
+import BuilderBackground from "../../../../assets/lazy/largerspace.svg";
+import BusinessPlaceholder from "../../../../assets/lazy/smallerspacesvg.svg";
 import FavoriteButton from "../../../../components/custom/FavoriteButton";
 import { SafeImage } from "../../../../components/custom/SafeImage";
 
@@ -105,6 +105,7 @@ export function BuilderHeader({ builder }: { builder: BuilderHeaderModel }) {
       <div className="flex flex-col gap-3.5 sm:gap-4">
         <div className="ml-0 sm:ml-6 md:ml-10 -mt-10 sm:-mt-16 md:-mt-20 relative z-20 h-20 w-20 sm:h-28 sm:w-28 md:h-[136px] md:w-[136px] shrink-0 rounded-2xl overflow-hidden border-2 border-white shadow-sm bg-white">
           <SafeImage
+            size="small"
             src={builder.logo}
             fallback={BusinessPlaceholder}
             alt={builder.name}
