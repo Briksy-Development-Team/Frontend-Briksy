@@ -433,9 +433,9 @@ export const SubscriptionList = ({
         >
           {[
             { icon: '🔒', text: 'Secure checkout' },
-            { icon: '↩️', text: '7-day refund policy' },
             { icon: '⚡', text: 'Instant activation' },
             { icon: '🎯', text: 'Cancel anytime' },
+            { icon: '🔁', text: 'Automatic Renew Until Cancelled' },
           ].map((item) => (
             <div key={item.text} className='d-flex align-items-center gap-2' style={{ fontSize: 13, color: '#342511', fontWeight: 500 }}>
               <span style={{ fontSize: 15 }}>{item.icon}</span>

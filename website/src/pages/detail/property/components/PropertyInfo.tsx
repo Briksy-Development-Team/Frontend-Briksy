@@ -12,6 +12,7 @@ import {
   Sun03Icon,
 } from "@hugeicons/core-free-icons";
 import NearbySchools from "../../shared/NearbySchools";
+import type { NearbyPlace } from "../../../../api/property/property.api";
 
 export type PropertyAmenity = {
   name: string;
@@ -315,6 +316,7 @@ export interface PropertyMapProps {
   address?: string | null;
   nearby?: boolean;
   showNearby?: boolean;
+  nearbyPlaces?: NearbyPlace[];
 }
 
 export const PropertyMap = ({
@@ -322,6 +324,7 @@ export const PropertyMap = ({
   address,
   nearby = true,
   showNearby = true,
+  nearbyPlaces = [],
 }: PropertyMapProps) => {
   if (!mapSrc) return null;
 
@@ -361,7 +364,7 @@ export const PropertyMap = ({
         )}
       </div>
 
-      {displayNearby && <NearbySchools title="Nearby schools" />}
+      {displayNearby && <NearbySchools title="Nearby places" places={nearbyPlaces} />}
     </div>
   );
 };

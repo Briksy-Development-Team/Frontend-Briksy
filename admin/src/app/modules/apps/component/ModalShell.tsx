@@ -217,7 +217,12 @@ const ModalShell = ({
     <div
       className={`modal fade show d-block briksy-modal${closing ? " is-closing" : ""}`}
       style={{ background: "rgba(24, 18, 12, 0.45)" }}
-      onClick={requestClose}
+      onClick={(event) => {
+        // Only the backdrop itself closes the modal. Dropdown menus are
+        // rendered through a portal and must never be treated as outside-click
+        // dismissal targets.
+        if (event.target === event.currentTarget) requestClose()
+      }}
     >
       <div
         className={`modal-dialog modal-dialog-centered ${dialogClassName}`}
@@ -282,6 +287,8 @@ const ModalShell = ({
         return createPortal(
           <div
             className="briksy-select-menu"
+            onMouseDown={(event) => event.stopPropagation()}
+            onClick={(event) => event.stopPropagation()}
             style={{
               ...(openAbove ? { bottom: window.innerHeight - openSelect.rect.top + 6 } : { top: openSelect.rect.bottom + 6 }),
               left: Math.min(openSelect.rect.left, window.innerWidth - w - 12),

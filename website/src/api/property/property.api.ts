@@ -84,12 +84,15 @@ export type PublicProperty = {
   agents?: {
     id: string;
     slug?: string | null;
+    name?: string | null;
     display_name?: string | null;
     designation?: string | null;
+    phone?: string | null;
+    email?: string | null;
     professional_email?: string | null;
     professional_phone?: string | null;
     photo_url?: string | null;
-    organization?: { id?: string | null; name?: string | null } | null;
+    organization?: { id?: string | null; name?: string | null; slug?: string | null } | null;
   }[];
 
   media?: {
@@ -158,4 +161,22 @@ export const getProperty = async (
 
 
   return response.data;
+};
+
+export type NearbyPlace = {
+  id: string;
+  name: string;
+  address?: string | null;
+  category: string;
+  type?: string;
+  distance_km: number;
+  google_maps_uri?: string | null;
+};
+
+export const getNearbyPlaces = async (id: string): Promise<NearbyPlace[]> => {
+  const response = await api.get<{ data: NearbyPlace[] }>(
+    `/seeker/properties/${encodeURIComponent(id)}/nearby-places`,
+  );
+
+  return Array.isArray(response.data?.data) ? response.data.data : [];
 };

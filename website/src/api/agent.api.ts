@@ -17,6 +17,7 @@ export type PublicAgentProfile = {
   languages?: string[];
   professional_email?: string | null;
   professional_phone?: string | null;
+  google_reviews_url?: string | null;
   social_links?: Record<string, string>;
   photo_url?: string | null;
   cover_image_url?: string | null;

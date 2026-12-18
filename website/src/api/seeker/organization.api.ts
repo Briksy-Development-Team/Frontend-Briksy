@@ -50,6 +50,7 @@ export type PublicOrganization = {
   distance_km?: number | null;
   description?: string | null;
   website?: string | null;
+  google_reviews_url?: string | null;
   social_links?: Record<string, string>;
   service_areas?: string[];
   opening_hours?: Record<string, { closed?: boolean; intervals?: Array<{ open: string; close: string }> }> | null;
@@ -61,6 +62,7 @@ export type PublicOrganization = {
     specialisations?: string[];
     service_areas?: string[];
     website?: string | null;
+    google_reviews_url?: string | null;
     social_links?: Record<string, string>;
     years_in_business?: number | null;
     faqs?: Array<{ question?: string; answer?: string }>;

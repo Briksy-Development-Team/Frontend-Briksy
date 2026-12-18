@@ -86,7 +86,8 @@ test("count requests use each listing endpoint and read the total across pages",
         assert.equal(request.params.search, "Sydney");
         if (index > 0) {
           const option = summary.options[index - 1];
-          assert.equal(request.params.filter[summary.filterKey], typeof option === "string" ? option : option.value);
+          const filterKey = typeof option === "string" ? summary.filterKey : option.filterKey ?? summary.filterKey;
+          assert.equal(request.params.filter[filterKey], typeof option === "string" ? option : option.value);
         }
       }
     }

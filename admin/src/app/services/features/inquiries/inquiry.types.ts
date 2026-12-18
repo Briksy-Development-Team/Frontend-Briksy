@@ -4,6 +4,7 @@ export type Inquiry = {
   display_id?: string | null;
   lead_source?: string | null;
   status: string;
+  is_urgent?: string | null;
   subject?: string | null;
   interested_in?: string[] | null;
   message?: string | null;
@@ -19,4 +20,5 @@ export type Inquiry = {
   organization_name?: string | null;
   created_at?: string;
   updated_at?: string;
+  notes?: any;
 };

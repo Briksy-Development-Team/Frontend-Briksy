@@ -78,7 +78,7 @@ const LocationAutocomplete = ({
       };
     }
 
-    loadGoogleMapsScript()
+    loadGoogleMapsScript(["places"])
       .then(() => {
         if (!active || !inputRef.current || !window.google?.maps?.places) {
           return;

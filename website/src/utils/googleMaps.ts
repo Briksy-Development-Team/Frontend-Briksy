@@ -18,5 +18,10 @@ export const buildGoogleMapsEmbedUrl = ({
 
   const query = hasCoordinates ? `${lat},${lng}` : (address?.trim() || DEFAULT_MAP_QUERY);
 
+  const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY?.trim();
+  if (apiKey) {
+    return `https://www.google.com/maps/embed/v1/place?key=${encodeURIComponent(apiKey)}&q=${encodeURIComponent(query)}&zoom=15`;
+  }
+
   return `https://www.google.com/maps?q=${encodeURIComponent(query)}&z=15&output=embed`;
 };

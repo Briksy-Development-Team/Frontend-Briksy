@@ -14,6 +14,11 @@ import './_metronic/assets/keenicons/duotone/style.css'
  * import './_metronic/assets/css/style.rtl.css'
  **/
 import './_metronic/assets/sass/style.scss'
+// Keep shared admin controls in the primary stylesheet as well as their
+// route-level imports. This prevents missing CSS when a deployment uploads
+// the latest JavaScript chunks without every lazy CSS asset.
+import './app/modules/apps/component/ModalShell.css'
+import './app/modules/apps/shared_table/entity-list/EntityList.css'
 import { AppRoutes } from './app/routing/AppRoutes'
 import { AuthInit, AuthProvider, setupAxios } from './app/modules/auth'
 import { FormValidation } from './app/components/forms/FormValidation'
