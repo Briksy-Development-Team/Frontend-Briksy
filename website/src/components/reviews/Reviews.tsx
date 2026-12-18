@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Star } from 'lucide-react';
 import ReviewsModal from './ReviewsModal';
-import defaultAvatar from '../../assets/agent/reviewer_avatar.png';
+import { SafeImage } from '../custom/SafeImage';
 import { createReview, getReviewEligibility } from '../../api/reviews.api';
 import { getStoredAuth } from '../../auth/auth.storage';
 
