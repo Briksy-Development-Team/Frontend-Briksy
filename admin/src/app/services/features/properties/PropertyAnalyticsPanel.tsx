@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { BriksySelect } from "../../../modules/apps/component/BriksySelect";
 import { BriksyDateRangePicker } from "../../../modules/apps/component/BriksyDatePicker";
 import { fetchPropertyAnalyticsApi, type PropertyAnalytics } from "./property.analytics.api";
@@ -14,11 +14,52 @@ const rangeFor = (preset: Exclude<RangePreset, "custom">) => {
   return { from: dateValue(start), to: dateValue(end) };
 };
 
-const labels: Record<string, string> = {
-  impressions: "Impressions", views: "Property views", unique_visitors: "Unique visitors",
-  enquiries: "Enquiries", saves: "Saves", shares: "Shares", inspection_actions: "Inspection actions",
-  floorplan_views: "Floorplan views", gallery_opens: "Gallery opens", video_views: "Video views",
-  phone_reveals: "Phone reveals", email_clicks: "Email clicks",
+const ENGAGEMENT_KEYS: Array<[string, string]> = [
+  ["saves", "Saves"],
+  ["shares", "Shares"],
+  ["inspection_actions", "Inspection actions"],
+  ["floorplan_views", "Floorplan views"],
+  ["gallery_opens", "Gallery opens"],
+  ["video_views", "Video views"],
+  ["phone_reveals", "Phone reveals"],
+  ["email_clicks", "Email clicks"],
+];
+
+const CARD = { background: "#ffffff", border: "1px solid #e6ddd2", borderRadius: 16 };
+
+const BreakdownCard = ({ title, entries }: { title: string; entries: Array<[string, number]> }) => {
+  const total = entries.reduce((sum, [, val]) => sum + Number(val || 0), 0);
+  const shades = ["#2e2214", "#7a6b5d", "#b5a695"];
+
+  return (
+    <div style={CARD} className="p-5 h-100">
+      <div className="d-flex justify-content-between align-items-center mb-4">
+        <span className="fw-bold" style={{ fontSize: 14.5, color: "#1f160d" }}>{title}</span>
+        <span style={{ fontSize: 11.5, color: "#7a6b5d", fontFamily: "ui-monospace, monospace" }}>{total} total</span>
+      </div>
+      {entries.length === 0 ? (
+        <div style={{ fontSize: 12.5, color: "#7a6b5d" }}>No data available yet.</div>
+      ) : (
+        <div className="d-flex flex-column gap-4">
+          {entries.map(([key, value], idx) => {
+            const pct = total > 0 ? (value / total) * 100 : 0;
+            const pctText = Number.isInteger(pct) ? `${pct}%` : `${pct.toFixed(1)}%`;
+            return (
+              <div key={key}>
+                <div className="d-flex justify-content-between align-items-center mb-2" style={{ fontSize: 12.5 }}>
+                  <span className="fw-semibold text-lowercase" style={{ color: "#1f160d" }}>{key || "unknown"}</span>
+                  <span className="fw-bold" style={{ color: "#3d3024" }}>{value} <span style={{ fontWeight: 500, color: "#7a6b5d" }}>({pctText})</span></span>
+                </div>
+                <div style={{ height: 10, background: "#efeae2", borderRadius: 999, overflow: "hidden" }}>
+                  <div style={{ width: `${Math.max(value > 0 ? 6 : 0, pct)}%`, height: "100%", background: shades[idx % shades.length], borderRadius: 999 }} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
 };
 
 export default function PropertyAnalyticsPanel({ data }: { data: { id?: string } }) {
@@ -40,56 +81,201 @@ export default function PropertyAnalyticsPanel({ data }: { data: { id?: string }
     return () => { active = false; };
   }, [data?.id, range]);
 
-  const maxViews = useMemo(() => Math.max(1, ...(analytics?.series ?? []).map((row) => Math.max(row.views, row.impressions))), [analytics]);
-  const metrics = analytics?.metrics ?? {};
-
   const setPresetValue = (value: RangePreset) => {
     setPreset(value);
     if (value !== "custom") setRange(rangeFor(value));
   };
 
-  if (loading) return <div className="card border-0 shadow-sm"><div className="card-body text-muted">Loading performance data…</div></div>;
+  if (loading) return <div style={CARD} className="p-6 text-muted">Loading performance data…</div>;
   if (error) return <div className="alert alert-danger">{error}</div>;
   if (!analytics) return null;
 
-  return <div className="d-flex flex-column gap-5">
-    <div className="card border-0 shadow-sm"><div className="card-body">
-      <div className="d-flex flex-wrap align-items-end gap-3">
-        <div style={{ minWidth: 180 }}><label className="form-label fw-semibold">Reporting period</label><BriksySelect
-          label="Period"
-          value={preset}
-          onChange={(val) => setPresetValue(val as RangePreset)}
-          options={[
-            { value: "7d", label: "Last 7 days" },
-            { value: "30d", label: "Last 30 days" },
-            { value: "90d", label: "Last 90 days" },
-            { value: "lifetime", label: "Lifetime" },
-            { value: "custom", label: "Custom" },
-          ]}
-        /></div>
-        <div style={{ minWidth: 250 }}><label className="form-label fw-semibold">Date range</label><BriksyDateRangePicker ariaLabel="Date range" disabled={preset !== "custom"} startValue={range.from} endValue={range.to} onRangeChange={(from, to) => setRange({ from, to })} /></div>
+  const metrics = analytics.metrics ?? {};
+  const series = analytics.series ?? [];
+  const maxY = Math.max(1, ...series.map((r) => Math.max(r.views, r.enquiries)));
+  const yCeiling = Math.ceil(maxY * 1.15);
+  const yTicks = [yCeiling, Math.round(yCeiling * 0.6), Math.round(yCeiling * 0.3), 0];
+
+  const W = 560;
+  const H = 175;
+  const padL = 32;
+  const padR = 24;
+  const padT = 22;
+  const padB = 26;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const xAt = (i: number) => (series.length <= 1 ? padL + plotW / 2 : padL + (i / (series.length - 1)) * plotW);
+  const yAt = (v: number) => padT + plotH - (v / Math.max(1, yCeiling)) * plotH;
+
+  const viewPts = series.map((r, i) => [xAt(i), yAt(r.views)] as const);
+  const enqPts = series.map((r, i) => [xAt(i), yAt(r.enquiries)] as const);
+  const toPath = (pts: ReadonlyArray<readonly [number, number]>) =>
+    pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" ");
+  const peakIdx = series.reduce((best, r, i) => (r.views >= (series[best]?.views ?? 0) ? i : best), 0);
+  const peakPt = viewPts[peakIdx];
+
+  const kpis = [
+    { label: "Impressions", value: metrics.impressions ?? 0, sub: "Search & feed appearances", dark: false },
+    { label: "Property views", value: metrics.views ?? 0, sub: `Enquiry conversion: ${metrics.conversion_rate ?? 0}%`, dark: true },
+    { label: "Unique visitors", value: metrics.unique_visitors ?? 0, sub: "Distinct tracked sessions", dark: false },
+    { label: "Enquiries", value: metrics.enquiries ?? 0, sub: "Direct buyer leads", dark: false },
+  ];
+
+  return (
+    <div className="d-flex flex-column gap-4" style={{ color: "#1f160d" }}>
+      {/* Header + Filters */}
+      <div style={CARD} className="p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <div className="fw-bold" style={{ fontSize: 15 }}>Performance &amp; Insights</div>
+          <div style={{ fontSize: 12, color: "#7a6b5d" }}>Views, engagement actions, and audience breakdown</div>
+        </div>
+        <div className="d-flex flex-wrap align-items-center gap-2">
+          <div style={{ minWidth: 150 }}>
+            <BriksySelect
+              label="Period"
+              value={preset}
+              onChange={(val) => setPresetValue(val as RangePreset)}
+              options={[
+                { value: "7d", label: "Last 7 days" },
+                { value: "30d", label: "Last 30 days" },
+                { value: "90d", label: "Last 90 days" },
+                { value: "lifetime", label: "Lifetime" },
+                { value: "custom", label: "Custom" },
+              ]}
+            />
+          </div>
+          <div style={{ minWidth: 235 }}>
+            <BriksyDateRangePicker
+              ariaLabel="Date range"
+              startValue={range.from}
+              endValue={range.to}
+              onRangeChange={(from, to) => {
+                setPreset("custom");
+                setRange({ from, to });
+              }}
+            />
+          </div>
+        </div>
       </div>
-      <div className="text-muted fs-7 mt-3">Metrics are based on recorded Briksy events. Historical coverage begins {analytics.coverage_start ?? "when tracking starts"}.</div>
-    </div></div>
 
-    <div className="row g-4">{Object.entries(labels).map(([key, label]) => <div className="col-12 col-md-6 col-xl-3" key={key}>
-      <div className="card border-0 shadow-sm h-100"><div className="card-body"><div className="text-muted fs-7">{label}</div><div className="fs-2 fw-bold">{metrics[key] ?? 0}</div>{key === "views" && metrics.conversion_rate != null ? <div className="text-muted fs-8 mt-2">Enquiry conversion: {metrics.conversion_rate}%</div> : null}</div></div>
-    </div>)}</div>
+      {/* Top 4 KPI Cards */}
+      <div className="row g-4">
+        {kpis.map((k) => (
+          <div key={k.label} className="col-sm-6 col-xl-3">
+            <div
+              className="p-5 h-100 d-flex flex-column justify-content-between"
+              style={{
+                background: k.dark ? "linear-gradient(180deg, #2e2214 0%, #241a0f 100%)" : "#ffffff",
+                color: k.dark ? "#ffffff" : "#1f160d",
+                border: k.dark ? "1px solid #2e2214" : "1px solid #e6ddd2",
+                borderRadius: 16,
+              }}
+            >
+              <div style={{ fontSize: 12, fontWeight: 500, color: k.dark ? "rgba(255,255,255,0.75)" : "#6b5a48" }}>{k.label}</div>
+              <div className="fw-bold my-2" style={{ fontSize: 28, lineHeight: 1.1 }}>{k.value}</div>
+              <div style={{ fontSize: 11.5, color: k.dark ? "rgba(255,255,255,0.72)" : "#7a6b5d" }}>{k.sub}</div>
+            </div>
+          </div>
+        ))}
+      </div>
 
-    <div className="card border-0 shadow-sm"><div className="card-header"><h3 className="card-title">Views and engagement trend</h3></div><div className="card-body">
-      {analytics.series.length === 0 ? <div className="text-muted">No tracked activity for this period.</div> : <div className="d-flex align-items-end gap-2 overflow-auto" style={{ minHeight: 220 }}>
-        {analytics.series.map((row) => <div className="d-flex flex-column align-items-center gap-2" style={{ minWidth: 34 }} key={row.date} title={`${row.date}: ${row.views} views, ${row.impressions} impressions`}>
-          <div className="d-flex align-items-end gap-1" style={{ height: 160 }}><div className="bg-primary rounded-top" style={{ width: 12, height: `${Math.max(3, row.views / maxViews * 150)}px` }} /><div className="bg-info rounded-top" style={{ width: 12, height: `${Math.max(3, row.impressions / maxViews * 150)}px` }} /></div>
-          <span className="text-muted fs-9" style={{ writingMode: "vertical-rl" }}>{row.date.slice(5)}</span>
-        </div>)}
-      </div>}
-      <div className="text-muted fs-8 mt-3"><span className="badge bg-primary me-2">Views</span><span className="badge bg-info">Impressions</span></div>
-    </div></div>
+      {/* Middle: Trend Chart + Engagement Actions */}
+      <div className="row g-4 align-items-stretch">
+        <div className="col-lg-7">
+          <div style={CARD} className="p-5 h-100 d-flex flex-column justify-content-between">
+            <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+              <div>
+                <div className="fw-bold" style={{ fontSize: 14.5 }}>Views and engagement trend</div>
+                <div style={{ fontSize: 11.5, color: "#7a6b5d" }}>
+                  Daily listing views vs. enquiries{analytics.period?.from ? ` (${analytics.period.from} – ${analytics.period.to})` : ""}
+                </div>
+              </div>
+              <div className="d-flex align-items-center gap-3" style={{ fontSize: 11.5, color: "#4a3d31", fontWeight: 600 }}>
+                <span className="d-inline-flex align-items-center gap-1"><span style={{ width: 7, height: 7, borderRadius: "50%", background: "#2e2214", display: "inline-block" }} /> Views</span>
+                <span className="d-inline-flex align-items-center gap-1"><span style={{ width: 7, height: 7, borderRadius: "50%", background: "#1f7a4c", display: "inline-block" }} /> Enquiries</span>
+              </div>
+            </div>
 
-    <div className="row g-5"><div className="col-lg-6"><div className="card border-0 shadow-sm h-100"><div className="card-header"><h3 className="card-title">Traffic sources</h3></div><div className="card-body">{Object.entries(analytics.breakdowns.traffic_source).length ? Object.entries(analytics.breakdowns.traffic_source).map(([key, value]) => <div className="d-flex justify-content-between border-bottom py-2" key={key}><span>{key || "Unknown"}</span><strong>{value}</strong></div>) : <div className="text-muted">No source data available.</div>}</div></div></div>
-      <div className="col-lg-6"><div className="card border-0 shadow-sm h-100"><div className="card-header"><h3 className="card-title">Device breakdown</h3></div><div className="card-body">{Object.entries(analytics.breakdowns.device_type).length ? Object.entries(analytics.breakdowns.device_type).map(([key, value]) => <div className="d-flex justify-content-between border-bottom py-2" key={key}><span>{key || "Unknown"}</span><strong>{value}</strong></div>) : <div className="text-muted">No device data available.</div>}</div></div></div>
+            {series.length === 0 ? (
+              <div className="py-10 text-center" style={{ fontSize: 13, color: "#7a6b5d" }}>No tracked activity for this period.</div>
+            ) : (
+              <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto", overflow: "visible" }}>
+                <defs>
+                  <linearGradient id="briksyPerfGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#2e2214" stopOpacity="0.16" />
+                    <stop offset="100%" stopColor="#2e2214" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                {yTicks.map((tick) => {
+                  const y = yAt(tick);
+                  return (
+                    <g key={tick}>
+                      <line x1={padL} y1={y} x2={W - padR} y2={y} stroke="#f0eae1" strokeDasharray={tick === 0 ? undefined : "3 3"} />
+                      <text x={padL - 8} y={y + 3} textAnchor="end" fontSize="9.5" fill="#8c7d6e" fontFamily="ui-monospace, monospace">{tick}</text>
+                    </g>
+                  );
+                })}
+                {viewPts.length > 1 && (
+                  <path d={`${toPath(viewPts)} L ${viewPts[viewPts.length - 1][0]} ${padT + plotH} L ${viewPts[0][0]} ${padT + plotH} Z`} fill="url(#briksyPerfGrad)" />
+                )}
+                <path d={toPath(enqPts)} fill="none" stroke="#1f7a4c" strokeWidth="1.8" />
+                <path d={toPath(viewPts)} fill="none" stroke="#2e2214" strokeWidth="2.2" />
+                {viewPts.map(([x, y], i) => {
+                  const isPeak = i === peakIdx && (series[i]?.views ?? 0) > 0;
+                  return (
+                    <circle key={i} cx={x} cy={y} r={isPeak ? 4 : 3.5} fill={isPeak ? "#2e2214" : "#ffffff"} stroke="#2e2214" strokeWidth="2" />
+                  );
+                })}
+                {peakPt && (series[peakIdx]?.views ?? 0) > 0 && (
+                  <text x={peakPt[0]} y={peakPt[1] - 10} textAnchor="middle" fontSize="10" fontWeight="700" fill="#1f160d">
+                    {series[peakIdx].views} views
+                  </text>
+                )}
+                {series.map((r, i) => (
+                  series.length <= 10 || i % Math.ceil(series.length / 7) === 0 || i === series.length - 1 ? (
+                    <text key={r.date} x={xAt(i)} y={H - 4} textAnchor="middle" fontSize="9.5" fill="#8c7d6e" fontFamily="ui-monospace, monospace">
+                      {r.date.slice(5)}
+                    </text>
+                  ) : null
+                ))}
+              </svg>
+            )}
+          </div>
+        </div>
+
+        <div className="col-lg-5">
+          <div style={CARD} className="p-5 h-100">
+            <div className="fw-bold mb-4" style={{ fontSize: 14.5 }}>Engagement Actions</div>
+            <div className="row g-3">
+              {ENGAGEMENT_KEYS.map(([key, label]) => (
+                <div key={key} className="col-6">
+                  <div
+                    className="d-flex justify-content-between align-items-center"
+                    style={{ background: "#faf7f2", border: "1px solid #ece4da", borderRadius: 10, padding: "11px 13px" }}
+                  >
+                    <span style={{ fontSize: 12, color: "#5c4e41", fontWeight: 500 }}>{label}</span>
+                    <strong style={{ fontSize: 13.5, color: "#1f160d" }}>{metrics[key] ?? 0}</strong>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom: Traffic Sources & Device Breakdown */}
+      <div className="row g-4">
+        <div className="col-lg-6">
+          <BreakdownCard title="Traffic sources" entries={Object.entries(analytics.breakdowns.traffic_source)} />
+        </div>
+        <div className="col-lg-6">
+          <BreakdownCard title="Device breakdown" entries={Object.entries(analytics.breakdowns.device_type)} />
+        </div>
+      </div>
+
+      <div style={{ fontSize: 11.5, color: "#7a6b5d" }}>
+        Historical coverage begins {analytics.coverage_start ?? "when tracking starts"}. Counts use deduplicated property events with privacy-preserving session identifiers.
+      </div>
     </div>
-
-    <div className="alert alert-light-primary mb-0"><strong>How is this calculated?</strong><div className="mt-1">Views and engagement are counted from deduplicated property events. Enquiries use successful enquiry records. Anonymous visitors are represented by privacy-preserving browser/session identifiers; no visitor identity or browsing history is exposed.</div></div>
-  </div>;
+  );
 }
