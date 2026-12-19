@@ -34,37 +34,45 @@ const MapWidget = <T,>({ config, data }: Props<T>) => {
 
   if (coordinates.latitude === null || coordinates.longitude === null) {
     return (
-      <div className="card shadow-sm h-100">
-        <div className="card-header border-0 pt-5">
-          <h3 className="card-title align-items-start flex-column">
-            <span className="card-label fw-bold text-gray-900">{config.title}</span>
-          </h3>
+      <div style={{ background: "#ffffff", border: "1px solid #e6ddd2", borderRadius: 16 }} className="h-100 p-5 d-flex flex-column">
+        <div className="d-flex justify-content-between align-items-center mb-3">
+          <span className="fw-bold" style={{ fontSize: 14.5, color: "#1f160d" }}>{config.title}</span>
+          <span style={{ background: "#faf7f2", border: "1px solid #e6ddd2", color: "#6b5a48", borderRadius: 999, padding: "2px 10px", fontSize: 11, fontWeight: 600 }}>
+            Unpinned
+          </span>
         </div>
-        <div className="card-body pt-5">
-          <div className="alert alert-light mb-0">
-            No map coordinates are available for this record yet.
-          </div>
+        <div
+          className="d-flex flex-column align-items-center justify-content-center text-center p-4 flex-grow-1"
+          style={{
+            minHeight: 160,
+            borderRadius: 12,
+            border: "1px solid #ece4da",
+            background: "repeating-linear-gradient(0deg, #faf7f2, #faf7f2 21px, #efe9e0 22px), repeating-linear-gradient(90deg, transparent, transparent 21px, #efe9e0 22px)",
+            backgroundBlendMode: "multiply",
+          }}
+        >
+          <div style={{ width: 28, height: 28, borderRadius: "50%", background: "#fff", border: "1px solid #dfd6ca", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 8, color: "#5c4e41" }}>⌖</div>
+          <div style={{ fontSize: 12, color: "#5c4e41" }}>No map coordinates are available for this record yet.</div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="card shadow-sm h-100">
-      <div className="card-header border-0 pt-5">
-        <h3 className="card-title align-items-start flex-column">
-          <span className="card-label fw-bold text-gray-900">{config.title}</span>
-        </h3>
+    <div style={{ background: "#ffffff", border: "1px solid #e6ddd2", borderRadius: 16 }} className="h-100 p-5">
+      <div className="d-flex justify-content-between align-items-center mb-3">
+        <span className="fw-bold" style={{ fontSize: 14.5, color: "#1f160d" }}>{config.title}</span>
+        <span style={{ background: "#e8f5ee", border: "1px solid #b8dfc8", color: "#1f7a4c", borderRadius: 999, padding: "2px 10px", fontSize: 11, fontWeight: 600 }}>
+          Pinned
+        </span>
       </div>
-      <div className="card-body pt-5">
-        <LocationMapPreview
+      <LocationMapPreview
           latitude={coordinates.latitude}
           longitude={coordinates.longitude}
           address={undefined}
           onChange={() => {}}
           height={360}
-        />
-      </div>
+      />
     </div>
   );
 };

@@ -73,7 +73,12 @@ export interface NotesSectionConfig extends BaseSectionConfig {
 // Config for "custom" sections
 export interface CustomSectionConfig<T> extends BaseSectionConfig {
   type: "custom";
-  component: (props: { data: T }) => ReactNode;
+  bare?: boolean;
+  component: (props: {
+    data: T;
+    onSelectTab?: (tabId: string) => void;
+    onTriggerAction?: (labelMatch: string) => void;
+  }) => ReactNode;
 }
 
 export type SectionConfig<T> =
@@ -87,13 +92,19 @@ export type SectionConfig<T> =
   | CustomSectionConfig<T>;
 
 export type DetailConfig<T> = {
+  bentoTabs?: boolean;
   header: {
     titleAccessor: Extract<keyof T, string> | ((data: T) => ReactNode);
     subtitleAccessor?: Extract<keyof T, string> | ((data: T) => ReactNode);
     avatarAccessor?: Extract<keyof T, string> | ((data: T) => string | undefined);
+    coverAccessor?: Extract<keyof T, string> | ((data: T) => string | undefined | null);
+    idAccessor?: (data: T) => string;
+    eyebrowAccessor?: (data: T) => string;
+    sublineAccessor?: (data: T) => ReactNode;
+    priceAccessor?: (data: T) => { label: string; value: string } | null;
     badges?: Array<{
       label: Extract<keyof T, string> | ((data: T) => string);
-      color: "primary" | "success" | "warning" | "danger" | "info" | ((data: T) => string);
+      color: "primary" | "success" | "warning" | "danger" | "info" | "secondary" | ((data: T) => string);
       showIf?: (data: T) => boolean;
     }>;
     metrics?: Array<{

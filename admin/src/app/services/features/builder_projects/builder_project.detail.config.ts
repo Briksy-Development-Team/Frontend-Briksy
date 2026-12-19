@@ -39,7 +39,7 @@ export const builderProjectDetailConfig: DetailConfig<any> = {
     {
       id: "media",
       label: "Media",
-      sections: ["project_images", "project_videos"],
+      sections: ["project_images"],
     },
   ],
   sections: [
@@ -73,14 +73,6 @@ export const builderProjectDetailConfig: DetailConfig<any> = {
       title: "Project Images",
       gridColumnSpan: 12,
       imagesAccessor: (data: any) => (data?.images ?? []).map((image: any) => image.url).filter(Boolean),
-    },
-    {
-      id: "project_videos",
-      type: "gallery",
-      title: "Project Videos",
-      gridColumnSpan: 12,
-      mediaType: "video",
-      imagesAccessor: (data: any) => (data?.videos ?? []).map((video: any) => video.url).filter(Boolean),
     },
     {
       id: "recent_activity",

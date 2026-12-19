@@ -2,274 +2,397 @@ import { useEffect, useRef, useState } from "react";
 import type { GallerySectionConfig } from "../../core/DetailTypes";
 import "./GalleryWidget.css";
 
-type MediaTab = "photos" | "videos" | "floorplans";
-type Props<T> = { config: GallerySectionConfig<T>; data: T };
+type BoardId = "all" | "photos" | "floorplans" | "videos" | "reels";
+type MediaItem = { url: string; kind: Exclude<BoardId, "all"> };
+type Props<T> = { config: GallerySectionConfig<T>; data: T; onTriggerAction?: (labelMatch: string) => void };
 
 const toUrls = (value: unknown): string[] => {
   if (Array.isArray(value)) {
-    return value
-      .map((item) => (typeof item === "string" ? item : (item as { url?: string })?.url))
-      .filter((u): u is string => Boolean(u));
+    return value.map((v) => (typeof v === "string" ? v : (v as { url?: string })?.url)).filter((u): u is string => Boolean(u));
   }
   if (typeof value === "string") return [value];
   const url = (value as { url?: string } | null | undefined)?.url;
   return url ? [url] : [];
 };
 
-export default function GalleryWidget<T>({ config, data }: Props<T>) {
-  const raw =
-    typeof config.imagesAccessor === "function"
-      ? config.imagesAccessor(data)
-      : (data[config.imagesAccessor as keyof T] as unknown);
-  const items = toUrls(raw);
-  const isVideo = config.mediaType === "video";
+const CARD = { background: "#ffffff", border: "1px solid #e6ddd2", borderRadius: 16 };
 
-  const record = data as Record<string, unknown>;
-  const photos = isVideo ? toUrls(record?.images) : items;
-  const videos = isVideo ? items : toUrls(record?.videos);
-  const floorPlans = toUrls(record?.floorplan ?? record?.floor_plans ?? record?.floorplans);
-  const hasFloorPlanField = Boolean(record && ("floorplan" in record || floorPlans.length > 0));
+export default function GalleryWidget<T>({ config, data, onTriggerAction }: Props<T>) {
+  const record = (data ?? {}) as Record<string, unknown>;
+  const raw = typeof config.imagesAccessor === "function" ? config.imagesAccessor(data) : (data[config.imagesAccessor as keyof T] as unknown);
+  const rawUrls = toUrls(raw);
+  const photos = config.mediaType === "video" ? toUrls(record.images) : (rawUrls.length ? rawUrls : toUrls(record.images));
+  const floorPlans = toUrls(record.floorplan ?? record.floor_plans ?? record.floorplans);
+  const videos = config.mediaType === "video" ? toUrls(raw) : toUrls(record.videos);
+  const reels = toUrls(record.shorts ?? record.marketing_reels);
 
-  const [isOpen, setIsOpen] = useState(false);
-  const [tab, setTab] = useState<MediaTab>(isVideo ? "videos" : "photos");
-  const [activeIdx, setActiveIdx] = useState(0);
+  const hasFloorPlan = "floorplan" in record || "floor_plans" in record || "floorplans" in record || floorPlans.length > 0;
+  const hasReels = "shorts" in record || "marketing_reels" in record || reels.length > 0;
+
+  const boards: Array<{ id: Exclude<BoardId, "all">; title: string; subtitle: string; filterLabel: string; icon: JSX.Element; items: string[] }> = [
+    {
+      id: "photos",
+      title: "Photos",
+      subtitle: "Cover & Interiors",
+      filterLabel: "Photos",
+      icon: <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></svg>,
+      items: photos,
+    },
+    ...(hasFloorPlan ? [{
+      id: "floorplans" as const,
+      title: "Floor Plans",
+      subtitle: "Ground & Upper Levels",
+      filterLabel: "Floor Plans",
+      icon: <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 10h10M13 3v18M13 15h8" /></svg>,
+      items: floorPlans,
+    }] : []),
+    {
+      id: "videos",
+      title: "Videos",
+      subtitle: "Guided Walkthroughs",
+      filterLabel: "Videos",
+      icon: <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"><rect x="2" y="6" width="14" height="12" rx="2" /><path d="m16 10 6-3v10l-6-3" /></svg>,
+      items: videos,
+    },
+    ...(hasReels ? [{
+      id: "reels" as const,
+      title: "Marketing Reels",
+      subtitle: "9:16 Social Vertical",
+      filterLabel: "Reels",
+      icon: <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18M9 3v6M15 3v6" /><polygon points="10 13 15 15.5 10 18 10 13" /></svg>,
+      items: reels,
+    }] : []),
+  ];
+
+  const allItems: MediaItem[] = boards.flatMap((b) => b.items.map((url) => ({ url, kind: b.id })));
+  const totalCount = allItems.length;
+
+  const [selectedBoard, setSelectedBoard] = useState<BoardId | null>(null);
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [durations, setDurations] = useState<Record<string, string>>({});
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
 
-  const tabItems = tab === "photos" ? photos : tab === "videos" ? videos : floorPlans;
-  const currentUrl = tabItems[activeIdx] ?? tabItems[0] ?? null;
+  const fmtDuration = (sec: number) => {
+    if (!Number.isFinite(sec) || sec <= 0) return "";
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  };
 
-  // Safari fallback for <dialog closedby="any">
+  const activeItems: MediaItem[] = selectedBoard === null || selectedBoard === "all"
+    ? allItems
+    : allItems.filter((item) => item.kind === selectedBoard);
+  const activeBoardMeta = boards.find((b) => b.id === selectedBoard);
+
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog || "closedBy" in HTMLDialogElement.prototype) return;
     const onClick = (e: MouseEvent) => {
       if (e.target !== dialog) return;
       const r = dialog.getBoundingClientRect();
-      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
-        dialog.close();
-      }
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
     };
     dialog.addEventListener("click", onClick);
     return () => dialog.removeEventListener("click", onClick);
   }, []);
 
-  const pauseOtherVideos = (keepIdx: number) => {
-    stageRef.current?.querySelectorAll("video").forEach((v, i) => {
-      if (i !== keepIdx) v.pause();
-    });
-  };
-
-  const scrollToSlide = (idx: number, smooth = true) => {
-    const clamped = Math.max(0, Math.min(idx, tabItems.length - 1));
-    setActiveIdx(clamped);
-    pauseOtherVideos(clamped);
-    const slide = stageRef.current?.children[clamped] as HTMLElement | undefined;
-    slide?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", inline: "start", block: "nearest" });
-  };
-
-  const handleStageScroll = () => {
-    const stage = stageRef.current;
-    const first = stage?.children[0] as HTMLElement | undefined;
-    if (!stage || !first || tabItems.length < 2) return;
-    const step = first.offsetWidth + 16;
-    const idx = Math.max(0, Math.min(tabItems.length - 1, Math.round(stage.scrollLeft / step)));
-    if (idx !== activeIdx) {
-      setActiveIdx(idx);
-      pauseOtherVideos(idx);
-    }
-  };
-
-  const openModal = (idx: number) => {
-    setTab(isVideo ? "videos" : "photos");
-    setActiveIdx(idx);
-    setIsOpen(true);
+  const openLightbox = (idx: number) => {
+    setLightboxIdx(idx);
     if (dialogRef.current && !dialogRef.current.open) dialogRef.current.showModal();
-    requestAnimationFrame(() => scrollToSlide(idx, false));
   };
 
-  const switchTab = (next: MediaTab) => {
-    setTab(next);
-    setActiveIdx(0);
-    if (stageRef.current) stageRef.current.scrollLeft = 0;
+  const closeLightbox = () => {
+    setLightboxIdx(null);
+    dialogRef.current?.close();
   };
 
-  const tabs: Array<{ id: MediaTab; label: string; count: number; icon: JSX.Element }> = [
-    {
-      id: "photos",
-      label: "Photos",
-      count: photos.length,
-      icon: (
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-          <rect x="3" y="4" width="18" height="16" rx="2" />
-          <circle cx="8.5" cy="9.5" r="1.5" />
-          <path d="m21 16-5-5L5 20" />
-        </svg>
-      ),
-    },
-    {
-      id: "videos",
-      label: "Videos",
-      count: videos.length,
-      icon: (
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-          <rect x="2" y="6" width="14" height="12" rx="2" />
-          <path d="m16 10 6-3v10l-6-3" />
-        </svg>
-      ),
-    },
-    ...(hasFloorPlanField
-      ? [
-          {
-            id: "floorplans" as const,
-            label: "Floor Plans",
-            count: floorPlans.length,
-            icon: (
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                <rect x="3" y="3" width="18" height="18" rx="2" />
-                <path d="M3 12h10M13 3v18M13 15h8" />
-              </svg>
-            ),
-          },
-        ]
-      : []),
-  ];
+  const currentMedia = lightboxIdx !== null ? activeItems[lightboxIdx] : null;
+  const actionButtons = onTriggerAction && (
+    <div className="d-flex align-items-center gap-2 flex-wrap">
+      <button type="button" onClick={() => onTriggerAction("Edit")} style={{ background: "#faf7f2", color: "#1f160d", border: "1px solid #e6ddd2", borderRadius: 999, padding: "7px 14px", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
+        ✎ Edit Gallery
+      </button>
+      <button type="button" onClick={() => onTriggerAction("Edit")} style={{ background: "#2e2214", color: "#fff", border: "none", borderRadius: 999, padding: "7px 14px", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
+        ↑ Upload Media
+      </button>
+    </div>
+  );
 
   return (
-    <div className="card shadow-sm h-100">
-      <div className="card-header border-0 pt-5">
-        <h3 className="card-title align-items-start flex-column">
-          <span className="card-label fw-bold text-gray-900">{config.title}</span>
-        </h3>
-      </div>
-      <div className="card-body pt-4 pb-6">
-        {items.length === 0 ? (
-          <div className="text-center text-muted py-4">No {isVideo ? "videos" : "images"} available.</div>
-        ) : (
-          <div className="row g-5">
-            {items.map((url, idx) => (
-              <div key={`${url}-${idx}`} className="col-4 col-md-3 col-xl-2">
-                <button
-                  type="button"
-                  onClick={() => openModal(idx)}
-                  aria-label={`Open ${isVideo ? "video" : "image"} ${idx + 1}`}
-                  className="gm-grid-thumb"
-                >
-                  {isVideo ? (
-                    <>
-                      <video src={url} preload="metadata" muted playsInline />
-                      <span className="gm-play-badge" aria-hidden="true">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M8 5.14v14l11-7-11-7z" />
-                        </svg>
+    <div className="d-flex flex-column gap-4" style={{ color: "#1f160d" }}>
+      <style>{`
+        .briksy-pin-boards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,275px));gap:16px;align-items:start}
+        @media(max-width:575.98px){.briksy-pin-boards-grid{grid-template-columns:1fr}}
+        .briksy-pin-board{background:#fff;border:1px solid #e6ddd2;border-radius:16px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:border-color .16s,box-shadow .16s,transform .16s}
+        .briksy-pin-board:hover{border-color:#2e2214;box-shadow:0 8px 22px rgba(46,34,20,.08);transform:translateY(-2px)}
+        .briksy-pin-masonry{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,310px));gap:16px;align-items:start}
+        @media(max-width:575.98px){.briksy-pin-masonry{grid-template-columns:1fr}}
+        .briksy-pin-card{position:relative;border-radius:14px;overflow:hidden;border:1px solid #e6ddd2;background:#fff;cursor:pointer}
+        .briksy-pin-card:hover{border-color:#2e2214}
+      `}</style>
+
+      {selectedBoard === null ? (
+        <>
+          {/* Header Bar */}
+          <div style={CARD} className="p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <div className="fw-bold" style={{ fontSize: 14.5 }}>Media Collections</div>
+              <div style={{ fontSize: 12, color: "#7a6b5d" }}>
+                {boards.length} boards · {totalCount} {totalCount === 1 ? "item" : "items"} · Click any board to open its Pinterest gallery
+              </div>
+            </div>
+            {actionButtons}
+          </div>
+
+          {/* Pinterest Boards Grid */}
+          <div className="briksy-pin-boards-grid">
+            {boards.map((b) => {
+              const isPhotos = b.id === "photos";
+              const isFloor = b.id === "floorplans";
+              const isVideo = b.id === "videos" || b.id === "reels";
+              const firstUrl = b.items[0];
+              const secondUrl = b.items[1];
+              const previewBg = firstUrl ?? photos[0];
+              const previewH = b.id === "reels" ? 410 : isFloor ? 355 : isPhotos ? 315 : 185;
+              const dur = firstUrl ? durations[firstUrl] : "";
+
+              return (
+                <div key={b.id} className="briksy-pin-board" onClick={() => setSelectedBoard(b.id)}>
+                    <div style={{ position: "relative", height: previewH, background: isFloor ? "#fcfbf9" : "#efe9e0", overflow: "hidden" }}>
+                      <span
+                        style={{
+                          position: "absolute",
+                          top: 10,
+                          left: 10,
+                          zIndex: 2,
+                          background: isFloor ? "#fff" : "rgba(31,22,13,0.78)",
+                          color: isFloor ? "#4a3d31" : "#fff",
+                          border: isFloor ? "1px solid #e6ddd2" : "none",
+                          borderRadius: 999,
+                          padding: "3px 9px",
+                          fontSize: 10,
+                          fontWeight: 700,
+                          letterSpacing: "0.04em",
+                        }}
+                      >
+                        {b.items.length} {b.items.length === 1 ? "PIN" : "PINS"}
                       </span>
-                    </>
-                  ) : (
-                    <img src={url} alt={`${config.title} ${idx + 1}`} loading="lazy" />
+
+                      {isPhotos ? (
+                        firstUrl ? (
+                          <div className="d-flex h-100" style={{ gap: 2 }}>
+                            <div style={{ flex: 2, minWidth: 0, height: "100%" }}>
+                              <img src={firstUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                            </div>
+                            <div className="d-flex flex-column" style={{ flex: 1, gap: 2 }}>
+                              <div style={{ flex: 1, background: "#f5f0e8", overflow: "hidden" }}>
+                                {secondUrl && <img src={secondUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
+                              </div>
+                              <div style={{ flex: 1, background: "#f8f4ee", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
+                                <span className="fw-bold" style={{ fontSize: 16, color: "#1f160d" }}>{b.items.length}</span>
+                                <span style={{ fontSize: 9.5, fontWeight: 700, color: "#7a6b5d", letterSpacing: "0.05em" }}>PHOTOS</span>
+                              </div>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="h-100 d-flex align-items-center justify-content-center" style={{ color: "#8c7d6e", fontSize: 12 }}>No photos yet</div>
+                        )
+                      ) : isFloor ? (
+                        firstUrl ? (
+                          <div className="h-100 p-3 d-flex align-items-center justify-content-center">
+                            <img src={firstUrl} alt="" style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} />
+                          </div>
+                        ) : (
+                          <div className="h-100 d-flex align-items-center justify-content-center" style={{ color: "#8c7d6e", fontSize: 12 }}>No floor plans yet</div>
+                        )
+                      ) : isVideo && firstUrl ? (
+                        <>
+                          <video
+                            src={firstUrl}
+                            preload="metadata"
+                            muted
+                            onLoadedMetadata={(e) => {
+                              const formatted = fmtDuration(e.currentTarget.duration);
+                              if (formatted) setDurations((p) => ({ ...p, [firstUrl]: formatted }));
+                            }}
+                            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                          />
+                          <span style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,0.18)" }}>
+                            <span style={{ width: 42, height: 42, borderRadius: "50%", background: "rgba(255,255,255,0.92)", color: "#1f160d", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>▶</span>
+                          </span>
+                          {dur && (
+                            <span style={{ position: "absolute", right: 10, bottom: 10, background: "rgba(20,14,8,0.82)", color: "#fff", borderRadius: 6, padding: "2px 7px", fontSize: 10.5, fontWeight: 700, fontFamily: "ui-monospace, monospace" }}>
+                              {dur}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <div className="h-100 d-flex flex-column align-items-center justify-content-center" style={{ background: previewBg ? undefined : "#f5f0e8", color: "#8c7d6e", fontSize: 12 }}>
+                          <span style={{ width: 38, height: 38, borderRadius: "50%", background: "#fff", border: "1px solid #e6ddd2", display: "inline-flex", alignItems: "center", justifyContent: "center", marginBottom: 6 }}>▶</span>
+                          <span>No {b.title.toLowerCase()} yet</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="d-flex align-items-center justify-content-between gap-2 p-4 mt-auto">
+                      <div>
+                        <div className="fw-bold" style={{ fontSize: 13.5 }}>{b.title}</div>
+                        <div style={{ fontSize: 11.5, color: "#7a6b5d" }}>{b.subtitle}</div>
+                      </div>
+                      <span style={{ width: 30, height: 30, borderRadius: "50%", border: "1px solid #e6ddd2", display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#4a3d31", flexShrink: 0 }}>→</span>
+                    </div>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      ) : (
+        <>
+          {/* Opened Board Navigation & Filter Bar */}
+          <div style={CARD} className="p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div className="d-flex align-items-center gap-2 flex-wrap">
+              <button type="button" onClick={() => setSelectedBoard(null)} style={{ background: "#faf7f2", border: "1px solid #e6ddd2", borderRadius: 999, padding: "6px 12px", fontSize: 12, fontWeight: 600, color: "#1f160d", cursor: "pointer" }}>
+                ← All Boards
+              </button>
+              <span className="fw-bold px-2" style={{ fontSize: 13.5, borderRight: "1px solid #e6ddd2" }}>
+                {selectedBoard === "all" ? "All Media" : activeBoardMeta?.title}
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedBoard("all")}
+                className="d-inline-flex align-items-center gap-2"
+                style={{
+                  background: selectedBoard === "all" ? "#2e2214" : "#fff",
+                  color: selectedBoard === "all" ? "#fff" : "#4a3d31",
+                  border: selectedBoard === "all" ? "1px solid #2e2214" : "1px solid #e6ddd2",
+                  borderRadius: 999,
+                  padding: "5px 12px",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg>
+                <span>All ({totalCount})</span>
+              </button>
+              {boards.map((b) => {
+                const active = selectedBoard === b.id;
+                return (
+                  <button
+                    key={b.id}
+                    type="button"
+                    onClick={() => setSelectedBoard(b.id)}
+                    className="d-inline-flex align-items-center gap-2"
+                    style={{
+                      background: active ? "#2e2214" : "#fff",
+                      color: active ? "#fff" : "#4a3d31",
+                      border: active ? "1px solid #2e2214" : "1px solid #e6ddd2",
+                      borderRadius: 999,
+                      padding: "5px 12px",
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: "pointer",
+                    }}
+                  >
+                    {b.icon}
+                    <span>{b.filterLabel} ({b.items.length})</span>
+                  </button>
+                );
+              })}
+            </div>
+            {actionButtons}
+          </div>
+
+          {/* Pinterest Masonry Grid (no resolution or caption footer) */}
+          <div className="briksy-pin-masonry">
+            {activeItems.map((item, idx) => {
+              const isCover = item.kind === "photos" && item.url === photos[0];
+              const isVideoItem = item.kind === "videos" || item.kind === "reels";
+              return (
+                <div key={`${item.kind}-${idx}-${item.url}`} className="briksy-pin-card" onClick={() => openLightbox(idx)}>
+                  {isCover && (
+                    <span style={{ position: "absolute", top: 10, left: 10, zIndex: 2, background: "rgba(31,22,13,0.8)", color: "#fff", fontSize: 10, fontWeight: 700, letterSpacing: "0.04em", padding: "3px 9px", borderRadius: 999 }}>
+                      COVER
+                    </span>
                   )}
+                  {onTriggerAction && (
+                    <button
+                      type="button"
+                      title="Edit media"
+                      onClick={(e) => { e.stopPropagation(); onTriggerAction("Edit"); }}
+                      style={{ position: "absolute", top: 10, right: 10, zIndex: 2, width: 30, height: 30, borderRadius: "50%", border: "1px solid #e6ddd2", background: "rgba(255,255,255,0.92)", color: "#1f160d", display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
+                    >
+                      ✎
+                    </button>
+                  )}
+                  {isVideoItem ? (
+                    <div style={{ position: "relative" }}>
+                      <video src={item.url} preload="metadata" muted style={{ width: "100%", display: "block", maxHeight: 380, objectFit: "cover" }} />
+                      <span style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,0.18)" }}>
+                        <span style={{ width: 44, height: 44, borderRadius: "50%", background: "rgba(255,255,255,0.92)", color: "#1f160d", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 15 }}>▶</span>
+                      </span>
+                    </div>
+                  ) : (
+                    <img
+                      src={item.url}
+                      alt=""
+                      style={{
+                        width: "100%",
+                        display: "block",
+                        objectFit: item.kind === "floorplans" ? "contain" : "cover",
+                        background: item.kind === "floorplans" ? "#fcfbf9" : undefined,
+                      }}
+                    />
+                  )}
+                </div>
+              );
+            })}
+
+            {onTriggerAction && (
+              <div
+                className="briksy-pin-card d-flex flex-column align-items-center justify-content-center text-center p-6"
+                style={{ borderStyle: "dashed", borderColor: "#d6cbbd", background: "#faf7f2", minHeight: 200 }}
+                onClick={() => onTriggerAction("Edit")}
+              >
+                <span style={{ width: 38, height: 38, borderRadius: 10, background: "#fff", border: "1px solid #e6ddd2", display: "inline-flex", alignItems: "center", justifyContent: "center", marginBottom: 10, color: "#4a3d31" }}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></svg>
+                </span>
+                <div className="fw-bold" style={{ fontSize: 13.5 }}>Add More Media</div>
+                <div style={{ fontSize: 11.5, color: "#7a6b5d", margin: "4px 0 12px" }}>Drop photos, floor plans, videos or reels</div>
+                <button type="button" style={{ background: "#2e2214", color: "#fff", border: "none", borderRadius: 999, padding: "7px 14px", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
+                  ↑ Upload Media
                 </button>
               </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      <dialog
-        ref={dialogRef}
-        className="gm-dialog"
-        aria-label={config.title}
-        onClose={() => {
-          if (dialogRef.current) dialogRef.current.returnValue = "";
-          setIsOpen(false);
-        }}
-        onKeyDown={(e) => {
-          if (tabItems.length < 2) return;
-          if (e.key === "ArrowRight") { e.preventDefault(); scrollToSlide(activeIdx + 1); }
-          if (e.key === "ArrowLeft") { e.preventDefault(); scrollToSlide(activeIdx - 1); }
-        }}
-        {...({ closedby: "any" } as Record<string, string>)}
-      >
-        <div className="gm-header">
-          <form method="dialog" className="m-0">
-            <button type="submit" autoFocus className="gm-icon-btn" aria-label="Back">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M19 12H5M12 19l-7-7 7-7" />
-              </svg>
-            </button>
-          </form>
-
-          <div className="gm-tabs" role="tablist">
-            {tabs.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={tab === t.id}
-                onClick={() => switchTab(t.id)}
-                className={`gm-tab ${tab === t.id ? "gm-tab--active" : ""}`}
-              >
-                {t.icon}
-                <span>{t.label}</span>
-                {tab === t.id && <span className="gm-count">{t.count}</span>}
-              </button>
-            ))}
-          </div>
-
-          <div className="d-flex justify-content-end">
-            {currentUrl && (
-              <a href={currentUrl} target="_blank" rel="noopener noreferrer" className="gm-icon-btn" aria-label="Open media in new tab" title="Open in new tab">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
-                  <polyline points="16 6 12 2 8 6" />
-                  <line x1="12" y1="2" x2="12" y2="15" />
-                </svg>
-              </a>
             )}
           </div>
-        </div>
+        </>
+      )}
 
-        {isOpen &&
-          (tabItems.length === 0 ? (
-            <div className="gm-empty">
-              No {tab === "floorplans" ? "floor plans" : tab} available.
+      {/* Lightbox Modal */}
+      <dialog ref={dialogRef} className="gm-dialog" aria-label="Media preview" onCancel={closeLightbox}>
+        <div className="gm-modal">
+          <div className="gm-top">
+            <span className="gm-counter">
+              {activeItems.length ? `${(lightboxIdx ?? 0) + 1} / ${activeItems.length}` : ""}
+            </span>
+            <button type="button" className="gm-close" aria-label="Close gallery" onClick={closeLightbox}>✕</button>
+          </div>
+          {currentMedia && (
+            <div className="d-flex align-items-center justify-content-center gap-3 p-4" style={{ minHeight: 360 }}>
+              {activeItems.length > 1 && (
+                <button type="button" className="gm-close" aria-label="Previous" onClick={() => setLightboxIdx((i) => ((i ?? 0) - 1 + activeItems.length) % activeItems.length)}>‹</button>
+              )}
+              {currentMedia.kind === "videos" || currentMedia.kind === "reels" ? (
+                <video src={currentMedia.url} controls autoPlay style={{ maxWidth: "100%", maxHeight: "75vh", borderRadius: 12 }} />
+              ) : (
+                <img src={currentMedia.url} alt="" style={{ maxWidth: "100%", maxHeight: "75vh", objectFit: "contain", borderRadius: 12 }} />
+              )}
+              {activeItems.length > 1 && (
+                <button type="button" className="gm-close" aria-label="Next" onClick={() => setLightboxIdx((i) => ((i ?? 0) + 1) % activeItems.length)}>›</button>
+              )}
             </div>
-          ) : (
-            <>
-              <div ref={stageRef} className="gm-stage" onScroll={handleStageScroll}>
-                {tabItems.map((url, idx) => (
-                  <div
-                    key={`${tab}-${url}-${idx}`}
-                    className={`gm-slide ${tabItems.length === 1 ? "gm-slide--single" : ""} ${idx !== activeIdx ? "gm-slide--peek" : ""} ${tab === "floorplans" ? "gm-slide--contain" : ""}`}
-                    onClick={() => idx !== activeIdx && scrollToSlide(idx)}
-                  >
-                    {tab === "videos" ? (
-                      <video src={url} controls playsInline autoPlay={idx === activeIdx} />
-                    ) : (
-                      <img src={url} alt={`${tab} ${idx + 1}`} />
-                    )}
-                  </div>
-                ))}
-              </div>
-
-              <div className="gm-thumbs">
-                {tabItems.map((url, idx) => (
-                  <button
-                    key={`thumb-${tab}-${url}-${idx}`}
-                    type="button"
-                    onClick={() => scrollToSlide(idx)}
-                    className={`gm-thumb ${idx === activeIdx ? "gm-thumb--active" : ""}`}
-                    aria-label={`Select item ${idx + 1}`}
-                  >
-                    {tab === "videos" ? (
-                      <video src={url} preload="metadata" muted playsInline />
-                    ) : (
-                      <img src={url} alt="" />
-                    )}
-                  </button>
-                ))}
-              </div>
-            </>
-          ))}
+          )}
+        </div>
       </dialog>
     </div>
   );
