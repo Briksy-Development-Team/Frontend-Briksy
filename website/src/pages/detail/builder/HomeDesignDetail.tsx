@@ -80,7 +80,7 @@ const HomeDesignDetail = () => {
     setSubmitting(true); setEnquiryError(null);
     try {
       if (!design.organization_id) throw new Error('The builder organisation is unavailable.');
-      await submitBuilderEnquiry({ organization_id: design.organization_id, enquiry_type: enquiryType, home_design_id: design.id, variant_id: null, facade_id: null, interior_option_ids: [], inclusion_package_ids: [], name: values.seeker_name, email: values.seeker_email, mobile_number: values.seeker_phone || null, preferred_contact_method: values.preferred_contact_method, privacy_acknowledged: values.privacy_acknowledged, land_status: values.land_status || null, budget: values.budget || null, timeline: values.timeline || null, message: values.message, preferences: { interested_in: values.interested_in, other_interest: values.other_interest } });
+      await submitBuilderEnquiry({ organization_id: design.organization_id, enquiry_type: enquiryType, home_design_id: design.id, variant_id: null, facade_id: null, interior_option_ids: [], inclusion_package_ids: [], name: values.seeker_name, email: values.seeker_email, mobile_number: values.seeker_phone || null, preferred_contact_method: values.preferred_contact_method, privacy_acknowledged: values.privacy_acknowledged, land_status: values.land_status || null, budget: values.budget || null, timeline: values.timeline || null, message: values.message, is_urgent: values.is_urgent, preferences: { interested_in: values.interested_in, other_interest: values.other_interest } });
       setSuccess('Your enquiry has been sent successfully.');
     } catch (reason) { setEnquiryError(reason instanceof Error ? reason.message : 'Unable to send enquiry. Please try again.'); } finally { setSubmitting(false); }
   };

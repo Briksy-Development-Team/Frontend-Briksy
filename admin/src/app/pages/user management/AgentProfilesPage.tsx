@@ -26,12 +26,12 @@ type Property = {
   images?: Array<{ id?: string; url: string; is_primary?: boolean; sort_order?: number }>;
 };
 type AgentProfile = {
-  id: string; display_id?: string | null; slug?: string | null; user_id?: string; display_name?: string | null; designation?: string | null; tagline?: string | null; short_introduction?: string | null; biography?: string | null; years_experience?: number | null; experience_years?: number | null; experience_months?: number | null; experience_total_months?: number | null; qualifications?: string[]; specialisations?: string[]; service_areas?: string[]; languages?: string[]; professional_email?: string | null; professional_phone?: string | null; website?: string | null; social_links?: Record<string, string>; licence_number?: string | null; licence_state?: string | null; status?: string; is_visible?: boolean; assigned_property_count?: number; user?: Staff; photo_url?: string | null; cover_image_url?: string | null; updated_at?: string | null; created_at?: string | null;
+  id: string; display_id?: string | null; slug?: string | null; user_id?: string; display_name?: string | null; designation?: string | null; tagline?: string | null; short_introduction?: string | null; biography?: string | null; years_experience?: number | null; experience_years?: number | null; experience_months?: number | null; experience_total_months?: number | null; qualifications?: string[]; specialisations?: string[]; service_areas?: string[]; languages?: string[]; professional_email?: string | null; professional_phone?: string | null; website?: string | null; google_reviews_url?: string | null; social_links?: Record<string, string>; licence_number?: string | null; licence_state?: string | null; status?: string; is_visible?: boolean; assigned_property_count?: number; user?: Staff; photo_url?: string | null; cover_image_url?: string | null; updated_at?: string | null; created_at?: string | null;
 };
 
-type ProfileForm = Pick<AgentProfile, "display_name" | "designation" | "tagline" | "short_introduction" | "biography" | "experience_years" | "experience_months" | "qualifications" | "specialisations" | "service_areas" | "languages" | "professional_email" | "professional_phone" | "social_links" | "licence_number" | "licence_state">;
+type ProfileForm = Pick<AgentProfile, "display_name" | "designation" | "tagline" | "short_introduction" | "biography" | "experience_years" | "experience_months" | "qualifications" | "specialisations" | "service_areas" | "languages" | "professional_email" | "professional_phone" | "google_reviews_url" | "social_links" | "licence_number" | "licence_state">;
 type AnalyticsSummary = { total_events?: number; by_event?: Record<string, number>; metrics?: Record<string, number | null>; period?: { from?: string; to?: string }; series?: Array<{ date: string; views?: number; enquiries?: number }> };
-const emptyProfileForm: ProfileForm = { display_name: "", designation: "", tagline: "", short_introduction: "", biography: "", experience_years: null, experience_months: 0, qualifications: [], specialisations: [], service_areas: [], languages: [], professional_email: "", professional_phone: "", social_links: {}, licence_number: "", licence_state: "" };
+const emptyProfileForm: ProfileForm = { display_name: "", designation: "", tagline: "", short_introduction: "", biography: "", experience_years: null, experience_months: 0, qualifications: [], specialisations: [], service_areas: [], languages: [], professional_email: "", professional_phone: "", google_reviews_url: "", social_links: {}, licence_number: "", licence_state: "" };
 const completionFields: Array<keyof ProfileForm> = ["display_name", "designation", "tagline", "short_introduction", "biography", "specialisations", "service_areas", "professional_email", "professional_phone"];
 const normalizeProfessionalEmail = (value: string): string => value.replace(/\s/g, "").replace(/[^A-Za-z0-9.!#$%&'*+/=?^_`{|}~@-]/g, "").slice(0, 255);
 const isProfessionalEmail = (value: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
@@ -89,7 +89,7 @@ const AgentProfilesPage = () => {
   const [error, setError] = useState<string | null>(null);
   const [ownFieldErrors, setOwnFieldErrors] = useState<{ professional_email?: string; professional_phone?: string }>({});
   const [ownProfile, setOwnProfile] = useState<AgentProfile | null>(null);
-  const [ownForm, setOwnForm] = useState<AgentProfile>({ id: "", display_name: "", designation: "", tagline: "", short_introduction: "", biography: "", years_experience: null, qualifications: [], specialisations: [], service_areas: [], languages: [], professional_email: "", professional_phone: "", website: "", social_links: {} });
+  const [ownForm, setOwnForm] = useState<AgentProfile>({ id: "", display_name: "", designation: "", tagline: "", short_introduction: "", biography: "", years_experience: null, qualifications: [], specialisations: [], service_areas: [], languages: [], professional_email: "", professional_phone: "", website: "", google_reviews_url: "", social_links: {} });
   const [ownPhoto, setOwnPhoto] = useState<File | null>(null);
   const [ownDirty, setOwnDirty] = useState(false);
   const [properties, setProperties] = useState<Property[]>([]);
@@ -202,7 +202,7 @@ const AgentProfilesPage = () => {
     setLoading(true);
     try {
       const [profileResponse, staffResponse, ownResponse, propertyResponse] = await Promise.all([
-        axiosInstance.get<{ data: AgentProfile[] }>("/admin/agent-profiles", { params: { per_page: 100 } }),
+        axiosInstance.get<{ data: AgentProfile[] }>("/admin/agent-profiles", { params: { per_page: 100, include_archived: 1 } }),
         axiosInstance.get<{ data: Staff[] | { data?: Staff[] } }>("/admin/staff", { params: { per_page: 100 } }),
         axiosInstance.get<{ data: AgentProfile | null }>("/admin/agent-profiles/me").catch(() => null),
         axiosInstance.get<{ data: Property[] | { data?: Property[] } }>("/admin/properties", { params: { per_page: 100 } }).catch(() => null),
@@ -275,7 +275,7 @@ const AgentProfilesPage = () => {
     setEditingProfile(profile);
     setEditFieldErrors({});
     setEditPhoto(null);
-    setEditForm({ display_name: profile.display_name ?? "", designation: profile.designation ?? "", tagline: profile.tagline ?? "", short_introduction: profile.short_introduction ?? "", biography: profile.biography ?? "", experience_years: profile.experience_years ?? profile.years_experience ?? null, experience_months: profile.experience_months ?? (profile.experience_total_months != null ? profile.experience_total_months % 12 : 0), qualifications: profile.qualifications ?? [], specialisations: profile.specialisations ?? [], service_areas: profile.service_areas ?? [], languages: profile.languages ?? [], professional_email: profile.professional_email ?? "", professional_phone: profile.professional_phone ?? "", social_links: profile.social_links ?? {}, licence_number: profile.licence_number ?? "", licence_state: profile.licence_state ?? "" });
+    setEditForm({ display_name: profile.display_name ?? "", designation: profile.designation ?? "", tagline: profile.tagline ?? "", short_introduction: profile.short_introduction ?? "", biography: profile.biography ?? "", experience_years: profile.experience_years ?? profile.years_experience ?? null, experience_months: profile.experience_months ?? (profile.experience_total_months != null ? profile.experience_total_months % 12 : 0), qualifications: profile.qualifications ?? [], specialisations: profile.specialisations ?? [], service_areas: profile.service_areas ?? [], languages: profile.languages ?? [], professional_email: profile.professional_email ?? "", professional_phone: profile.professional_phone ?? "", google_reviews_url: profile.google_reviews_url ?? "", social_links: profile.social_links ?? {}, licence_number: profile.licence_number ?? "", licence_state: profile.licence_state ?? "" });
   };
 
   const saveEdit = async () => {
@@ -303,6 +303,19 @@ const AgentProfilesPage = () => {
     try { await axiosInstance.post(`/admin/agent-profiles/${profile.id}/submit`); await load(); } catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to publish the profile."); } finally { setSaving(false); }
   };
 
+  const archiveProfile = async (profile: AgentProfile, restore: boolean) => {
+    setSaving(true); setError(null);
+    try {
+      const response = await axiosInstance.patch<{ data: AgentProfile }>(`/admin/agent-profiles/${profile.id}/${restore ? "restore" : "archive"}`);
+      setProfiles((current) => current.map((item) => item.id === profile.id ? { ...item, ...(response.data.data ?? {}) } : item));
+      if (restore) {
+        const { status: _archivedStatus, ...remainingFilters } = params.filters ?? {};
+        setParams((current) => ({ ...current, page: 1, filters: remainingFilters }));
+      }
+    } catch (reason) { setError(reason instanceof Error ? reason.message : `Unable to ${restore ? "restore" : "archive"} the agent profile.`); }
+    finally { setSaving(false); }
+  };
+
   const loadAnalytics = async (profile: AgentProfile) => { setAnalyticsProfile(profile); setAnalytics(null); try { const response = await axiosInstance.get<{ data: AnalyticsSummary }>(`/admin/agent-profiles/${profile.id}/analytics`); setAnalytics(response.data.data); } catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to load agent analytics."); } };
   const loadEvents = async (profile: AgentProfile) => { setEventsProfile(profile); try { const response = await axiosInstance.get<{ data: typeof events }>(`/admin/agent-profiles/${profile.id}/events`); setEvents(response.data.data ?? []); } catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to load approval history."); } };
 
@@ -313,6 +326,7 @@ const AgentProfilesPage = () => {
     let list = profiles.filter((p) => {
       const st = p.status || "draft";
       if (statuses.length && !statuses.includes(st)) return false;
+      if (!statuses.length && st === "archived") return false;
       if (vis === "public" && !p.is_visible) return false;
       if (vis === "private" && p.is_visible) return false;
       if (!q) return true;
@@ -362,6 +376,7 @@ const AgentProfilesPage = () => {
         { label: "Rejected", value: "rejected" },
         { label: "Unpublished", value: "unpublished" },
         { label: "Suspended", value: "suspended" },
+        { label: "Archived", value: "archived" },
       ],
     },
     {
@@ -438,6 +453,8 @@ const AgentProfilesPage = () => {
     },
     { label: "View analytics", onClick: (row) => void loadAnalytics(row) },
     { label: "Approval history", onClick: (row) => void loadEvents(row) },
+    { label: "Archive", className: "text-warning", showIf: (row) => row.status !== "archived", onClick: (row) => void archiveProfile(row, false) },
+    { label: "Restore", className: "text-success", showIf: (row) => row.status === "archived", onClick: (row) => void archiveProfile(row, true) },
   ];
 
   return (

@@ -22,16 +22,14 @@ const Home = () => {
   const [homeReelsLoading, setHomeReelsLoading] = useState(true);
 
   useEffect(() => {
-    if (isApp) return;
-
     getHomeReels()
       .then(setHomeReels)
       .catch(() => setHomeReels([]))
       .finally(() => setHomeReelsLoading(false));
-  }, [isApp]);
+  }, []);
 
   if (isApp) {
-    return <AppHome />;
+    return <AppHome homeReels={homeReels} homeReelsLoading={homeReelsLoading} />;
   }
 
   return (

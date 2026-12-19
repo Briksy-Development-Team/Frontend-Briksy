@@ -49,6 +49,7 @@ const AppRoutes: FC = () => {
               <Route path='admin' element={<Navigate to='/admin/login' replace />} />
               <Route path='admin/auth/*' element={<AuthPage />} />
               <Route path='admin/*' element={<AuthPage />} />
+              <Route path='super-admin/*' element={<AuthPage />} />
               <Route path='auth/*' element={<AuthPage />} />
               <Route path='*' element={<Navigate to='/admin/login' />} />
             </>

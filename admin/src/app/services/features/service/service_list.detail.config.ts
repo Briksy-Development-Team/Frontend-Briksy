@@ -23,7 +23,7 @@ export const serviceDetailConfig: DetailConfig<any> = {
     {
       id: "gallery",
       label: "Gallery",
-      sections: ["service_gallery"],
+      sections: ["service_gallery", "service_video_gallery", "service_reels_gallery"],
     },
     {
       id: "emails",
@@ -69,6 +69,26 @@ export const serviceDetailConfig: DetailConfig<any> = {
       gridColumnSpan: 12,
       imagesAccessor: (data) => (data?.images ?? [])
         .map((image: any) => typeof image === "string" ? image : image?.url)
+        .filter(Boolean),
+    },
+    {
+      id: "service_video_gallery",
+      type: "gallery",
+      title: "Video Gallery",
+      mediaType: "video",
+      gridColumnSpan: 12,
+      imagesAccessor: (data) => (data?.videos ?? [])
+        .map((video: any) => typeof video === "string" ? video : video?.url)
+        .filter(Boolean),
+    },
+    {
+      id: "service_reels_gallery",
+      type: "gallery",
+      title: "Marketing Reels",
+      mediaType: "video",
+      gridColumnSpan: 12,
+      imagesAccessor: (data) => (data?.shorts ?? [])
+        .map((reel: any) => typeof reel === "string" ? reel : reel?.url)
         .filter(Boolean),
     },
     {

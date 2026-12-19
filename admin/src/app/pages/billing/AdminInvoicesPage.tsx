@@ -10,7 +10,7 @@ import type { BillingInvoice } from "../../services/features/billing/billing.typ
 const formatMoney = (value: number | null | undefined, currency = "AUD") =>
   new Intl.NumberFormat("en-AU", { style: "currency", currency, maximumFractionDigits: 2 }).format(value ?? 0);
 
-type RangePreset = "lifetime" | "previous_month" | "previous_quarter" | "previous_half_year" | "previous_year" | "custom";
+type RangePreset = "lifetime" | "previous_month" | "previous_quarter" | "previous_half_year" | "previous_year";
 type DateRange = { start: string; end: string };
 
 const formatDate = (value?: string | null) => (value ? new Date(value).toLocaleDateString() : "N/A");
@@ -47,6 +47,14 @@ const columns: Column<BillingInvoice>[] = [
     Cell: ({ row }) => {
       const invoice = getRow(row);
       return invoice.created_at ? new Date(invoice.created_at).toLocaleDateString() : "—";
+    },
+  },
+  {
+    Header: "Member Since",
+    accessor: "member_since",
+    Cell: ({ row }) => {
+      const invoice = getRow(row);
+      return invoice.member_since ? new Date(invoice.member_since).toLocaleDateString() : "—";
     },
   },
   {
@@ -151,7 +159,7 @@ const AdminInvoicesPage = () => {
   const handlePresetChange = (nextPreset: RangePreset) => {
     setPreset(nextPreset);
     if (nextPreset === "lifetime") setRange({ start: "", end: "" });
-    else if (nextPreset !== "custom") setRange(previousCompleteRange(nextPreset));
+    else setRange(previousCompleteRange(nextPreset));
   };
 
   useEffect(() => {
@@ -188,11 +196,10 @@ const AdminInvoicesPage = () => {
               { label: "Previous quarter", value: "previous_quarter" },
               { label: "Previous half year", value: "previous_half_year" },
               { label: "Previous year", value: "previous_year" },
-              { label: "Custom range", value: "custom" },
             ],
           },
-          { key: "start", label: "From", type: "date", disabled: preset !== "custom" },
-          { key: "end", label: "To", type: "date", disabled: preset !== "custom" },
+          { key: "start", label: "From", type: "date" },
+          { key: "end", label: "To", type: "date" },
         ]}
       />
       <div className="text-muted fs-7 mb-4">

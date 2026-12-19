@@ -100,6 +100,8 @@ const FilterDropdown = ({ filters, appliedFilters, onFilterChange, onReset, tota
       triggerBadge={activeCount > 0 ? activeCount : undefined}
       onReset={() => { setValues({}); setActivePreset({}); setQuery(""); onReset ? onReset() : onFilterChange({}); }}
       onApply={() => onFilterChange(values)}
+      className="briksy-filter-popover-panel"
+      placement="auto-end"
     >
       <PopoverSearch
         value={query}

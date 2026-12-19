@@ -40,6 +40,20 @@ export default function InclusionPackagePage() {
   const save = async () => { setSaving(true); setError(null); try { const payload = { ...form, price: form.price ? Number(form.price) : null }; if (editing) await axiosInstance.put(`${endpoint}/${editing.id}`, payload); else await axiosInstance.post(endpoint, payload); closeModal(); await reload(); } catch (reason) { setError(getApiErrorMessage(reason)); } finally { setSaving(false); } };
   const toggle = async (item: Package) => { try { await axiosInstance.patch(`${endpoint}/${item.id}/archive`); await reload(); } catch (reason) { setError(getApiErrorMessage(reason)); } };
   const columns = useMemo<Column<Package>[]>(() => [{ Header: "Package", accessor: "name" }, ...(reviewMode ? [{ Header: "Builder", accessor: "organization", Cell: ({ row }: { row: Package }) => row.organization?.name || "—" } as Column<Package>] : []), { Header: "Type", accessor: "type" }, { Header: "Price", accessor: "price", Cell: ({ value }: { value: unknown }) => value ? `$${Number(value).toLocaleString()} AUD` : "Included / contact builder" }, { Header: "Status", accessor: "status" }], [reviewMode]);
-  const actions: RowAction<Package>[] = [{ label: "Edit", onClick: start }, { label: "Archive / Restore", className: "text-warning", onClick: (item) => void toggle(item) }];
+  const actions: RowAction<Package>[] = [
+    { label: "Edit", onClick: start },
+    {
+      label: "Archive",
+      className: "text-warning",
+      showIf: (item) => String(item.status ?? "").toLowerCase() !== "archived",
+      onClick: (item) => void toggle(item),
+    },
+    {
+      label: "Restore",
+      className: "text-success",
+      showIf: (item) => String(item.status ?? "").toLowerCase() === "archived",
+      onClick: (item) => void toggle(item),
+    },
+  ];
   return <Content>{error && <div className="alert alert-danger">{error}</div>}<EntityList title="Inclusion & Upgrade Packages" subtitle={reviewMode ? "Manage inclusion packages across builder organisations." : "Create reusable standard inclusions and upgrades for Home Designs."} entityName="packages" profileType="none" data={rows} total={total} params={params} onParamsChange={handleParamsChange} columns={columns} rowActions={actions} enableRowClick getRowLink={(item) => `${reviewMode ? "/super-admin" : "/admin"}/inclusion-packages/${item.id}`} headerActions={[{ label: "Add Package", permission: "project.create", onClick: () => start() }]} />{open && <ModalShell title={editing ? "Edit Inclusion Package" : "Add Inclusion Package"} onClose={closeModal} onSubmit={save} isSubmitting={saving} submitLabel={editing ? "Update" : "Save"} isValid={Boolean(form.name.trim() && (!reviewMode || form.organization_id.trim()))}><div className="row g-4">{reviewMode && <div className="col-12"><label className="form-label required">Builder organisation ID</label><input className="form-control form-control-solid" placeholder="UUID of the builder organisation" value={form.organization_id} onChange={(event) => set("organization_id", event.target.value)} /></div>}<div className="col-md-6"><label className="form-label required">Name</label><input className="form-control form-control-solid" value={form.name} onChange={(event) => set("name", event.target.value)} /></div><div className="col-md-6"><label className="form-label">Type</label><input className="form-control form-control-solid" placeholder="Energy efficiency, Kitchen upgrade" value={form.type} onChange={(event) => set("type", event.target.value)} /></div><div className="col-md-6"><label className="form-label">Price (AUD)</label><input type="number" min="0" className="form-control form-control-solid" value={form.price} onChange={(event) => set("price", event.target.value)} /></div><div className="col-12"><label className="form-label">Description</label><textarea rows={4} className="form-control form-control-solid" value={form.description} onChange={(event) => set("description", event.target.value)} /></div></div></ModalShell>}</Content>;
 }
