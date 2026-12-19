@@ -1,6 +1,47 @@
 import api from "../clients.api";
 import type { ApiPage } from "../clients.api";
 
+type PropertyAnalyticsEvent =
+  | "property_impression"
+  | "property_share"
+  | "property_phone_reveal"
+  | "property_email_click"
+  | "property_gallery_open"
+  | "property_floorplan_view"
+  | "property_video_play"
+  | "property_inspection_view"
+  | "property_inspection_registered";
+
+const getStoredId = (storage: Storage, key: string) => {
+  const existing = storage.getItem(key);
+  if (existing) return existing;
+  const value = typeof crypto?.randomUUID === "function" ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
+  storage.setItem(key, value);
+  return value;
+};
+
+export const recordPropertyAnalyticsEvent = (
+  propertyId: string,
+  eventType: PropertyAnalyticsEvent,
+  metadata: Record<string, unknown> = {},
+) => {
+  if (!propertyId || typeof window === "undefined") return;
+
+  void api.post(
+    `/seeker/properties/${encodeURIComponent(propertyId)}/analytics/events`,
+    { event_type: eventType, metadata },
+    {
+      headers: {
+        "X-Briksy-Visitor": getStoredId(window.localStorage, "briksy_visitor_id"),
+        "X-Briksy-Session": getStoredId(window.sessionStorage, "briksy_session_id"),
+        "Idempotency-Key": `${propertyId}:${eventType}:${Date.now()}:${Math.random()}`,
+      },
+    },
+  ).catch(() => {
+    // Analytics must never block the property detail experience.
+  });
+};
+
 export type PublicProperty = {
   id: string;
   generated_id?: string;

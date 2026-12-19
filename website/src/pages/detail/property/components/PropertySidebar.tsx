@@ -62,6 +62,7 @@ export interface ListedByCardProps {
   rating?: number | null;
   reviewsCount?: number | null;
   onEnquiry?: () => void;
+  onPhoneReveal?: () => void;
 }
 
 export const ListedByCard = ({
@@ -74,6 +75,7 @@ export const ListedByCard = ({
   rating,
   reviewsCount,
   onEnquiry,
+  onPhoneReveal,
 }: ListedByCardProps) => {
   const navigate = useNavigate();
 
@@ -89,6 +91,7 @@ export const ListedByCard = ({
 
   const handleCall = () => {
     if (agentPhone) {
+      onPhoneReveal?.();
       window.location.href = `tel:${agentPhone}`;
     } else if (onEnquiry) {
       onEnquiry();

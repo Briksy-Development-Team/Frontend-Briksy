@@ -19,6 +19,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import {
   getProperty,
   getNearbyPlaces,
+  recordPropertyAnalyticsEvent,
   type NearbyPlace,
   type PublicProperty,
 } from "../../../api/property/property.api";
@@ -61,6 +62,7 @@ const PropertyDetail = () => {
   const openInspectionEnquiry = () => {
     setInitialInterestedIn(["inspection"]);
     setIsEnquiryOpen(true);
+    if (propertyData?.id) recordPropertyAnalyticsEvent(propertyData.id, "property_inspection_view");
   };
 
   useEffect(() => {
@@ -71,6 +73,7 @@ const PropertyDetail = () => {
       .then(({ data }) => {
         if (active) {
           setPropertyData(data);
+          recordPropertyAnalyticsEvent(data.id, "property_impression");
           getNearbyPlaces(data.id).then(setNearbyPlaces).catch(() => setNearbyPlaces([]));
         }
       })
@@ -246,6 +249,9 @@ const PropertyDetail = () => {
         seeker_email: values.seeker_email,
         seeker_phone: values.seeker_phone || null,
       });
+      if (values.interested_in.includes("inspection")) {
+        recordPropertyAnalyticsEvent(propertyData.id, "property_inspection_registered");
+      }
       setEnquirySuccess(
         result.data?.email_delivery?.status !== "sent"
           ? `${result.message} Our team can still view it.`
@@ -307,7 +313,7 @@ const PropertyDetail = () => {
           <Breadcrumb items={breadcrumbs} />
 
           <div className="flex items-center gap-4 text-primary-brown text-[0.875rem] font-medium self-end sm:self-auto mb-6 sm:mb-0">
-            <button className="flex items-center gap-2 hover:opacity-70 transition cursor-pointer">
+            <button className="flex items-center gap-2 hover:opacity-70 transition cursor-pointer" onClick={() => recordPropertyAnalyticsEvent(propertyData.id, "property_share")}>
               <Share size={18} /> Share
             </button>
             <FavoriteButton
@@ -356,6 +362,7 @@ const PropertyDetail = () => {
           <PropertyGallery
             images={property.images}
             floorplan={propertyData.floorplan?.url}
+            onAnalyticsEvent={(event) => recordPropertyAnalyticsEvent(propertyData.id, event)}
           />
         </div>
 
@@ -458,6 +465,7 @@ const PropertyDetail = () => {
                     agent={property.agent}
                     creator={propertyData.creator}
                     rating={propertyData.rating}
+                    onPhoneReveal={() => recordPropertyAnalyticsEvent(propertyData.id, "property_phone_reveal")}
                     onEnquiry={openGeneralEnquiry}
                   />
                 </div>
@@ -483,6 +491,7 @@ const PropertyDetail = () => {
             null
           }
           actionLabel="Get in touch"
+          onPhoneReveal={() => recordPropertyAnalyticsEvent(propertyData.id, "property_phone_reveal")}
           onEnquiry={openGeneralEnquiry}
         />
       </div>

@@ -7,7 +7,6 @@ import { fetchInquiries } from "../inquiries/inquiry.slice";
 import { inquiryConfig } from "../inquiries/inquiry.config";
 import { store, type RootState } from "../../store";
 import PropertyAnalyticsPanel from "./PropertyAnalyticsPanel";
-import PropertyOverviewPanel from "./PropertyOverviewPanel";
 import NearbyPlacesPanel from "./component/NearbyPlacesPanel";
 
 const transactionStatusLabels: Record<string, string> = {
@@ -72,7 +71,6 @@ export const propertyDetailConfig: DetailConfig<any> = {
     {
       id: "overview",
       label: "Overview",
-      sections: ["property_overview"],
       sections: ["property_info", "location_map", "nearby_places", "builder_info"],
     },
     {
@@ -151,7 +149,8 @@ export const propertyDetailConfig: DetailConfig<any> = {
       type: "map",
       title: "Location Map",
       gridColumnSpan: 12,
-      component: (props) => React.createElement(PropertyOverviewPanel, props),
+      latAccessor: "latitude",
+      lngAccessor: "longitude",
     },
     {
       id: "nearby_places",

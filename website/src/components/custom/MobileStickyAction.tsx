@@ -7,6 +7,7 @@ interface MobileStickyActionProps {
   actionLabel?: string;
   actionIcon?: "message" | "calendar";
   onEnquiry: () => void;
+  onPhoneReveal?: () => void;
 }
 
 export default function MobileStickyAction({
@@ -16,6 +17,7 @@ export default function MobileStickyAction({
   actionLabel = "Send an enquiry",
   actionIcon = "message",
   onEnquiry,
+  onPhoneReveal,
 }: MobileStickyActionProps) {
   const Icon = actionIcon === "calendar" ? Calendar : MessageSquare;
 
@@ -25,7 +27,14 @@ export default function MobileStickyAction({
         <button
           type="button"
           aria-label="Call"
-          onClick={() => (callPhone ? (window.location.href = `tel:${callPhone}`) : onEnquiry())}
+          onClick={() => {
+            if (callPhone) {
+              onPhoneReveal?.();
+              window.location.href = `tel:${callPhone}`;
+            } else {
+              onEnquiry();
+            }
+          }}
           className="h-11 w-11 shrink-0 rounded-full border border-[#EDE8E4] bg-white text-primary-brown flex items-center justify-center hover:bg-white-50 cursor-pointer"
         >
           <Phone size={18} />
