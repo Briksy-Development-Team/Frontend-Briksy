@@ -148,7 +148,27 @@ export default function WorkspaceHeader<T>({ config, data, rowActions }: Props<T
           </div>
 
           {visibleActions.length > 0 && (
-            <div ref={actionsRef} style={{ position: "relative" }}>
+            <div className="d-flex align-items-center gap-2">
+              {!priceBox && editAction && (
+                <button
+                  type="button"
+                  onClick={() => editAction.onClick(data)}
+                  className="d-inline-flex align-items-center gap-1"
+                  style={{
+                    background: "rgba(255,255,255,0.16)",
+                    color: "#ffffff",
+                    border: "1px solid rgba(255,255,255,0.22)",
+                    borderRadius: 999,
+                    padding: "6px 14px",
+                    fontSize: 12.5,
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
+                  <span>✎ Edit</span>
+                </button>
+              )}
+              <div ref={actionsRef} style={{ position: "relative" }}>
               <button
                 type="button"
                 onClick={() => setActionsOpen((p) => !p)}
@@ -206,6 +226,7 @@ export default function WorkspaceHeader<T>({ config, data, rowActions }: Props<T
                   })}
                 </div>
               )}
+              </div>
             </div>
           )}
         </div>
@@ -216,7 +237,7 @@ export default function WorkspaceHeader<T>({ config, data, rowActions }: Props<T
             <div style={{ fontSize: 10.5, letterSpacing: "0.08em", color: "rgba(255,255,255,0.72)", fontWeight: 600, textTransform: "uppercase", marginBottom: 4 }}>
               {config.eyebrowAccessor ? config.eyebrowAccessor(data) : backLabel}
             </div>
-            <h1 className="fw-bold mb-1" style={{ fontSize: 24, color: "#ffffff", letterSpacing: "-0.3px" }}>
+            <h1 className="fw-semibold mb-1" style={{ fontSize: 24, color: "#ffffff", letterSpacing: "-0.3px" }}>
               {title}
             </h1>
             <div style={{ fontSize: 12.5, color: "rgba(255,255,255,0.78)" }}>
@@ -240,7 +261,7 @@ export default function WorkspaceHeader<T>({ config, data, rowActions }: Props<T
                   <div style={{ fontSize: 10, letterSpacing: "0.06em", color: "rgba(255,255,255,0.7)", fontWeight: 600, textTransform: "uppercase" }}>
                     {typeof m.label === "function" ? m.label(data) : m.label}
                   </div>
-                  <div style={{ fontSize: 18, fontWeight: 700, color: "#ffffff", marginTop: 2 }}>{resolve(m.valueAccessor)}</div>
+                  <div style={{ fontSize: 18, fontWeight: 600, color: "#ffffff", marginTop: 2 }}>{resolve(m.valueAccessor)}</div>
                 </div>
               ))}
 
@@ -263,7 +284,7 @@ export default function WorkspaceHeader<T>({ config, data, rowActions }: Props<T
                     </div>
                   )}
                   <div className="d-flex align-items-center justify-content-end gap-2 mt-1">
-                    <span style={{ fontSize: 22, fontWeight: 800, color: "#ffffff", lineHeight: 1.1 }}>{priceBox.value}</span>
+                    <span style={{ fontSize: 22, fontWeight: 600, color: "#ffffff", lineHeight: 1.1 }}>{priceBox.value}</span>
                     {editAction && <span style={{ fontSize: 12, opacity: 0.8 }}>✎</span>}
                   </div>
                 </div>

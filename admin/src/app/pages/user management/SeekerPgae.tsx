@@ -13,8 +13,7 @@ import { PageHeader } from "../../modules/apps/shared_table/entity-list/componen
 import { Content } from "../../../_metronic/layout/components/content";
 import GenericDetailPage from "../../modules/apps/shared_table/entity-list/components/GenericDetailPage";
 import { getRolePortalBaseRoute } from "../../modules/auth/core/roleRoutes";
-import { useRoleAccess } from "../../modules/auth";
-import { getAuth } from "../../modules/auth/core/AuthHelpers";
+import { useRoleAccess, usePermissionAccess } from "../../modules/auth";
 import { DeleteConfirmModal } from "../../modules/apps/component/DeleteConfirmModal";
 import SeekerModal from "../../services/features/seeker/component/SeekerModal";
 import type { Seeker } from "../../services/features/seeker/seeker.types";
@@ -64,14 +63,14 @@ const SeekerList = () => {
 
 const SeekerPage = () => {
   const { isSuperAdmin } = useRoleAccess();
-  const auth = getAuth();
+  const { hasPermission } = usePermissionAccess();
   const toast = useToast();
-  const abilities = auth?.abilities ?? [];
-  const canUpdate = isSuperAdmin && abilities.includes("user.update");
-  const canDelete = isSuperAdmin && abilities.includes("user.delete");
+  const canUpdate = isSuperAdmin && hasPermission("user.update");
+  const canDelete = isSuperAdmin && hasPermission("user.delete");
   const [editingSeeker, setEditingSeeker] = useState<Seeker | null>(null);
   const [deletingSeeker, setDeletingSeeker] = useState<Seeker | null>(null);
   const [saving, setSaving] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const rowActions = [
     ...(canUpdate
@@ -101,6 +100,7 @@ const SeekerPage = () => {
     try {
       await updateSeekerApi(editingSeeker.id, values);
       setEditingSeeker(null);
+      setRefreshKey((k) => k + 1);
       toast.success("Seeker updated.");
     } finally {
       setSaving(false);
@@ -123,7 +123,7 @@ const SeekerPage = () => {
     <>
       <Routes>
         <Route index element={<SeekerList />} />
-        <Route path=":id" element={<GenericDetailPage rowActions={rowActions} />} />
+        <Route path=":id" element={<GenericDetailPage rowActions={rowActions} refreshKey={refreshKey} />} />
       </Routes>
 
       {editingSeeker && (

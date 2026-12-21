@@ -1,79 +1,155 @@
-import { useMemo } from "react";
+import { type ReactNode } from "react";
 import { LocationMapPreview } from "../../../../../services/features/maps/LocationMapPreview";
 import type { MapSectionConfig } from "../../core/DetailTypes";
 
-type Props<T> = {
-  config: MapSectionConfig<T>;
-  data: T;
+type LocationMapCardProps = {
+  title?: string;
+  latitude?: unknown;
+  longitude?: unknown;
+  address?: string | null;
+  shortLocation?: string | null;
+  targetLabel?: string | null;
+  isPinned?: boolean;
+  pinnedContent?: ReactNode;
+  onEdit?: () => void;
 };
 
-const normalizeCoordinate = (value: unknown): number | null => {
-  if (typeof value === "number" && Number.isFinite(value)) {
-    return value;
-  }
+const MAP_HEIGHT = 250;
 
+const normalizeCoordinate = (value: unknown): number | null => {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
   if (typeof value === "string" && value.trim()) {
     const parsed = Number(value);
     return Number.isFinite(parsed) ? parsed : null;
   }
-
   return null;
 };
 
-const MapWidget = <T,>({ config, data }: Props<T>) => {
-  const coordinates = useMemo(() => {
-    const latitude = normalizeCoordinate(
-      typeof config.latAccessor === "function" ? config.latAccessor(data) : (data as Record<string, unknown>)?.[config.latAccessor],
-    );
-    const longitude = normalizeCoordinate(
-      typeof config.lngAccessor === "function" ? config.lngAccessor(data) : (data as Record<string, unknown>)?.[config.lngAccessor],
-    );
+export function LocationMapCard({
+  title = "Location Map",
+  latitude,
+  longitude,
+  address,
+  shortLocation,
+  targetLabel,
+  isPinned,
+  pinnedContent,
+  onEdit,
+}: LocationMapCardProps) {
+  const lat = normalizeCoordinate(latitude);
+  const lng = normalizeCoordinate(longitude);
+  const hasCoords = lat !== null && lng !== null;
+  const pinned = isPinned ?? hasCoords;
 
-    return { latitude, longitude };
-  }, [config, data]);
-
-  if (coordinates.latitude === null || coordinates.longitude === null) {
-    return (
-      <div style={{ background: "#ffffff", border: "1px solid #e6ddd2", borderRadius: 16 }} className="h-100 p-5 d-flex flex-column">
-        <div className="d-flex justify-content-between align-items-center mb-3">
-          <span className="fw-bold" style={{ fontSize: 14.5, color: "#1f160d" }}>{config.title}</span>
-          <span style={{ background: "#faf7f2", border: "1px solid #e6ddd2", color: "#6b5a48", borderRadius: 999, padding: "2px 10px", fontSize: 11, fontWeight: 600 }}>
-            Unpinned
-          </span>
-        </div>
-        <div
-          className="d-flex flex-column align-items-center justify-content-center text-center p-4 flex-grow-1"
+  return (
+    <div style={{ background: "#ffffff", border: "1px solid #e6ddd2", borderRadius: 16 }} className="p-5">
+      <div className="d-flex justify-content-between align-items-center mb-3">
+        <span className="fw-semibold" style={{ fontSize: 14.5, color: "#1f160d" }}>{title}</span>
+        <span
           style={{
-            minHeight: 160,
+            background: pinned ? "#e8f5ee" : "#faf7f2",
+            border: `1px solid ${pinned ? "#b8dfc8" : "#e6ddd2"}`,
+            color: pinned ? "#1f7a4c" : "#6b5a48",
+            borderRadius: 999,
+            padding: "2px 10px",
+            fontSize: 11,
+            fontWeight: 600,
+          }}
+        >
+          {pinned ? "Pinned" : "Unpinned"}
+        </span>
+      </div>
+
+      {pinned ? (
+        <div style={{ height: MAP_HEIGHT, maxHeight: MAP_HEIGHT, overflow: "hidden", borderRadius: 12 }}>
+          {pinnedContent ?? (
+            <LocationMapPreview latitude={lat} longitude={lng} address={address ?? ""} height={MAP_HEIGHT} onChange={() => {}} />
+          )}
+        </div>
+      ) : (
+        <div
+          className="d-flex flex-column align-items-center justify-content-center text-center p-4"
+          style={{
+            height: MAP_HEIGHT,
+            maxHeight: MAP_HEIGHT,
+            position: "relative",
             borderRadius: 12,
             border: "1px solid #ece4da",
             background: "repeating-linear-gradient(0deg, #faf7f2, #faf7f2 21px, #efe9e0 22px), repeating-linear-gradient(90deg, transparent, transparent 21px, #efe9e0 22px)",
             backgroundBlendMode: "multiply",
+            overflow: "hidden",
           }}
         >
-          <div style={{ width: 28, height: 28, borderRadius: "50%", background: "#fff", border: "1px solid #dfd6ca", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 8, color: "#5c4e41" }}>⌖</div>
-          <div style={{ fontSize: 12, color: "#5c4e41" }}>No map coordinates are available for this record yet.</div>
+          {shortLocation && (
+            <span
+              style={{
+                position: "absolute",
+                top: 10,
+                left: 10,
+                background: "#fff",
+                border: "1px solid #e6ddd2",
+                borderRadius: 999,
+                padding: "3px 9px",
+                fontSize: 10.5,
+                fontWeight: 600,
+                color: "#4a3d31",
+                maxWidth: "calc(100% - 20px)",
+                zIndex: 1,
+              }}
+              className="text-truncate"
+            >
+              ⌖ {shortLocation}
+            </span>
+          )}
+          <svg viewBox="0 0 320 180" preserveAspectRatio="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}>
+            <path d="M 0 135 Q 160 90 320 140" fill="none" stroke="#dfd6ca" strokeWidth="2.5" />
+            <path d="M 110 0 Q 150 90 130 180" fill="none" stroke="#e8e0d6" strokeWidth="1.5" />
+          </svg>
+          <div style={{ position: "relative", zIndex: 1, width: 28, height: 28, borderRadius: "50%", background: "#fff", border: "1px solid #dfd6ca", display: "flex", alignItems: "center", justifyContent: "center", marginTop: 18, marginBottom: 8, color: "#5c4e41" }}>⌖</div>
+          <div style={{ position: "relative", zIndex: 1, fontSize: 11.5, color: "#5c4e41", marginBottom: onEdit ? 10 : 0 }} className="text-truncate mw-100 px-2">
+            Pin coordinates for <strong>{targetLabel || "address"}</strong>
+          </div>
+          {onEdit && (
+            <button
+              type="button"
+              onClick={onEdit}
+              style={{ position: "relative", zIndex: 1, background: "#2e2214", color: "#fff", border: "none", borderRadius: 999, padding: "6px 14px", fontSize: 11.5, fontWeight: 600, cursor: "pointer" }}
+            >
+              ⌖ Auto-locate Address
+            </button>
+          )}
         </div>
-      </div>
-    );
-  }
+      )}
+    </div>
+  );
+}
+
+type Props<T> = {
+  config: MapSectionConfig<T>;
+  data: T;
+  onTriggerAction?: (labelMatch: string) => void;
+};
+
+const MapWidget = <T,>({ config, data, onTriggerAction }: Props<T>) => {
+  const record = (data ?? {}) as Record<string, unknown>;
+  const latitude = typeof config.latAccessor === "function" ? config.latAccessor(data) : record?.[config.latAccessor];
+  const longitude = typeof config.lngAccessor === "function" ? config.lngAccessor(data) : record?.[config.lngAccessor];
+
+  const str = (k: string) => (typeof record[k] === "string" ? (record[k] as string) : "");
+  const shortLocation = [str("address_line_1") || str("address") || str("location") || str("name") || str("title"), [str("state"), str("postcode")].filter(Boolean).join(" ")]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
-    <div style={{ background: "#ffffff", border: "1px solid #e6ddd2", borderRadius: 16 }} className="h-100 p-5">
-      <div className="d-flex justify-content-between align-items-center mb-3">
-        <span className="fw-bold" style={{ fontSize: 14.5, color: "#1f160d" }}>{config.title}</span>
-        <span style={{ background: "#e8f5ee", border: "1px solid #b8dfc8", color: "#1f7a4c", borderRadius: 999, padding: "2px 10px", fontSize: 11, fontWeight: 600 }}>
-          Pinned
-        </span>
-      </div>
-      <LocationMapPreview
-          latitude={coordinates.latitude}
-          longitude={coordinates.longitude}
-          address={undefined}
-          onChange={() => {}}
-          height={360}
-      />
-    </div>
+    <LocationMapCard
+      title={config.title || "Location Map"}
+      latitude={latitude}
+      longitude={longitude}
+      address={str("full_address") || str("address") || str("location")}
+      shortLocation={shortLocation}
+      targetLabel={str("suburb") || str("location") || str("address") || str("name") || str("title")}
+      onEdit={onTriggerAction ? () => onTriggerAction("Edit") : undefined}
+    />
   );
 };
 

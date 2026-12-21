@@ -25,28 +25,27 @@ export default function RelatedTable<T>({ config, data: entityData }: Props<T>) 
   const total = useSelector((state) => config.totalSelector(state, entityData)) || 0;
 
   return (
-    <div className="card shadow-sm h-100">
-      <div className="card-header border-0 pt-5 mb-5">
-        <h3 className="card-title align-items-start flex-column">
-          <span className="card-label fw-bold text-gray-900">{config.title}</span>
-        </h3>
+    <div style={{ background: "#ffffff", border: "1px solid #e6ddd2", borderRadius: 16 }} className="h-100 p-5">
+      <div className="d-flex justify-content-between align-items-center mb-4">
+        <span className="fw-semibold" style={{ fontSize: 15, color: "#1f160d" }}>{config.title}</span>
+        <span style={{ background: "#faf7f2", border: "1px solid #ece4da", borderRadius: 999, padding: "3px 10px", fontSize: 11, fontWeight: 600, color: "#5c4e41" }}>
+          {total} records
+        </span>
       </div>
-      <div className="card-body p-0">
-        <EntityList
-          entityName={config.title.toLowerCase()}
-          listingSummary={summary}
-          data={rows}
-          total={total}
-          params={withScope(params)}
-          onParamsChange={handleParamsChange}
-          columns={config.columns}
-          filtersConfig={config.filtersConfig}
-          enableRowClick={config.enableRowClick}
-          getRowLink={config.getRowLink}
-          rowActions={config.rowActions}
-          storageKey={`related_table_${config.id}`}
-        />
-      </div>
+      <EntityList
+        entityName={config.title.toLowerCase()}
+        listingSummary={summary}
+        data={rows}
+        total={total}
+        params={withScope(params)}
+        onParamsChange={handleParamsChange}
+        columns={config.columns}
+        filtersConfig={config.filtersConfig}
+        enableRowClick={config.enableRowClick}
+        getRowLink={config.getRowLink}
+        rowActions={config.rowActions}
+        storageKey={`related_table_${config.id}`}
+      />
     </div>
   );
 }

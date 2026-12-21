@@ -34,7 +34,7 @@ const BreakdownCard = ({ title, entries }: { title: string; entries: Array<[stri
   return (
     <div style={CARD} className="p-5 h-100">
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <span className="fw-bold" style={{ fontSize: 14.5, color: "#1f160d" }}>{title}</span>
+        <span className="fw-semibold" style={{ fontSize: 14.5, color: "#1f160d" }}>{title}</span>
         <span style={{ fontSize: 11.5, color: "#7a6b5d", fontFamily: "ui-monospace, monospace" }}>{total} total</span>
       </div>
       {entries.length === 0 ? (
@@ -48,7 +48,7 @@ const BreakdownCard = ({ title, entries }: { title: string; entries: Array<[stri
               <div key={key}>
                 <div className="d-flex justify-content-between align-items-center mb-2" style={{ fontSize: 12.5 }}>
                   <span className="fw-semibold text-lowercase" style={{ color: "#1f160d" }}>{key || "unknown"}</span>
-                  <span className="fw-bold" style={{ color: "#3d3024" }}>{value} <span style={{ fontWeight: 500, color: "#7a6b5d" }}>({pctText})</span></span>
+                  <span className="fw-semibold" style={{ color: "#3d3024" }}>{value} <span style={{ fontWeight: 500, color: "#7a6b5d" }}>({pctText})</span></span>
                 </div>
                 <div style={{ height: 10, background: "#efeae2", borderRadius: 999, overflow: "hidden" }}>
                   <div style={{ width: `${Math.max(value > 0 ? 6 : 0, pct)}%`, height: "100%", background: shades[idx % shades.length], borderRadius: 999 }} />
@@ -126,7 +126,7 @@ export default function PropertyAnalyticsPanel({ data }: { data: { id?: string }
       {/* Header + Filters */}
       <div style={CARD} className="p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
-          <div className="fw-bold" style={{ fontSize: 15 }}>Performance &amp; Insights</div>
+          <div className="fw-semibold" style={{ fontSize: 15 }}>Performance &amp; Insights</div>
           <div style={{ fontSize: 12, color: "#7a6b5d" }}>Views, engagement actions, and audience breakdown</div>
         </div>
         <div className="d-flex flex-wrap align-items-center gap-2">
@@ -172,7 +172,7 @@ export default function PropertyAnalyticsPanel({ data }: { data: { id?: string }
               }}
             >
               <div style={{ fontSize: 12, fontWeight: 500, color: k.dark ? "rgba(255,255,255,0.75)" : "#6b5a48" }}>{k.label}</div>
-              <div className="fw-bold my-2" style={{ fontSize: 28, lineHeight: 1.1 }}>{k.value}</div>
+              <div className="fw-semibold my-2" style={{ fontSize: 28, lineHeight: 1.1 }}>{k.value}</div>
               <div style={{ fontSize: 11.5, color: k.dark ? "rgba(255,255,255,0.72)" : "#7a6b5d" }}>{k.sub}</div>
             </div>
           </div>
@@ -185,7 +185,7 @@ export default function PropertyAnalyticsPanel({ data }: { data: { id?: string }
           <div style={CARD} className="p-5 h-100 d-flex flex-column justify-content-between">
             <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
               <div>
-                <div className="fw-bold" style={{ fontSize: 14.5 }}>Views and engagement trend</div>
+                <div className="fw-semibold" style={{ fontSize: 14.5 }}>Views and engagement trend</div>
                 <div style={{ fontSize: 11.5, color: "#7a6b5d" }}>
                   Daily listing views vs. enquiries{analytics.period?.from ? ` (${analytics.period.from} – ${analytics.period.to})` : ""}
                 </div>
@@ -245,7 +245,7 @@ export default function PropertyAnalyticsPanel({ data }: { data: { id?: string }
 
         <div className="col-lg-5">
           <div style={CARD} className="p-5 h-100">
-            <div className="fw-bold mb-4" style={{ fontSize: 14.5 }}>Engagement Actions</div>
+            <div className="fw-semibold mb-4" style={{ fontSize: 14.5 }}>Engagement Actions</div>
             <div className="row g-3">
               {ENGAGEMENT_KEYS.map(([key, label]) => (
                 <div key={key} className="col-6">

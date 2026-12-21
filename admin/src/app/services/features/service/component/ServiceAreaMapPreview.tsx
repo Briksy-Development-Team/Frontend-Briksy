@@ -6,6 +6,7 @@ import { geometryToPath } from "../serviceAreaGeometry";
 type Props = {
   serviceArea?: string | null;
   geometry?: ServiceAreaGeometry | null;
+  height?: number;
 };
 
 const getFriendlyGoogleMapsError = (error: unknown) => {
@@ -22,7 +23,7 @@ const getFriendlyGoogleMapsError = (error: unknown) => {
   return message;
 };
 
-const ServiceAreaMapPreview = ({ serviceArea, geometry }: Props) => {
+const ServiceAreaMapPreview = ({ serviceArea, geometry, height = 250 }: Props) => {
   const mapRef = useRef<any>(null);
   const markerRef = useRef<any>(null);
   const polygonRef = useRef<any>(null);
@@ -185,7 +186,7 @@ const ServiceAreaMapPreview = ({ serviceArea, geometry }: Props) => {
   }
 
   return (
-    <div className="position-relative rounded-4 overflow-hidden border bg-light" style={{ minHeight: 360 }}>
+    <div className="position-relative rounded-4 overflow-hidden border bg-light" style={{ height, maxHeight: height }}>
       {loading ? (
         <div className="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center" style={{ zIndex: 1 }}>
           <div className="w-100 h-100 p-4">
@@ -196,7 +197,7 @@ const ServiceAreaMapPreview = ({ serviceArea, geometry }: Props) => {
           </div>
         </div>
       ) : null}
-      <div id="briksy-service-area-map" style={{ width: "100%", height: 360 }} />
+      <div id="briksy-service-area-map" style={{ width: "100%", height }} />
       <div className="position-absolute bottom-0 start-0 m-4 bg-white border rounded-4 shadow-sm px-3 py-2">
         <div className="d-flex flex-column">
           <span className="fw-semibold">Service Area</span>

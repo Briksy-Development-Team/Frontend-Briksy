@@ -1,4 +1,5 @@
 import { listingSummaries } from "../../modules/apps/shared_table/listingSummaries";
+import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Route, Routes } from "react-router-dom";
 
@@ -100,6 +101,7 @@ const CouponList = ({ rowActions }: { rowActions: any[] }) => {
 
 const CouponPage = () => {
   const dispatch = useDispatch<AppDispatch>();
+  const [refreshKey, setRefreshKey] = useState(0);
   const {
     saving,
     isModalOpen,
@@ -118,12 +120,18 @@ const CouponPage = () => {
     {
       label: "Activate",
       permission: "coupon.update",
-      onClick: (row: any) => dispatch(activateCoupon(row.id)).unwrap(),
+      onClick: async (row: any) => {
+        await dispatch(activateCoupon(row.id)).unwrap();
+        setRefreshKey((k) => k + 1);
+      },
     },
     {
       label: "Deactivate",
       permission: "coupon.update",
-      onClick: (row: any) => dispatch(deactivateCoupon(row.id)).unwrap(),
+      onClick: async (row: any) => {
+        await dispatch(deactivateCoupon(row.id)).unwrap();
+        setRefreshKey((k) => k + 1);
+      },
     },
     {
       label: "Delete",
@@ -137,7 +145,7 @@ const CouponPage = () => {
     <>
       <Routes>
         <Route index element={<CouponList rowActions={rowActions} />} />
-        <Route path=":id" element={<GenericDetailPage rowActions={rowActions} />} />
+        <Route path=":id" element={<GenericDetailPage rowActions={rowActions} refreshKey={refreshKey} />} />
       </Routes>
 
       {isModalOpen && (
@@ -145,14 +153,15 @@ const CouponPage = () => {
           initialValues={editingCoupon}
           isSubmitting={saving}
           onClose={() => dispatch(closeCouponModal())}
-          onSubmit={(values) =>
-            dispatch(
+          onSubmit={async (values) => {
+            await dispatch(
               saveCoupon({
                 id: editingCoupon?.id,
                 values,
               }),
-            ).unwrap()
-          }
+            ).unwrap();
+            setRefreshKey((k) => k + 1);
+          }}
         />
       )}
 

@@ -39,12 +39,17 @@ export const seekerDetailConfig: DetailConfig<Seeker> = {
     {
       id: "overview",
       label: "Overview",
-      sections: ["personal_info", "recent_activity"],
+      sections: ["personal_info"],
     },
     {
       id: "inquiries",
       label: "Property Enquiries",
       sections: ["property_inquiries"],
+    },
+    {
+      id: "activity",
+      label: "Activity",
+      sections: ["recent_activity"],
     },
     {
       id: "emails",
@@ -62,7 +67,7 @@ export const seekerDetailConfig: DetailConfig<Seeker> = {
       id: "personal_info",
       type: "info",
       title: "Personal Information",
-      gridColumnSpan: 8,
+      gridColumnSpan: 12,
       fields: [
         { label: "ID", accessor: (data) => getDisplayId(data), colSpan: 6 },
         { label: "Full Name", accessor: "name", colSpan: 6 },
@@ -81,7 +86,7 @@ export const seekerDetailConfig: DetailConfig<Seeker> = {
       id: "recent_activity",
       type: "timeline",
       title: "Activity Timeline",
-      gridColumnSpan: 4,
+      gridColumnSpan: 12,
     },
     {
       id: "property_inquiries",

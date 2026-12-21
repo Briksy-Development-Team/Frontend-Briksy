@@ -130,8 +130,9 @@ export default function InquiryPage() {
     const { isSuperAdmin } = useRoleAccess();
     const [selectedInquiry, setSelectedInquiry] = useState<any | null>(null);
     const [statusInquiry, setStatusInquiry] = useState<any | null>(null);
+    const [refreshKey, setRefreshKey] = useState(0);
     const rowActions = isSuperAdmin ? [{ label: "Create Checkout Link", permission: "plan.update", onClick: (row: any) => { setSelectedInquiry(row); } }, { label: "Change Status", permission: "plan.update", onClick: (row: any) => { setStatusInquiry(row); } }] : undefined;
     return (
-        <><Routes><Route index element={<InquiryList rowActions={rowActions} pricingOnly={pricingOnly} auctionOnly={auctionOnly} serviceOnly={serviceOnly} agentOnly={agentOnly} />} /><Route path=":id" element={<GenericDetailPage rowActions={rowActions} />} /></Routes>{selectedInquiry && <CheckoutLinkModal inquiry={selectedInquiry} onClose={() => setSelectedInquiry(null)} />}{statusInquiry && <InquiryStatusModal inquiry={statusInquiry} onClose={() => setStatusInquiry(null)} />}</>
+        <><Routes><Route index element={<InquiryList rowActions={rowActions} pricingOnly={pricingOnly} auctionOnly={auctionOnly} serviceOnly={serviceOnly} agentOnly={agentOnly} />} /><Route path=":id" element={<GenericDetailPage rowActions={rowActions} refreshKey={refreshKey} />} /></Routes>{selectedInquiry && <CheckoutLinkModal inquiry={selectedInquiry} onClose={() => setSelectedInquiry(null)} />}{statusInquiry && <InquiryStatusModal inquiry={statusInquiry} onUpdated={() => setRefreshKey((k) => k + 1)} onClose={() => setStatusInquiry(null)} />}</>
     );
 }

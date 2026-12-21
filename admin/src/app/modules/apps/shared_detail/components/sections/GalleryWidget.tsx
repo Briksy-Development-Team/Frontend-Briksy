@@ -136,7 +136,7 @@ export default function GalleryWidget<T>({ config, data, onTriggerAction }: Prop
           {/* Header Bar */}
           <div style={CARD} className="p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
-              <div className="fw-bold" style={{ fontSize: 14.5 }}>Media Collections</div>
+              <div className="fw-semibold" style={{ fontSize: 14.5 }}>Media Collections</div>
               <div style={{ fontSize: 12, color: "#7a6b5d" }}>
                 {boards.length} boards · {totalCount} {totalCount === 1 ? "item" : "items"} · Click any board to open its Pinterest gallery
               </div>
@@ -171,7 +171,7 @@ export default function GalleryWidget<T>({ config, data, onTriggerAction }: Prop
                           borderRadius: 999,
                           padding: "3px 9px",
                           fontSize: 10,
-                          fontWeight: 700,
+                          fontWeight: 600,
                           letterSpacing: "0.04em",
                         }}
                       >
@@ -189,8 +189,8 @@ export default function GalleryWidget<T>({ config, data, onTriggerAction }: Prop
                                 {secondUrl && <img src={secondUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
                               </div>
                               <div style={{ flex: 1, background: "#f8f4ee", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
-                                <span className="fw-bold" style={{ fontSize: 16, color: "#1f160d" }}>{b.items.length}</span>
-                                <span style={{ fontSize: 9.5, fontWeight: 700, color: "#7a6b5d", letterSpacing: "0.05em" }}>PHOTOS</span>
+                                <span className="fw-semibold" style={{ fontSize: 16, color: "#1f160d" }}>{b.items.length}</span>
+                                <span style={{ fontSize: 9.5, fontWeight: 600, color: "#7a6b5d", letterSpacing: "0.05em" }}>PHOTOS</span>
                               </div>
                             </div>
                           </div>
@@ -221,7 +221,7 @@ export default function GalleryWidget<T>({ config, data, onTriggerAction }: Prop
                             <span style={{ width: 42, height: 42, borderRadius: "50%", background: "rgba(255,255,255,0.92)", color: "#1f160d", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>▶</span>
                           </span>
                           {dur && (
-                            <span style={{ position: "absolute", right: 10, bottom: 10, background: "rgba(20,14,8,0.82)", color: "#fff", borderRadius: 6, padding: "2px 7px", fontSize: 10.5, fontWeight: 700, fontFamily: "ui-monospace, monospace" }}>
+                            <span style={{ position: "absolute", right: 10, bottom: 10, background: "rgba(20,14,8,0.82)", color: "#fff", borderRadius: 6, padding: "2px 7px", fontSize: 10.5, fontWeight: 600, fontFamily: "ui-monospace, monospace" }}>
                               {dur}
                             </span>
                           )}
@@ -236,7 +236,7 @@ export default function GalleryWidget<T>({ config, data, onTriggerAction }: Prop
 
                     <div className="d-flex align-items-center justify-content-between gap-2 p-4 mt-auto">
                       <div>
-                        <div className="fw-bold" style={{ fontSize: 13.5 }}>{b.title}</div>
+                        <div className="fw-semibold" style={{ fontSize: 13.5 }}>{b.title}</div>
                         <div style={{ fontSize: 11.5, color: "#7a6b5d" }}>{b.subtitle}</div>
                       </div>
                       <span style={{ width: 30, height: 30, borderRadius: "50%", border: "1px solid #e6ddd2", display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#4a3d31", flexShrink: 0 }}>→</span>
@@ -254,7 +254,7 @@ export default function GalleryWidget<T>({ config, data, onTriggerAction }: Prop
               <button type="button" onClick={() => setSelectedBoard(null)} style={{ background: "#faf7f2", border: "1px solid #e6ddd2", borderRadius: 999, padding: "6px 12px", fontSize: 12, fontWeight: 600, color: "#1f160d", cursor: "pointer" }}>
                 ← All Boards
               </button>
-              <span className="fw-bold px-2" style={{ fontSize: 13.5, borderRight: "1px solid #e6ddd2" }}>
+              <span className="fw-semibold px-2" style={{ fontSize: 13.5, borderRight: "1px solid #e6ddd2" }}>
                 {selectedBoard === "all" ? "All Media" : activeBoardMeta?.title}
               </span>
               <button
@@ -311,7 +311,7 @@ export default function GalleryWidget<T>({ config, data, onTriggerAction }: Prop
               return (
                 <div key={`${item.kind}-${idx}-${item.url}`} className="briksy-pin-card" onClick={() => openLightbox(idx)}>
                   {isCover && (
-                    <span style={{ position: "absolute", top: 10, left: 10, zIndex: 2, background: "rgba(31,22,13,0.8)", color: "#fff", fontSize: 10, fontWeight: 700, letterSpacing: "0.04em", padding: "3px 9px", borderRadius: 999 }}>
+                    <span style={{ position: "absolute", top: 10, left: 10, zIndex: 2, background: "rgba(31,22,13,0.8)", color: "#fff", fontSize: 10, fontWeight: 600, letterSpacing: "0.04em", padding: "3px 9px", borderRadius: 999 }}>
                       COVER
                     </span>
                   )}
@@ -357,7 +357,7 @@ export default function GalleryWidget<T>({ config, data, onTriggerAction }: Prop
                 <span style={{ width: 38, height: 38, borderRadius: 10, background: "#fff", border: "1px solid #e6ddd2", display: "inline-flex", alignItems: "center", justifyContent: "center", marginBottom: 10, color: "#4a3d31" }}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></svg>
                 </span>
-                <div className="fw-bold" style={{ fontSize: 13.5 }}>Add More Media</div>
+                <div className="fw-semibold" style={{ fontSize: 13.5 }}>Add More Media</div>
                 <div style={{ fontSize: 11.5, color: "#7a6b5d", margin: "4px 0 12px" }}>Drop photos, floor plans, videos or reels</div>
                 <button type="button" style={{ background: "#2e2214", color: "#fff", border: "none", borderRadius: 999, padding: "7px 14px", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
                   ↑ Upload Media

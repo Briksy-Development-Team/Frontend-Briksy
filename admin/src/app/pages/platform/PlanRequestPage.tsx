@@ -1,4 +1,5 @@
 import { listingSummaries } from "../../modules/apps/shared_table/listingSummaries";
+import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Route, Routes } from "react-router-dom";
 
@@ -80,6 +81,7 @@ const PlanRequestList = ({ rowActions }: { rowActions: any[] }) => {
 
 export default function PlanRequestPage() {
   const dispatch = useDispatch<AppDispatch>();
+  const [refreshKey, setRefreshKey] = useState(0);
   const {
     isModalOpen,
     editingRequest,
@@ -91,6 +93,11 @@ export default function PlanRequestPage() {
   } = useSelector((s: RootState) => s.planRequests);
 
   const rowActions = [
+    {
+      label: "Edit",
+      permission: "plan_request.update",
+      onClick: (row: any) => dispatch(openPlanRequestModal(row)),
+    },
     {
       label: "Approve",
       permission: "plan_request.approve",
@@ -125,7 +132,7 @@ export default function PlanRequestPage() {
     <>
       <Routes>
         <Route index element={<PlanRequestList rowActions={rowActions} />} />
-        <Route path=":id" element={<GenericDetailPage rowActions={rowActions} />} />
+        <Route path=":id" element={<GenericDetailPage rowActions={rowActions} refreshKey={refreshKey} />} />
       </Routes>
 
       {isModalOpen && (
@@ -133,14 +140,15 @@ export default function PlanRequestPage() {
           initialValues={editingRequest}
           isSubmitting={saving}
           onClose={() => dispatch(closePlanRequestModal())}
-          onSubmit={(values) =>
-            dispatch(
+          onSubmit={async (values) => {
+            await dispatch(
               savePlanRequest({
                 id: editingRequest?.id,
                 values,
               }),
-            ).unwrap()
-          }
+            ).unwrap();
+            setRefreshKey((k) => k + 1);
+          }}
         />
       )}
 
@@ -150,8 +158,8 @@ export default function PlanRequestPage() {
           action={reviewAction}
           isSubmitting={saving}
           onClose={() => dispatch(closeReviewModal())}
-          onSubmit={(payload) =>
-            dispatch(
+          onSubmit={async (payload) => {
+            await dispatch(
               reviewAction === "approve"
                 ? approvePlanRequest({
                   id: reviewingRequest.id,
@@ -161,8 +169,9 @@ export default function PlanRequestPage() {
                   id: reviewingRequest.id,
                   payload,
                 }),
-            ).unwrap()
-          }
+            ).unwrap();
+            setRefreshKey((k) => k + 1);
+          }}
         />
       )}
 

@@ -13,6 +13,8 @@ type Props<T> = {
   data: T;
   onSelectTab?: (tabId: string) => void;
   onTriggerAction?: (labelMatch: string) => void;
+  editActionLabel?: string;
+  onEditAction?: () => void;
 };
 
 function NotesWidget({ data }: { data: any }) {
@@ -27,13 +29,44 @@ function NotesWidget({ data }: { data: any }) {
     catch { setMessage("Unable to save notes"); }
     finally { setSaving(false); }
   };
-  return <div className="card shadow-sm h-100"><div className="card-header border-0 pt-5"><h3 className="card-title fw-bold text-gray-900">Internal Notes</h3></div><div className="card-body pt-2"><textarea className="form-control form-control-solid" rows={6} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Add internal notes" /><div className="d-flex align-items-center justify-content-between mt-3"><span className="text-muted fs-7">{message || "Visible to authorised staff only."}</span><button type="button" className="btn btn-primary btn-sm" onClick={save} disabled={saving}>{saving ? "Saving…" : "Save notes"}</button></div></div></div>;
+  return (
+    <div style={{ background: "#ffffff", border: "1px solid #e6ddd2", borderRadius: 16 }} className="h-100 p-5 d-flex flex-column justify-content-between">
+      <div>
+        <div className="d-flex align-items-center gap-3 mb-4">
+          <span style={{ width: 34, height: 34, borderRadius: "50%", background: "#2e2214", color: "#fff", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: 13 }}>✎</span>
+          <div>
+            <div className="fw-semibold" style={{ fontSize: 15, color: "#1f160d" }}>Internal Notes</div>
+            <div style={{ fontSize: 12, color: "#7a6b5d" }}>Visible to authorised staff only</div>
+          </div>
+        </div>
+        <textarea
+          className="form-control"
+          style={{ background: "#faf7f2", border: "1px solid #ece4da", borderRadius: 12, color: "#1f160d", fontSize: 13 }}
+          rows={6}
+          value={notes}
+          onChange={(event) => setNotes(event.target.value)}
+          placeholder="Add internal notes"
+        />
+      </div>
+      <div className="d-flex align-items-center justify-content-between mt-4">
+        <span style={{ fontSize: 12, color: "#7a6b5d" }}>{message || "Changes apply immediately on save."}</span>
+        <button
+          type="button"
+          onClick={save}
+          disabled={saving}
+          style={{ background: "#2e2214", color: "#ffffff", border: "none", borderRadius: 999, padding: "7px 16px", fontSize: 12, fontWeight: 600, cursor: "pointer" }}
+        >
+          {saving ? "Saving…" : "Save notes"}
+        </button>
+      </div>
+    </div>
+  );
 }
 
-export default function SectionRenderer<T>({ config, data, onSelectTab, onTriggerAction }: Props<T>) {
+export default function SectionRenderer<T>({ config, data, onSelectTab, onTriggerAction, editActionLabel, onEditAction }: Props<T>) {
   switch (config.type) {
     case "info":
-      return <InfoCard config={config} data={data} onTriggerAction={onTriggerAction} />;
+      return <InfoCard config={config} data={data} onTriggerAction={onTriggerAction} editActionLabel={editActionLabel} onEditAction={onEditAction} />;
     
     case "table":
       return <RelatedTable config={config} data={data} />;
@@ -45,7 +78,7 @@ export default function SectionRenderer<T>({ config, data, onSelectTab, onTrigge
       }
       return (
         <div style={{ background: "#ffffff", border: "1px solid #e6ddd2", borderRadius: 16 }} className="h-100 p-5">
-          <div className="fw-bold mb-4" style={{ fontSize: 15, color: "#1f160d" }}>{config.title}</div>
+          <div className="fw-semibold mb-4" style={{ fontSize: 15, color: "#1f160d" }}>{config.title}</div>
           <CustomComponent data={data} onSelectTab={onSelectTab} onTriggerAction={onTriggerAction} />
         </div>
       );
@@ -55,7 +88,7 @@ export default function SectionRenderer<T>({ config, data, onSelectTab, onTrigge
       return <GalleryWidget config={config} data={data} onTriggerAction={onTriggerAction} />;
 
     case "map":
-      return <MapWidget config={config} data={data} />;
+      return <MapWidget config={config} data={data} onTriggerAction={onTriggerAction} />;
 
     case "timeline":
       return <TimelineWidget config={config} data={data} />;
@@ -65,7 +98,7 @@ export default function SectionRenderer<T>({ config, data, onSelectTab, onTrigge
         <div className="card shadow-sm h-100 border-dashed border-primary">
           <div className="card-header border-0 pt-5">
             <h3 className="card-title align-items-start flex-column">
-              <span className="card-label fw-bold text-gray-900">{config.title}</span>
+              <span className="card-label fw-semibold text-gray-900">{config.title}</span>
             </h3>
           </div>
           <div className="card-body pt-5 d-flex align-items-center justify-content-center">
