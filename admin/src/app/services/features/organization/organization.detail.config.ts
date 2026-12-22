@@ -78,6 +78,13 @@ const navigateInsidePortal = (path: string) => {
 export const organizationDetailConfig: DetailConfig<any> = {
   header: {
     titleAccessor: "name",
+    idAccessor: getOrganizationDisplayId,
+    coverAccessor: (data) => data?.banner_url ?? data?.logo_url ?? null,
+    eyebrowAccessor: (data) =>
+      [data?.type?.name ?? "ORGANISATION", data?.business_type?.replace(/_/g, " "), data?.state]
+        .filter(Boolean)
+        .map((s) => String(s).toUpperCase())
+        .join(" · "),
     subtitleAccessor: getOrganizationSubtitle,
     badges: [
       {
@@ -100,7 +107,7 @@ export const organizationDetailConfig: DetailConfig<any> = {
     {
       id: "overview",
       label: "Overview",
-      sections: ["company_info"],
+      sections: ["company_info", "organization_map"],
     },
     {
       id: "staff",
@@ -131,7 +138,7 @@ export const organizationDetailConfig: DetailConfig<any> = {
       id: "company_info",
       type: "info",
       title: "Company Information",
-      gridColumnSpan: 12,
+      gridColumnSpan: 8,
       fields: [
         { label: "Company Name", accessor: "name", colSpan: 6 },
         { label: "ID", accessor: getOrganizationDisplayId, colSpan: 6 },
@@ -145,10 +152,25 @@ export const organizationDetailConfig: DetailConfig<any> = {
         { label: "ABN", accessor: "abn", colSpan: 6 },
         { label: "ACN", accessor: "acn", colSpan: 6 },
         { label: "Address", accessor: "address", colSpan: 6 },
-        { label: "Postcode", accessor: "postcode", colSpan: 6 },
-        { label: "State", accessor: "state", colSpan: 6 },
+        { label: "State", accessor: "state", colSpan: 3 },
+        { label: "Postcode", accessor: "postcode", colSpan: 3 },
+        { label: "Website", accessor: "website", colSpan: 6 },
         { label: "Slug", accessor: "slug", colSpan: 6 },
+        {
+          label: "Service Areas",
+          accessor: (data) => Array.isArray(data?.service_areas) && data.service_areas.length ? data.service_areas.join(", ") : null,
+          colSpan: 12,
+        },
+        { label: "Description", accessor: "description", colSpan: 12 },
       ],
+    },
+    {
+      id: "organization_map",
+      type: "map",
+      title: "Location Map",
+      gridColumnSpan: 4,
+      latAccessor: "latitude",
+      lngAccessor: "longitude",
     },
     {
       id: "staff_members",

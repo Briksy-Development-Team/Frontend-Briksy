@@ -41,6 +41,7 @@ export default function BuilderProjectPage() {
   const [editingProject, setEditingProject] = useState<BuilderProject | null>(null);
   const [data, setData] = useState<BuilderProject[]>([]);
   const [total, setTotal] = useState(0);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const listRequest = useRef(0);
   const fetchProjects = useCallback(async (params?: any) => {
@@ -81,6 +82,7 @@ export default function BuilderProjectPage() {
       }
       setShowProjectModal(false);
       setEditingProject(null);
+      setRefreshKey((k) => k + 1);
       setNotice(editingProject
         ? "Project updated successfully. It will be reviewed again before publication."
         : "Project submitted successfully. It will be published after Super Admin review.");
@@ -151,6 +153,7 @@ export default function BuilderProjectPage() {
         ? { rejection_reason }
         : undefined);
       setNotice(action === "approve" ? "Project approved and published." : "Project rejected.");
+      setRefreshKey((k) => k + 1);
       await fetchProjects(params);
       return response.data?.data;
     } catch (reason: any) {
@@ -196,7 +199,7 @@ export default function BuilderProjectPage() {
       <>
         {error && <div className="alert alert-danger mx-4 mt-4 mb-0" role="alert">{error}</div>}
         {notice && <div className="alert alert-success mx-4 mt-4 mb-0" role="status">{notice}</div>}
-        <GenericDetailPage rowActions={detailActions} />
+        <GenericDetailPage rowActions={detailActions} refreshKey={refreshKey} />
         {showProjectModal && (
           <BuilderProjectModal
             initialValues={editingProject}

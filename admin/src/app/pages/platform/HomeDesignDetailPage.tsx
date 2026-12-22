@@ -1,9 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import axiosInstance from "../../services/api/axiosInstance";
 import { Content } from "../../../_metronic/layout/components/content";
 import type { HomeDesign } from "../../services/features/home_designs/home_design.types";
 import { getApiErrorMessage } from "../../utils/apiErrors";
+import DynamicWorkspace from "../../modules/apps/shared_detail/DynamicWorkspace";
+import type { DetailConfig } from "../../modules/apps/shared_detail/core/DetailTypes";
+import { getDisplayId } from "../../services/utils/displayId";
+
+type WorkspaceDesign = Omit<HomeDesign, "images"> & {
+  images: Array<{ url: string }>;
+  videos: Array<{ url: string }>;
+};
 
 const apiMediaUrl = (media: { id?: string; file_url?: string }) => {
   if (!media.id) return media.file_url ?? "";
@@ -15,9 +23,10 @@ const apiMediaUrl = (media: { id?: string; file_url?: string }) => {
   return `/api/media/${media.id}`;
 };
 
-const formatValue = (value: unknown) => value === null || value === undefined || value === "" ? "—" : String(value);
-const money = (value: unknown) => value === null || value === undefined || value === "" ? "Contact builder" : `AUD $${Number(value).toLocaleString()}`;
-const FileText = ({ size = 32 }: { size?: number }) => <span style={{ fontSize: size }} aria-hidden="true">📄</span>;
+const formatValue = (value: unknown) => (value === null || value === undefined || value === "" ? "—" : String(value));
+const money = (value: unknown) => (value === null || value === undefined || value === "" ? "Contact builder" : `AUD $${Number(value).toLocaleString()}`);
+const SUB_CARD = { background: "#faf7f2", border: "1px solid #ece4da", borderRadius: 14, padding: 16 };
+const TILE = { background: "#ffffff", border: "1px solid #ece4da", borderRadius: 12, padding: "10px 14px" };
 
 export default function HomeDesignDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -28,68 +37,167 @@ export default function HomeDesignDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const load = async () => {
+  useEffect(() => {
     if (!id) return;
+    let active = true;
     setLoading(true);
-    try {
-      const response = await axiosInstance.get<{ data: HomeDesign }>(`${base}/home-designs/${id}`);
-      setDesign(response.data.data);
-    } catch (reason) {
-      setError(getApiErrorMessage(reason));
-    } finally {
-      setLoading(false);
-    }
-  };
+    void axiosInstance
+      .get<{ data: HomeDesign }>(`${base}/home-designs/${id}`)
+      .then((response) => { if (active) setDesign(response.data.data); })
+      .catch((reason) => { if (active) setError(getApiErrorMessage(reason)); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [base, id]);
 
-  useEffect(() => { void load(); }, [id]);
+  const workspaceData = useMemo<WorkspaceDesign | null>(() => {
+    if (!design) return null;
+    const media = design.media ?? [];
+    return {
+      ...design,
+      images: media.filter((m) => m.media_type === "image").map((m) => ({ url: apiMediaUrl(m) })),
+      videos: media.filter((m) => m.media_type === "video").map((m) => ({ url: apiMediaUrl(m) })),
+    };
+  }, [design]);
 
-  const media = useMemo(() => design?.media ?? [], [design]);
-  const specs = design?.specifications ?? {};
-  const pricing = design?.pricing ?? {};
-  const variants = design?.variants ?? [];
-  const specRows: Array<[string, unknown]> = [["Bedrooms", specs.bedrooms], ["Bathrooms", specs.bathrooms], ["Toilets", specs.toilets], ["Car spaces", specs.car_spaces], ["Storeys", specs.storeys], ["Floor area", specs.total_floor_area_sqm ? `${specs.total_floor_area_sqm} sqm` : null], ["Minimum lot area", specs.minimum_lot_area_sqm ? `${specs.minimum_lot_area_sqm} sqm` : null]];
+  const config = useMemo<DetailConfig<WorkspaceDesign>>(() => ({
+    header: {
+      titleAccessor: "name",
+      idAccessor: (d) => d.reference || getDisplayId(d),
+      coverAccessor: (d) => d?.images?.[0]?.url ?? null,
+      eyebrowAccessor: (d) => ["HOME DESIGN", d?.category].filter(Boolean).map((s) => String(s).toUpperCase()).join(" · "),
+      subtitleAccessor: (d) => d?.short_description || d?.description || "Reusable home design catalogue entry",
+      badges: [
+        {
+          label: (d) => String(d?.status ?? "draft").replace(/_/g, " "),
+          color: (d) => (d?.status === "published" ? "success" : d?.status === "rejected" ? "danger" : "warning"),
+        },
+      ],
+      priceAccessor: (d) => ({
+        label: "Starting Price",
+        value: d?.pricing?.type === "contact_builder" ? "Contact builder" : money(d?.pricing?.starting_price ?? d?.pricing?.base_price),
+      }),
+    },
+    tabs: [
+      { id: "overview", label: "Overview", sections: ["design_info", "pricing_info"] },
+      { id: "gallery", label: "Gallery", sections: ["design_gallery"] },
+      { id: "variants", label: "Variants & Options", sections: ["variants_section"] },
+    ],
+    sections: [
+      {
+        id: "design_info",
+        type: "info",
+        title: "Design Specifications",
+        gridColumnSpan: 8,
+        fields: [
+          { label: "Reference", accessor: (d) => d.reference || "—", colSpan: 6 },
+          { label: "Category", accessor: (d) => d.category || "—", colSpan: 6 },
+          { label: "Bedrooms", accessor: (d) => formatValue(d.specifications?.bedrooms), colSpan: 4 },
+          { label: "Bathrooms", accessor: (d) => formatValue(d.specifications?.bathrooms), colSpan: 4 },
+          { label: "Toilets", accessor: (d) => formatValue(d.specifications?.toilets), colSpan: 4 },
+          { label: "Car Spaces", accessor: (d) => formatValue(d.specifications?.car_spaces), colSpan: 4 },
+          { label: "Storeys", accessor: (d) => formatValue(d.specifications?.storeys), colSpan: 4 },
+          { label: "Floor Area", accessor: (d) => (d.specifications?.total_floor_area_sqm ? `${d.specifications.total_floor_area_sqm} sqm` : null), colSpan: 4 },
+          { label: "Minimum Lot Area", accessor: (d) => (d.specifications?.minimum_lot_area_sqm ? `${d.specifications.minimum_lot_area_sqm} sqm` : null), colSpan: 6 },
+          { label: "Features", accessor: (d) => (d.features?.length ? d.features.join(", ") : null), colSpan: 6 },
+          { label: "Description", accessor: (d) => d.description || null, colSpan: 12 },
+        ],
+      },
+      {
+        id: "pricing_info",
+        type: "info",
+        title: "Pricing & Areas",
+        gridColumnSpan: 4,
+        fields: [
+          { label: "Pricing Model", accessor: (d) => String(d.pricing?.type ?? "contact_builder").replace(/_/g, " "), colSpan: 12 },
+          { label: "Base Price", accessor: (d) => money(d.pricing?.base_price), colSpan: 12 },
+          { label: "Starting Price", accessor: (d) => money(d.pricing?.starting_price), colSpan: 12 },
+          { label: "Service Areas", accessor: (d) => (d.service_areas?.length ? d.service_areas.join(", ") : null), colSpan: 12 },
+          { label: "Included Packages", accessor: (d) => (d.inclusion_packages?.length ? d.inclusion_packages.map((p) => p.name).join(", ") : null), colSpan: 12 },
+        ],
+      },
+      {
+        id: "design_gallery",
+        type: "gallery",
+        title: "Media & Documents",
+        gridColumnSpan: 12,
+        imagesAccessor: (d) => (d?.images ?? []).map((img) => img?.url).filter(Boolean),
+      },
+      {
+        id: "variants_section",
+        type: "custom",
+        title: "Variants, Facades & Interior Options",
+        gridColumnSpan: 12,
+        component: ({ data: d }) => {
+          const variants = d?.variants ?? [];
+          const facades = d?.facades ?? [];
+          const interiors = d?.interior_options ?? [];
+          return (
+            <div className="d-flex flex-column gap-4">
+              <div style={SUB_CARD}>
+                <div className="fw-semibold mb-3" style={{ fontSize: 13 }}>Design Variants ({variants.length})</div>
+                {variants.length ? (
+                  <div className="row g-3">
+                    {variants.map((v) => (
+                      <div key={v.id ?? v.name} className="col-md-4">
+                        <div style={TILE}>
+                          <div className="fw-semibold" style={{ fontSize: 13.5 }}>{v.name}</div>
+                          <div style={{ fontSize: 11.5, color: "#7a6b5d" }}>Ref: {formatValue(v.reference)} · {money(v.pricing?.base_price)}</div>
+                          <div style={{ fontSize: 11.5, color: "#5c4e41", marginTop: 4 }}>
+                            {formatValue(v.specifications?.bedrooms)} Bed · {formatValue(v.specifications?.bathrooms)} Bath
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div style={{ fontSize: 12.5, color: "#7a6b5d" }}>No variants configured.</div>
+                )}
+              </div>
 
-  if (loading) return <Content><div className="card"><div className="card-body py-20 text-center text-muted">Loading home design...</div></div></Content>;
-  if (error || !design) return <Content><div className="alert alert-danger">{error ?? "Home design not found."}</div><Link to={base + "/home-designs"} className="btn btn-light">← Back to Home Designs</Link></Content>;
+              <div className="row g-3">
+                <div className="col-md-6">
+                  <div style={SUB_CARD} className="h-100">
+                    <div className="fw-semibold mb-3" style={{ fontSize: 13 }}>Approved Facades ({facades.length})</div>
+                    {facades.length ? facades.map((f) => (
+                      <div key={f.id ?? f.name} style={TILE} className="mb-2">
+                        <div className="fw-semibold" style={{ fontSize: 13 }}>{f.name}{f.is_primary ? " · Primary" : ""}</div>
+                        <div style={{ fontSize: 11.5, color: "#7a6b5d" }}>{f.architectural_style || "Standard facade"} · {f.classification || "standard"}</div>
+                      </div>
+                    )) : <div style={{ fontSize: 12.5, color: "#7a6b5d" }}>No facades configured.</div>}
+                  </div>
+                </div>
+                <div className="col-md-6">
+                  <div style={SUB_CARD} className="h-100">
+                    <div className="fw-semibold mb-3" style={{ fontSize: 13 }}>Interior Options ({interiors.length})</div>
+                    {interiors.length ? interiors.map((o) => (
+                      <div key={o.id ?? o.name} style={TILE} className="mb-2">
+                        <div className="fw-semibold" style={{ fontSize: 13 }}>{o.name}</div>
+                        <div style={{ fontSize: 11.5, color: "#7a6b5d" }}>{o.category} · {o.is_upgrade ? "Upgrade" : "Included option"}</div>
+                      </div>
+                    )) : <div style={{ fontSize: 12.5, color: "#7a6b5d" }}>No interior options configured.</div>}
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        },
+      },
+    ],
+  }), []);
+
+  const rowActions = !reviewMode && design
+    ? [{ label: "Edit", onClick: () => navigate(`${base}/home-designs?edit=${design.id}`) }]
+    : [];
 
   return (
     <Content>
-      <div className="d-flex align-items-center justify-content-between gap-3 mb-5 flex-wrap">
-        <Link to={base + "/home-designs"} className="btn btn-light">← Back to Home Designs</Link>
-        <div className="d-flex gap-2">
-          <span className="badge badge-light-primary text-capitalize px-4 py-3">{design.status.replace(/_/g, " ")}</span>
-          {!reviewMode && <button type="button" className="btn btn-primary" onClick={() => navigate(`${base}/home-designs?edit=${design.id}`)}>Edit design</button>}
-        </div>
-      </div>
-
-      <div className="card mb-6 overflow-hidden">
-        <div className="card-body p-0">
-          <div className="row g-0">
-            <div className="col-lg-7 bg-light-primary d-flex align-items-center justify-content-center" style={{ minHeight: 330 }}>
-              {media.find((item) => item.media_type === "image") ? <img src={apiMediaUrl(media.find((item) => item.media_type === "image")!)} alt={design.name} className="w-100 h-100 object-fit-cover" style={{ minHeight: 330, maxHeight: 460 }} /> : <div className="text-muted">No primary image uploaded</div>}
-            </div>
-            <div className="col-lg-5 p-8 d-flex flex-column justify-content-center">
-              <div className="text-muted text-uppercase fs-8 fw-bold mb-2">{design.category || "Home design"}</div>
-              <h1 className="fs-1 fw-bold mb-2">{design.name}</h1>
-              {design.reference && <div className="text-muted mb-4">Reference: {design.reference}</div>}
-              <p className="text-gray-700 mb-5">{design.short_description || design.description || "Reusable home design catalogue entry."}</p>
-              <div className="fs-2 fw-bold text-primary">{pricing.type === "contact_builder" ? "Contact builder for pricing" : money(pricing.starting_price ?? pricing.base_price)}</div>
-              {design.service_areas?.length ? <div className="d-flex align-items-center gap-2 text-muted mt-4">⌖ {design.service_areas.join(", ")}</div> : null}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="row g-6 mb-6">
-        <section className="col-lg-8"><div className="card h-100"><div className="card-body p-7"><h2 className="fs-2 fw-bold mb-5">Design overview</h2><p className="text-gray-700 white-space-pre-wrap">{design.description || "No detailed description has been added."}</p><div className="row g-4 mt-3">{specRows.map(([label, value]) => <div className="col-sm-4" key={label}><div className="text-muted fs-7">{label}</div><div className="fs-4 fw-semibold mt-1">{formatValue(value)}</div></div>)}</div>{design.features?.length ? <div className="mt-6"><h3 className="fs-5 fw-bold mb-3">Features</h3><div className="d-flex flex-wrap gap-2">{design.features.map((feature) => <span className="badge badge-light-secondary px-3 py-2" key={feature}>{feature}</span>)}</div></div> : null}</div></div></section>
-        <aside className="col-lg-4"><div className="card h-100"><div className="card-body p-7"><h2 className="fs-2 fw-bold mb-5">Pricing</h2><div className="text-muted fs-7">Pricing model</div><div className="fs-4 fw-semibold text-capitalize mb-5">{String(pricing.type ?? "contact_builder").replace(/_/g, " ")}</div><div className="d-flex justify-content-between border-bottom py-3"><span className="text-muted">Base price</span><strong>{money(pricing.base_price)}</strong></div><div className="d-flex justify-content-between py-3"><span className="text-muted">Starting price</span><strong>{money(pricing.starting_price)}</strong></div>{design.inclusion_packages?.length ? <div className="mt-6"><h3 className="fs-5 fw-bold mb-3">Included packages</h3>{design.inclusion_packages.map((item) => <div className="d-flex justify-content-between py-2" key={item.id}><span>{item.name}</span><span className="text-muted text-capitalize">{item.type ?? "included"}</span></div>)}</div> : null}</div></div></aside>
-      </div>
-
-      <section className="card mb-6"><div className="card-body p-7"><div className="d-flex justify-content-between align-items-center mb-5"><h2 className="fs-2 fw-bold mb-0">Media and documents</h2><span className="text-muted">{media.length} files</span></div>{media.length ? <div className="row g-4">{media.map((item) => { const url = apiMediaUrl(item); const pdf = /\.pdf(?:$|\?)/i.test(item.file_url ?? ""); return <div className="col-sm-6 col-xl-3" key={item.id ?? item.file_url}><div className="border rounded p-3 h-100">{item.media_type === "video" ? <video src={url} controls className="w-100 rounded" style={{ height: 150, objectFit: "cover" }} /> : pdf || item.media_type === "document" ? <a href={url} target="_blank" rel="noreferrer" className="d-flex flex-column align-items-center justify-content-center bg-light rounded text-primary" style={{ height: 150 }}><FileText size={32} /><span className="mt-2">Open document</span></a> : <img src={url} alt={item.media_type} className="w-100 rounded" style={{ height: 150, objectFit: "cover" }} />}</div></div>; })}</div> : <div className="text-muted">No media or documents uploaded.</div>}</div></section>
-
-      <div className="row g-6 mb-6"><section className="col-lg-7"><div className="card h-100"><div className="card-body p-7"><h2 className="fs-2 fw-bold mb-5">Design variants <span className="text-muted fs-6">({variants.length})</span></h2>{variants.length ? <div className="table-responsive"><table className="table table-row-dashed align-middle"><thead><tr><th>Name</th><th>Reference</th><th>Bedrooms</th><th>Bathrooms</th><th>Base price</th></tr></thead><tbody>{variants.map((variant) => <tr key={variant.id ?? variant.name}><td className="fw-semibold">{variant.name}</td><td>{formatValue(variant.reference)}</td><td>{formatValue(variant.specifications?.bedrooms)}</td><td>{formatValue(variant.specifications?.bathrooms)}</td><td>{money(variant.pricing?.base_price)}</td></tr>)}</tbody></table></div> : <div className="text-muted">No variants configured.</div>}</div></div></section><section className="col-lg-5"><div className="card h-100"><div className="card-body p-7"><h2 className="fs-2 fw-bold mb-5">Service areas</h2>{design.service_areas?.length ? design.service_areas.map((area) => <div className="d-flex align-items-center gap-3 border-bottom py-3" key={area}>⌖ {area}</div>) : <div className="text-muted">No service areas configured.</div>}</div></div></section></div>
-
-      <div className="row g-6"><section className="col-lg-6"><div className="card"><div className="card-body p-7"><h2 className="fs-2 fw-bold mb-5">Approved facades</h2>{design.facades?.length ? design.facades.map((facade) => <div className="border-bottom py-3" key={facade.id ?? facade.name}><div className="fw-semibold">{facade.name}{facade.is_primary ? <span className="badge badge-light-success ms-2">Primary</span> : null}</div><div className="text-muted fs-7">{facade.architectural_style || "Standard facade"} · {facade.classification || "standard"}</div></div>) : <div className="text-muted">No facades configured.</div>}</div></div></section><section className="col-lg-6"><div className="card"><div className="card-body p-7"><h2 className="fs-2 fw-bold mb-5">Interior options</h2>{design.interior_options?.length ? design.interior_options.map((option) => <div className="border-bottom py-3" key={option.id ?? option.name}><div className="fw-semibold">{option.name}</div><div className="text-muted fs-7">{option.category} · {option.is_upgrade ? "Upgrade" : "Included option"}</div></div>) : <div className="text-muted">No interior options configured.</div>}</div></div></section></div>
+      <DynamicWorkspace
+        config={config}
+        data={workspaceData}
+        isLoading={loading}
+        error={error}
+        rowActions={rowActions}
+      />
     </Content>
   );
 }

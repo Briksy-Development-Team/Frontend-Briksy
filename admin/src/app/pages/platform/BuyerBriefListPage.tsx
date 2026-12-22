@@ -20,6 +20,7 @@ const BuyerBriefListPage = () => {
   const [editing, setEditing] = useState<BuyerBrief | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const fetchBriefs = useCallback(async (params: any) => {
     try {
@@ -40,6 +41,7 @@ const BuyerBriefListPage = () => {
       if (editing) await updateBuyerBriefApi(editing.id, values);
       else await createBuyerBriefApi(values);
       setShowModal(false); setEditing(null);
+      setRefreshKey((k) => k + 1);
       setNotice(editing ? "Buyer brief updated successfully." : "Buyer brief added successfully.");
       await fetchBriefs(params);
     } catch (reason: any) {
@@ -53,7 +55,7 @@ const BuyerBriefListPage = () => {
     catch (reason: any) { setError(reason?.response?.data?.message ?? "The buyer brief could not be deleted."); }
   };
 
-  if (isDetailPage) return <><GenericDetailPage rowActions={[{ label: "Edit", onClick: (row: BuyerBrief) => { setEditing(row); setShowModal(true); } }, { label: "Delete", className: "text-danger", onClick: (row: BuyerBrief) => void remove(row.id) }]} />{showModal && <BuyerBriefModal initialValues={editing} isSubmitting={saving} onClose={() => { setShowModal(false); setEditing(null); }} onSubmit={save} />}</>;
+  if (isDetailPage) return <><GenericDetailPage refreshKey={refreshKey} rowActions={[{ label: "Edit", onClick: (row: BuyerBrief) => { setEditing(row); setShowModal(true); } }, { label: "Delete", className: "text-danger", onClick: (row: BuyerBrief) => void remove(row.id) }]} />{showModal && <BuyerBriefModal initialValues={editing} isSubmitting={saving} onClose={() => { setShowModal(false); setEditing(null); }} onSubmit={save} />}</>;
 
   return <Content>
     <PageHeader title="Buyer Briefs" subtitle="Capture and manage your clients’ property requirements" />

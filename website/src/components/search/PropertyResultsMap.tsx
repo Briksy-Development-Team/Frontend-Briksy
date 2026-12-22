@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { X } from "lucide-react";
 import type { Property } from "../../types/property";
-import PropertyListCard from "../cards/property/PropertyListCard";
+import { MapPropertyCard } from "./MapListingCard";
 import { loadGoogleMapsScript } from "../../utils/googleMapsLoader";
 import { buildGoogleMapsEmbedUrl } from "../../utils/googleMaps";
 
@@ -109,7 +108,7 @@ const PropertyResultsMap = ({ properties }: Props) => {
           address: fallbackProperty?.address,
         })}
         title="Property locations map"
-        className="h-full w-full border-0"
+        className="h-full min-h-[420px] w-full border-0"
         loading="lazy"
         allowFullScreen
         referrerPolicy="no-referrer-when-downgrade"
@@ -118,19 +117,11 @@ const PropertyResultsMap = ({ properties }: Props) => {
   }
 
   return (
-    <div className="relative h-full w-full">
-      <div ref={mapElementRef} className="h-full w-full" aria-label="Property map" />
+    <div className="relative h-full min-h-[420px] w-full">
+      <div ref={mapElementRef} className="h-full min-h-[420px] w-full" aria-label="Property map" />
       {selectedProperty && (
-        <div className="absolute right-4 top-4 z-10 w-[min(25rem,calc(100%-2rem))] rounded-[1.25rem] bg-white shadow-xl">
-          <button
-            type="button"
-            onClick={() => setSelectedProperty(null)}
-            className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-primary-brown shadow"
-            aria-label="Close property details"
-          >
-            <X size={17} />
-          </button>
-          <PropertyListCard item={selectedProperty} />
+        <div className="absolute bottom-3 left-3 right-3 z-10 md:bottom-auto md:left-auto md:right-4 md:top-4 md:w-[25rem]">
+          <MapPropertyCard item={selectedProperty} onClose={() => setSelectedProperty(null)} />
         </div>
       )}
     </div>

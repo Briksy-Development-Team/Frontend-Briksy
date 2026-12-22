@@ -4,6 +4,10 @@ import { getDisplayId } from "../../utils/displayId";
 export const builderProjectDetailConfig: DetailConfig<any> = {
   header: {
     titleAccessor: "name",
+    idAccessor: (data: any) => getDisplayId(data),
+    coverAccessor: (data: any) => data?.images?.[0]?.url ?? null,
+    eyebrowAccessor: (data: any) =>
+      ["BUILDER PROJECT", data?.project_type, data?.state].filter(Boolean).map((s: any) => String(s).toUpperCase()).join(" · "),
     subtitleAccessor: (data: any) => data.project_type || "Builder Project",
     badges: [
       {
@@ -34,12 +38,17 @@ export const builderProjectDetailConfig: DetailConfig<any> = {
     {
       id: "overview",
       label: "Overview",
-      sections: ["project_info", "project_map", "recent_activity"],
+      sections: ["project_info", "project_map"],
     },
     {
       id: "media",
       label: "Media",
       sections: ["project_images"],
+    },
+    {
+      id: "activity",
+      label: "Activity",
+      sections: ["recent_activity"],
     },
   ],
   sections: [
@@ -62,8 +71,8 @@ export const builderProjectDetailConfig: DetailConfig<any> = {
     {
       id: "project_map",
       type: "map",
-      title: "Project Location",
-      gridColumnSpan: 8,
+      title: "Location Map",
+      gridColumnSpan: 4,
       latAccessor: "latitude",
       lngAccessor: "longitude",
     },
@@ -78,7 +87,7 @@ export const builderProjectDetailConfig: DetailConfig<any> = {
       id: "recent_activity",
       type: "timeline",
       title: "Activity Timeline",
-      gridColumnSpan: 4,
+      gridColumnSpan: 12,
     },
   ],
 };

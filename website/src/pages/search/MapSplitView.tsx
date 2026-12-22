@@ -1,19 +1,21 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ResultType } from "../../types/search";
-import TraderListCard from "../../components/cards/trader/TraderListCard";
-import BuilderListCard from "../../components/cards/builder/BuilderListCard";
-import PropertyListCard from "../../components/cards/property/PropertyListCard";
-import PropertyResultsMap from "../../components/search/PropertyResultsMap";
+import type { Builder } from "../../types/builder";
+import type { Trader } from "../../types/trader";
 import type { Property } from "../../types/property";
+import { MapOrganizationCard, MapPropertyCard } from "../../components/search/MapListingCard";
+import PropertyResultsMap from "../../components/search/PropertyResultsMap";
 import { buildGoogleMapsEmbedUrl } from "../../utils/googleMaps";
+
+type MapSplitItem = Property | Builder | Trader;
 
 export default function MapSplitView({
   resultType,
   items,
 }: {
   resultType: ResultType;
-  items: any[];
+  items: MapSplitItem[];
 }) {
   const [page, setPage] = useState(1);
   const itemsPerPage = 4;
@@ -21,7 +23,10 @@ export default function MapSplitView({
   const currentPage = Math.min(page, totalPages);
   const visibleItems = items.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
-  const firstLocatedItem = items.find((item) => item?.lat || item?.lng || item?.address || item?.location);
+  const firstLocatedItem = items.find((item) => {
+    const record = item as Partial<Property>;
+    return Boolean(record.lat || record.lng || record.address || item.location);
+  }) as Partial<Property> | undefined;
   const mapSrc = buildGoogleMapsEmbedUrl({
     lat: firstLocatedItem?.lat,
     lng: firstLocatedItem?.lng,
@@ -29,19 +34,23 @@ export default function MapSplitView({
   });
 
   return (
-    <div className="flex flex-col lg:flex-row gap-6 w-full">
-      {/* Cards Column */}
-      <div className="w-full lg:w-[480px] xl:w-[550px] shrink-0 flex flex-col gap-4">
+    <div className="flex flex-col lg:flex-row gap-6 w-full pr-[3%] md:pr-0">
+      {/* Cards Column (desktop only; mobile shows map & pins only) */}
+      <div className="hidden lg:flex w-full lg:w-[480px] xl:w-[550px] shrink-0 flex-col gap-4">
         <p className="text-[0.8125rem] text-[#8B6F54] font-medium">
           Showing {visibleItems.length} of {items.length} results
         </p>
 
         <div className="flex flex-col gap-4">
-          {visibleItems.map((item) => (
-            resultType === "trader" ? <TraderListCard key={item.id} item={item} /> :
-            resultType === "builder" ? <BuilderListCard key={item.id} item={item} /> :
-            <PropertyListCard key={item.id} item={item} />
-          ))}
+          {visibleItems.map((item) =>
+            resultType === "trader" ? (
+              <MapOrganizationCard key={item.id} item={item as Trader} kind="trader" />
+            ) : resultType === "builder" ? (
+              <MapOrganizationCard key={item.id} item={item as Builder} kind="builder" />
+            ) : (
+              <MapPropertyCard key={item.id} item={item as Property} />
+            ),
+          )}
         </div>
 
         {/* Pagination */}
@@ -81,7 +90,7 @@ export default function MapSplitView({
       </div>
 
       {/* Map Column */}
-      <div className="w-full flex-1 rounded-2xl overflow-hidden h-[380px] sm:h-[480px] lg:h-[calc(100vh-160px)] lg:sticky lg:top-28 self-start border border-[#EBE5D9]">
+      <div className="w-full h-[65dvh] min-h-[420px] lg:h-[calc(100vh-160px)] lg:flex-1 lg:sticky lg:top-28 lg:self-start rounded-2xl overflow-hidden border border-[#EBE5D9]">
         {resultType === "property" || resultType === "commercial" || resultType === "auction" ? (
           <PropertyResultsMap properties={items as Property[]} />
         ) : (

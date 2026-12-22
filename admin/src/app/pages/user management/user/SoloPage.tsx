@@ -6,14 +6,13 @@ import { fetchOrganization } from "../../../services/features/organization/organ
 import { organizationConfig } from "../../../services/features/organization/organization.config";
 import OrganizationModal from "../../../services/features/organization/component/OrganizationModal";
 import { DeleteConfirmModal } from "../../../modules/apps/component/DeleteConfirmModal";
-import { getAuth } from "../../../modules/auth/core/AuthHelpers";
 import { useToast } from "../../../services/ui/toast/useToast";
 import type { RootState, AppDispatch } from "../../../services/store";
 import { useEntityTable } from "../../../modules/apps/shared_table/hooks/useEntityTable";
 import { EntityList } from "../../../modules/apps/shared_table/entity-list/EntityList";
 import { PageHeader } from "../../../modules/apps/shared_table/entity-list/components/header/PageHeader";
 import { Content } from "../../../../_metronic/layout/components/content";
-import { getRolePortalBaseRoute, useRoleAccess } from "../../../modules/auth";
+import { getRolePortalBaseRoute, useRoleAccess, usePermissionAccess } from "../../../modules/auth";
 import type { Organization, OrganizationFormValues } from "../../../services/features/organization/organization.types";
 import { updateOrganizationApi, deleteOrganizationApi } from "../../../services/features/organization/organization.api";
 
@@ -99,14 +98,14 @@ const SoloPageWrapper = () => (
 
 const SoloDetailPage = () => {
   const { isSuperAdmin } = useRoleAccess();
-  const auth = getAuth();
+  const { hasPermission } = usePermissionAccess();
   const toast = useToast();
-  const abilities = auth?.abilities ?? [];
-  const canUpdate = isSuperAdmin && abilities.includes("company.update");
-  const canDelete = isSuperAdmin && abilities.includes("company.delete");
+  const canUpdate = isSuperAdmin && hasPermission("company.update");
+  const canDelete = isSuperAdmin && hasPermission("company.delete");
   const [editingOrganization, setEditingOrganization] = useState<Organization | null>(null);
   const [deletingOrganization, setDeletingOrganization] = useState<Organization | null>(null);
   const [saving, setSaving] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const rowActions = [
     ...(canUpdate
@@ -136,6 +135,7 @@ const SoloDetailPage = () => {
     try {
       await updateOrganizationApi(editingOrganization.id, values);
       setEditingOrganization(null);
+      setRefreshKey((k) => k + 1);
       toast.success("Organization updated.");
     } finally {
       setSaving(false);
@@ -156,7 +156,7 @@ const SoloDetailPage = () => {
 
   return (
     <>
-      <GenericDetailPage rowActions={rowActions} />
+      <GenericDetailPage rowActions={rowActions} refreshKey={refreshKey} />
 
       {editingOrganization && (
         <OrganizationModal

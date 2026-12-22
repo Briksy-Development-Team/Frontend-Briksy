@@ -2,8 +2,11 @@ import { useEffect, useState } from "react";
 import type { DetailConfig } from "./core/DetailTypes";
 import WorkspaceHeader from "./components/WorkspaceHeader";
 import SectionRenderer from "./components/SectionRenderer";
+import PinterestTabBar, { type PinterestTabItem } from "./components/PinterestTabBar";
+import CampaignJourneyCard from "./components/sections/CampaignJourneyCard";
 import { getDisplayId } from "../../../services/utils/displayId";
 import type { RowAction } from "../shared_table/entity-list/table/EntityTable";
+import { usePermissionAccess } from "../../auth";
 
 type BentoRecord = {
   id?: string | null;
@@ -54,6 +57,7 @@ const listingPrice = (d: BentoRecord) => {
 };
 
 export default function DynamicWorkspace<T>({ config, data, isLoading, error, rowActions }: Props<T>) {
+  const { hasPermission } = usePermissionAccess();
   const [activeTab, setActiveTab] = useState<string>(config.tabs[0]?.id || "");
   const visibleTabs = config.tabs.filter((tab) => !tab.showIf || (data && tab.showIf(data)));
 
@@ -95,12 +99,19 @@ export default function DynamicWorkspace<T>({ config, data, isLoading, error, ro
     (s) => currentTabConfig?.sections.includes(s.id) && (!s.showIf || s.showIf(data)),
   );
 
-  const triggerAction = (labelMatch: string) => {
-    const target = rowActions?.find(
-      (a) => a.label?.toLowerCase().includes(labelMatch.toLowerCase()) && (!a.showIf || a.showIf(data)),
+  const findAction = (labelMatch: string) =>
+    rowActions?.find(
+      (a) =>
+        a.label?.toLowerCase().includes(labelMatch.toLowerCase()) &&
+        (!a.permission || hasPermission(a.permission)) &&
+        (!a.showIf || a.showIf(data)),
     );
-    target?.onClick?.(data);
+  const triggerAction = (labelMatch: string) => {
+    findAction(labelMatch)?.onClick?.(data);
   };
+  const editTarget = findAction("edit") ?? findAction("change status");
+  const editTrigger = editTarget ? triggerAction : undefined;
+  const editLabel = editTarget?.label?.toLowerCase().includes("edit") ? "Edit" : editTarget?.label;
 
   const d = data as BentoRecord & {
     status?: string;
@@ -115,191 +126,160 @@ export default function DynamicWorkspace<T>({ config, data, isLoading, error, ro
   const videosCount = (Array.isArray(d?.videos) ? d.videos.length : 0) + (Array.isArray(d?.shorts) ? d.shorts.length : 0);
   const mediaThumbs = [...photos, ...floorplans].slice(0, 3);
   const mediaTotal = photos.length + floorplans.length + videosCount;
-  const activityCount = Array.isArray(d?.timeline_events) ? d.timeline_events.length : 0;
+  const timelineList = Array.isArray(d?.timeline_events) ? d.timeline_events : [];
+  const approvalList = Array.isArray((d as Record<string, unknown>)?.approval_events)
+    ? ((d as Record<string, unknown>).approval_events as unknown[])
+    : [];
+  const fallbackActivityCount = [
+    d?.created_at,
+    d?.reviewed_at,
+    (d as Record<string, unknown>)?.published_at,
+    d?.updated_at && d.updated_at !== d.created_at ? d.updated_at : null,
+  ].filter(Boolean).length;
+  const activityCount = timelineList.length || approvalList.length || fallbackActivityCount;
   const enquiriesCount = Number(d?.inquiries_count ?? d?.enquiries_count ?? 0);
   const viewsCount = Number(d?.views_count ?? d?.analytics_summary?.views ?? 0);
   const checksPassed = [Boolean(d?.title), Boolean(d?.full_address ?? d?.address), Boolean(d?.location_verified), Boolean(d?.reviewer?.name || d?.status === "Approved" || d?.status === "Published"), d?.status === "Published"].filter(Boolean).length;
   const txLabel = d?.transaction_status === "LEASE" ? "FOR RENT" : d?.transaction_status === "SOLD" ? "SOLD" : d?.transaction_status === "LEASED" ? "LEASED" : "FOR SALE";
   const firstMetric = config.header.metrics?.find((m) => !m.showIf || m.showIf(data));
-  const secondaryTabs = visibleTabs.slice(1);
+  const extraRec = d as Record<string, unknown>;
+  const tabOrder = ["overview", "gallery", "media", "inquiries", "activity", "performance", "documents", "offers"];
+  const orderedTabs = [...visibleTabs].sort((a, b) => {
+    const ai = tabOrder.indexOf(a.id);
+    const bi = tabOrder.indexOf(b.id);
+    return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+  });
+
+  const pinterestTabs: PinterestTabItem[] = orderedTabs.map((tab) => {
+    if (tab.id === visibleTabs[0]?.id) {
+      const idBadge = getDisplayId(d);
+      const ovSub = config.bentoTabs
+        ? `${(d?.property_type?.name ?? "PROPERTY").toUpperCase()} · ${txLabel}`
+        : firstMetric && typeof firstMetric.label !== "function"
+          ? String(firstMetric.label)
+          : "STATUS";
+      const ovVal = config.bentoTabs
+        ? listingPrice(d)
+        : firstMetric
+          ? typeof firstMetric.valueAccessor === "function"
+            ? firstMetric.valueAccessor(data)
+            : String(extraRec[firstMetric.valueAccessor] ?? "—")
+          : d?.status ?? "Active";
+      return {
+        id: tab.id,
+        label: tab.label,
+        subtitle: config.bentoTabs ? "Specs, lifecycle & map" : "Specs & record summary",
+        variant: "overview",
+        badge: idBadge !== "—" ? idBadge : undefined,
+        keyLabel: ovSub,
+        keyValue: ovVal,
+        statusText: config.bentoTabs ? `✓ ${checksPassed}/5 Verified` : d?.status ?? "Overview",
+      };
+    }
+
+    if (tab.id === "gallery" || tab.id === "media") {
+      return {
+        id: tab.id,
+        label: tab.label,
+        subtitle: `${photos.length} Photos · ${floorplans.length} Plan · ${videosCount} Video`,
+        variant: "gallery",
+        count: mediaTotal,
+        images: mediaThumbs,
+      };
+    }
+
+    if (tab.id === "performance") {
+      const rawSeries = Array.isArray((d?.analytics_summary as { series?: Array<{ views?: number }> } | undefined)?.series)
+        ? (d?.analytics_summary as { series: Array<{ views?: number }> }).series.map((s) => Number(s.views ?? 0))
+        : undefined;
+      return {
+        id: tab.id,
+        label: "Performance",
+        subtitle: "Views & engagement",
+        variant: "performance",
+        badge: "30d",
+        count: viewsCount,
+        sparkline: rawSeries,
+      };
+    }
+
+    if (tab.id === "activity") {
+      const updatedText = `Updated ${shortDate(d?.updated_at ?? d?.reviewed_at ?? d?.created_at)}`;
+      const timeline = Array.isArray(d?.timeline_events)
+        ? (d.timeline_events as Array<{ label?: string; title?: string; created_at?: string }>)
+        : [];
+      const activityItems = timeline.length
+        ? timeline.slice(0, 2).map((ev, i) => ({
+            text: [ev.label ?? ev.title ?? "Event", ev.created_at ? shortDate(ev.created_at) : ""].filter(Boolean).join(" · "),
+            dotColor: i === 0 ? "#1f7a4c" : "#b4690e",
+          }))
+        : [
+            { text: `${d?.status ?? "Created"} · ${shortDate(d?.reviewed_at ?? d?.created_at)}`, dotColor: "#1f7a4c" },
+            { text: d?.reviewer?.name ? `Approved by ${d.reviewer.name}` : updatedText, dotColor: "#b4690e" },
+          ];
+      return {
+        id: tab.id,
+        label: tab.label,
+        subtitle: updatedText,
+        variant: "activity",
+        count: activityCount,
+        activityItems,
+      };
+    }
+
+    if (tab.id === "documents") {
+      return {
+        id: tab.id,
+        label: tab.label,
+        variant: "documents",
+        count: Array.isArray(extraRec.documents) ? extraRec.documents.length : undefined,
+        tags: ["Contract", "Compliance", "Records"],
+      };
+    }
+
+    const tabCount =
+      tab.id === "inquiries"
+        ? enquiriesCount
+        : tab.id === "staff" && (d?.staff_count ?? extraRec.staff_members_count) != null
+          ? Number(d?.staff_count ?? extraRec.staff_members_count)
+          : tab.id === "properties" && (d?.properties_count ?? extraRec.property_count) != null
+            ? Number(d?.properties_count ?? extraRec.property_count)
+            : tab.id === "services" && (d?.services_count ?? extraRec.service_count) != null
+              ? Number(d?.services_count ?? extraRec.service_count)
+              : tab.id === "projects" && (d?.projects_count ?? extraRec.builder_project_count) != null
+                ? Number(d?.projects_count ?? extraRec.builder_project_count)
+                : null;
+
+    const subMap: Record<string, string> = {
+      inquiries: "Customer enquiries",
+      staff: "Team members",
+      properties: "Listed properties",
+      services: "Active services",
+      projects: "Builder projects",
+      permissions: "Roles & access",
+      emails: "Communication log",
+      notes: "Internal notes",
+      variants: "Design options",
+    };
+
+    return {
+      id: tab.id,
+      label: tab.label,
+      subtitle: subMap[tab.id] ?? `View ${tab.label.toLowerCase()}`,
+      variant: "metric",
+      count: tabCount,
+    };
+  });
 
   return (
     <div className="d-flex flex-column gap-5" style={{ fontFamily: "Inter, Helvetica, sans-serif" }}>
-      <style>{`
-        .briksy-bento-tab {
-          background: #ffffff;
-          color: #1f160d;
-          border: 1px solid #e6ddd2;
-          border-radius: 14px;
-          cursor: pointer;
-          transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, color 0.16s ease;
-        }
-        .briksy-bento-tab:hover:not(.is-active) {
-          border-color: #2e2214;
-          box-shadow: 0 4px 14px rgba(46, 34, 20, 0.08);
-        }
-        .briksy-bento-tab.is-active {
-          background: linear-gradient(180deg, #2e2214 0%, #241a0f 100%);
-          color: #ffffff;
-          border-color: #2e2214;
-          box-shadow: 0 8px 20px rgba(36, 26, 15, 0.16);
-        }
-      `}</style>
       <WorkspaceHeader config={config.header} data={data} rowActions={rowActions} />
 
-      {/* Navigation: Bento Tab Strip across all multi-tab detail pages */}
-      {visibleTabs.length > 1 ? (
-        <div className="row g-3 align-items-stretch">
-          {/* Overview Main Bento Card */}
-          {visibleTabs[0] && (() => {
-            const ov = visibleTabs[0];
-            const isActive = activeTab === ov.id;
-            const idBadge = getDisplayId(d);
-            const ovSub = config.bentoTabs
-              ? `${(d?.property_type?.name ?? "PROPERTY").toUpperCase()} · ${txLabel}`
-              : (firstMetric && typeof firstMetric.label !== "function" ? String(firstMetric.label) : "STATUS");
-            const ovVal = config.bentoTabs
-              ? listingPrice(d)
-              : firstMetric
-                ? (typeof firstMetric.valueAccessor === "function" ? firstMetric.valueAccessor(data) : String((data as Record<string, unknown>)[firstMetric.valueAccessor] ?? "—"))
-                : (d?.status ?? "Active");
+      <PinterestTabBar tabs={pinterestTabs} activeTab={activeTab} onChange={setActiveTab} />
 
-            return (
-              <div className="col-lg-4">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab(ov.id)}
-                  className={`w-100 h-100 text-start d-flex flex-column justify-content-between briksy-bento-tab${isActive ? " is-active" : ""}`}
-                  style={{ padding: "16px 18px" }}
-                >
-                  <div className="d-flex align-items-center justify-content-between gap-2 w-100">
-                    <div className="d-flex align-items-center gap-3">
-                      <span style={{ width: 32, height: 32, borderRadius: 8, background: isActive ? "rgba(255,255,255,0.14)" : "#f5f0e8", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg>
-                      </span>
-                      <div>
-                        <div className="fw-bold" style={{ fontSize: 13.5 }}>{ov.label}</div>
-                        <div style={{ fontSize: 11, opacity: 0.7 }}>{config.bentoTabs ? "Specs, lifecycle & map" : "Specs & record summary"}</div>
-                      </div>
-                    </div>
-                    {idBadge !== "—" && (
-                      <span style={{ background: isActive ? "rgba(255,255,255,0.14)" : "#f5f0e8", borderRadius: 999, padding: "3px 9px", fontSize: 10.5, fontWeight: 600 }}>
-                        {idBadge}
-                      </span>
-                    )}
-                  </div>
-
-                  <div style={{ height: 1, background: isActive ? "rgba(255,255,255,0.12)" : "#efe9e0", margin: "14px 0" }} />
-
-                  <div className="d-flex align-items-end justify-content-between gap-2 w-100">
-                    <div>
-                      <div style={{ fontSize: 10, letterSpacing: "0.06em", opacity: 0.68, textTransform: "uppercase", fontWeight: 600 }}>
-                        {ovSub}
-                      </div>
-                      <div className="fw-bold" style={{ fontSize: 17, marginTop: 2 }}>{ovVal}</div>
-                    </div>
-                    <span style={{ background: isActive ? "rgba(255,255,255,0.12)" : "#e8f5ee", color: isActive ? "#ffffff" : "#1f7a4c", borderRadius: 999, padding: "3px 10px", fontSize: 11, fontWeight: 600 }}>
-                      {config.bentoTabs ? `✓ ${checksPassed}/5 Verified` : (d?.status ?? "Overview")}
-                    </span>
-                  </div>
-                </button>
-              </div>
-            );
-          })()}
-
-          {/* Secondary Bento Tab Cards */}
-          <div className="col-lg-8">
-            <div className="row g-3 h-100">
-              {[...secondaryTabs]
-                .sort((a, b) => {
-                  const order = ["gallery", "media", "inquiries", "activity", "performance", "offers"];
-                  const ai = order.indexOf(a.id);
-                  const bi = order.indexOf(b.id);
-                  return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
-                })
-                .map((tab) => {
-                  const isActive = activeTab === tab.id;
-                  const isGallery = tab.id === "gallery" || tab.id === "media";
-                  const isInquiries = tab.id === "inquiries";
-                  const isActivity = tab.id === "activity";
-                  const isPerf = tab.id === "performance";
-                  const colClass = config.bentoTabs
-                    ? (isGallery ? "col-md-7" : isInquiries ? "col-md-5" : isActivity ? "col-md-5" : isPerf ? "col-md-7" : "col-md-12")
-                    : secondaryTabs.length === 1
-                      ? "col-12"
-                      : secondaryTabs.length === 3
-                        ? "col-md-4"
-                        : "col-md-6";
-                  const label = isPerf ? "Performance" : tab.label;
-                  const pillBg = isActive ? "rgba(255,255,255,0.16)" : "#f3eee6";
-                  const pillColor = isActive ? "#ffffff" : "#5c4e41";
-                  const subColor = isActive ? "rgba(255,255,255,0.72)" : "#7a6b5d";
-                  const rightVal = isInquiries
-                    ? enquiriesCount
-                    : isActivity
-                      ? activityCount
-                      : tab.id === "staff" && d?.staff_count != null
-                        ? d.staff_count
-                        : tab.id === "properties" && d?.properties_count != null
-                          ? d.properties_count
-                          : tab.id === "projects" && d?.projects_count != null
-                            ? d.projects_count
-                            : "→";
-
-                  return (
-                    <div key={tab.id} className={colClass}>
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab(tab.id)}
-                        className={`w-100 h-100 text-start d-flex align-items-center justify-content-between gap-3 briksy-bento-tab${isActive ? " is-active" : ""}`}
-                        style={{ padding: "14px 18px" }}
-                      >
-                        <div style={{ minWidth: 0 }}>
-                          <div className="d-flex align-items-center gap-2">
-                            <span className="fw-bold" style={{ fontSize: 13.5, color: isActive ? "#ffffff" : "#1f160d" }}>{label}</span>
-                            {isGallery && (
-                              <span style={{ background: pillBg, color: pillColor, borderRadius: 999, padding: "1px 8px", fontSize: 11, fontWeight: 700 }}>{mediaTotal}</span>
-                            )}
-                            {isPerf && (
-                              <span style={{ background: pillBg, color: pillColor, borderRadius: 999, padding: "1px 7px", fontSize: 10, fontWeight: 600 }}>30d</span>
-                            )}
-                          </div>
-                          <div style={{ fontSize: 11, color: subColor, marginTop: 2 }}>
-                            {isGallery
-                              ? `${photos.length} Photos · ${floorplans.length} Plan · ${videosCount} Video`
-                              : isInquiries
-                                ? "Customer enquiries"
-                                : isActivity
-                                  ? `Updated ${shortDate(d?.updated_at ?? d?.reviewed_at ?? d?.created_at)}`
-                                  : isPerf
-                                    ? "Views & engagement"
-                                    : `View ${tab.label.toLowerCase()}`}
-                          </div>
-                        </div>
-
-                        {isGallery ? (
-                          <div className="d-flex align-items-center gap-1 flex-shrink-0">
-                            {mediaThumbs.length > 0 ? mediaThumbs.map((url, idx) => (
-                              <img key={idx} src={url} alt="" style={{ width: 34, height: 28, objectFit: "cover", borderRadius: 6, border: isActive ? "1px solid rgba(255,255,255,0.28)" : "1px solid #e6ddd2" }} />
-                            )) : (
-                              <span style={{ fontSize: 18, fontWeight: 700, color: isActive ? "#ffffff" : "#1f160d" }}>0</span>
-                            )}
-                          </div>
-                        ) : isPerf ? (
-                          <span style={{ fontSize: 18, fontWeight: 700, color: isActive ? "#ffffff" : "#1f160d" }}>{viewsCount}</span>
-                        ) : (
-                          <span style={{ fontSize: 17, fontWeight: 700, color: isActive ? "#ffffff" : "#1f160d" }}>
-                            {rightVal}
-                          </span>
-                        )}
-                      </button>
-                    </div>
-                  );
-                })}
-            </div>
-          </div>
-        </div>
-      ) : null}
+      {activeTab === visibleTabs[0]?.id && visibleTabs.some((t) => t.id === "activity") && (
+        <CampaignJourneyCard data={data} />
+      )}
 
       {/* Main Content Grid */}
       <div className="row g-5">
@@ -309,7 +289,9 @@ export default function DynamicWorkspace<T>({ config, data, isLoading, error, ro
               config={section}
               data={data}
               onSelectTab={setActiveTab}
-              onTriggerAction={triggerAction}
+              onTriggerAction={editTrigger}
+              editActionLabel={editLabel}
+              onEditAction={editTarget ? () => editTarget.onClick(data) : undefined}
             />
           </div>
         ))}

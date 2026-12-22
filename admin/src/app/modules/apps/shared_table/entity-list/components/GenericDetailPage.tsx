@@ -111,7 +111,7 @@ const matchesRouteIdentifier = (data: any, id: string) => {
   return candidates.some((value) => String(value ?? '') === String(id))
 }
 
-const GenericDetailPage = ({ rowActions, dataPatch }: { rowActions?: any[]; dataPatch?: any }) => {
+const GenericDetailPage = ({ rowActions, dataPatch, refreshKey }: { rowActions?: any[]; dataPatch?: any; refreshKey?: unknown }) => {
   const location = useLocation()
   const routeParams = useParams()
   const state = location.state as any
@@ -190,7 +190,9 @@ const GenericDetailPage = ({ rowActions, dataPatch }: { rowActions?: any[]; data
       }
     }
 
-    setIsLoading(true)
+    if (!initialData && !refreshKey) {
+      setIsLoading(true)
+    }
     setError(null)
 
     void axiosInstance
@@ -249,7 +251,7 @@ const GenericDetailPage = ({ rowActions, dataPatch }: { rowActions?: any[]; data
     return () => {
       active = false
     }
-  }, [config, entitySegment, id, initialData, registryEntry, scopeBase])
+  }, [config, entitySegment, id, initialData, refreshKey, registryEntry, scopeBase])
 
   if (!config) {
     return (

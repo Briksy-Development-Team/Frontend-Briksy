@@ -1,7 +1,7 @@
 import { listingSummaries } from "../../modules/apps/shared_table/listingSummaries";
 import { useDispatch, useSelector } from "react-redux"
 import { Route, Routes } from "react-router-dom"
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 
 import {
   fetchStaff,
@@ -135,6 +135,7 @@ const StaffList = ({ rowActions }: { rowActions: any[] }) => {
 const StaffPage = () => {
   const dispatch = useDispatch<AppDispatch>()
   const { currentUser } = useAuth()
+  const [refreshKey, setRefreshKey] = useState(0)
   
   const {
     isModalOpen,
@@ -164,7 +165,7 @@ const StaffPage = () => {
     <>
       <Routes>
         <Route index element={<StaffList rowActions={rowActions} />} />
-        <Route path=":id" element={<GenericDetailPage rowActions={rowActions} />} />
+        <Route path=":id" element={<GenericDetailPage rowActions={rowActions} refreshKey={refreshKey} />} />
       </Routes>
 
       {isModalOpen && (
@@ -172,9 +173,10 @@ const StaffPage = () => {
           initialValues={editingStaff}
           isSubmitting={saving}
           onClose={() => dispatch(closeStaffModal())}
-          onSubmit={(values) =>
-            dispatch(saveStaff({ id: editingStaff?.id, values })).unwrap()
-          }
+          onSubmit={async (values) => {
+            await dispatch(saveStaff({ id: editingStaff?.id, values })).unwrap()
+            setRefreshKey((k) => k + 1)
+          }}
         />
       )}
 

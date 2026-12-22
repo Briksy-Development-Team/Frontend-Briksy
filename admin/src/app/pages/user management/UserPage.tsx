@@ -4,23 +4,22 @@ import OrganizationPage from "./user/OrganizationPage"
 import GenericDetailPage from "../../modules/apps/shared_table/entity-list/components/GenericDetailPage"
 import OrganizationModal from "../../services/features/organization/component/OrganizationModal"
 import { DeleteConfirmModal } from "../../modules/apps/component/DeleteConfirmModal"
-import { useRoleAccess } from "../../modules/auth"
+import { useRoleAccess, usePermissionAccess } from "../../modules/auth"
 import { useToast } from "../../services/ui/toast/useToast"
-import { getAuth } from "../../modules/auth/core/AuthHelpers"
 import { fetchOrganizationTypesApi, updateOrganizationApi, deleteOrganizationApi } from "../../services/features/organization/organization.api"
 import type { Organization } from "../../services/features/organization/organization.types"
 import type { OrganizationFormValues } from "../../services/features/organization/organization.types"
 
 const UserPage = () => {
   const { isSuperAdmin } = useRoleAccess()
+  const { hasPermission } = usePermissionAccess()
   const toast = useToast()
-  const auth = getAuth()
-  const abilities = auth?.abilities ?? []
-  const canUpdate = isSuperAdmin && abilities.includes("company.update")
-  const canDelete = isSuperAdmin && abilities.includes("company.delete")
+  const canUpdate = isSuperAdmin && hasPermission("company.update")
+  const canDelete = isSuperAdmin && hasPermission("company.delete")
   const [editingOrganization, setEditingOrganization] = useState<Organization | null>(null)
   const [deletingOrganization, setDeletingOrganization] = useState<Organization | null>(null)
   const [saving, setSaving] = useState(false)
+  const [refreshKey, setRefreshKey] = useState(0)
   const [agentTypes, setAgentTypes] = useState<Array<{ slug: string; label?: string; name: string }>>([])
 
   useEffect(() => {
@@ -55,6 +54,7 @@ const UserPage = () => {
     try {
       await updateOrganizationApi(editingOrganization.id, values)
       setEditingOrganization(null)
+      setRefreshKey((k) => k + 1)
       toast.success("Organization updated.")
     } finally {
       setSaving(false)
@@ -83,7 +83,7 @@ const UserPage = () => {
           <Route path="organization/buyers-agent" element={<OrganizationPage key="buyers-agent-compat" rowActions={organizationRowActions} title="Buyer Agents" subtitle="All registered buyer agent organisations" typeSlugs={["buyers-agent"]} businessTypes={["organisation"]} />} />
           <Route path="organization/builders" element={<OrganizationPage key="builders" rowActions={organizationRowActions} title="Builders" subtitle="All registered builder companies" typeSlugs={["builders"]} businessTypes={["company"]} />} />
           <Route path="organization/trades-professionals" element={<OrganizationPage key="trades-professionals" rowActions={organizationRowActions} title="Trades & Professionals" subtitle="All registered trade and professional companies" typeSlugs={["trades-professionals"]} businessTypes={["company"]} />} />
-          <Route path="organization/:id" element={<GenericDetailPage rowActions={organizationRowActions} />} />
+          <Route path="organization/:id" element={<GenericDetailPage rowActions={organizationRowActions} refreshKey={refreshKey} />} />
           <Route index element={<Navigate to="organization/real-estate" replace />} />
         </Route>
       </Routes>

@@ -3,20 +3,19 @@ import { Route, Routes } from "react-router-dom";
 import OrganizationPage from "./user/OrganizationPage";
 import GenericDetailPage from "../../modules/apps/shared_table/entity-list/components/GenericDetailPage";
 import OrganizationModal from "../../services/features/organization/component/OrganizationModal";
-import { useRoleAccess } from "../../modules/auth";
-import { getAuth } from "../../modules/auth/core/AuthHelpers";
+import { useRoleAccess, usePermissionAccess } from "../../modules/auth";
 import { useToast } from "../../services/ui/toast/useToast";
 import type { Organization, OrganizationFormValues } from "../../services/features/organization/organization.types";
 import { updateOrganizationApi, uploadOrganizationMediaApi } from "../../services/features/organization/organization.api";
 
 const CompanyPage = () => {
   const { isSuperAdmin } = useRoleAccess();
-  const auth = getAuth();
+  const { hasPermission } = usePermissionAccess();
   const toast = useToast();
-  const abilities = auth?.abilities ?? [];
-  const canUpdate = !isSuperAdmin && abilities.includes("company.update");
+  const canUpdate = !isSuperAdmin && hasPermission("company.update");
   const [editingOrganization, setEditingOrganization] = useState<Organization | null>(null);
   const [saving, setSaving] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const rowActions = canUpdate
     ? [
@@ -38,6 +37,7 @@ const CompanyPage = () => {
         await uploadOrganizationMediaApi(editingOrganization.id, { profile_image, banner_image });
       }
       setEditingOrganization(null);
+      setRefreshKey((k) => k + 1);
       toast.success("Organization updated.");
     } finally {
       setSaving(false);
@@ -48,7 +48,7 @@ const CompanyPage = () => {
     <>
       <Routes>
         <Route index element={<OrganizationPage />} />
-        <Route path=":id" element={<GenericDetailPage rowActions={rowActions} />} />
+        <Route path=":id" element={<GenericDetailPage rowActions={rowActions} refreshKey={refreshKey} />} />
       </Routes>
 
       {editingOrganization && (

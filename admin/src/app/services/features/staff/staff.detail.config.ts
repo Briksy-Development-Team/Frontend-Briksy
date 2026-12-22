@@ -26,12 +26,17 @@ export const staffDetailConfig: DetailConfig<any> = {
     {
       id: "overview",
       label: "Overview",
-      sections: ["personal_info", "recent_activity"],
+      sections: ["personal_info"],
     },
     {
       id: "permissions",
       label: "Permissions",
       sections: ["roles_permissions"],
+    },
+    {
+      id: "activity",
+      label: "Activity",
+      sections: ["recent_activity"],
     },
     {
       id: "emails",
@@ -44,7 +49,7 @@ export const staffDetailConfig: DetailConfig<any> = {
       id: "personal_info",
       type: "info",
       title: "Staff Information",
-      gridColumnSpan: 8,
+      gridColumnSpan: 12,
       fields: [
         { label: "ID", accessor: (data) => getDisplayId(data), colSpan: 6 },
         { label: "Full Name", accessor: "name", colSpan: 6 },
@@ -57,7 +62,7 @@ export const staffDetailConfig: DetailConfig<any> = {
       id: "recent_activity",
       type: "timeline",
       title: "Activity Timeline",
-      gridColumnSpan: 4,
+      gridColumnSpan: 12,
     },
     {
       id: "roles_permissions",

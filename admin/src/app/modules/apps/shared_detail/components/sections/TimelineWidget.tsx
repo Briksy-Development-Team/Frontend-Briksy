@@ -77,7 +77,7 @@ export default function TimelineWidget<T>({ config, data }: Props<T>) {
     <div style={{ background: "#ffffff", border: "1px solid #e6ddd2", borderRadius: 16, color: "#1f160d" }} className="h-100 p-5">
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-4 mb-5" style={{ borderBottom: "1px solid #f0eae1" }}>
         <div>
-          <div className="fw-bold" style={{ fontSize: 15 }}>{config.title}</div>
+          <div className="fw-semibold" style={{ fontSize: 15 }}>{config.title}</div>
           <div style={{ fontSize: 12, color: "#7a6b5d", marginTop: 2 }}>
             Chronological audit trail{displayId !== "—" ? ` for ${displayId}` : ""}
           </div>
@@ -101,7 +101,7 @@ export default function TimelineWidget<T>({ config, data }: Props<T>) {
                 </div>
                 <div className={`d-flex flex-wrap justify-content-between align-items-start gap-2 flex-grow-1 ${isLast ? "" : "pb-5"}`}>
                   <div>
-                    <div className="fw-bold" style={{ fontSize: 13.5, color: "#1f160d" }}>{ev.title}</div>
+                    <div className="fw-semibold" style={{ fontSize: 13.5, color: "#1f160d" }}>{ev.title}</div>
                     <div style={{ fontSize: 12, color: "#7a6b5d", marginTop: 2 }}>{ev.description}</div>
                   </div>
                   <span style={{ fontSize: 11.5, color: "#5c4e41", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", whiteSpace: "nowrap" }}>

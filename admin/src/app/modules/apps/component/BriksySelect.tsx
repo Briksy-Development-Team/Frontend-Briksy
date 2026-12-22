@@ -53,7 +53,7 @@ export const BriksySelect = ({
           {selected?.icon && <span className="d-inline-flex flex-shrink-0">{selected.icon}</span>}
           <span className="text-truncate">{selected?.label ?? placeholder}</span>
         </span>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ flexShrink: 0, transform: open ? "rotate(180deg)" : undefined }}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ flexShrink: 0, transition: "transform 0.18s ease", transform: open ? "rotate(180deg)" : undefined }}>
           <polyline points="6 9 12 15 18 9" />
         </svg>
       </button>

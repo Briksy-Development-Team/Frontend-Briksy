@@ -1,4 +1,5 @@
 import { listingSummaries } from "../../modules/apps/shared_table/listingSummaries";
+import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Route, Routes } from "react-router-dom";
 
@@ -95,6 +96,7 @@ const OrderList = ({ rowActions }: { rowActions: any[] }) => {
 
 const OrderPage = () => {
   const dispatch = useDispatch<AppDispatch>();
+  const [refreshKey, setRefreshKey] = useState(0);
   const {
     isModalOpen,
     editingOrder,
@@ -112,12 +114,18 @@ const OrderPage = () => {
     {
       label: "Mark Paid",
       permission: "order.update",
-      onClick: (row: any) => dispatch(markOrderPaid(row.id)),
+      onClick: async (row: any) => {
+        await dispatch(markOrderPaid(row.id));
+        setRefreshKey((k) => k + 1);
+      },
     },
     {
       label: "Cancel",
       permission: "order.cancel",
-      onClick: (row: any) => dispatch(cancelOrder(row.id)),
+      onClick: async (row: any) => {
+        await dispatch(cancelOrder(row.id));
+        setRefreshKey((k) => k + 1);
+      },
     },
     {
       label: "Delete",
@@ -131,7 +139,7 @@ const OrderPage = () => {
     <>
       <Routes>
         <Route index element={<OrderList rowActions={rowActions} />} />
-        <Route path=":id" element={<GenericDetailPage rowActions={rowActions} />} />
+        <Route path=":id" element={<GenericDetailPage rowActions={rowActions} refreshKey={refreshKey} />} />
       </Routes>
 
       {isModalOpen && (
@@ -139,14 +147,15 @@ const OrderPage = () => {
           initialValues={editingOrder}
           isSubmitting={saving}
           onClose={() => dispatch(closeOrderModal())}
-          onSubmit={(values) =>
-            dispatch(
+          onSubmit={async (values) => {
+            await dispatch(
               saveOrder({
                 id: editingOrder?.id,
                 values,
               }),
-            ).unwrap()
-          }
+            ).unwrap();
+            setRefreshKey((k) => k + 1);
+          }}
         />
       )}
 
