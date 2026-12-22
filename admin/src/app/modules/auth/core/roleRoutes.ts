@@ -12,6 +12,13 @@ export const ROLE_PORTAL_BASE_ROUTES: Record<string, string> = {
   admin_staff: '/admin',
 }
 
+export const ROLE_LOGIN_ROUTES: Record<string, string> = {
+  super_admin: '/login',
+  super_admin_employee: '/login',
+  admin: '/login',
+  admin_staff: '/login',
+}
+
 export const getRoleHomeRoute = (roles: string[] = []): string => {
   if (roles.includes('super_admin')) {
     return ROLE_HOME_ROUTES.super_admin
@@ -42,6 +49,22 @@ export const getRolePortalBaseRoute = (roles: string[] = []): string => {
   }
 
   return '/auth/login'
+}
+
+export const getRoleLoginRoute = (roles: string[] = []): string => {
+  if (roles.includes('super_admin')) {
+    return ROLE_LOGIN_ROUTES.super_admin
+  }
+
+  if (roles.includes('super_admin_employee')) {
+    return ROLE_LOGIN_ROUTES.super_admin_employee
+  }
+
+  if (roles.includes('admin') || roles.includes('admin_staff')) {
+    return ROLE_LOGIN_ROUTES.admin
+  }
+
+  return '/login'
 }
 
 export const isSuperAdminRole = (roles: string[] = []): boolean =>

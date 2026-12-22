@@ -104,8 +104,12 @@ export default function BuilderProjectPage() {
       const basePath = reviewMode ? "/super-admin" : "/admin";
       await axiosInstance.patch(`${basePath}/builder-projects/${id}/${archived ? "restore" : "archive"}`);
       setNotice(`Project ${archived ? "restored" : "archived"} successfully.`);
-      setRefreshKey((k) => k + 1);
-      await fetchProjects(params);
+      if (archived) {
+        const { status: _archivedStatus, ...remainingFilters } = params.filters ?? {};
+        handleParamsChange({ ...params, page: 1, filters: remainingFilters });
+      } else {
+        await fetchProjects(params);
+      }
     } catch (reason: any) {
       setError(apiErrorMessage(reason, "Unable to update this project."));
     }

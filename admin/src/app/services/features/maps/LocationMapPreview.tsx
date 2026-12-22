@@ -86,6 +86,7 @@ const LocationMapPreview = ({ latitude, longitude, address, onChange, onError, h
   useEffect(() => {
     let active = true;
     let resizeObserver: ResizeObserver | null = null;
+    let addressGeocodeTimer: number | null = null;
 
     setLoadState("loading");
     setError(null);
@@ -226,18 +227,21 @@ const LocationMapPreview = ({ latitude, longitude, address, onChange, onError, h
           // If the user typed an address but did not select an autocomplete
           // result, geocode it here so the map and coordinates still update.
           if (!coordinates && address?.trim()) {
-            geocoderRef.current.geocode({ address: address.trim(), region: "AU" }, (results: any[], status: string) => {
-              if (!active || status !== "OK" || !results?.[0]?.geometry?.location) {
-                return;
-              }
+            if (addressGeocodeTimer) window.clearTimeout(addressGeocodeTimer);
+            addressGeocodeTimer = window.setTimeout(() => {
+              geocoderRef.current.geocode({ address: address.trim(), region: "AU" }, (results: any[], status: string) => {
+                if (!active || status !== "OK" || !results?.[0]?.geometry?.location) {
+                  return;
+                }
 
-              const location = results[0].geometry.location;
-              const position = { lat: location.lat(), lng: location.lng() };
-              mapRef.current?.setCenter(position);
-              mapRef.current?.setZoom(17);
-              markerRef.current?.setPosition(position);
-              updateLocationFromPoint(position);
-            });
+                const location = results[0].geometry.location;
+                const position = { lat: location.lat(), lng: location.lng() };
+                mapRef.current?.setCenter(position);
+                mapRef.current?.setZoom(17);
+                markerRef.current?.setPosition(position);
+                updateLocationFromPoint(position);
+              });
+            }, 500);
           }
 
           if (!listenersAttachedRef.current) {
@@ -302,6 +306,10 @@ const LocationMapPreview = ({ latitude, longitude, address, onChange, onError, h
       active = false;
       window.removeEventListener("briksy-google-maps-auth-failure", handleAuthFailure);
       resizeObserver?.disconnect();
+      if (addressGeocodeTimer) {
+        window.clearTimeout(addressGeocodeTimer);
+        addressGeocodeTimer = null;
+      }
       if (refreshTimerRef.current) {
         window.clearTimeout(refreshTimerRef.current);
         refreshTimerRef.current = null;

@@ -28,6 +28,7 @@ export interface BuilderStatItem {
   icon: IconSvgElement;
   value: string;
   label: string;
+  href?: string;
 }
 
 export interface BuilderAboutModel {
@@ -217,8 +218,8 @@ export function BuilderAbout({
                 className="text-primary-brown shrink-0"
               />
               <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 min-w-0 leading-snug">
-                <span className="font-semibold text-primary-brown">{stat.value}</span>
-                <span className="text-primary-brown">{stat.label}</span>
+                {stat.href ? <a href={stat.href} target="_blank" rel="noreferrer" className="font-semibold text-primary-brown underline underline-offset-2">{stat.value}</a> : <span className="font-semibold text-primary-brown">{stat.value}</span>}
+                {stat.href ? <a href={stat.href} target="_blank" rel="noreferrer" className="text-primary-brown underline underline-offset-2">{stat.label}</a> : <span className="text-primary-brown">{stat.label}</span>}
               </div>
             </div>
           ))}

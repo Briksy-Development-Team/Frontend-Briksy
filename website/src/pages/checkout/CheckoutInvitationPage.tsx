@@ -16,6 +16,7 @@ import {
 } from "../../api/checkoutInvitation.api";
 import { getStoredAuth } from "../../auth/auth.storage";
 import { normalizeAustralianMobile } from "../../utils/australianMobile";
+import { getServiceCategories, type PublicServiceCategory } from "../../api/serviceCategories.api";
 
 type CheckoutProduct = {
   id: string;
@@ -38,6 +39,7 @@ const emptyForm = {
   phone: "",
   company_name: "",
   business_type: "organisation",
+  service_category_id: "",
   abn_number: "",
   address: "",
   state: "",
@@ -70,6 +72,19 @@ const toProduct = (plan: PublicPlan): CheckoutProduct => ({
 const errorMessage = (reason: unknown, fallback: string) =>
   (reason as { response?: { data?: { message?: string } } })?.response?.data?.message ?? fallback;
 
+const normalizeAbn = (value: string) => value.replace(/\D/g, "").slice(0, 11);
+
+const isValidAustralianAbn = (value: string) => {
+  const abn = normalizeAbn(value);
+  if (!/^\d{11}$/.test(abn)) return false;
+
+  const digits = abn.split("").map(Number);
+  digits[0] -= 1;
+  const weights = [10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19];
+
+  return digits.reduce((sum, digit, index) => sum + digit * weights[index], 0) % 89 === 0;
+};
+
 const CheckoutInvitationPage = () => {
   const { token = "" } = useParams();
   const [searchParams] = useSearchParams();
@@ -79,6 +94,7 @@ const CheckoutInvitationPage = () => {
 
   const [product, setProduct] = useState<CheckoutProduct | null>(null);
   const [availablePlans, setAvailablePlans] = useState<PublicPlan[]>([]);
+  const [serviceCategories, setServiceCategories] = useState<PublicServiceCategory[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [inquirySubmitted, setInquirySubmitted] = useState(false);
@@ -89,6 +105,7 @@ const CheckoutInvitationPage = () => {
   const [isChangingPlan, setIsChangingPlan] = useState(false);
   const [isPlanMenuOpen, setIsPlanMenuOpen] = useState(false);
   const planPickerRef = useRef<HTMLDivElement>(null);
+  const searchParamsKey = searchParams.toString();
 
   useEffect(() => {
     if (!isChangingPlan || !isPlanMenuOpen) return;
@@ -108,6 +125,15 @@ const CheckoutInvitationPage = () => {
     name: auth?.user?.name ?? "",
     email: auth?.user?.email ?? "",
   });
+  const isTradesProfessional = product?.plan_family === "trades_professional";
+
+  useEffect(() => {
+    if (!isTradesProfessional) {
+      setServiceCategories([]);
+      return;
+    }
+    void getServiceCategories().then(setServiceCategories).catch(() => setServiceCategories([]));
+  }, [isTradesProfessional]);
 
   const fromTab = searchParams.get("from_tab");
   const returnUrl = searchParams.get("from") || searchParams.get("return_url");
@@ -119,11 +145,12 @@ const CheckoutInvitationPage = () => {
     );
 
   useEffect(() => {
+    const checkoutParams = new URLSearchParams(searchParamsKey);
     setError(null);
     setInquirySubmitted(false);
 
     const cycle =
-      searchParams.get("cycle") || searchParams.get("billing_cycle");
+      checkoutParams.get("cycle") || checkoutParams.get("billing_cycle");
     if (cycle === "yearly" || cycle === "monthly") setBillingCycle(cycle);
 
     // Invitation checkout
@@ -151,10 +178,10 @@ const CheckoutInvitationPage = () => {
     }
 
     // Direct checkout
-    const planId = searchParams.get("plan");
-    const familyParam = searchParams.get("family") ?? "";
+    const planId = checkoutParams.get("plan");
+    const familyParam = checkoutParams.get("family") ?? "";
     const family = familyMap[familyParam] ?? familyParam;
-    const addons = searchParams.get("addons");
+    const addons = checkoutParams.get("addons");
 
     getPublicPlans()
       .then((plans) => {
@@ -190,7 +217,7 @@ const CheckoutInvitationPage = () => {
       .catch((reason) =>
         setError(errorMessage(reason, "Unable to load checkout plans.")),
       );
-  }, [searchParams, token]);
+  }, [searchParamsKey, token]);
 
   if (searchParams.get("cancelled")) {
     return (
@@ -250,8 +277,8 @@ const CheckoutInvitationPage = () => {
     setSubmitting(true);
     setError(null);
 
-    if (!isContactPlan && !/^\d{11}$/.test(form.abn_number.replace(/\D/g, ""))) {
-      setError("Please enter a valid 11-digit ABN.");
+    if (!isContactPlan && !isValidAustralianAbn(form.abn_number)) {
+      setError("Please enter a valid Australian ABN. It must be 11 digits and pass the ABN checksum.");
       setSubmitting(false);
       return;
     }
@@ -306,8 +333,11 @@ const CheckoutInvitationPage = () => {
         minLength={type === "password" ? 8 : undefined}
         placeholder={placeholder}
         className={inputClass}
+        maxLength={key === "abn_number" ? 11 : undefined}
+        inputMode={key === "abn_number" ? "numeric" : undefined}
+        pattern={key === "abn_number" ? "[0-9]{11}" : undefined}
         value={form[key]}
-        onChange={(e) => setForm({ ...form, [key]: key === "phone" ? normalizeAustralianMobile(e.target.value) : e.target.value })}
+        onChange={(e) => setForm({ ...form, [key]: key === "phone" ? normalizeAustralianMobile(e.target.value) : key === "abn_number" ? normalizeAbn(e.target.value) : e.target.value })}
       />
     </div>
   );
@@ -649,6 +679,21 @@ const CheckoutInvitationPage = () => {
                       </select>
                     </div>
                   </div>
+                  {isTradesProfessional && (
+                    <div>
+                      <label className="mb-1.5 block text-sm font-medium">Professional category</label>
+                      <select
+                        className={inputClass}
+                        required
+                        value={form.service_category_id}
+                        onChange={(e) => setForm({ ...form, service_category_id: e.target.value })}
+                      >
+                        <option value="">Select the category that defines your business</option>
+                        {serviceCategories.map((category) => <option key={category.id ?? category.slug} value={category.id}>{category.label || category.name || category.slug}</option>)}
+                      </select>
+                      <p className="mt-1 text-xs text-[#7C5F42]">Your services will be limited to this professional category.</p>
+                    </div>
+                  )}
                   {field("address", "Address", "Street address")}
                   <div className="grid gap-4 sm:grid-cols-2">
                     {field("state", "State", "e.g. NSW")}

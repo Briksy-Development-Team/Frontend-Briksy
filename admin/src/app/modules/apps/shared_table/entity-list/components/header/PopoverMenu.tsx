@@ -11,6 +11,8 @@ type Props = {
   onReset: () => void;
   onApply: () => void;
   children: ReactNode;
+  className?: string;
+  placement?: string;
 };
 
 export const Switch = ({ checked, label, onChange }: { checked: boolean; label: string; onChange: () => void }) => (
@@ -68,6 +70,8 @@ export const PopoverMenu = ({
   onReset,
   onApply,
   children,
+  className,
+  placement = "bottom-end",
 }: Props) => {
   const triggerRef = useRef<HTMLButtonElement>(null);
 
@@ -85,14 +89,14 @@ export const PopoverMenu = ({
         type="button"
         className={`briksy-pill-btn${triggerActive ? " briksy-pill-btn--active" : ""}`}
         data-kt-menu-trigger="click"
-        data-kt-menu-placement="bottom-end"
+        data-kt-menu-placement={placement}
       >
         {icon}
         <span>{label}</span>
         {triggerBadge !== undefined && <span className="badge bg-secondary ms-1">{triggerBadge}</span>}
       </button>
 
-      <div className="menu menu-sub menu-sub-dropdown briksy-popover-panel" data-kt-menu="true">
+      <div className={`menu menu-sub menu-sub-dropdown briksy-popover-panel${className ? ` ${className}` : ""}`} data-kt-menu="true">
         <div className="briksy-popover-header">
           <span className="briksy-popover-title">
             {icon}

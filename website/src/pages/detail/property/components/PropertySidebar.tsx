@@ -43,10 +43,13 @@ export interface ListedByCardProps {
   organizationLogo?: string;
   organizationCategory?: string;
   agent?: {
+    id?: string | null;
+    slug?: string | null;
     name?: string | null;
     role?: string | null;
     avatar?: string | null;
     phone?: string | null;
+    email?: string | null;
     verified?: string | null;
     agency?: string | null;
   } | null;
@@ -59,6 +62,7 @@ export interface ListedByCardProps {
   rating?: number | null;
   reviewsCount?: number | null;
   onEnquiry?: () => void;
+  onPhoneReveal?: () => void;
 }
 
 export const ListedByCard = ({
@@ -71,10 +75,11 @@ export const ListedByCard = ({
   rating,
   reviewsCount,
   onEnquiry,
+  onPhoneReveal,
 }: ListedByCardProps) => {
   const navigate = useNavigate();
 
-  const agentName = creator?.name || agent?.name || "James Carter";
+  const agentName = agent?.name || creator?.name || "James Carter";
   const agentRole = agent?.role || "Senior Sales Agent";
   const agencyName = organizationName || agent?.agency || "Carter Real Estate";
   const agencyTag = organizationCategory || "Property Management";
@@ -86,6 +91,7 @@ export const ListedByCard = ({
 
   const handleCall = () => {
     if (agentPhone) {
+      onPhoneReveal?.();
       window.location.href = `tel:${agentPhone}`;
     } else if (onEnquiry) {
       onEnquiry();
@@ -93,6 +99,10 @@ export const ListedByCard = ({
   };
 
   const handleViewProfile = () => {
+    navigate(agent?.slug || agent?.id ? `/agent/${agent.slug || agent.id}` : organizationId ? `/builder/${organizationId}` : "/agents");
+  };
+
+  const handleViewAgency = () => {
     navigate(organizationId ? `/builder/${organizationId}` : "/agents");
   };
 
@@ -130,7 +140,7 @@ export const ListedByCard = ({
 
         <button
           type="button"
-          onClick={handleViewProfile}
+          onClick={handleViewAgency}
           className="flex items-center justify-between gap-3 border-t border-b border-white-100 py-3 text-left hover:opacity-80 transition cursor-pointer"
         >
           <div className="flex items-center gap-2.5 min-w-0">

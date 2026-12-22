@@ -52,6 +52,7 @@ export type DirectCheckoutPayload = {
   email: string;
   phone: string;
   company_name: string;
+  service_category_id?: string;
   business_type: string;
   abn_number: string;
   address: string;

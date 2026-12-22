@@ -14,6 +14,7 @@ export type EnquiryValues = {
   seeker_phone: string;
   subject: string;
   message: string;
+  is_urgent: boolean;
   land_status?: string;
   budget?: string;
   timeline?: string;
@@ -75,6 +76,7 @@ export function EnquiryModal({
     seeker_phone: "",
     subject: initialSubject,
     message: "",
+    is_urgent: false,
     land_status: "",
     budget: "",
     timeline: "",
@@ -217,6 +219,16 @@ export function EnquiryModal({
                   className={inputClass}
                 />
               </Field>
+
+              <label className="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-primary-brown">
+                <input
+                  type="checkbox"
+                  checked={values.is_urgent}
+                  onChange={(e) => update("is_urgent", e.target.checked)}
+                  className="h-4 w-4 rounded accent-amber-600"
+                />
+                <span><strong>Urgent enquiry</strong><br /><span className="text-xs text-primary-light-brown">Please select this only when you need a prompt response.</span></span>
+              </label>
 
               <Field label="Message">
                 <textarea

@@ -8,8 +8,14 @@ import {
   ServiceListSection,
 } from "../../../pages/home/FeaturedSections";
 import AppShorts from "../../components/home/AppShorts";
+import type { ShortItem } from "../../../components/shorts/types";
 
-export default function AppHome() {
+interface AppHomeProps {
+  homeReels: ShortItem[];
+  homeReelsLoading: boolean;
+}
+
+export default function AppHome({ homeReels, homeReelsLoading }: AppHomeProps) {
   return (
     <div className="min-h-screen  pb-24 font-helvetica select-none">
       <AppHomeHero />
@@ -32,7 +38,9 @@ export default function AppHome() {
           <ServiceListSection fadeColor="#F8F4EE" />
         </div>
 
-        <AppShorts />
+        {(homeReelsLoading || homeReels.length > 0) && (
+          <AppShorts items={homeReels} isLoading={homeReelsLoading} />
+        )}
       </div>
     </div>
   );

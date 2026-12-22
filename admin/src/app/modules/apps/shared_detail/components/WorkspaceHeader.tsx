@@ -211,7 +211,12 @@ export default function WorkspaceHeader<T>({ config, data, rowActions }: Props<T
                         key={idx}
                         type="button"
                         className={`dropdown-item d-flex align-items-center gap-2 rounded py-2 px-3 ${isDelete ? "text-danger" : ""}`}
-                        style={{ fontSize: 13, fontWeight: 500 }}
+                        style={{
+                          fontSize: 13,
+                          fontWeight: 500,
+                          color: isDelete ? "#c0392b" : "#1f160d",
+                          background: "transparent",
+                        }}
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();

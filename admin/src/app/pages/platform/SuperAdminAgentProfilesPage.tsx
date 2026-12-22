@@ -39,6 +39,7 @@ const STATUS_OPTS = [
   { label: "Rejected", value: "rejected" },
   { label: "Suspended", value: "suspended" },
   { label: "Unpublished", value: "unpublished" },
+  { label: "Archived", value: "archived" },
 ];
 
 const filtersConfig: FilterConfig[] = [
@@ -63,7 +64,7 @@ export default function SuperAdminAgentProfilesPage() {
     let active = true;
     setLoading(true);
     axiosInstance
-      .get<{ data: Profile[] | { data?: Profile[] } }>("/super-admin/agent-profiles", { params: { per_page: 100 } })
+      .get<{ data: Profile[] | { data?: Profile[] } }>("/super-admin/agent-profiles", { params: { per_page: 100, include_archived: 1 } })
       .then((res) => {
         if (!active) return;
         const payload = res.data.data;
@@ -83,6 +84,7 @@ export default function SuperAdminAgentProfilesPage() {
     const statuses = (params.filters?.status as string[] | undefined) ?? [];
     let list = profiles.filter((p) => {
       if (statuses.length && !statuses.includes(p.status ?? "")) return false;
+      if (!statuses.length && p.status === "archived") return false;
       if (!q) return true;
       return `${p.display_id ?? p.id} ${p.display_name ?? ""} ${p.designation ?? ""} ${p.organization?.name ?? ""} ${p.agent_type?.name ?? ""}`
         .toLowerCase()
@@ -150,8 +152,23 @@ export default function SuperAdminAgentProfilesPage() {
     },
   ];
 
+  const changeArchive = async (profile: Profile, restore: boolean) => {
+    try {
+      const response = await axiosInstance.patch<{ data: Profile }>(`/super-admin/agent-profiles/${profile.id}/${restore ? "restore" : "archive"}`);
+      setProfiles((current) => current.map((item) => item.id === profile.id ? { ...item, ...(response.data.data ?? {}) } : item));
+      if (restore) {
+        const { status: _archivedStatus, ...remainingFilters } = params.filters ?? {};
+        setParams((current) => ({ ...current, page: 1, filters: remainingFilters }));
+      }
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : `Unable to ${restore ? "restore" : "archive"} the agent profile.`);
+    }
+  };
+
   const rowActions: RowAction<Profile>[] = [
     { label: "View details", onClick: (row) => setSelected(row) },
+    { label: "Archive", className: "text-warning", showIf: (row) => row.status !== "archived", onClick: (row) => void changeArchive(row, false) },
+    { label: "Restore", className: "text-success", showIf: (row) => row.status === "archived", onClick: (row) => void changeArchive(row, true) },
   ];
 
   return (

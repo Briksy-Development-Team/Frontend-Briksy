@@ -192,6 +192,21 @@ export const fetchPropertyApi = async (id: string): Promise<Property | null> => 
   return res.data.data;
 };
 
+export type AdminNearbyPlace = {
+  id: string;
+  name: string;
+  address?: string | null;
+  category: string;
+  type?: string;
+  distance_km: number;
+  google_maps_uri?: string | null;
+};
+
+export const fetchPropertyNearbyPlacesApi = async (id: string): Promise<AdminNearbyPlace[]> => {
+  const res = await axiosInstance.get<ApiResponse<AdminNearbyPlace[]>>(`${getBasePath()}/${id}/nearby-places`);
+  return Array.isArray(res.data.data) ? res.data.data : [];
+};
+
 export const fetchPropertyMapApi = async (params: PropertyListParams) => {
   const res = await axiosInstance.get<ApiResponse<Property[]>>(`${getBasePath()}/map`, {
     params: buildApiParams(params),

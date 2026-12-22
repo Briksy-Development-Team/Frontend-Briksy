@@ -7,7 +7,7 @@ import { fetchInquiries } from "../inquiries/inquiry.slice";
 import { inquiryConfig } from "../inquiries/inquiry.config";
 import { store, type RootState } from "../../store";
 import PropertyAnalyticsPanel from "./PropertyAnalyticsPanel";
-import PropertyOverviewPanel from "./PropertyOverviewPanel";
+import NearbyPlacesPanel from "./component/NearbyPlacesPanel";
 
 const transactionStatusLabels: Record<string, string> = {
   BUY: "For Sale",
@@ -71,7 +71,7 @@ export const propertyDetailConfig: DetailConfig<any> = {
     {
       id: "overview",
       label: "Overview",
-      sections: ["property_overview"],
+      sections: ["property_info", "location_map", "nearby_places", "builder_info"],
     },
     {
       id: "gallery",
@@ -102,12 +102,63 @@ export const propertyDetailConfig: DetailConfig<any> = {
   ],
   sections: [
     {
-      id: "property_overview",
-      type: "custom",
-      bare: true,
-      title: "Overview",
+      id: "property_info",
+      type: "info",
+      title: "Property Information",
+      gridColumnSpan: 6,
+      fields: [
+        { label: "ID", accessor: (data) => getDisplayId(data), colSpan: 12 },
+        { label: "Title", accessor: "title", colSpan: 6 },
+        { label: "Status", accessor: "status", colSpan: 6 },
+        { label: "Property Type", accessor: (data) => data?.property_type?.name ?? "—", colSpan: 6 },
+        { label: "Property Category", accessor: (data) => data?.property_category ?? data?.property_type?.category ?? "—", colSpan: 6 },
+        { label: "Price", accessor: (data) => data?.pricing_type === "estimated" && data?.price_min != null && data?.price_max != null ? `$${Number(data.price_min).toLocaleString()} – $${Number(data.price_max).toLocaleString()}` : data?.price != null ? `$${Number(data.price).toLocaleString()}` : "—", colSpan: 6 },
+        { label: "Transaction / Listing Status", accessor: (data) => transactionStatusLabels[data?.transaction_status] ?? data?.transaction_status ?? "—", colSpan: 6 },
+        { label: "Address", accessor: "address", colSpan: 6 },
+        { label: "Address Line 1", accessor: "address_line_1", colSpan: 6 },
+        { label: "Address Line 2", accessor: "address_line_2", colSpan: 6 },
+        { label: "Full Address", accessor: "full_address", colSpan: 12 },
+        { label: "Formatted Address", accessor: "formatted_address", colSpan: 12 },
+        { label: "Suburb", accessor: "suburb", colSpan: 6 },
+        { label: "State", accessor: "state", colSpan: 6 },
+        { label: "Postcode", accessor: "postcode", colSpan: 6 },
+        { label: "Country", accessor: "country", colSpan: 6 },
+        { label: "Place ID", accessor: "place_id", colSpan: 12 },
+        { label: "Location Verified", accessor: (data) => (data?.location_verified ? "Yes" : "No"), colSpan: 6 },
+        { label: "Reviewer", accessor: (data) => data?.reviewer?.name ?? "—", colSpan: 6 },
+        { label: "Reviewed On", accessor: (data) => data?.reviewed_at ?? "—", colSpan: 6 },
+        { label: "Published On", accessor: (data) => data?.published_at ?? "—", colSpan: 6 },
+        { label: "Rejection Reason", accessor: (data) => data?.rejection_reason ?? "—", colSpan: 12 },
+      ],
+    },
+    {
+      id: "builder_info",
+      type: "info",
+      title: "Builder / Organization",
+      gridColumnSpan: 6,
+      fields: [
+        { label: "Organization", accessor: (data) => data?.organization?.name ?? "—", colSpan: 6 },
+        { label: "Assigned Agent(s)", accessor: (data) => Array.isArray(data?.agents) && data.agents.length ? data.agents.map((agent: any) => agent.name || agent.email || "Unnamed agent").join(", ") : "No agents assigned", colSpan: 12 },
+        { label: "Creator", accessor: (data) => data?.creator?.name ?? "—", colSpan: 6 },
+        { label: "Creator Email", accessor: (data) => data?.creator?.email ?? "—", colSpan: 6 },
+        { label: "Rating", accessor: (data) => data?.rating ?? "—", colSpan: 6 },
+      ],
+    },
+    {
+      id: "location_map",
+      type: "map",
+      title: "Location Map",
       gridColumnSpan: 12,
-      component: (props) => React.createElement(PropertyOverviewPanel, props),
+      latAccessor: "latitude",
+      lngAccessor: "longitude",
+    },
+    {
+      id: "nearby_places",
+      type: "custom",
+      title: "Nearby Schools & Child Care",
+      gridColumnSpan: 12,
+      showIf: (data) => data?.latitude != null && data?.longitude != null,
+      component: ({ data }) => React.createElement(NearbyPlacesPanel, { data }),
     },
     {
       id: "property_gallery",

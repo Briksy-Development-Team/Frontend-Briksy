@@ -26,10 +26,12 @@ export const PropertyGallery = ({
   images = [],
   floorplan,
   isLoading = false,
+  onAnalyticsEvent,
 }: {
   images?: ImageInput[];
   floorplan?: string | null;
   isLoading?: boolean;
+  onAnalyticsEvent?: (event: 'property_gallery_open' | 'property_video_play' | 'property_floorplan_view') => void;
 }) => {
   const [tour, setTour] = useState<boolean>(false);
   const [initialTab, setInitialTab] = useState<'photos' | 'videos' | 'floorplans'>('photos');
@@ -63,6 +65,9 @@ export const PropertyGallery = ({
 
   const openTour = (tab: 'photos' | 'videos' | 'floorplans') => {
     setInitialTab(tab);
+    onAnalyticsEvent?.(
+      tab === 'videos' ? 'property_video_play' : tab === 'floorplans' ? 'property_floorplan_view' : 'property_gallery_open',
+    );
     setTour(true);
   };
 

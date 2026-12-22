@@ -18,6 +18,9 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   getProperty,
+  getNearbyPlaces,
+  recordPropertyAnalyticsEvent,
+  type NearbyPlace,
   type PublicProperty,
 } from "../../../api/property/property.api";
 import { createInquiry } from "../../../api/seeker/inquiry.api";
@@ -42,6 +45,7 @@ const PropertyDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [propertyData, setPropertyData] = useState<PublicProperty | null>(null);
+  const [nearbyPlaces, setNearbyPlaces] = useState<NearbyPlace[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isEnquiryOpen, setIsEnquiryOpen] = useState(false);
@@ -58,6 +62,7 @@ const PropertyDetail = () => {
   const openInspectionEnquiry = () => {
     setInitialInterestedIn(["inspection"]);
     setIsEnquiryOpen(true);
+    if (propertyData?.id) recordPropertyAnalyticsEvent(propertyData.id, "property_inspection_view");
   };
 
   useEffect(() => {
@@ -66,7 +71,11 @@ const PropertyDetail = () => {
     setLoading(true);
     getProperty(id)
       .then(({ data }) => {
-        if (active) setPropertyData(data);
+        if (active) {
+          setPropertyData(data);
+          recordPropertyAnalyticsEvent(data.id, "property_impression");
+          getNearbyPlaces(data.id).then(setNearbyPlaces).catch(() => setNearbyPlaces([]));
+        }
       })
       .catch((reason: unknown) => {
         if (active)
@@ -137,11 +146,15 @@ const PropertyDetail = () => {
     })(),
     agent: propertyData.agents?.[0]
       ? {
-        name: propertyData.agents[0].display_name || "Real Estate Agent",
+        id: propertyData.agents[0].id,
+        slug: propertyData.agents[0].slug || undefined,
+        name: propertyData.agents[0].name || propertyData.agents[0].display_name || "Real Estate Agent",
         role: propertyData.agents[0].designation || "Real Estate Agent",
         verified: propertyData.organization?.is_verified ? "Verified" : "",
         avatar: propertyData.agents[0].photo_url || propertyData.organization?.logo_url || "",
-        phone: propertyData.agents[0].professional_phone || undefined,
+        phone: propertyData.agents[0].phone || propertyData.agents[0].professional_phone || undefined,
+        email: propertyData.agents[0].email || propertyData.agents[0].professional_email || undefined,
+        agency: propertyData.agents[0].organization?.name || propertyData.organization?.name || undefined,
       }
       : propertyData.organization
         ? {
@@ -211,6 +224,7 @@ const PropertyDetail = () => {
     subject: string;
     message: string;
     interested_in: string[];
+    is_urgent: boolean;
   }) => {
     if (!propertyData.organization?.id) {
       setEnquiryError("This property does not have a company attached yet.");
@@ -230,10 +244,14 @@ const PropertyDetail = () => {
         subject: values.subject,
         interested_in: values.interested_in,
         message: values.message,
+        is_urgent: values.is_urgent,
         seeker_name: values.seeker_name,
         seeker_email: values.seeker_email,
         seeker_phone: values.seeker_phone || null,
       });
+      if (values.interested_in.includes("inspection")) {
+        recordPropertyAnalyticsEvent(propertyData.id, "property_inspection_registered");
+      }
       setEnquirySuccess(
         result.data?.email_delivery?.status !== "sent"
           ? `${result.message} Our team can still view it.`
@@ -295,7 +313,7 @@ const PropertyDetail = () => {
           <Breadcrumb items={breadcrumbs} />
 
           <div className="flex items-center gap-4 text-primary-brown text-[0.875rem] font-medium self-end sm:self-auto mb-6 sm:mb-0">
-            <button className="flex items-center gap-2 hover:opacity-70 transition cursor-pointer">
+            <button className="flex items-center gap-2 hover:opacity-70 transition cursor-pointer" onClick={() => recordPropertyAnalyticsEvent(propertyData.id, "property_share")}>
               <Share size={18} /> Share
             </button>
             <FavoriteButton
@@ -344,6 +362,7 @@ const PropertyDetail = () => {
           <PropertyGallery
             images={property.images}
             floorplan={propertyData.floorplan?.url}
+            onAnalyticsEvent={(event) => recordPropertyAnalyticsEvent(propertyData.id, event)}
           />
         </div>
 
@@ -393,7 +412,7 @@ const PropertyDetail = () => {
 
             {property.mapSrc && (
               <div id="map" className="order-6 lg:order-none">
-                <PropertyMap mapSrc={property.mapSrc} address={property.address} />
+                <PropertyMap mapSrc={property.mapSrc} address={property.address} nearbyPlaces={nearbyPlaces} />
               </div>
             )}
 
@@ -409,6 +428,7 @@ const PropertyDetail = () => {
                   <Reviews
                     data={property.reviews}
                     name={property.agent?.name || property.title}
+                    propertyListingId={propertyData.id}
                   />
                 </div>
               )}
@@ -445,6 +465,7 @@ const PropertyDetail = () => {
                     agent={property.agent}
                     creator={propertyData.creator}
                     rating={propertyData.rating}
+                    onPhoneReveal={() => recordPropertyAnalyticsEvent(propertyData.id, "property_phone_reveal")}
                     onEnquiry={openGeneralEnquiry}
                   />
                 </div>
@@ -470,6 +491,7 @@ const PropertyDetail = () => {
             null
           }
           actionLabel="Get in touch"
+          onPhoneReveal={() => recordPropertyAnalyticsEvent(propertyData.id, "property_phone_reveal")}
           onEnquiry={openGeneralEnquiry}
         />
       </div>

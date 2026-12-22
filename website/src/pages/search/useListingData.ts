@@ -3,6 +3,7 @@ import type { ResultType } from "../../types/search";
 import type { FilterTab } from "../../components/filter/filterTypes";
 import { agentTypeForLabel } from "../../api/agentTypes.api";
 import { getOrganizations } from "../../api/seeker/organization.api";
+import { getAgentProfiles } from "../../api/agent.api";
 import { getProperties } from "../../api/property/property.api";
 import {
   organizationToBuilder,
@@ -56,10 +57,11 @@ export function useListingDataWithLoading(
   const organizationSlug = searchParams.get("organization_slug") || undefined;
   const serviceSlugParam = searchParams.get("service_slug") || undefined;
   const agentTypeParam = searchParams.get("agent_type") || undefined;
+  const activeCategoryId = categoryId ?? searchParams.get("type") ?? undefined;
   const { data: serviceCategories = [] } = useServiceCategories();
   const { data: agentTypes = [] } = useAgentTypes();
 
-  const requestKey = `${resultType}|${filter}|${tab ?? ""}|${section}|${categoryId ?? ""}|${organizationSlug ?? ""}|${serviceSlugParam ?? ""}|${agentTypeParam ?? ""}|${serviceCategories.length}|${agentTypes.length}`;
+  const requestKey = `${resultType}|${filter}|${tab ?? ""}|${section}|${activeCategoryId ?? ""}|${organizationSlug ?? ""}|${serviceSlugParam ?? ""}|${agentTypeParam ?? ""}|${serviceCategories.length}|${agentTypes.length}`;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [state, setState] = useState<{ key: string; items: any[] }>({ key: "", items: [] });
 
@@ -89,32 +91,34 @@ export function useListingDataWithLoading(
     }
 
     const sortParams = section === "newly" ? { sort: "created_at", direction: "desc" } : {};
-    const agentSlug = categoryId === "agents" && tab
-      ? agentTypeForLabel(tab, agentTypes)?.slug || agentTypeSlugForTab(tab) || slugify(tab)
+    const agentSlug = activeCategoryId === "agents" && tab
+      ? agentTypeForLabel(tab, agentTypes)?.slug || agentTypeSlugForTab(tab) || (tab === "Buyer Agents" ? "buyers-agent" : tab === "Real Estate Agents" ? "real-estate-agent" : slugify(tab))
       : undefined;
     const serviceSlug = resultType === "trader" && tab
       ? serviceCategories.find((c) => c.slug === tab || c.label.toLowerCase() === tab.toLowerCase())?.slug || serviceSlugForLabel(tab, serviceCategories) || serviceSlugParam || (filter ? slugify(filter) : undefined)
       : undefined;
 
-    getOrganizations({
-      type: categoryId === "agents" ? agentSlug : agentTypeParam || organizationTypeFor(resultType, tab),
-      service_slug: serviceSlug,
-      ...(categoryId === "agents" ? { verified_only: 1 } : {}),
-      ...sortParams,
-    })
+    const organizationRequest = activeCategoryId === "agents"
+      ? agentSlug === "buyers-agent"
+        ? getOrganizations({ type: "buyers-agent", search: filter || undefined, ...sortParams })
+        : getAgentProfiles({ agent_type: agentSlug, search: filter || undefined })
+      : getOrganizations({
+          type: agentTypeParam || organizationTypeFor(resultType, tab),
+          service_slug: serviceSlug,
+          ...sortParams,
+        });
+    organizationRequest
       .then((res) => {
-        const rows = categoryId === "agents" && !agentSlug
-          ? res.data.filter((o) => o.type?.module === "Agents" || Boolean(o.type?.slug?.includes("agent")))
-          : res.data;
-        if (categoryId === "agents") return finish(rows.map((o) => ({ ...organizationToBuilder(o), profileType: "agent" as const })));
-        finish(resultType === "builder" ? rows.map(organizationToBuilder) : rows.map(organizationToTrader));
+        if (activeCategoryId === "agents" && agentSlug !== "buyers-agent") return finish(res.data);
+        const organizations = res.data as Awaited<ReturnType<typeof getOrganizations>>["data"];
+        finish(resultType === "builder" ? organizations.map(organizationToBuilder) : organizations.map(organizationToTrader));
       })
       .catch((err) => {
         console.error(err);
         finish([]);
       });
     return () => { active = false; };
-  }, [requestKey, resultType, filter, tab, section, categoryId, organizationSlug, serviceSlugParam, agentTypeParam, serviceCategories, agentTypes]);
+  }, [requestKey, resultType, filter, tab, section, activeCategoryId, organizationSlug, serviceSlugParam, agentTypeParam, serviceCategories, agentTypes]);
 
   return {
     items: state.key === requestKey ? state.items : [],

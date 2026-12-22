@@ -7,6 +7,7 @@ export type CreateInquiryPayload = {
   staff_id?: string | null;
   lead_source?: string | null;
   subject: string;
+  is_urgent?: boolean;
   interested_in?: string[];
   message?: string | null;
   seeker_name?: string | null;

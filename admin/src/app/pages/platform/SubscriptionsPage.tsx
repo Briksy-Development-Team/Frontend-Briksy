@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Content } from "../../../_metronic/layout/components/content";
 import { PageHeader } from "../../modules/apps/shared_table/entity-list/components/header/PageHeader";
 import { SearchFilterBar, type SearchFilterField } from "../../modules/apps/shared_table/entity-list/components/header/SearchFilterBar";
@@ -11,7 +12,22 @@ const getSub = (row: CompanySubscription) =>
   "original" in row ? (row as unknown as { original: CompanySubscription }).original : row;
 
 const columns: Column<CompanySubscription>[] = [
-  { Header: "Company", accessor: "organization_id", Cell: ({ row }) => getSub(row).company?.name ?? getSub(row).organization_id },
+  {
+    Header: "Company",
+    accessor: "organization_id",
+    Cell: ({ row }) => {
+      const item = getSub(row);
+      return item.company ? <Link to={`/super-admin/businesses/${item.company.id}`}>{item.company.name}</Link> : item.organization_id;
+    },
+  },
+  {
+    Header: "Member Since",
+    accessor: "company",
+    Cell: ({ row }) => {
+      const value = getSub(row).company?.member_since;
+      return value ? new Date(value).toLocaleDateString() : "-";
+    },
+  },
   { Header: "Category", accessor: "company", Cell: ({ row }) => getSub(row).company?.type?.name ?? getSub(row).company?.type?.module ?? "-" },
   { Header: "Plan", accessor: "plan", Cell: ({ row }) => getSub(row).plan?.name ?? "-" },
   { Header: "Cycle", accessor: "billing_cycle" },

@@ -91,6 +91,7 @@ module.exports = {
               /^was-validated/, // Form validation
               /^is-valid/,
               /^is-invalid/,
+              /^briksy-/,     // Briksy UI classes, including dynamically composed states
             ],
           },
 

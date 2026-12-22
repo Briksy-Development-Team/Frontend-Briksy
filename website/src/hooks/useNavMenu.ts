@@ -48,7 +48,7 @@ export const useNavMenu = (): NavItem[] => {
         })),
       ],
       [
-        { label: "Connect With Experts", to: "/agents", bg: Imageragents },
+        { label: "Connect with Agents", to: "/agents", bg: Imageragents },
         { label: "View Subscription Plan", to: "/subs", bg: Pricings },
       ],
     ),

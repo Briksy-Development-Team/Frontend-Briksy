@@ -48,6 +48,12 @@ export const inquiryConfig = {
       sortable: true,
     },
     {
+      Header: "Priority",
+      accessor: "is_urgent",
+      sortable: false,
+      Cell: ({ row }: { row: Inquiry }) => row.is_urgent ? "Urgent" : "Normal",
+    },
+    {
       Header: "Created At",
       accessor: "created_at",
       sortable: true,
@@ -99,6 +105,12 @@ export const inquiryConfig = {
       sortable: true,
     },
     {
+      Header: "Priority",
+      accessor: "is_urgent",
+      sortable: false,
+      Cell: ({ row }: { row: Inquiry }) => row.is_urgent ? "Urgent" : "Normal",
+    },
+    {
       Header: "Created At",
       accessor: "created_at",
       sortable: true,
@@ -139,6 +151,12 @@ export const inquiryConfig = {
       sortable: true,
     },
     {
+      Header: "Priority",
+      accessor: "is_urgent",
+      sortable: false,
+      Cell: ({ row }: { row: Inquiry }) => row.is_urgent ? "Urgent" : "Normal",
+    },
+    {
       Header: "Created At",
       accessor: "created_at",
       sortable: true,
@@ -158,6 +176,7 @@ export const inquiryConfig = {
     { Header: "Customer Email", accessor: "seeker_email", sortable: false },
     { Header: "Subject", accessor: "subject", sortable: true },
     { Header: "Status", accessor: "status", sortable: true },
+    { Header: "Priority", accessor: "is_urgent", sortable: false, Cell: ({ row }: { row: Inquiry }) => row.is_urgent ? "Urgent" : "Normal" },
     { Header: "Created At", accessor: "created_at", sortable: true },
   ] satisfies Column<Inquiry>[],
 

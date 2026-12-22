@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import "./ModalShell.css";
 
 const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
-const PRESETS = [["today", "Today"], ["next7", "Next 7d"], ["month", "Full Month"], ["last14", "Last 14d"]] as const;
+const PRESETS = [["today", "Today"], ["last7", "Last 7d"], ["last14", "Last 14d"], ["month", "Whole Month"] ] as const;
 
 const toIso = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -75,9 +75,9 @@ const BriksyCalendarBase = ({
   const [view, setView] = useState(() => ({ y: initDate.getFullYear(), m: initDate.getMonth() }));
 
   useEffect(() => {
-    if (!open) { setRect(null); return; }
     setDraftStart(startValue);
     setDraftEnd(mode === "range" ? endValue : "");
+    if (!open) { setRect(null); return; }
     setActivePreset(null);
     const d = parseIso(startValue) ?? parseIso(endValue);
     if (d) setView({ y: d.getFullYear(), m: d.getMonth() });
@@ -115,7 +115,7 @@ const BriksyCalendarBase = ({
     setActivePreset(id);
     const shift = (n: number) => toIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() + n));
     if (id === "today") { setDraftStart(todayIso); setDraftEnd(todayIso); }
-    else if (id === "next7") { setDraftStart(todayIso); setDraftEnd(shift(7)); }
+    else if (id === "last7") { setDraftStart(shift(-6)); setDraftEnd(todayIso); }
     else if (id === "last14") { setDraftStart(shift(-13)); setDraftEnd(todayIso); }
     else { setDraftStart(toIso(new Date(view.y, view.m, 1))); setDraftEnd(toIso(new Date(view.y, view.m + 1, 0))); }
   };
