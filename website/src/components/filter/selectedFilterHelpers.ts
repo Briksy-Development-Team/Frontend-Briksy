@@ -1,3 +1,5 @@
+import { SEARCH_CATEGORIES, serviceSlugForLabel } from "../../constants/categories";
+
 export type FilterChip = {
   id: string;
   key: string;
@@ -40,8 +42,23 @@ const BOOL_LABELS: Record<string, string> = {
   has_price: "With price only",
 };
 
+export const PROPERTY_TAB_PARAMS: Record<string, [string, string]> = {
+  buy: ["purpose", "sell"],
+  rent: ["purpose", "rent"],
+  sold: ["transaction_status", "SOLD"],
+};
+
+const propTypeLabel = (val: string) => {
+  const lower = val.toLowerCase();
+  const match = SEARCH_CATEGORIES.flatMap((c) => c.propTypes).find(
+    (p) => p.id.toLowerCase() === lower || p.label.toLowerCase() === lower,
+  );
+  return match?.label ?? val.replace(/[-_]/g, " ").replace(/\b\w/g, (ch) => ch.toUpperCase());
+};
+
 const formatChipLabel = (key: string, val: string): string => {
   if (BOOL_LABELS[key]) return BOOL_LABELS[key];
+  if (key === "propertyFor") return propTypeLabel(val);
   if (key === "bedrooms") return `${val.replace(/\+$/, "")}+ Bed`;
   if (key === "bathrooms") return `${val.replace(/\+$/, "")}+ Bath`;
   if (key === "carSpaces" || key === "car_spaces") return `${val.replace(/\+$/, "")}+ Car`;
@@ -56,7 +73,16 @@ const formatChipLabel = (key: string, val: string): string => {
 export const buildFilterQueryParams = (values: Record<string, unknown>, params: URLSearchParams) => {
   const scalarKeys = new Set(["bedrooms", "bathrooms", "carSpaces"]);
   Object.entries(values).forEach(([key, value]) => {
-    if (value === undefined || value === null || value === "" || value === false || key === "propertyFor") return;
+    if (value === undefined || value === null || value === "" || value === false) return;
+    if (key === "propertyFor") {
+      const selected = String(Array.isArray(value) ? value[0] ?? "" : value).trim();
+      if (selected && selected.toLowerCase() !== "all") {
+        if (!params.has("tab")) params.set("tab", selected.toLowerCase());
+        const serviceSlug = serviceSlugForLabel(propTypeLabel(selected));
+        if (serviceSlug && !params.has("service_slug")) params.set("service_slug", serviceSlug);
+      }
+      return;
+    }
     const paramKey = FILTER_PARAM_KEYS[key] || key;
     if (Array.isArray(value)) {
       const cleaned = value.map(String).filter((v) => v && v !== "any");
@@ -94,15 +120,15 @@ export const extractFilterChips = (source: Record<string, unknown> | URLSearchPa
   }
 
   Object.entries(source).forEach(([key, value]) => {
-    if (SKIP_URL_KEYS.has(key) || key === "propertyFor" || value == null || value === "" || value === false) return;
-    if (Array.isArray(value)) {
-      value.map(String).filter((v) => v && v !== "any").forEach((v) => {
-        chips.push({ id: `${key}:${v}`, key, value: v, label: formatChipLabel(key, v) });
-      });
-    } else {
-      const str = String(value).trim();
-      if (str && str !== "any") chips.push({ id: key, key, value: str, label: formatChipLabel(key, str) });
-    }
+    if (SKIP_URL_KEYS.has(key) || value == null || value === "" || value === false) return;
+    const isArray = Array.isArray(value);
+    const list = (isArray ? value : [value])
+      .map(String)
+      .map((v) => v.trim())
+      .filter((v) => v && v !== "any" && !(key === "propertyFor" && v.toLowerCase() === "all"));
+    list.forEach((v) => {
+      chips.push({ id: isArray ? `${key}:${v}` : key, key, value: v, label: formatChipLabel(key, v) });
+    });
   });
   return chips;
 };

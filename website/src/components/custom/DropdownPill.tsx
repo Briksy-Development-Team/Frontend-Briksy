@@ -50,7 +50,7 @@ export default function DropdownPill({ label, options, value, onSelect, classNam
       <button
         ref={buttonRef}
         onClick={toggle}
-        className={`flex items-center justify-center gap-2 rounded-full border border-[#EDE8E4] bg-white px-4 h-10 text-[0.875rem] text-[#342511] transition-colors whitespace-nowrap shrink-0 ${className}`}
+        className={`flex items-center justify-center gap-2 rounded-full border border-sand bg-white px-4 h-10 text-[0.875rem] text-primary-brown transition-colors whitespace-nowrap shrink-0 ${className}`}
       >
         {icon}{label}<ChevronDown size={16} />
       </button>
@@ -59,13 +59,13 @@ export default function DropdownPill({ label, options, value, onSelect, classNam
         <div
           ref={panelRef}
           style={{ position: "fixed", top: pos.top, left: pos.left, width: PANEL_WIDTH }}
-          className="z-[9999] rounded-3xl border border-[#EDE8E4] bg-white shadow-xl px-6 py-6 flex flex-col gap-3"
+          className="z-[9999] rounded-3xl border border-sand bg-white shadow-xl px-6 py-6 flex flex-col gap-3"
         >
           {options.map((opt, i) => (
             <button
               key={opt.value}
               onClick={() => { onSelect(opt.value); setOpen(false); }}
-              className={`w-full text-left pb-3 text-[16px] font-helvetica flex items-center gap-3 transition-opacity ${i !== options.length - 1 ? "border-b border-[#88867A]/40" : ""} ${opt.value === value ? "text-[#342511] font-medium" : "text-[#342511] hover:opacity-70"}`}
+              className={`w-full text-left pb-3 text-[16px] font-helvetica flex items-center gap-3 transition-opacity ${i !== options.length - 1 ? "border-b border-yellowgray-50/40" : ""} ${opt.value === value ? "text-primary-brown font-medium" : "text-primary-brown hover:opacity-70"}`}
             >
               {opt.icon}{opt.label}
             </button>

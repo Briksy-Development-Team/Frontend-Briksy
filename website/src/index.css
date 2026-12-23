@@ -17,6 +17,187 @@
   --color-white-50: #fbfaf3;
   --color-white-100: #eeece0;
   --color-skeleton: #f0eae5;
+
+  /* Extended Briksy Theme Tokens */
+  --color-cream: #f8f4ee;
+  --color-ivory: #faf8f5;
+  --color-cream-soft: #faf5ee;
+  --color-cream-light: #faf7f2;
+  --color-cream-warm: #f8f3ed;
+  --color-cream-oat: #f7f2ec;
+  --color-cream-linen: #f6f1ea;
+  --color-surface-stone: #f5f4f2;
+  --color-surface-sand: #f5f2ed;
+  --color-surface-oat: #f5f1ec;
+  --color-surface-hover: #f5f0eb;
+  --color-surface-blush: #f4eae3;
+  --color-surface-mist: #f3f4f3;
+  --color-surface-linen: #f2ece6;
+  --color-sand-pale: #f0ece9;
+  --color-sand-light: #f0ece6;
+  --color-linen-tint: #f0ece5;
+  --color-linen: #f0ebe5;
+  --color-beige-hover: #f0ebe4;
+  --color-oat: #efeae3;
+  --color-oat-soft: #efece6;
+  --color-apricot-wash: #efe4d6;
+  --color-sand-warm: #eee8e2;
+  --color-sand: #ede8e4;
+  --color-divider-warm: #ede8e1;
+  --color-parchment: #eae5df;
+  --color-parchment-warm: #eae5de;
+  --color-skeleton-warm: #eae4dc;
+  --color-sand-blush: #e9e1d7;
+  --color-avatar-bg: #e8ded3;
+  --color-sand-neutral: #e8e2dc;
+  --color-stone-border: #e7e7e4;
+  --color-warm-border: #e7e1db;
+  --color-warm-border-alt: #e7e1da;
+  --color-warm-border-soft: #e7e1d8;
+  --color-sand-oat: #e7ded0;
+  --color-sand-tint: #e6dfd6;
+  --color-stone-muted: #e5e2dc;
+  --color-stone-light: #e5e0d8;
+  --color-champagne: #e5dec9;
+  --color-beige-surface: #ebe5dc;
+  --color-oat-hover: #dfd7cc;
+  --color-oat-border: #ebe5d9;
+  --color-peach-dust: #ebddd3;
+  --color-sand-peach: #eadfd2;
+  --color-biscuit-light: #e1d3c3;
+  --color-biscuit: #e1cab1;
+  --color-sand-muted: #e0d8d0;
+  --color-oat-muted: #ddd8cf;
+  --color-scroll-thumb: #d9cfc5;
+  --color-banner-sand: #d9c4ad;
+  --color-pebble-light: #d8d0c8;
+  --color-tile-stone: #d5cfc3;
+  --color-dune: #d4c8b8;
+  --color-dune-warm: #d2bca3;
+  --color-dune-gold: #dec4a7;
+  --color-bleach-soft: #dfc9b1;
+  --color-border-oat: #dbdad3;
+  --color-pebble: #c8c5bd;
+  --color-sage-gray: #c7c5ba;
+  --color-khaki-light: #c4b8a8;
+  --color-sandstone: #c4b7a6;
+  --color-warm-pebble: #c2b4aa;
+  --color-alabaster: #fcfaf7;
+  --color-warm-white: #fffefa;
+  --color-soft-gray: #ebebeb;
+  --color-scroll-light: #e5e7eb;
+  --color-slate-border: #e2e8f0;
+  --color-slate-muted-border: #cbd5e1;
+  --color-cloud-gray: #d1d5db;
+  --color-ash-light: #d8d8d8;
+  --color-silver: #dddddd;
+  --color-silver-muted: #cccccc;
+  --color-cool-gray: #9ca3af;
+  --color-ash: #98928e;
+  --color-warm-gray: #8e8b82;
+  --color-slate-muted: #6b7280;
+  --color-smoke: #6c6c6c;
+  --color-slate-warm: #6b6560;
+  --color-slate-brown: #6b645e;
+  --color-charcoal: #333333;
+  --color-graphite: #2b2b2b;
+  --color-ink: #222222;
+  --color-camel: #bf9f7d;
+  --color-tan: #be9d7c;
+  --color-tan-muted: #bd9d7c;
+  --color-camel-soft: #c6a786;
+  --color-wheat: #c4a882;
+  --color-ochre: #c4a27f;
+  --color-apricot: #dfb28a;
+  --color-amber-sand: #e0a86e;
+  --color-taupe: #a89f95;
+  --color-taupe-warm: #a89a8d;
+  --color-tile-townhouse: #b8a194;
+  --color-tile-medical: #b4a59b;
+  --color-tile-electricians: #b58c62;
+  --color-tile-retail: #b0864d;
+  --color-tile-landscaper: #a58f6e;
+  --color-hazel: #9b8067;
+  --color-muted-brown: #8b6f54;
+  --color-brown-clay: #896f55;
+  --color-khaki-brown: #8b7355;
+  --color-brown-dust: #8c7a6b;
+  --color-mocha: #8a7969;
+  --color-clay: #8a6e55;
+  --color-chestnut-warm: #8b5e34;
+  --color-amber-brown: #8b6340;
+  --color-ash-brown: #807568;
+  --color-cocoa-light: #7f664d;
+  --color-stone-umber: #7a7068;
+  --color-hazel-dark: #7a634c;
+  --color-tile-penthouse: #7a5640;
+  --color-walnut-light: #6b5a45;
+  --color-earth-brown: #6b543e;
+  --color-earth-warm: #6b5240;
+  --color-chestnut: #6b4c2a;
+  --color-bark-muted: #5c5347;
+  --color-walnut-muted: #5c4d40;
+  --color-walnut: #5c4a36;
+  --color-tile-carpenters: #564846;
+  --color-cocoa: #4e3524;
+  --color-roast-warm: #4b3a22;
+  --color-roast: #4a361a;
+  --color-mahogany: #4a2c1a;
+  --color-primary-dark: #463116;
+  --color-espresso-deep: #3d2c1e;
+  --color-espresso: #3d2c1d;
+  --color-espresso-dark: #3d2b1f;
+  --color-espresso-rich: #3d2a0b;
+  --color-primary-hover: #3d2000;
+  --color-tile-land-text: #3a2f2a;
+  --color-umber: #372a18;
+  --color-dark-roast: #30291f;
+  --color-bark-deep: #2f241e;
+  --color-charcoal-brown: #2e2620;
+  --color-bark-dark: #2d221a;
+  --color-espresso-hover: #2c1f14;
+  --color-dark-bark: #281c0c;
+  --color-deep-bark: #251a0b;
+  --color-obsidian: #1f1b18;
+  --color-obsidian-warm: #1f170e;
+  --color-reel-dark: #1a1715;
+  --color-espresso-black: #1a0e08;
+  --color-reel-footer: #141210;
+  --color-ink-black: #0e0d0a;
+  --color-midnight: #07172a;
+  --color-forest-deep: #253221;
+  --color-sage-mist: #bed6d7;
+  --color-gallery-sage: #c8cfc4;
+  --color-gallery-moss: #b8c4b4;
+  --color-gallery-stone: #d0cdc0;
+  --color-gallery-mint: #c4cfc9;
+  --color-gallery-sand: #cbc4af;
+  --color-sky-accent: #6ea8e0;
+  --color-success: #1d7a47;
+  --color-success-tint: #e8f4ed;
+  --color-success-border: #cbe7d5;
+  --color-warning-tint: #fbefd5;
+  --color-warning: #8a5a00;
+  --color-rating: #ff8200;
+  --color-star-orange: #f97316;
+  --color-amber-star: #eaa43a;
+  --color-copper: #a6632f;
+  --color-ai-orange: #f55620;
+  --color-flame: #f5551a;
+  --color-map-coral: #f05537;
+  --color-coral: #e86749;
+  --color-terracotta: #e5532d;
+  --color-terracotta-warm: #e05a38;
+  --color-tile-duplex: #a35b42;
+  --color-rust-brown: #8b4d38;
+  --color-crimson-accent: #df4235;
+  --color-error: #b42318;
+  --color-error-dark: #991b1b;
+  --color-crimson-deep: #79241d;
+  --color-error-bright: #f97066;
+  --color-error-tint: #fbe7e4;
+  --color-blush-border: #ecd7cf;
+  --color-blush-tint: #fff6f3;
 }
 
 /* Custom Scrollbar for Dropdowns */
@@ -29,15 +210,15 @@
   margin-bottom: 4px;
 }
 .scrollbar-custom::-webkit-scrollbar-thumb {
-  background: #d1d5db;
+  background: var(--color-cloud-gray);
   border-radius: 10px;
 }
 .scrollbar-custom::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af;
+  background: var(--color-cool-gray);
 }
 .scrollbar-custom {
   scrollbar-width: thin;
-  scrollbar-color: #d1d5db transparent;
+  scrollbar-color: var(--color-cloud-gray) transparent;
 }
 @font-face {
   font-family: "HelveticaNow";
@@ -103,7 +284,7 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #3d2c1d;
+  background: var(--color-espresso);
   border: 3px solid white;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
   cursor: pointer;
@@ -115,7 +296,7 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #3d2c1d;
+  background: var(--color-espresso);
   border: 3px solid white;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
   cursor: pointer;
@@ -138,11 +319,11 @@
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: #e5e7eb;
+  background-color: var(--color-scroll-light);
   border-radius: 10px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: #d1d5db;
+  background-color: var(--color-cloud-gray);
 }
 
 .no-scrollbar::-webkit-scrollbar {

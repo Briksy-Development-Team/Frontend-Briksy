@@ -41,8 +41,8 @@ const writeSessions = (storageKey: string, s: ChatSession[]) => {
 };
 
 const OfflineBanner = () => (
-  <div className="flex items-center gap-2.5 rounded-xl bg-[#FBEFD5] px-3.5 py-2.5 text-[#8A5A00] text-left">
-    <WifiOff size={18} className="shrink-0 text-[#8A5A00]" />
+  <div className="flex items-center gap-2.5 rounded-xl bg-warning-tint px-3.5 py-2.5 text-warning text-left">
+    <WifiOff size={18} className="shrink-0 text-warning" />
     <div className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-2 text-[12px] leading-snug">
       <span className="font-medium text-[13px]">You’re offline</span>
       <span className="opacity-90">Messages will send automatically when you reconnect. Search results may be out of date.</span>
@@ -389,7 +389,7 @@ function AiChat({ isOpen, onClose, user, storageKey }: ModalProps & {
         aria-modal="true"
         aria-label="Briksy AI Chat"
         data-lenis-prevent
-        className="relative flex overflow-hidden h-[90vh] w-[90vw] max-w-7xl rounded-[24px] bg-[#F8F4EE] font-helvetica text-[#342511] shadow-2xl my-auto border border-[#EBEBEB]"
+        className="relative flex overflow-hidden h-[90vh] w-[90vw] max-w-7xl rounded-[24px] bg-cream font-helvetica text-primary-brown shadow-2xl my-auto border border-soft-gray"
       >
         <AiSidebar
           user={user}
@@ -414,9 +414,9 @@ function AiChat({ isOpen, onClose, user, storageKey }: ModalProps & {
 
         {/* Toast Notification (Figma #4847:25571 / #4847:26106) */}
         {toast && (
-          <div className="absolute top-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 rounded-xl bg-[#342511] px-3.5 py-2.5 text-[13px] text-white shadow-2xl animate-fade-in font-helvetica select-none border border-white/10">
+          <div className="absolute top-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 rounded-xl bg-primary-brown px-3.5 py-2.5 text-[13px] text-white shadow-2xl animate-fade-in font-helvetica select-none border border-white/10">
             {toast.icon === "alert" ? (
-              <AlertCircle size={16} strokeWidth={2.5} className="text-[#F97066] shrink-0" />
+              <AlertCircle size={16} strokeWidth={2.5} className="text-error-bright shrink-0" />
             ) : (
               <Check size={16} strokeWidth={2.5} className="text-white shrink-0" />
             )}
@@ -425,7 +425,7 @@ function AiChat({ isOpen, onClose, user, storageKey }: ModalProps & {
               <button
                 type="button"
                 onClick={toast.onAction}
-                className="font-medium text-[#E2CBB3] hover:underline cursor-pointer"
+                className="font-medium text-primary-bleach hover:underline cursor-pointer"
               >
                 {toast.actionLabel}
               </button>
@@ -434,7 +434,7 @@ function AiChat({ isOpen, onClose, user, storageKey }: ModalProps & {
               <button
                 type="button"
                 onClick={toast.onUndo}
-                className="font-medium text-[#E2CBB3] hover:underline cursor-pointer"
+                className="font-medium text-primary-bleach hover:underline cursor-pointer"
               >
                 Undo
               </button>
@@ -456,7 +456,7 @@ function AiChat({ isOpen, onClose, user, storageKey }: ModalProps & {
         {/* Right Main Container (Figma fills=White, node #4847:24284) */}
         <div className="relative flex h-full min-w-0 flex-1 flex-col bg-white">
           {/* Header Row (#4847:24285) */}
-          <header className="flex h-[60px] shrink-0 items-center justify-between border-b border-[#EBEBEB] px-5">
+          <header className="flex h-[60px] shrink-0 items-center justify-between border-b border-soft-gray px-5">
             <div>
               {!sidebarOpen && (
                 /* Figma #4847:24287 IconButton/panel (32x32) */
@@ -465,7 +465,7 @@ function AiChat({ isOpen, onClose, user, storageKey }: ModalProps & {
                   onClick={() => setSidebarOpen(true)}
                   title="Open sidebar"
                   aria-label="Open sidebar"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[#7C5F42] hover:bg-black/5 hover:text-[#342511] transition-colors cursor-pointer"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-primary-light-brown hover:bg-black/5 hover:text-primary-brown transition-colors cursor-pointer"
                 >
                   <PanelLeft size={16} strokeWidth={1.75} />
                 </button>
@@ -475,7 +475,7 @@ function AiChat({ isOpen, onClose, user, storageKey }: ModalProps & {
               type="button"
               onClick={onClose}
               aria-label="Close Briksy AI"
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#342511] hover:bg-black/5 transition-colors cursor-pointer"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-primary-brown hover:bg-black/5 transition-colors cursor-pointer"
             >
               <X size={20} strokeWidth={1.75} />
             </button>
@@ -487,13 +487,13 @@ function AiChat({ isOpen, onClose, user, storageKey }: ModalProps & {
               <div className="flex min-h-full flex-col justify-between p-6 md:p-8">
                 <div className="my-auto flex flex-col items-center text-center max-w-[720px] mx-auto w-full py-4">
                   {/* 72x72 squircle emblem (#4847:24300) */}
-                  <div className="flex h-[72px] w-[72px] items-center justify-center rounded-[18px] bg-[#342511] shadow-md mb-4">
+                  <div className="flex h-[72px] w-[72px] items-center justify-center rounded-[18px] bg-primary-brown shadow-md mb-4">
                     <img src={LogoM} alt="Briksy" className="h-10 w-auto object-contain brightness-0 invert" />
                   </div>
-                  <h1 className="text-[30px] font-medium leading-[36px] tracking-[-0.03em] text-[#342511]">
+                  <h1 className="text-[30px] font-medium leading-[36px] tracking-[-0.03em] text-primary-brown">
                     Welcome to Briksy
                   </h1>
-                  <p className="mt-2 text-[16px] leading-[28px] text-[#7C5F42] max-w-[560px]">
+                  <p className="mt-2 text-[16px] leading-[28px] text-primary-light-brown max-w-[560px]">
                     Ask in plain English for homes to buy or rent, verified builders and agents, or licensed local trades.
                   </p>
 
@@ -504,12 +504,12 @@ function AiChat({ isOpen, onClose, user, storageKey }: ModalProps & {
                   <div
                     className={`mt-6 w-full rounded-[20px] bg-white p-3.5 transition-all shadow-xs ${
                       hasText || isFocused
-                        ? "border border-[#342511] shadow-sm"
-                        : "border border-[#EBEBEB] focus-within:border-[#342511]"
+                        ? "border border-primary-brown shadow-sm"
+                        : "border border-soft-gray focus-within:border-primary-brown"
                     }`}
                   >
                     <div className="flex gap-2.5 min-h-[72px]">
-                      {!hasText && <Search size={20} className="text-[#8B6F54] shrink-0 mt-1" />}
+                      {!hasText && <Search size={20} className="text-muted-brown shrink-0 mt-1" />}
                       <textarea
                         ref={textareaRef}
                         rows={2}
@@ -526,14 +526,14 @@ function AiChat({ isOpen, onClose, user, storageKey }: ModalProps & {
                         }}
                         placeholder="Ask about homes, builders, agents or trades…"
                         disabled={busy}
-                        className="w-full resize-none bg-transparent text-[16px] leading-[28px] text-[#342511] placeholder:text-[#8B6F54] outline-none"
+                        className="w-full resize-none bg-transparent text-[16px] leading-[28px] text-primary-brown placeholder:text-muted-brown outline-none"
                       />
                     </div>
 
                     {/* Toolbar (#4847:24310) */}
                     <div className="flex items-center justify-end gap-3 pt-1">
                       {(hasText || isFocused) && (
-                        <span className="text-[12px] font-medium text-[#8B6F54] select-none">
+                        <span className="text-[12px] font-medium text-muted-brown select-none">
                           {input.length.toLocaleString()} / 4,000
                         </span>
                       )}
@@ -544,8 +544,8 @@ function AiChat({ isOpen, onClose, user, storageKey }: ModalProps & {
                         aria-label="Send"
                         className={`flex h-9 w-9 items-center justify-center rounded-full transition-all cursor-pointer shadow-2xs ${
                           hasText
-                            ? "bg-[#342511] text-white hover:opacity-90 active:scale-95"
-                            : "bg-[#E2CBB3] text-[#7C5F42] opacity-60 cursor-not-allowed"
+                            ? "bg-primary-brown text-white hover:opacity-90 active:scale-95"
+                            : "bg-primary-bleach text-primary-light-brown opacity-60 cursor-not-allowed"
                         }`}
                       >
                         <ArrowRight size={18} strokeWidth={2.25} />
@@ -557,11 +557,11 @@ function AiChat({ isOpen, onClose, user, storageKey }: ModalProps & {
                 {/* Footer Section (#4847:24318) */}
                 <div className="mt-6 w-full max-w-[720px] mx-auto flex flex-col gap-3">
                   <div className="flex items-center justify-between px-1">
-                    <span className="text-[14px] font-normal tracking-[0.03em] text-[#342511]">Try asking</span>
+                    <span className="text-[14px] font-normal tracking-[0.03em] text-primary-brown">Try asking</span>
                     <button
                       type="button"
                       onClick={() => setPoolIndex((p) => (p + 1) % PROMPT_POOLS.length)}
-                      className="flex items-center gap-1.5 text-[12px] text-[#8B6F54] hover:text-[#342511] transition-colors cursor-pointer"
+                      className="flex items-center gap-1.5 text-[12px] text-muted-brown hover:text-primary-brown transition-colors cursor-pointer"
                     >
                       <RotateCw size={12} />
                       <span>Refresh</span>
@@ -574,15 +574,15 @@ function AiChat({ isOpen, onClose, user, storageKey }: ModalProps & {
                         key={p}
                         type="button"
                         onClick={() => submit(p)}
-                        className="flex items-center gap-2 rounded-full border border-[#EBEBEB] bg-white px-3.5 py-2 text-[14px] text-[#342511] shadow-2xs hover:border-[#342511] hover:bg-[#F8F4EE] transition-all cursor-pointer"
+                        className="flex items-center gap-2 rounded-full border border-soft-gray bg-white px-3.5 py-2 text-[14px] text-primary-brown shadow-2xs hover:border-primary-brown hover:bg-cream transition-all cursor-pointer"
                       >
-                        <ArrowUpRight size={14} className="text-[#7C5F42]" />
+                        <ArrowUpRight size={14} className="text-primary-light-brown" />
                         <span>{p}</span>
                       </button>
                     ))}
                   </div>
 
-                  <p className="mt-2 text-center text-[12px] leading-relaxed text-[#8B6F54]">
+                  <p className="mt-2 text-center text-[12px] leading-relaxed text-muted-brown">
                     Briksy AI uses verified profiles and public licence records. Prices are indicative always confirm with the provider.
                   </p>
                 </div>
@@ -610,7 +610,7 @@ function AiChat({ isOpen, onClose, user, storageKey }: ModalProps & {
           </div>
 
           {!idle && (
-            <footer className="shrink-0 border-t border-[#EBEBEB] bg-white px-4 py-3.5 md:px-8">
+            <footer className="shrink-0 border-t border-soft-gray bg-white px-4 py-3.5 md:px-8">
               <div className="mx-auto max-w-3xl lg:max-w-4xl flex flex-col gap-2.5">
                 {/* Offline Warning Banner (Figma #4847:25815) */}
                 {isOffline && <OfflineBanner />}
@@ -620,10 +620,10 @@ function AiChat({ isOpen, onClose, user, storageKey }: ModalProps & {
                     submit();
                   }}
                   className={`flex items-center gap-2.5 rounded-[20px] bg-white px-3.5 py-3 shadow-xs transition-all ${
-                    hasText ? "border border-[#342511] shadow-sm" : "border border-[#EBEBEB] focus-within:border-[#342511]"
+                    hasText ? "border border-primary-brown shadow-sm" : "border border-soft-gray focus-within:border-primary-brown"
                   }`}
                 >
-                  <Search size={20} className="shrink-0 text-[#8B6F54] ml-0.5" />
+                  <Search size={20} className="shrink-0 text-muted-brown ml-0.5" />
                   <input
                     ref={followUpRef}
                     maxLength={4000}
@@ -631,10 +631,10 @@ function AiChat({ isOpen, onClose, user, storageKey }: ModalProps & {
                     onChange={(e) => setInput(e.target.value)}
                     placeholder={busy ? "Briksy AI is answering… you can type your next question" : "Ask a follow-up…"}
                     disabled={busy}
-                    className="min-w-0 flex-1 bg-transparent text-[15px] text-[#342511] outline-none placeholder:text-[#8B6F54]"
+                    className="min-w-0 flex-1 bg-transparent text-[15px] text-primary-brown outline-none placeholder:text-muted-brown"
                   />
                   {hasText && !busy && (
-                    <span className="text-[12px] font-medium text-[#8B6F54] select-none shrink-0">
+                    <span className="text-[12px] font-medium text-muted-brown select-none shrink-0">
                       {input.length.toLocaleString()} / 4,000
                     </span>
                   )}
@@ -642,7 +642,7 @@ function AiChat({ isOpen, onClose, user, storageKey }: ModalProps & {
                     <button
                       type="button"
                       onClick={handleStop}
-                      className="flex items-center gap-1.5 rounded-full bg-[#342511] px-3.5 py-1.5 text-[14px] font-medium text-white shadow-2xs hover:opacity-90 transition-all cursor-pointer shrink-0"
+                      className="flex items-center gap-1.5 rounded-full bg-primary-brown px-3.5 py-1.5 text-[14px] font-medium text-white shadow-2xs hover:opacity-90 transition-all cursor-pointer shrink-0"
                     >
                       <Square size={12} fill="currentColor" strokeWidth={0} />
                       <span>Stop</span>
@@ -654,8 +654,8 @@ function AiChat({ isOpen, onClose, user, storageKey }: ModalProps & {
                       aria-label="Send"
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all cursor-pointer shadow-2xs ${
                         hasText
-                          ? "bg-[#342511] text-white hover:opacity-90 active:scale-95"
-                          : "bg-[#E2CBB3] text-[#7C5F42] opacity-60 cursor-not-allowed"
+                          ? "bg-primary-brown text-white hover:opacity-90 active:scale-95"
+                          : "bg-primary-bleach text-primary-light-brown opacity-60 cursor-not-allowed"
                       }`}
                     >
                       <ArrowRight size={18} strokeWidth={2.25} />
@@ -663,7 +663,7 @@ function AiChat({ isOpen, onClose, user, storageKey }: ModalProps & {
                   )}
                 </form>
 
-                <p className="text-center text-[12px] text-[#8B6F54]">
+                <p className="text-center text-[12px] text-muted-brown">
                   Briksy AI uses verified profiles and public licence records. Prices are indicative always confirm with the provider.
                 </p>
               </div>
@@ -674,14 +674,14 @@ function AiChat({ isOpen, onClose, user, storageKey }: ModalProps & {
 
       {/* Delete Confirmation Modal (Figma #4847:24930) */}
       {sessionToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#342511]/35 backdrop-blur-xs animate-fade-in font-helvetica">
-          <div className="w-full max-w-[440px] rounded-[20px] bg-white p-6 shadow-2xl border border-[#EBEBEB] flex flex-col gap-4 animate-scale-in">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FBE7E4] text-[#B42318]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-primary-brown/35 backdrop-blur-xs animate-fade-in font-helvetica">
+          <div className="w-full max-w-[440px] rounded-[20px] bg-white p-6 shadow-2xl border border-soft-gray flex flex-col gap-4 animate-scale-in">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-error-tint text-error">
               <Trash2 size={20} strokeWidth={2} />
             </div>
             <div className="flex flex-col gap-1.5">
-              <h3 className="text-[20px] font-medium leading-7 text-[#342511]">Delete this chat?</h3>
-              <p className="text-[14px] leading-relaxed text-[#7C5F42]">
+              <h3 className="text-[20px] font-medium leading-7 text-primary-brown">Delete this chat?</h3>
+              <p className="text-[14px] leading-relaxed text-primary-light-brown">
                 “{sessionToDelete.title}” will be deleted for good. Saved results and quotes you’ve requested are kept.
               </p>
             </div>
@@ -689,7 +689,7 @@ function AiChat({ isOpen, onClose, user, storageKey }: ModalProps & {
               <button
                 type="button"
                 onClick={() => setSessionToDelete(null)}
-                className="rounded-full border border-[#EBEBEB] bg-white px-5 py-2.5 text-[14px] font-medium text-[#342511] hover:bg-[#F8F4EE] transition-colors cursor-pointer"
+                className="rounded-full border border-soft-gray bg-white px-5 py-2.5 text-[14px] font-medium text-primary-brown hover:bg-cream transition-colors cursor-pointer"
               >
                 Cancel
               </button>
@@ -701,7 +701,7 @@ function AiChat({ isOpen, onClose, user, storageKey }: ModalProps & {
                   updateSessions((p) => p.filter((s) => s.id !== id));
                   if (activeId === id) setActiveId(null);
                 }}
-                className="flex items-center gap-2 rounded-full bg-[#B42318] px-5 py-2.5 text-[14px] font-medium text-white shadow-2xs hover:bg-[#991B1B] transition-colors cursor-pointer"
+                className="flex items-center gap-2 rounded-full bg-error px-5 py-2.5 text-[14px] font-medium text-white shadow-2xs hover:bg-error-dark transition-colors cursor-pointer"
               >
                 <Trash2 size={16} />
                 <span>Delete chat</span>

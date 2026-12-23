@@ -97,20 +97,20 @@ export function BuilderServices({
     <section className="flex flex-col gap-4 w-full" aria-labelledby="builder-services-title">
       <h2
         id="builder-services-title"
-        className="text-[18px] sm:text-[1.375rem] font-medium leading-[28px] text-[#222222]"
+        className="text-[18px] sm:text-[1.375rem] font-medium leading-[28px] text-ink"
       >
         Our services
       </h2>
 
-      <SwiperScroll slideClassName="!w-[180px] sm:!w-[232px] !h-auto flex" spaceBetween={12} fadeColor="#F8F4EE">
+      <SwiperScroll slideClassName="!w-[180px] sm:!w-[232px] !h-auto flex" spaceBetween={12} fadeColor="var(--color-cream)">
         {services.map((service) => {
           const subtitle = getSubtitle(service);
           return (
             <div
               key={service.id}
-              className="w-full h-full bg-white rounded-[14px] overflow-hidden border border-[#EDE8E4]/70 shadow-2xs flex flex-col"
+              className="w-full h-full bg-white rounded-[14px] overflow-hidden border border-sand/70 shadow-2xs flex flex-col"
             >
-              <div className="w-full h-[140px] shrink-0 overflow-hidden bg-[#F0EAE5]">
+              <div className="w-full h-[140px] shrink-0 overflow-hidden bg-skeleton">
                 <SafeImage
                   src={service.images?.[0]?.url}
                   fallback={ServicePlaceholder}
@@ -153,13 +153,13 @@ export function RecentProjects({ services = [] }: { services?: NonNullable<Publi
   return (
     <section className="flex flex-col gap-4 w-full" aria-labelledby="recent-projects-title">
       <div className="flex items-center justify-between gap-4">
-        <h2 id="recent-projects-title" className="text-[1.25rem] sm:text-[1.375rem] font-medium leading-[28px] text-[#222222]">
+        <h2 id="recent-projects-title" className="text-[1.25rem] sm:text-[1.375rem] font-medium leading-[28px] text-ink">
           Recent Projects
         </h2>
         <button
           type="button"
           onClick={() => setTour({ tab: photos.length ? 'photos' : 'videos', index: 0 })}
-          className="inline-flex items-center gap-1 text-[0.875rem] font-medium text-[#8B6F54] hover:text-primary-brown cursor-pointer"
+          className="inline-flex items-center gap-1 text-[0.875rem] font-medium text-muted-brown hover:text-primary-brown cursor-pointer"
         >
           <span>View All</span>
           <ChevronRight size={16} />
@@ -172,7 +172,7 @@ export function RecentProjects({ services = [] }: { services?: NonNullable<Publi
             key={item.src || item.videoUrl || idx}
             type="button"
             onClick={() => setTour({ tab: item.tab, index: item.index })}
-            className="group relative aspect-[4/5] w-full rounded-[14px] overflow-hidden bg-[#EFEAE3] cursor-pointer"
+            className="group relative aspect-[4/5] w-full rounded-[14px] overflow-hidden bg-oat cursor-pointer"
           >
             {item.tab === 'videos' ? (
               <>
@@ -237,13 +237,13 @@ export function BuilderServiceArea({
     <section className="flex flex-col gap-4 w-full" aria-labelledby="builder-service-area-title">
       <h2
         id="builder-service-area-title"
-        className="text-[18px] sm:text-[1.375rem] font-medium leading-[28px] text-[#222222]"
+        className="text-[18px] sm:text-[1.375rem] font-medium leading-[28px] text-ink"
       >
         Service area
       </h2>
 
       <div className="flex flex-col lg:flex-row gap-4 sm:gap-6 items-start w-full">
-        <div className="w-full lg:w-[52%] h-[185px] sm:h-[210px] rounded-2xl overflow-hidden border border-[#EDE8E4] bg-[#EFEAE3] shrink-0">
+        <div className="w-full lg:w-[52%] h-[185px] sm:h-[210px] rounded-2xl overflow-hidden border border-sand bg-oat shrink-0">
           <ServiceAreaMap
             location={{
               geometry,
@@ -265,7 +265,7 @@ export function BuilderServiceArea({
               {visibleAreas.map((area) => (
                 <span
                   key={area}
-                  className="inline-flex items-center rounded-full border border-[#EDE8E4] bg-white px-4 py-2 text-[13px] text-primary-brown max-w-full truncate"
+                  className="inline-flex items-center rounded-full border border-sand bg-white px-4 py-2 text-[13px] text-primary-brown max-w-full truncate"
                 >
                   {area}
                 </span>
@@ -275,14 +275,14 @@ export function BuilderServiceArea({
                 <button
                   type="button"
                   onClick={() => setExpanded((prev) => !prev)}
-                  className="inline-flex items-center rounded-full border border-[#EDE8E4] bg-white px-4 py-2 text-[13px] font-medium text-primary-brown hover:bg-white-50 transition cursor-pointer"
+                  className="inline-flex items-center rounded-full border border-sand bg-white px-4 py-2 text-[13px] font-medium text-primary-brown hover:bg-white-50 transition cursor-pointer"
                 >
                   {expanded ? 'Show less' : `+${areas.length - 6} more`}
                 </button>
               )}
             </div>
           ) : (
-            <span className="inline-flex w-fit items-center rounded-full border border-[#EDE8E4] bg-white px-4 py-2 text-[13px] text-[#7C5F42]">
+            <span className="inline-flex w-fit items-center rounded-full border border-sand bg-white px-4 py-2 text-[13px] text-primary-light-brown">
               No suburbs added yet.
             </span>
           )}
@@ -326,7 +326,7 @@ export function BuilderHomes({
 
   return (
     <section className="flex flex-col gap-4 w-full" aria-labelledby="builder-homes-title">
-      <h2 id="builder-homes-title" className="text-[1.25rem] sm:text-[1.375rem] font-medium text-[#222222]">
+      <h2 id="builder-homes-title" className="text-[1.25rem] sm:text-[1.375rem] font-medium text-ink">
         {organizationName ? `Properties by ${organizationName} on Briksy` : 'Properties on Briksy'}
       </h2>
 
@@ -340,8 +340,8 @@ export function BuilderHomes({
               onClick={() => setActiveTab(tab.key)}
               className={`rounded-full border px-4 py-1.5 text-xs sm:text-[0.8125rem] font-medium transition-colors cursor-pointer ${
                 isActive
-                  ? 'border-[#342511] bg-[#342511] text-white'
-                  : 'border-[#EDE8E4] bg-white text-primary-brown hover:border-primary-brown/40'
+                  ? 'border-primary-brown bg-primary-brown text-white'
+                  : 'border-sand bg-white text-primary-brown hover:border-primary-brown/40'
               }`}
             >
               {tab.label}
@@ -351,13 +351,13 @@ export function BuilderHomes({
       </div>
 
       {filteredHomes.length > 0 ? (
-        <SwiperScroll slideClassName="!w-auto" spaceBetween={14} fadeColor="#F8F4EE">
+        <SwiperScroll slideClassName="!w-auto" spaceBetween={14} fadeColor="var(--color-cream)">
           {filteredHomes.map((item) => (
             <PropertyGridCard key={item.id} item={item} />
           ))}
         </SwiperScroll>
       ) : (
-        <p className="rounded-2xl border border-[#EDE8E4] bg-white px-5 py-8 text-center text-sm text-primary-light-brown">
+        <p className="rounded-2xl border border-sand bg-white px-5 py-8 text-center text-sm text-primary-light-brown">
           No properties in this category.
         </p>
       )}
@@ -385,8 +385,8 @@ const DesignFilterSelect = ({
         aria-label={placeholder}
         className={`appearance-none rounded-full border py-1.5 pl-4 pr-8 text-xs sm:text-[0.8125rem] font-medium transition-colors cursor-pointer focus:outline-none ${
           isActive
-            ? 'border-[#342511] bg-[#342511] text-white'
-            : 'border-[#EDE8E4] bg-white text-primary-brown hover:border-primary-brown/40'
+            ? 'border-primary-brown bg-primary-brown text-white'
+            : 'border-sand bg-white text-primary-brown hover:border-primary-brown/40'
         }`}
       >
         <option value="" className="bg-white text-primary-brown">
@@ -430,7 +430,7 @@ export function BuilderHomeDesigns({ designs }: { designs: PublicHomeDesign[]; b
 
   return (
     <section className="flex flex-col gap-4 w-full" aria-labelledby="builder-home-designs-title">
-      <h2 id="builder-home-designs-title" className="text-[1.25rem] sm:text-[1.375rem] font-medium text-[#222222]">
+      <h2 id="builder-home-designs-title" className="text-[1.25rem] sm:text-[1.375rem] font-medium text-ink">
         Our Properties
       </h2>
 
@@ -466,7 +466,7 @@ export function BuilderHomeDesigns({ designs }: { designs: PublicHomeDesign[]; b
       </div>
 
       {filteredDesigns.length > 0 ? (
-        <SwiperScroll slideClassName="!w-auto" spaceBetween={14} fadeColor="#F8F4EE">
+        <SwiperScroll slideClassName="!w-auto" spaceBetween={14} fadeColor="var(--color-cream)">
           {filteredDesigns.map((design) => {
             const specs = design.specifications ?? {};
             const image =
@@ -483,9 +483,9 @@ export function BuilderHomeDesigns({ designs }: { designs: PublicHomeDesign[]; b
               <Link
                 key={design.id}
                 to={`/home-design/${design.slug || design.id}`}
-                className="group flex w-[250px] sm:w-[280px] lg:w-[295px] flex-col overflow-hidden rounded-[20px] border border-[#EBEBEB] bg-white text-left transition-colors hover:border-primary"
+                className="group flex w-[250px] sm:w-[280px] lg:w-[295px] flex-col overflow-hidden rounded-[20px] border border-soft-gray bg-white text-left transition-colors hover:border-primary"
               >
-                <div className="h-[155px] sm:h-[170px] w-full shrink-0 overflow-hidden bg-[#EFEAE3]">
+                <div className="h-[155px] sm:h-[170px] w-full shrink-0 overflow-hidden bg-oat">
                   <SafeImage
                     loading="lazy"
                     src={image}
@@ -502,7 +502,7 @@ export function BuilderHomeDesigns({ designs }: { designs: PublicHomeDesign[]; b
                         <Icon className="h-3.5 w-3.5 text-primary-brown" />
                         <span>{String(value)}</span>
                         {(idx < specItems.length - 1 || specs.total_floor_area_sqm != null) && (
-                          <span className="text-[#BF9F7D] ml-0.5">·</span>
+                          <span className="text-camel ml-0.5">·</span>
                         )}
                       </div>
                     ))}
@@ -513,10 +513,10 @@ export function BuilderHomeDesigns({ designs }: { designs: PublicHomeDesign[]; b
                       </div>
                     )}
                   </div>
-                  <div className="mt-3 border-t border-[#EDE8E1]" />
+                  <div className="mt-3 border-t border-divider-warm" />
                   <div className="mt-2.5 flex items-center justify-between gap-2 text-[0.8125rem] font-medium text-primary-brown">
                     <span>Contact us today !</span>
-                    <ChevronRight size={16} className="shrink-0 text-[#8B6F54]" />
+                    <ChevronRight size={16} className="shrink-0 text-muted-brown" />
                   </div>
                 </div>
               </Link>
@@ -524,7 +524,7 @@ export function BuilderHomeDesigns({ designs }: { designs: PublicHomeDesign[]; b
           })}
         </SwiperScroll>
       ) : (
-        <div className="flex items-center justify-between rounded-2xl border border-[#EDE8E4] bg-white px-5 py-6 text-sm text-primary-light-brown">
+        <div className="flex items-center justify-between rounded-2xl border border-sand bg-white px-5 py-6 text-sm text-primary-light-brown">
           <span>No home designs match the selected filters.</span>
           {hasFilters && (
             <button
@@ -550,7 +550,7 @@ export function BuilderFaqs({ faqs }: { faqs?: Array<{ question?: string; answer
   const items = (faqs ?? []).filter((faq) => faq.question?.trim() && faq.answer?.trim());
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   if (!items.length) return null;
-  return <section className="flex flex-col gap-4 w-full" aria-labelledby="builder-faq-title"><h2 id="builder-faq-title" className="text-[1.25rem] sm:text-[1.375rem] font-medium text-[#222222]">Frequently asked questions</h2><div className="divide-y divide-[#EDE8E4] rounded-[14px] border border-[#EDE8E4] bg-white">{items.map((faq, index) => <div key={`${faq.question}-${index}`}><button type="button" className="flex w-full items-center justify-between gap-4 px-4 py-4 text-left text-sm font-medium text-primary-brown" aria-expanded={openIndex === index} onClick={() => setOpenIndex((current) => current === index ? null : index)}><span>{faq.question}</span><span aria-hidden="true" className="text-lg">{openIndex === index ? '−' : '+'}</span></button>{openIndex === index && <p className="px-4 pb-4 text-sm leading-6 text-primary-light-brown">{faq.answer}</p>}</div>)}</div></section>;
+  return <section className="flex flex-col gap-4 w-full" aria-labelledby="builder-faq-title"><h2 id="builder-faq-title" className="text-[1.25rem] sm:text-[1.375rem] font-medium text-ink">Frequently asked questions</h2><div className="divide-y divide-sand rounded-[14px] border border-sand bg-white">{items.map((faq, index) => <div key={`${faq.question}-${index}`}><button type="button" className="flex w-full items-center justify-between gap-4 px-4 py-4 text-left text-sm font-medium text-primary-brown" aria-expanded={openIndex === index} onClick={() => setOpenIndex((current) => current === index ? null : index)}><span>{faq.question}</span><span aria-hidden="true" className="text-lg">{openIndex === index ? '−' : '+'}</span></button>{openIndex === index && <p className="px-4 pb-4 text-sm leading-6 text-primary-light-brown">{faq.answer}</p>}</div>)}</div></section>;
 }
 
 const formatPackagePrice = (value: number | string | null | undefined) => {
@@ -568,9 +568,9 @@ export function BuilderDisplayHomes({ homes, onEnquire }: { homes: PublicDisplay
   if (!homes.length) return null;
   return (
     <section className="flex flex-col gap-4 w-full" aria-labelledby="builder-display-homes-title">
-      <div><h2 id="builder-display-homes-title" className="text-[1.25rem] sm:text-[1.375rem] font-medium text-[#222222]">Display homes</h2><p className="text-[0.875rem] text-primary-light-brown">Visit a completed home and speak with the builder team.</p></div>
+      <div><h2 id="builder-display-homes-title" className="text-[1.25rem] sm:text-[1.375rem] font-medium text-ink">Display homes</h2><p className="text-[0.875rem] text-primary-light-brown">Visit a completed home and speak with the builder team.</p></div>
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-        {homes.slice(0, 6).map((home) => <article key={home.id} className="overflow-hidden rounded-[14px] border border-[#EDE8E4] bg-white shadow-2xs"><Link to={`/display-home/${home.slug || home.id}`}><SafeImage src={catalogueImage(home.media, home.images)} fallback={ProjectPlaceholder} alt={home.name} className="h-36 w-full object-cover" /></Link><div className="p-4"><h3 className="font-medium text-primary-brown"><Link to={`/display-home/${home.slug || home.id}`} className="hover:underline">{home.name}</Link></h3><p className="mt-1 text-sm text-primary-light-brown">{[home.address, home.suburb, home.state, home.postcode].filter(Boolean).join(', ') || 'Location available on enquiry'}</p>{home.home_design?.name && <p className="mt-2 text-xs text-primary-light-brown">Design: {home.home_design.name}</p>}<button type="button" onClick={() => onEnquire(home)} className="mt-4 rounded-full bg-primary-brown px-4 py-2 text-sm font-medium text-white">Enquire about this display home</button></div></article>)}
+        {homes.slice(0, 6).map((home) => <article key={home.id} className="overflow-hidden rounded-[14px] border border-sand bg-white shadow-2xs"><Link to={`/display-home/${home.slug || home.id}`}><SafeImage src={catalogueImage(home.media, home.images)} fallback={ProjectPlaceholder} alt={home.name} className="h-36 w-full object-cover" /></Link><div className="p-4"><h3 className="font-medium text-primary-brown"><Link to={`/display-home/${home.slug || home.id}`} className="hover:underline">{home.name}</Link></h3><p className="mt-1 text-sm text-primary-light-brown">{[home.address, home.suburb, home.state, home.postcode].filter(Boolean).join(', ') || 'Location available on enquiry'}</p>{home.home_design?.name && <p className="mt-2 text-xs text-primary-light-brown">Design: {home.home_design.name}</p>}<button type="button" onClick={() => onEnquire(home)} className="mt-4 rounded-full bg-primary-brown px-4 py-2 text-sm font-medium text-white">Enquire about this display home</button></div></article>)}
       </div>
     </section>
   );
@@ -580,9 +580,9 @@ export function BuilderHouseLandPackages({ packages, onEnquire }: { packages: Pu
   if (!packages.length) return null;
   return (
     <section className="flex flex-col gap-4 w-full" aria-labelledby="builder-packages-title">
-      <div><h2 id="builder-packages-title" className="text-[1.25rem] sm:text-[1.375rem] font-medium text-[#222222]">House & land packages</h2><p className="text-[0.875rem] text-primary-light-brown">Explore available land and home combinations from this builder.</p></div>
+      <div><h2 id="builder-packages-title" className="text-[1.25rem] sm:text-[1.375rem] font-medium text-ink">House & land packages</h2><p className="text-[0.875rem] text-primary-light-brown">Explore available land and home combinations from this builder.</p></div>
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-        {packages.slice(0, 6).map((item) => <article key={item.id} className="overflow-hidden rounded-[14px] border border-[#EDE8E4] bg-white shadow-2xs"><Link to={`/house-land-package/${item.slug || item.id}`}><SafeImage src={catalogueImage(item.media, item.images)} fallback={ProjectPlaceholder} alt={item.name} className="h-36 w-full object-cover" /></Link><div className="p-4"><h3 className="font-medium text-primary-brown"><Link to={`/house-land-package/${item.slug || item.id}`} className="hover:underline">{item.name}</Link></h3><p className="mt-1 text-lg font-medium text-primary-brown">{item.pricing_status === 'contact_builder' ? 'Contact builder for pricing' : formatPackagePrice(item.total_price)}</p><p className="mt-1 text-sm text-primary-light-brown">{[item.estate_name, item.suburb, item.state, item.postcode].filter(Boolean).join(', ') || 'Location available on enquiry'}</p>{item.home_design?.name && <p className="mt-2 text-xs text-primary-light-brown">Home design: {item.home_design.name}</p>}<button type="button" onClick={() => onEnquire(item)} className="mt-4 rounded-full bg-primary-brown px-4 py-2 text-sm font-medium text-white">Enquire about this package</button></div></article>)}
+        {packages.slice(0, 6).map((item) => <article key={item.id} className="overflow-hidden rounded-[14px] border border-sand bg-white shadow-2xs"><Link to={`/house-land-package/${item.slug || item.id}`}><SafeImage src={catalogueImage(item.media, item.images)} fallback={ProjectPlaceholder} alt={item.name} className="h-36 w-full object-cover" /></Link><div className="p-4"><h3 className="font-medium text-primary-brown"><Link to={`/house-land-package/${item.slug || item.id}`} className="hover:underline">{item.name}</Link></h3><p className="mt-1 text-lg font-medium text-primary-brown">{item.pricing_status === 'contact_builder' ? 'Contact builder for pricing' : formatPackagePrice(item.total_price)}</p><p className="mt-1 text-sm text-primary-light-brown">{[item.estate_name, item.suburb, item.state, item.postcode].filter(Boolean).join(', ') || 'Location available on enquiry'}</p>{item.home_design?.name && <p className="mt-2 text-xs text-primary-light-brown">Home design: {item.home_design.name}</p>}<button type="button" onClick={() => onEnquire(item)} className="mt-4 rounded-full bg-primary-brown px-4 py-2 text-sm font-medium text-white">Enquire about this package</button></div></article>)}
       </div>
     </section>
   );

@@ -37,10 +37,10 @@ export default function WhyChooseBriksy() {
       </div>
 
       {/* Mobile: single grouped card with dividers */}
-      <div className="mt-6 rounded-[16px] border border-[#EDE8E4] bg-white divide-y divide-[#EDE8E4] md:hidden">
+      <div className="mt-6 rounded-[16px] border border-sand bg-white divide-y divide-sand md:hidden">
         {WHY_CHOOSE_ITEMS.map(({ icon: Icon, title, description }) => (
           <div key={title} className="p-4 flex items-start gap-3.5">
-            <div className="h-10 w-10 shrink-0 rounded-xl bg-[#896F55] text-white flex items-center justify-center">
+            <div className="h-10 w-10 shrink-0 rounded-xl bg-brown-clay text-white flex items-center justify-center">
               <Icon size={18} strokeWidth={1.8} />
             </div>
             <div className="flex flex-col min-w-0">
@@ -60,9 +60,9 @@ export default function WhyChooseBriksy() {
         {WHY_CHOOSE_ITEMS.map(({ icon: Icon, title, description }) => (
           <div
             key={title}
-            className="bg-white rounded-[14px] border border-[#EDE8E4]/80 p-4 flex items-start gap-3 shadow-2xs"
+            className="bg-white rounded-[14px] border border-sand/80 p-4 flex items-start gap-3 shadow-2xs"
           >
-            <div className="h-9 w-9 shrink-0 rounded-full bg-[#896F55] text-white flex items-center justify-center">
+            <div className="h-9 w-9 shrink-0 rounded-full bg-brown-clay text-white flex items-center justify-center">
               <Icon size={17} strokeWidth={1.8} />
             </div>
             <div className="flex flex-col min-w-0">

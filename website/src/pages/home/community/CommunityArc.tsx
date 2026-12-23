@@ -15,7 +15,7 @@ const CommunityArc = ({ className = "", dashRefs, iconRefs }: Props) => {
     <svg viewBox={ARC_VIEWBOX} className={`pointer-events-none overflow-visible ${className}`}>
       <defs>
         <filter id={filterId}>
-          <feFlood floodColor="#E7E7E4" />
+          <feFlood style={{ floodColor: "var(--color-stone-border)" }} />
           <feComposite in2="SourceAlpha" operator="in" />
         </filter>
       </defs>
@@ -30,7 +30,7 @@ const CommunityArc = ({ className = "", dashRefs, iconRefs }: Props) => {
           y1={d.y1}
           x2={d.x2}
           y2={d.y2}
-          stroke="#BF9F7D"
+          stroke="var(--color-camel)"
           strokeWidth="3"
           strokeLinecap="round"
         />
@@ -43,7 +43,7 @@ const CommunityArc = ({ className = "", dashRefs, iconRefs }: Props) => {
               iconRefs.current[i] = el;
             }}
           >
-            <circle r="33" fill="#8B6F54" />
+            <circle r="33" fill="var(--color-muted-brown)" />
             <image href={icon} x="-16" y="-16" width="32" height="32" filter={`url(#${filterId})`} />
           </g>
         </g>

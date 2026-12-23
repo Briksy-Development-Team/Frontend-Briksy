@@ -37,7 +37,7 @@ export default function AppHomeHero() {
             aria-label="Notifications"
           >
             <Bell size={19} className="col-start-1 row-start-1" />
-            <span className="col-start-1 row-start-1 justify-self-end self-start mr-2.5 mt-2.5 w-2 h-2 rounded-full bg-[#F5551A]" />
+            <span className="col-start-1 row-start-1 justify-self-end self-start mr-2.5 mt-2.5 w-2 h-2 rounded-full bg-flame" />
           </button>
         </div>
 
@@ -49,7 +49,7 @@ export default function AppHomeHero() {
 
           <form
             onSubmit={handleSubmit}
-            className="flex items-center gap-2 bg-white rounded-full pl-4 pr-1.5 py-1.5 shadow-xl focus-within:ring-2 focus-within:ring-[#DFB28A]"
+            className="flex items-center gap-2 bg-white rounded-full pl-4 pr-1.5 py-1.5 shadow-xl focus-within:ring-2 focus-within:ring-apricot"
           >
             <Search size={18} className="text-primary-light-brown shrink-0" />
             <input

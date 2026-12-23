@@ -89,11 +89,11 @@ const Myprofile = () => {
             {user?.avatar_url ? (
               <SafeImage size="small" src={user.avatar_url} className="w-[104px] h-[104px] md:w-[14.75rem] md:h-[14.75rem] rounded-full object-cover shadow-sm" alt={user.name} />
             ) : (
-              <div className="w-[104px] h-[104px] md:w-[14.75rem] md:h-[14.75rem] rounded-full bg-[#342511] flex items-center justify-center text-white text-4xl md:text-7xl font-semibold shadow-sm">
+              <div className="w-[104px] h-[104px] md:w-[14.75rem] md:h-[14.75rem] rounded-full bg-primary-brown flex items-center justify-center text-white text-4xl md:text-7xl font-semibold shadow-sm">
                 {user?.name ? user.name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase() : "?"}
               </div>
             )}
-            <button className="px-5 py-2 md:py-3 bg-white rounded-[0.5rem] border-[1.5px] border-[#E7E7E4] text-primary-brown font-medium text-[14px] md:text-base transition-colors hover:bg-gray-50">
+            <button className="px-5 py-2 md:py-3 bg-white rounded-[0.5rem] border-[1.5px] border-stone-border text-primary-brown font-medium text-[14px] md:text-base transition-colors hover:bg-gray-50">
               Change Profile Picture
             </button>
           </div>
@@ -101,35 +101,35 @@ const Myprofile = () => {
           <div className="w-full md:w-[70%]">
             <form className="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-4 md:gap-y-6 pt-2 md:pt-6" onSubmit={e => e.preventDefault()}>
               <div className="flex flex-col gap-2">
-                <label className="text-[0.875rem] text-[#8E8B82]">First name</label>
-                <input type="text" value={firstName} readOnly className="h-[2.875rem] rounded-xl border border-[#C8C5BD] bg-gray-50 px-4 text-[1rem] font-medium text-[#30291F] outline-none" />
+                <label className="text-[0.875rem] text-warm-gray">First name</label>
+                <input type="text" value={firstName} readOnly className="h-[2.875rem] rounded-xl border border-pebble bg-gray-50 px-4 text-[1rem] font-medium text-dark-roast outline-none" />
               </div>
 
               <div className="flex flex-col gap-2">
-                <label className="text-[0.875rem] text-[#8E8B82]">Last name</label>
-                <input type="text" value={lastName} readOnly className="h-[2.875rem] rounded-xl border border-[#C8C5BD] bg-gray-50 px-4 text-[1rem] font-medium text-[#30291F] outline-none" />
+                <label className="text-[0.875rem] text-warm-gray">Last name</label>
+                <input type="text" value={lastName} readOnly className="h-[2.875rem] rounded-xl border border-pebble bg-gray-50 px-4 text-[1rem] font-medium text-dark-roast outline-none" />
               </div>
 
               <div className="flex flex-col gap-2">
-                <label className="text-[0.875rem] text-[#8E8B82]">Email</label>
-                <input type="email" value={user?.email || ''} readOnly className="h-[2.875rem] rounded-xl border border-[#C8C5BD] bg-gray-50 px-4 text-[1rem] text-[#30291F] outline-none" />
+                <label className="text-[0.875rem] text-warm-gray">Email</label>
+                <input type="email" value={user?.email || ''} readOnly className="h-[2.875rem] rounded-xl border border-pebble bg-gray-50 px-4 text-[1rem] text-dark-roast outline-none" />
               </div>
 
               <div className="flex flex-col gap-2">
-                <label className="text-[0.875rem] text-[#8E8B82]">Phone No.</label>
+                <label className="text-[0.875rem] text-warm-gray">Phone No.</label>
                 <div className="relative">
-                  <input type="tel" inputMode="numeric" value={phone} onChange={e => setPhone(normalizeAustralianMobile(e.target.value))} placeholder="+61 400 000 000" className="h-[2.875rem] w-full rounded-xl border border-[#C8C5BD] bg-white px-4 text-[1rem] text-[#30291F] outline-none focus:border-primary-brown" />
+                  <input type="tel" inputMode="numeric" value={phone} onChange={e => setPhone(normalizeAustralianMobile(e.target.value))} placeholder="+61 400 000 000" className="h-[2.875rem] w-full rounded-xl border border-pebble bg-white px-4 text-[1rem] text-dark-roast outline-none focus:border-primary-brown" />
                 </div>
               </div>
 
               <div className="flex flex-col gap-2">
-                <label className="text-[0.875rem] text-[#8E8B82]">Min Budget ($)</label>
-                <input type="number" value={budgetMin} onChange={e => setBudgetMin(e.target.value)} placeholder="0" className="h-[2.875rem] rounded-xl border border-[#C8C5BD] bg-white px-4 text-[1rem] text-[#30291F] outline-none focus:border-primary-brown" />
+                <label className="text-[0.875rem] text-warm-gray">Min Budget ($)</label>
+                <input type="number" value={budgetMin} onChange={e => setBudgetMin(e.target.value)} placeholder="0" className="h-[2.875rem] rounded-xl border border-pebble bg-white px-4 text-[1rem] text-dark-roast outline-none focus:border-primary-brown" />
               </div>
 
               <div className="flex flex-col gap-2">
-                <label className="text-[0.875rem] text-[#8E8B82]">Max Budget ($)</label>
-                <input type="number" value={budgetMax} onChange={e => setBudgetMax(e.target.value)} placeholder="Any" className="h-[2.875rem] rounded-xl border border-[#C8C5BD] bg-white px-4 text-[1rem] text-[#30291F] outline-none focus:border-primary-brown" />
+                <label className="text-[0.875rem] text-warm-gray">Max Budget ($)</label>
+                <input type="number" value={budgetMax} onChange={e => setBudgetMax(e.target.value)} placeholder="Any" className="h-[2.875rem] rounded-xl border border-pebble bg-white px-4 text-[1rem] text-dark-roast outline-none focus:border-primary-brown" />
               </div>
             </form>
             <button onClick={() => void handleSave()} disabled={saving || loading} className="flex items-center gap-2 mt-5 mx-auto w-full  justify-center  md:hidden bg-primary-brown text-white px-4 py-[0.9375rem] rounded-[62.4375rem] disabled:opacity-70 transition-opacity">
@@ -140,11 +140,11 @@ const Myprofile = () => {
         </div>
       )}
 
-      <div className="w-full rounded-xl bg-white p-4 md:p-6  flex-wrap hidden md:flex  md:justify-between items-center shadow-sm border border-[#F0EBE5]">
+      <div className="w-full rounded-xl bg-white p-4 md:p-6  flex-wrap hidden md:flex  md:justify-between items-center shadow-sm border border-linen">
         <div className="flex flex-col">
           <div className="flex items-center gap-2">
             <span className="font-medium text-[0.875rem] text-primary-brown truncate max-w-[150px] md:max-w-none">{user?.email}</span>
-            <span className="text-[0.75rem] bg-[#E2CBB3] text-[#3D2B1F] px-2 py-0.5 rounded-full whitespace-nowrap">✓ Verified</span>
+            <span className="text-[0.75rem] bg-primary-bleach text-espresso-dark px-2 py-0.5 rounded-full whitespace-nowrap">✓ Verified</span>
           </div>
           <p className="text-xs text-primary-light-brown mt-1">We use this to sign you in.</p>
         </div>
@@ -156,7 +156,7 @@ const Myprofile = () => {
           <h2 className="text-[1.25rem] font-medium text-primary-brown">Password</h2>
           <p className="text-[0.75rem] text-primary-brown">Briksy is password-less.</p>
         </div>
-        <div className="w-full rounded-xl bg-white p-4 md:p-6 shadow-sm border border-[#F0EBE5]">
+        <div className="w-full rounded-xl bg-white p-4 md:p-6 shadow-sm border border-linen">
           <p className=" text-[0.875rem] md:text-[1rem] text-primary-brown">
             There's no password to update. When you sign in, enter your email address and we'll send a single-use verification code.
           </p>
@@ -165,19 +165,19 @@ const Myprofile = () => {
 
       <div className="space-y-3">
         <h2 className="text-[0.875rem] md:text-[1rem] font-medium text-primary-brown">Security</h2>
-        <div className="w-full rounded-xl   divide-y divide-[#E7E7E4]">
-          <div className="flex-col flex md:flex-row rounded-[0.875rem]  border bg-white border-[#F0EBE5] justify-between  items-center p-4 md:p-6">
+        <div className="w-full rounded-xl   divide-y divide-stone-border">
+          <div className="flex-col flex md:flex-row rounded-[0.875rem]  border bg-white border-linen justify-between  items-center p-4 md:p-6">
             <div>
               <p className="font-medium text-primary-brown text-[0.875rem]">Sign out everywhere</p>
               <p className="text-xs text-primary-light-brown text-[0.75rem]">
                 Lost a device, or signed in on a public computer? Sign out on all devices to protect your account.
               </p>
             </div>
-            <button className="px-6 py-[0.9375rem] mt-2 md:mt-0 w-full md:w-auto rounded-full border border-[#C8C5BD] text-[0.875rem] text-primary-brown hover:bg-gray-50 transition-colors">
+            <button className="px-6 py-[0.9375rem] mt-2 md:mt-0 w-full md:w-auto rounded-full border border-pebble text-[0.875rem] text-primary-brown hover:bg-gray-50 transition-colors">
               Sign out on all devices
             </button>
           </div>
-          <div className=" flex flex-col mt-4   border bg-white rounded-[0.875rem] border-[#F0EBE5] md:flex-row justify-between items-center p-4 md:p-6">
+          <div className=" flex flex-col mt-4   border bg-white rounded-[0.875rem] border-linen md:flex-row justify-between items-center p-4 md:p-6">
             <div>
               <p className="font-medium text-primary-brown text-[0.875rem]">Delete account</p>
               <p className="text-xs text-primary-light-brown text-[0.75rem]">
@@ -191,7 +191,7 @@ const Myprofile = () => {
         </div>
       </div>
 
-      <div className="w-full rounded-xl bg-[#EEECE0] p-4 md:p-6 flex flex-col md:flex-row justify-between items-center border border-[#E7E1D8]">
+      <div className="w-full rounded-xl bg-white-100 p-4 md:p-6 flex flex-col md:flex-row justify-between items-center border border-warm-border-soft">
         <div>
           <p className="font-medium text-[0.875rem] text-primary-brown">Data and privacy, made simple</p>
           <p className="text-[0.75rem] text-primary-light-brown">See what we collect, how it's used, and what you can turn off.</p>

@@ -35,12 +35,12 @@ const PublicInfoPage = ({ kind }: Props) => {
 
   if (kind !== "about") {
     return (
-      <div className="min-h-screen bg-[#F8F4EE] px-[5%] pt-32 pb-20 font-helvetica" />
+      <div className="min-h-screen bg-cream px-[5%] pt-32 pb-20 font-helvetica" />
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F4EE] font-helvetica text-[#342511]">
+    <div className="min-h-screen bg-cream font-helvetica text-primary-brown">
       {/* Mobile */}
       <div className="md:hidden">
         <div className="flex  h-14 items-center gap-2 bg-white px-2 pr-4">
@@ -54,7 +54,7 @@ const PublicInfoPage = ({ kind }: Props) => {
             }}
             className="flex h-10 w-10 items-center justify-center"
           >
-            <ArrowLeft className="h-5 w-5 text-[#342511]" />
+            <ArrowLeft className="h-5 w-5 text-primary-brown" />
           </button>
 
           <h1 className="text-[20px] font-medium leading-7 tracking-[-0.1px]">
@@ -62,15 +62,15 @@ const PublicInfoPage = ({ kind }: Props) => {
           </h1>
         </div>
 
-        <div className="h-px bg-[#EDE8E4]" />
+        <div className="h-px bg-sand" />
 
         <div className="flex flex-col gap-5 px-5 pt-5 pb-6">
-          <div className="flex flex-col gap-1 rounded-[14px] border border-[#EDE8E4] bg-white p-4">
+          <div className="flex flex-col gap-1 rounded-[14px] border border-sand bg-white p-4">
             <h2 className="text-[14px] font-medium leading-5">
               Provider of the platform
             </h2>
 
-            <div className="text-[14px] font-normal leading-5 tracking-[0.42px] text-[#7C5F42]">
+            <div className="text-[14px] font-normal leading-5 tracking-[0.42px] text-primary-light-brown">
               <p>Briksy Pty Ltd</p>
               <p>
                 Town Hall House, Level 2, 456 Kent Street, Sydney NSW 2000,
@@ -79,19 +79,19 @@ const PublicInfoPage = ({ kind }: Props) => {
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-[14px] border border-[#EDE8E4] bg-white">
+          <div className="overflow-hidden rounded-[14px] border border-sand bg-white">
             {mobileLinks.map((item, index) => (
               <Link
                 key={item.label}
                 to={item.to}
-                className={`flex h-[56px] items-center gap-2.5 px-4 ${index !== 0 ? "border-t border-[#EDE8E4]" : ""
+                className={`flex h-[56px] items-center gap-2.5 px-4 ${index !== 0 ? "border-t border-sand" : ""
                   }`}
               >
                 <span className="flex-1 text-[14px] font-medium leading-5">
                   {item.label}
                 </span>
 
-                <ChevronRight className="h-5 w-5 text-[#8B6F54]" />
+                <ChevronRight className="h-5 w-5 text-muted-brown" />
               </Link>
             ))}
           </div>
@@ -138,7 +138,7 @@ const PublicInfoPage = ({ kind }: Props) => {
                     {item.label}
                   </Link>
 
-                  <span className="leading-7 text-[#6C6C6C]">
+                  <span className="leading-7 text-smoke">
                     {item.text}
                   </span>
                 </li>

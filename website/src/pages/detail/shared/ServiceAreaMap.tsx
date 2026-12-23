@@ -93,12 +93,15 @@ export function ServiceAreaMap({ location }: { location: ServiceAreaMapLocation 
         mapRef.current = map;
 
         if (polygonPath.length >= 3) {
+          const mapCoral = getComputedStyle(document.documentElement)
+            .getPropertyValue("--color-map-coral")
+            .trim();
           polygonRef.current = new googleMaps.Polygon({
             paths: polygonPath,
             map,
-            fillColor: "#f05537",
+            fillColor: mapCoral,
             fillOpacity: 0.22,
-            strokeColor: "#f05537",
+            strokeColor: mapCoral,
             strokeOpacity: 0.9,
             strokeWeight: 2,
           });

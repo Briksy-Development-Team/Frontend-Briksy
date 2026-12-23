@@ -38,7 +38,7 @@ export default function ReviewsModal({ isOpen, onClose, data, name }: ReviewsMod
                       </div>
                       <div className="flex items-center gap-1">
                         {[1, 2, 3, 4, 5].map((star) => (
-                          <Star key={star} size={12} className={star <= review.rating ? "fill-[#F97316] text-[#F97316]" : "fill-white-100 text-white-100"} />
+                          <Star key={star} size={12} className={star <= review.rating ? "fill-star-orange text-star-orange" : "fill-white-100 text-white-100"} />
                         ))}
                       </div>
                     </div>

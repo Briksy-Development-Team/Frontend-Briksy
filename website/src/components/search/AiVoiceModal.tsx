@@ -53,7 +53,7 @@ const AiVoiceModal = ({ isOpen, onClose }: AiVoiceModalProps) => {
                             <div className="flex justify-center">
                                 <button
                                     onClick={onClose}
-                                    className="w-14 h-14 bg-[#253221] rounded-full flex items-center justify-center hover:scale-105 transition-transform shadow-lg"
+                                    className="w-14 h-14 bg-forest-deep rounded-full flex items-center justify-center hover:scale-105 transition-transform shadow-lg"
                                 >
                                     <Square
                                         size={16}

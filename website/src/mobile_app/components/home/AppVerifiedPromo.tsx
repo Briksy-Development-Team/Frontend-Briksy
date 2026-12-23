@@ -25,7 +25,7 @@ export default function AppVerifiedPromo() {
       <button
         type="button"
         onClick={() => navigate("/result")}
-        className="relative z-10 shrink-0 cursor-pointer rounded-full bg-[#FAF5EE] px-5 py-2.5 text-[0.8125rem] font-medium text-[#342511] transition-all active:scale-95"
+        className="relative z-10 shrink-0 cursor-pointer rounded-full bg-cream-soft px-5 py-2.5 text-[0.8125rem] font-medium text-primary-brown transition-all active:scale-95"
       >
         Explore
       </button>

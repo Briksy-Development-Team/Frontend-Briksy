@@ -23,7 +23,7 @@ export default function MobileStickyAction({
 
   if (callPhone !== undefined) {
     return (
-      <div className="lg:hidden w-full bg-white border-t border-[#EBE5D9] px-4 py-3 flex items-center gap-3">
+      <div className="lg:hidden w-full bg-white border-t border-oat-border px-4 py-3 flex items-center gap-3">
         <button
           type="button"
           aria-label="Call"
@@ -35,7 +35,7 @@ export default function MobileStickyAction({
               onEnquiry();
             }
           }}
-          className="h-11 w-11 shrink-0 rounded-full border border-[#EDE8E4] bg-white text-primary-brown flex items-center justify-center hover:bg-white-50 cursor-pointer"
+          className="h-11 w-11 shrink-0 rounded-full border border-sand bg-white text-primary-brown flex items-center justify-center hover:bg-white-50 cursor-pointer"
         >
           <Phone size={18} />
         </button>
@@ -52,7 +52,7 @@ export default function MobileStickyAction({
   }
 
   return (
-    <div className="lg:hidden w-full bg-white border-t border-[#EBE5D9] px-[5%] py-4 flex items-center justify-between">
+    <div className="lg:hidden w-full bg-white border-t border-oat-border px-[5%] py-4 flex items-center justify-between">
       {price ? (
         <div className="flex flex-col">
           <span className="text-[1.25rem] font-medium text-primary-brown leading-tight">

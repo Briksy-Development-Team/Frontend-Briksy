@@ -46,7 +46,7 @@ export default function ShortsSection({
             <h2 className={`font-medium text-primary-brown tracking-tight ${pwa ? "text-xl" : "text-[1.875rem] sm:text-[2.25rem] leading-[1.25]"}`}>{title}</h2>
             {!pwa && subtitle && <p className="text-[0.875rem] lg:text-[1rem] text-primary-light-brown">{subtitle}</p>}
           </div>
-          <Link to={seeAllPath} className={`items-center gap-1 font-medium shrink-0 ${pwa ? "flex text-xs text-primary-light-brown hover:text-primary-brown" : "hidden md:inline-flex text-[15px] text-[#8B6F54] hover:text-[#342511]"}`}>
+          <Link to={seeAllPath} className={`items-center gap-1 font-medium shrink-0 ${pwa ? "flex text-xs text-primary-light-brown hover:text-primary-brown" : "hidden md:inline-flex text-[15px] text-muted-brown hover:text-primary-brown"}`}>
             {pwa ? "See all" : "View All"} <ArrowUpRight size={pwa ? 13 : 18} />
           </Link>
         </div>
@@ -89,7 +89,7 @@ export default function ShortsSection({
 
         {!pwa && (
           <div className="mt-4 md:hidden text-center">
-            <Link to={seeAllPath} className="inline-flex items-center gap-1 text-sm font-medium text-[#8B6F54] hover:text-[#342511]">
+            <Link to={seeAllPath} className="inline-flex items-center gap-1 text-sm font-medium text-muted-brown hover:text-primary-brown">
               View All Shorts <ArrowUpRight size={14} />
             </Link>
           </div>

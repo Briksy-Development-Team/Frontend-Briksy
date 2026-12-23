@@ -37,7 +37,7 @@ export default function MapSplitView({
     <div className="flex flex-col lg:flex-row gap-6 w-full pr-[3%] md:pr-0">
       {/* Cards Column (desktop only; mobile shows map & pins only) */}
       <div className="hidden lg:flex w-full lg:w-[480px] xl:w-[550px] shrink-0 flex-col gap-4">
-        <p className="text-[0.8125rem] text-[#8B6F54] font-medium">
+        <p className="text-[0.8125rem] text-muted-brown font-medium">
           Showing {visibleItems.length} of {items.length} results
         </p>
 
@@ -59,7 +59,7 @@ export default function MapSplitView({
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              className="w-8 h-8 flex items-center justify-center rounded-full border border-[#EDE8E4] hover:bg-[#F0EBE4] transition-colors disabled:opacity-40"
+              className="w-8 h-8 flex items-center justify-center rounded-full border border-sand hover:bg-beige-hover transition-colors disabled:opacity-40"
               aria-label="Previous page"
             >
               <ChevronLeft className="w-4 h-4 text-primary-brown" />
@@ -71,7 +71,7 @@ export default function MapSplitView({
                 className={`w-8 h-8 text-[0.8rem] font-medium rounded-full transition-colors ${
                   currentPage === n
                     ? "bg-primary-brown text-white"
-                    : "border border-[#EDE8E4] text-primary-brown hover:bg-[#F0EBE4]"
+                    : "border border-sand text-primary-brown hover:bg-beige-hover"
                 }`}
               >
                 {n}
@@ -80,7 +80,7 @@ export default function MapSplitView({
             <button
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
-              className="w-8 h-8 flex items-center justify-center rounded-full border border-[#EDE8E4] hover:bg-[#F0EBE4] transition-colors disabled:opacity-40"
+              className="w-8 h-8 flex items-center justify-center rounded-full border border-sand hover:bg-beige-hover transition-colors disabled:opacity-40"
               aria-label="Next page"
             >
               <ChevronRight className="w-4 h-4 text-primary-brown" />
@@ -90,7 +90,7 @@ export default function MapSplitView({
       </div>
 
       {/* Map Column */}
-      <div className="w-full h-[65dvh] min-h-[420px] lg:h-[calc(100vh-160px)] lg:flex-1 lg:sticky lg:top-28 lg:self-start rounded-2xl overflow-hidden border border-[#EBE5D9]">
+      <div className="w-full h-[65dvh] min-h-[420px] lg:h-[calc(100vh-160px)] lg:flex-1 lg:sticky lg:top-28 lg:self-start rounded-2xl overflow-hidden border border-oat-border">
         {resultType === "property" || resultType === "commercial" || resultType === "auction" ? (
           <PropertyResultsMap properties={items as Property[]} />
         ) : (

@@ -252,7 +252,7 @@ const Pricing = () => {
   };
 
   return (
-    <main className="min-h-screen pt-20 bg-[#F8F4EE] font-helvetica text-primary-brown">
+    <main className="min-h-screen pt-20 bg-cream font-helvetica text-primary-brown">
       <PricingHero
         onExplorePlans={() => document.getElementById('pricing-plans')?.scrollIntoView({ behavior: 'smooth' })}
         onTalkToTeam={handleTalkToTeam}
@@ -278,15 +278,15 @@ const Pricing = () => {
         </div>
 
         {!plansLoaded ? (
-          <div className="mt-8 rounded-[20px] border border-[#807568] px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+          <div className="mt-8 rounded-[20px] border border-ash-brown px-4 sm:px-6 lg:px-8 py-6 md:py-8">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
               {Array.from({ length: 4 }, (_, i) => (
-                <div key={i} className="h-[360px] rounded-[16px] bg-white/70 border border-[#EDE8E4] animate-pulse" />
+                <div key={i} className="h-[360px] rounded-[16px] bg-white/70 border border-sand animate-pulse" />
               ))}
             </div>
           </div>
         ) : plansError ? (
-          <div className="mt-8 rounded-[20px] border border-[#EDE8E4] bg-white px-6 py-12 text-center">
+          <div className="mt-8 rounded-[20px] border border-sand bg-white px-6 py-12 text-center">
             <p className="text-[0.9375rem] text-primary-brown">
               Unable to load subscription plans right now.
             </p>
@@ -311,7 +311,7 @@ const Pricing = () => {
             />
             <div className="mt-3 mb-4 md:hidden">
               <h3 className="text-[1.125rem] font-semibold text-primary-brown">{activeTab.label} Plans</h3>
-              <p className="mt-0.5 text-xs text-[#6B543E]">
+              <p className="mt-0.5 text-xs text-earth-brown">
                 Compare {activeTab.label.toLowerCase()} plans, features and inclusions.
               </p>
             </div>
@@ -324,7 +324,7 @@ const Pricing = () => {
             </div>
           </div>
         ) : (
-          <div className="mt-8 rounded-[20px] border border-[#EDE8E4] bg-white px-6 py-12 text-center text-[0.9375rem] text-primary-light-brown">
+          <div className="mt-8 rounded-[20px] border border-sand bg-white px-6 py-12 text-center text-[0.9375rem] text-primary-light-brown">
             No subscription plans are currently available.
           </div>
         )}
@@ -384,7 +384,7 @@ const Pricing = () => {
                     placeholder={label}
                     value={form[key]}
                     onChange={(event) => setForm({ ...form, [key]: key === 'phone' ? normalizeAustralianMobile(event.target.value) : event.target.value })}
-                    className="w-full rounded-xl border border-[#EDE8E4] px-4 py-3 text-sm outline-none"
+                    className="w-full rounded-xl border border-sand px-4 py-3 text-sm outline-none"
                   />
                 ))}
 
@@ -394,7 +394,7 @@ const Pricing = () => {
                   placeholder="Message / requirements"
                   value={form.message}
                   onChange={(event) => setForm({ ...form, message: event.target.value })}
-                  className="w-full rounded-xl border border-[#EDE8E4] px-4 py-3 text-sm outline-none"
+                  className="w-full rounded-xl border border-sand px-4 py-3 text-sm outline-none"
                 />
 
                 {inquiryError && (
@@ -407,7 +407,7 @@ const Pricing = () => {
                   <button
                     type="button"
                     onClick={() => setContactPlan(null)}
-                    className="rounded-full border border-[#EDE8E4] px-5 py-2 text-sm cursor-pointer"
+                    className="rounded-full border border-sand px-5 py-2 text-sm cursor-pointer"
                   >
                     Cancel
                   </button>

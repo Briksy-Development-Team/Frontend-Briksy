@@ -197,7 +197,7 @@ export default function SearchMegaMenu({
           <button
             key={c.id}
             onMouseEnter={() => openMenu(c.id)}
-            className={`px-4 py-2.5 rounded-lg font-medium text-sm transition-colors border shrink-0 ${activeTab === c.id && isOpen ? 'bg-[#8B6F54] border-[#8B6F54] text-white' : 'bg-transparent border-[#E0D8D0] text-[#5C4D40] hover:bg-white hover:border-[#E0D8D0]'}`}
+            className={`px-4 py-2.5 rounded-lg font-medium text-sm transition-colors border shrink-0 ${activeTab === c.id && isOpen ? 'bg-muted-brown border-muted-brown text-white' : 'bg-transparent border-sand-muted text-walnut-muted hover:bg-white hover:border-sand-muted'}`}
           >
             {c.label}
           </button>
@@ -207,18 +207,18 @@ export default function SearchMegaMenu({
       {isOpen && activeTab && (
         <>
           <div
-            className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-[0_16px_40px_rgba(52,37,17,0.16)] border border-[#EDE8E4] z-50 flex flex-col overflow-hidden"
+            className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-[0_16px_40px_rgba(52,37,17,0.16)] border border-sand z-50 flex flex-col overflow-hidden"
             onMouseEnter={() => { if (closeTimer.current) clearTimeout(closeTimer.current); }}
             onMouseLeave={closeMenu}
           >
             <div className="flex">
               {/* Left sidebar */}
-              <div className="w-[240px] shrink-0 border-r border-[#EDE8E4] py-4 px-3">
+              <div className="w-[240px] shrink-0 border-r border-sand py-4 px-3">
                 {cats.map(c => (
                   <button
                     key={c.id}
                     onClick={() => setActiveTab(c.id)}
-                    className={`w-full text-left px-4 py-3 rounded-xl text-[0.875rem] font-medium transition-colors flex justify-between items-center ${activeTab === c.id ? 'bg-[#EBDDD3] text-[primary-brown]' : 'text-[#5C4D40] hover:bg-[#F5F0EB]'}`}
+                    className={`w-full text-left px-4 py-3 rounded-xl text-[0.875rem] font-medium transition-colors flex justify-between items-center ${activeTab === c.id ? 'bg-peach-dust text-[primary-brown]' : 'text-walnut-muted hover:bg-surface-hover'}`}
                   >
                     {c.label}
                     {activeTab === c.id && <ArrowRight className="w-4 h-4 shrink-0" />}
@@ -231,13 +231,13 @@ export default function SearchMegaMenu({
                 <div className="flex-1 grid grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-6">
                   {cats.find(c => c.id === activeTab)?.groups.map((g, i) => (
                     <div key={i}>
-                      <h4 className="text-[0.7rem] font-semibold text-[#8C7A6B] tracking-widest mb-4 uppercase">{g.title}</h4>
+                      <h4 className="text-[0.7rem] font-semibold text-brown-dust tracking-widest mb-4 uppercase">{g.title}</h4>
                       <ul className="flex flex-col gap-2.5">
                         {g.items.map(item => (
                           <li key={item}>
                             <button
                               onClick={() => { setIsOpen(false); onSelect(cats.find(c => c.id === activeTab)!.label, item); }}
-                              className="text-[0.875rem] text-[primary-brown] hover:text-[#8B6F54] hover:underline transition-colors text-left"
+                              className="text-[0.875rem] text-[primary-brown] hover:text-muted-brown hover:underline transition-colors text-left"
                             >
                               {item}
                             </button>
@@ -255,7 +255,7 @@ export default function SearchMegaMenu({
                     alt=""
                   />
                   <div>
-                    <p className="text-[0.7rem] text-[#8C7A6B] uppercase tracking-wider mb-1">Guide</p>
+                    <p className="text-[0.7rem] text-brown-dust uppercase tracking-wider mb-1">Guide</p>
                     <button className="text-[0.875rem] font-medium text-[primary-brown] flex items-center gap-1 hover:underline">
                       Choosing a professional <ArrowRight className="w-3 h-3" />
                     </button>
@@ -265,7 +265,7 @@ export default function SearchMegaMenu({
             </div>
 
             {/* Footer */}
-            <div className="border-t border-[#EDE8E4] bg-[#F8F4EE] flex items-center justify-between px-8 py-4">
+            <div className="border-t border-sand bg-cream flex items-center justify-between px-8 py-4">
               <span className="text-[0.75rem] text-[primary-light-brown]">
                 <span className="text-[primary-brown] font-semibold">✓</span> 412 verified professionals in {cats.find(c => c.id === activeTab)?.label}
               </span>

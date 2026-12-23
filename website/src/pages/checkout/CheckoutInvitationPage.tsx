@@ -57,8 +57,8 @@ const familyMap: Record<string, string> = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-[#EDE8E4] bg-white px-3.5 py-2.5 text-sm text-[#342511] outline-none transition focus:border-[#342511]";
-const eyebrow = "text-xs font-medium uppercase tracking-[0.2em] text-[#7C5F42]";
+  "w-full rounded-xl border border-sand bg-white px-3.5 py-2.5 text-sm text-primary-brown outline-none transition focus:border-primary-brown";
+const eyebrow = "text-xs font-medium uppercase tracking-[0.2em] text-primary-light-brown";
 
 const toProduct = (plan: PublicPlan): CheckoutProduct => ({
   ...plan,
@@ -324,7 +324,7 @@ const CheckoutInvitationPage = () => {
     type = "text",
   ) => (
     <div>
-      <label className="mb-1.5 block text-sm font-medium text-[#342511]">
+      <label className="mb-1.5 block text-sm font-medium text-primary-brown">
         {label}
       </label>
       <input
@@ -343,13 +343,13 @@ const CheckoutInvitationPage = () => {
   );
 
   return (
-    <main className="min-h-screen bg-[#F8F4EE] px-4 pb-20 pt-28 font-helvetica text-[#342511]">
+    <main className="min-h-screen bg-cream px-4 pb-20 pt-28 font-helvetica text-primary-brown">
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto mb-4 max-w-6xl">
           <button
             type="button"
             onClick={handleBack}
-            className="inline-flex items-center gap-2 text-xs font-medium text-[#7C5F42] transition hover:text-[#342511]"
+            className="inline-flex items-center gap-2 text-xs font-medium text-primary-light-brown transition hover:text-primary-brown"
           >
             <ChevronLeft className="h-5 w-5" />
             Back to {fromTab ? `${fromTab} plans` : "plans"}
@@ -357,7 +357,7 @@ const CheckoutInvitationPage = () => {
         </div>
 
         <header className="mb-10 text-center">
-          <p className="text-xs font-medium uppercase tracking-[0.28em] text-[#7C5F42]">
+          <p className="text-xs font-medium uppercase tracking-[0.28em] text-primary-light-brown">
             {isContactPlan ? "Briksy plan inquiry" : "Briksy secure checkout"}
           </p>
           <h1 className="mt-3 text-3xl font-normal tracking-tight sm:text-4xl lg:text-5xl">
@@ -365,7 +365,7 @@ const CheckoutInvitationPage = () => {
               ? `Inquire about ${product.name}`
               : `Complete your ${product.name} plan`}
           </h1>
-          <p className="mx-auto mt-3 max-w-xl text-base text-[#7C5F42] sm:text-lg">
+          <p className="mx-auto mt-3 max-w-xl text-base text-primary-light-brown sm:text-lg">
             {isContactPlan
               ? "Tell us about your business and requirements to get tailored pricing."
               : "Confirm your plan, add anything you need, and continue securely to Stripe."}
@@ -374,7 +374,7 @@ const CheckoutInvitationPage = () => {
 
         <div className="mx-auto grid max-w-6xl items-start gap-8 lg:grid-cols-[400px_1fr] xl:grid-cols-[420px_1fr]">
           {/* Order summary */}
-          <aside className="sticky top-28 space-y-5 rounded-[20px] border border-[#EDE8E4] bg-white p-7 shadow-sm">
+          <aside className="sticky top-28 space-y-5 rounded-[20px] border border-sand bg-white p-7 shadow-sm">
             <div className="flex items-center justify-between">
               <span className={eyebrow}>Your Plan</span>
               {direct && availablePlans.length > 1 && (
@@ -399,14 +399,14 @@ const CheckoutInvitationPage = () => {
                   aria-label="Choose plan"
                   aria-expanded={isPlanMenuOpen}
                   onClick={() => setIsPlanMenuOpen((prev) => !prev)}
-                  className={`flex min-h-[38px] w-full items-center justify-between gap-2 rounded-lg px-3 py-[7px] text-left text-[13px] text-[#342511] transition cursor-pointer ${
+                  className={`flex min-h-[38px] w-full items-center justify-between gap-2 rounded-lg px-3 py-[7px] text-left text-[13px] text-primary-brown transition cursor-pointer ${
                     isPlanMenuOpen
-                      ? "border-[1.5px] border-[#342511] bg-white"
-                      : "border border-[#E7E7E4] bg-[#FAF8F5]"
+                      ? "border-[1.5px] border-primary-brown bg-white"
+                      : "border border-stone-border bg-ivory"
                   }`}
                 >
                   <span className="flex min-w-0 items-center gap-2">
-                    <ShieldCheck className="h-4 w-4 shrink-0 text-[#7C5F42]" />
+                    <ShieldCheck className="h-4 w-4 shrink-0 text-primary-light-brown" />
                     <span className="truncate font-medium">
                       {product.name} —{" "}
                       {isContactPlan
@@ -422,10 +422,10 @@ const CheckoutInvitationPage = () => {
                 </button>
 
                 {isPlanMenuOpen && (
-                  <div className="absolute left-0 right-0 top-full z-50 mt-1.5 overflow-hidden rounded-xl border border-[#E7E7E4] bg-white shadow-[0_12px_32px_rgba(52,37,17,0.16)]">
-                    <div className="flex items-center justify-between gap-2 border-b border-[#E7E7E4] bg-[#F6F1EA] px-3.5 py-[9px] text-[12.5px] font-medium text-[#7C5F42]">
+                  <div className="absolute left-0 right-0 top-full z-50 mt-1.5 overflow-hidden rounded-xl border border-stone-border bg-white shadow-[0_12px_32px_rgba(52,37,17,0.16)]">
+                    <div className="flex items-center justify-between gap-2 border-b border-stone-border bg-cream-linen px-3.5 py-[9px] text-[12.5px] font-medium text-primary-light-brown">
                       <span>Select Plan</span>
-                      <span className="rounded-full border border-[#E7E7E4] bg-white px-2.5 py-0.5 text-xs font-medium text-[#7C5F42]">
+                      <span className="rounded-full border border-stone-border bg-white px-2.5 py-0.5 text-xs font-medium text-primary-light-brown">
                         {availablePlans.length} options
                       </span>
                     </div>
@@ -448,14 +448,14 @@ const CheckoutInvitationPage = () => {
                             }}
                             className={`flex w-full items-center justify-between gap-2.5 rounded-lg px-3 py-[9px] text-left text-[13px] transition cursor-pointer ${
                               isSelected
-                                ? "bg-[#342511] font-medium text-white"
-                                : "text-[#342511] hover:bg-[#FAF7F2]"
+                                ? "bg-primary-brown font-medium text-white"
+                                : "text-primary-brown hover:bg-cream-light"
                             }`}
                           >
                             <span className="flex min-w-0 items-center gap-2">
                               <ShieldCheck
                                 className={`h-4 w-4 shrink-0 ${
-                                  isSelected ? "text-white" : "text-[#7C5F42]"
+                                  isSelected ? "text-white" : "text-primary-light-brown"
                                 }`}
                               />
                               <span className="truncate">
@@ -477,13 +477,13 @@ const CheckoutInvitationPage = () => {
                     {product.name}
                   </h2>
                   {product.popular && (
-                    <span className="rounded-full bg-[#E2CBB3] px-2.5 py-0.5 text-xs font-medium">
+                    <span className="rounded-full bg-primary-bleach px-2.5 py-0.5 text-xs font-medium">
                       Most Popular
                     </span>
                   )}
                 </div>
                 {product.description && (
-                  <p className="text-xs leading-relaxed text-[#7C5F42]">
+                  <p className="text-xs leading-relaxed text-primary-light-brown">
                     {product.description}
                   </p>
                 )}
@@ -491,7 +491,7 @@ const CheckoutInvitationPage = () => {
             )}
 
             {direct && !isContactPlan && hasYearly && (
-              <div className="flex rounded-full bg-[#F8F4EE] p-1">
+              <div className="flex rounded-full bg-cream p-1">
                 {(["monthly", "yearly"] as const).map((cycle) => (
                   <button
                     key={cycle}
@@ -500,7 +500,7 @@ const CheckoutInvitationPage = () => {
                     className={`flex-1 rounded-full py-2 text-xs font-medium capitalize transition ${
                       billingCycle === cycle
                         ? "bg-white shadow-sm"
-                        : "text-[#7C5F42] hover:text-[#342511]"
+                        : "text-primary-light-brown hover:text-primary-brown"
                     }`}
                   >
                     {cycle}
@@ -512,7 +512,7 @@ const CheckoutInvitationPage = () => {
               </div>
             )}
 
-            <div className="h-px bg-[#EDE8E4]" />
+            <div className="h-px bg-sand" />
 
             {features.length > 0 && (
               <>
@@ -533,14 +533,14 @@ const CheckoutInvitationPage = () => {
                     ))}
                   </div>
                 </div>
-                <div className="h-px bg-[#EDE8E4]" />
+                <div className="h-px bg-sand" />
               </>
             )}
 
             {isContactPlan ? (
-              <div className="rounded-xl bg-[#F8F4EE] p-4 text-center">
+              <div className="rounded-xl bg-cream p-4 text-center">
                 <p className="text-sm font-medium">Custom Enterprise Pricing</p>
-                <p className="mt-1 text-xs text-[#7C5F42]">
+                <p className="mt-1 text-xs text-primary-light-brown">
                   Contact our sales team for bespoke quotes and volume
                   discounts.
                 </p>
@@ -571,12 +571,12 @@ const CheckoutInvitationPage = () => {
                   ))}
                 </div>
 
-                <div className="h-px bg-[#EDE8E4]" />
+                <div className="h-px bg-sand" />
 
                 <div className="flex items-end justify-between">
                   <div>
                     <p className="text-sm font-medium">Total due today</p>
-                    <p className="text-xs text-[#7C5F42]">
+                    <p className="text-xs text-primary-light-brown">
                       Billed {yearly ? "yearly" : "monthly"} · cancel anytime
                     </p>
                   </div>
@@ -587,9 +587,9 @@ const CheckoutInvitationPage = () => {
               </>
             )}
 
-            <div className="flex items-start gap-2.5 rounded-xl bg-[#F8F4EE] p-3.5">
-              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#8B6F54]" />
-              <p className="text-xs leading-relaxed text-[#7C5F42]">
+            <div className="flex items-start gap-2.5 rounded-xl bg-cream p-3.5">
+              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-muted-brown" />
+              <p className="text-xs leading-relaxed text-primary-light-brown">
                 ABN and business verification included. Payment is handled
                 securely by Stripe. Briksy never stores card details.
               </p>
@@ -599,7 +599,7 @@ const CheckoutInvitationPage = () => {
           {/* Form */}
           <form
             onSubmit={submit}
-            className="space-y-6 rounded-[20px] border border-[#EDE8E4] bg-white p-6 shadow-sm sm:p-8"
+            className="space-y-6 rounded-[20px] border border-sand bg-white p-6 shadow-sm sm:p-8"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -608,7 +608,7 @@ const CheckoutInvitationPage = () => {
                     ? "Business inquiry details"
                     : "Account and business details"}
                 </h2>
-                <p className="mt-1 text-xs text-[#7C5F42] sm:text-sm">
+                <p className="mt-1 text-xs text-primary-light-brown sm:text-sm">
                   {isContactPlan
                     ? "Our team will review your requirements and get in touch with you."
                     : auth?.user
@@ -616,7 +616,7 @@ const CheckoutInvitationPage = () => {
                       : "Used to verify your business and create your Briksy account."}
                 </p>
               </div>
-              <div className="flex shrink-0 items-center gap-1.5 rounded-full bg-[#E2CBB3] px-3 py-1 text-xs font-medium">
+              <div className="flex shrink-0 items-center gap-1.5 rounded-full bg-primary-bleach px-3 py-1 text-xs font-medium">
                 <Lock className="h-3.5 w-3.5" />
                 Secure
               </div>
@@ -691,7 +691,7 @@ const CheckoutInvitationPage = () => {
                         <option value="">Select the category that defines your business</option>
                         {serviceCategories.map((category) => <option key={category.id ?? category.slug} value={category.id}>{category.label || category.name || category.slug}</option>)}
                       </select>
-                      <p className="mt-1 text-xs text-[#7C5F42]">Your services will be limited to this professional category.</p>
+                      <p className="mt-1 text-xs text-primary-light-brown">Your services will be limited to this professional category.</p>
                     </div>
                   )}
                   {field("address", "Address", "Street address")}
@@ -748,16 +748,16 @@ const CheckoutInvitationPage = () => {
                             }
                             className={`flex cursor-pointer select-none items-center justify-between gap-3 rounded-xl border p-3 transition ${
                               isSelected
-                                ? "border-[#342511] bg-[#F8F4EE]"
-                                : "border-[#EDE8E4] bg-white hover:border-[#342511]/30"
+                                ? "border-primary-brown bg-cream"
+                                : "border-sand bg-white hover:border-primary-brown/30"
                             }`}
                           >
                             <div className="flex min-w-0 items-center gap-2.5">
                               <div
                                 className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border ${
                                   isSelected
-                                    ? "border-[#342511] bg-[#342511] text-white"
-                                    : "border-[#EDE8E4] bg-white"
+                                    ? "border-primary-brown bg-primary-brown text-white"
+                                    : "border-sand bg-white"
                                 }`}
                               >
                                 {isSelected && <Check className="h-3 w-3" />}
@@ -766,7 +766,7 @@ const CheckoutInvitationPage = () => {
                                 {addon.name}
                               </span>
                             </div>
-                            <span className="shrink-0 text-xs text-[#7C5F42]">
+                            <span className="shrink-0 text-xs text-primary-light-brown">
                               {price === 0
                                 ? "Included"
                                 : `+${product.currency} ${price.toLocaleString()}${addon.pricing_type === "one_time" ? " once" : ""}`}
@@ -780,13 +780,13 @@ const CheckoutInvitationPage = () => {
               </>
             )}
 
-            <div className="h-px bg-[#EDE8E4]" />
+            <div className="h-px bg-sand" />
 
             <label className="flex cursor-pointer select-none items-center gap-3 text-sm">
               <input
                 type="checkbox"
                 required
-                className="h-4 w-4 accent-[#342511]"
+                className="h-4 w-4 accent-primary-brown"
               />
               <span>
                 I accept the{" "}
@@ -794,7 +794,7 @@ const CheckoutInvitationPage = () => {
                   href="/terms"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline hover:text-[#7C5F42]"
+                  className="underline hover:text-primary-light-brown"
                 >
                   Terms of Use
                 </a>{" "}
@@ -803,7 +803,7 @@ const CheckoutInvitationPage = () => {
                   href="/privacy-policy"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline hover:text-[#7C5F42]"
+                  className="underline hover:text-primary-light-brown"
                 >
                   Privacy Policy
                 </a>
@@ -819,7 +819,7 @@ const CheckoutInvitationPage = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="flex h-12 w-full items-center justify-center rounded-full bg-[#342511] text-sm font-medium text-white shadow-sm transition hover:bg-[#342511]/90 disabled:opacity-60"
+              className="flex h-12 w-full items-center justify-center rounded-full bg-primary-brown text-sm font-medium text-white shadow-sm transition hover:bg-primary-brown/90 disabled:opacity-60"
             >
               {submitting
                 ? isContactPlan
@@ -830,7 +830,7 @@ const CheckoutInvitationPage = () => {
                   : `Continue to Stripe checkout · ${product.currency} ${totalAmount.toLocaleString()}`}
             </button>
 
-            <p className="text-center text-xs text-[#7C5F42]">
+            <p className="text-center text-xs text-primary-light-brown">
               {isContactPlan
                 ? "Our team usually responds within 1 business day."
                 : "Your payment details are handled securely by Stripe. You can cancel or change plan any time."}
@@ -851,15 +851,15 @@ const State = ({
   message: string;
   onBack?: () => void;
 }) => (
-  <main className="flex min-h-[70vh] items-center justify-center bg-[#F8F4EE] px-4 font-helvetica text-[#342511]">
-    <div className="max-w-md rounded-3xl border border-[#EDE8E4] bg-white p-8 text-center shadow-sm">
+  <main className="flex min-h-[70vh] items-center justify-center bg-cream px-4 font-helvetica text-primary-brown">
+    <div className="max-w-md rounded-3xl border border-sand bg-white p-8 text-center shadow-sm">
       <h1 className="text-2xl font-medium">{title}</h1>
-      <p className="mt-3 text-sm text-[#7C5F42]">{message}</p>
+      <p className="mt-3 text-sm text-primary-light-brown">{message}</p>
       {onBack && (
         <button
           type="button"
           onClick={onBack}
-          className="mt-6 rounded-full bg-[#342511] px-6 py-2.5 text-xs font-medium text-white transition hover:opacity-90"
+          className="mt-6 rounded-full bg-primary-brown px-6 py-2.5 text-xs font-medium text-white transition hover:opacity-90"
         >
           Return to plans
         </button>

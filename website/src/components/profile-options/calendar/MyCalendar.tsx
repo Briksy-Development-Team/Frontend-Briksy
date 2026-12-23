@@ -225,9 +225,9 @@ export default function MyCalendar() {
       {/* Mobile View (< lg) */}
       <div className="flex flex-col gap-5 lg:hidden">
         {/* Calendar Card */}
-        <div className="bg-white rounded-3xl p-4 border border-[#EDE8E4] shadow-sm">
+        <div className="bg-white rounded-3xl p-4 border border-sand shadow-sm">
           <div className="flex items-center justify-between mb-4 px-1">
-            <span className="text-base text-[#342511]">
+            <span className="text-base text-primary-brown">
               {monthNames[month.getMonth()]}{" "}
               <span className="font-bold text-lg">{month.getFullYear()}</span>
             </span>
@@ -235,7 +235,7 @@ export default function MyCalendar() {
               <button
                 type="button"
                 onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}
-                className="p-1 rounded-full text-[#342511] hover:bg-[#F8F4EE] transition-colors"
+                className="p-1 rounded-full text-primary-brown hover:bg-cream transition-colors"
                 aria-label="Previous Month"
               >
                 <ChevronLeft size={18} />
@@ -243,7 +243,7 @@ export default function MyCalendar() {
               <button
                 type="button"
                 onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}
-                className="p-1 rounded-full text-[#342511] hover:bg-[#F8F4EE] transition-colors"
+                className="p-1 rounded-full text-primary-brown hover:bg-cream transition-colors"
                 aria-label="Next Month"
               >
                 <ChevronRight size={18} />
@@ -268,17 +268,17 @@ export default function MyCalendar() {
                   }}
                     className={`relative h-9 rounded-lg text-xs flex items-center justify-center transition-all ${
                     isSelected
-                      ? "bg-[#342511] text-white font-medium shadow-sm"
+                      ? "bg-primary-brown text-white font-medium shadow-sm"
                       : cell.isCurrentMonth
-                      ? "bg-white text-[#342511] border border-[#EDE8E4] hover:border-[#342511]"
-                      : "text-[#C4B7A6] bg-transparent hover:bg-[#F8F4EE]/50"
+                      ? "bg-white text-primary-brown border border-sand hover:border-primary-brown"
+                      : "text-sandstone bg-transparent hover:bg-cream/50"
                   }`}
                 >
                   {cell.dayNum}
                   {hasAuction && (
                     <span
                       aria-label="Auction date"
-                      className={`absolute bottom-1 h-1.5 w-1.5 rounded-full ${isSelected ? "bg-white" : "bg-[#8B5E34]"}`}
+                      className={`absolute bottom-1 h-1.5 w-1.5 rounded-full ${isSelected ? "bg-white" : "bg-chestnut-warm"}`}
                     />
                   )}
                 </button>
@@ -298,8 +298,8 @@ export default function MyCalendar() {
                 onClick={() => setMobileFilter(filter)}
                 className={`px-4 py-2 rounded-full text-xs font-medium transition-all whitespace-nowrap shrink-0 ${
                   active
-                    ? "bg-[#342511] text-white shadow-sm"
-                    : "bg-white text-[#342511] border border-[#EDE8E4] hover:bg-[#F8F4EE]"
+                    ? "bg-primary-brown text-white shadow-sm"
+                    : "bg-white text-primary-brown border border-sand hover:bg-cream"
                 }`}
               >
                 {filter}
@@ -310,12 +310,12 @@ export default function MyCalendar() {
 
         {/* Event List */}
         <div className="space-y-3">
-          <h3 className="text-base font-medium text-[#342511]">
+          <h3 className="text-base font-medium text-primary-brown">
             Events on {selectedDate.getDate()} {monthNames[selectedDate.getMonth()]}
           </h3>
           <div className="flex flex-col gap-3">
             {filteredMobileEvents.length === 0 ? (
-              <div className="bg-white rounded-2xl p-6 border border-[#EDE8E4] text-center text-xs text-[#7C5F42]">
+              <div className="bg-white rounded-2xl p-6 border border-sand text-center text-xs text-primary-light-brown">
                 No events on this day.
               </div>
             ) : (
@@ -330,17 +330,17 @@ export default function MyCalendar() {
       {/* Desktop View (>= lg) */}
       <div className="hidden lg:block">
         <div className="mb-6">
-          <h1 className="text-[1.875rem] font-medium text-[#342511]">My Calendar</h1>
-          <p className="mt-1 text-sm text-[#7C5F42]">Your property visits, enquiries and reminders.</p>
+          <h1 className="text-[1.875rem] font-medium text-primary-brown">My Calendar</h1>
+          <p className="mt-1 text-sm text-primary-light-brown">Your property visits, enquiries and reminders.</p>
         </div>
 
         <div className="flex items-start gap-8">
           {/* Left Column: Calendar + Filter Events */}
           <div className="w-[320px] lg:w-[350px] shrink-0">
             {/* Calendar Card */}
-            <div className="bg-white rounded-3xl p-5 border border-[#EDE8E4] shadow-sm">
+            <div className="bg-white rounded-3xl p-5 border border-sand shadow-sm">
               <div className="flex items-center justify-between mb-4">
-                <span className="text-base text-[#342511]">
+                <span className="text-base text-primary-brown">
                   {monthNames[month.getMonth()]}{" "}
                   <span className="font-bold text-lg">{month.getFullYear()}</span>
                 </span>
@@ -348,7 +348,7 @@ export default function MyCalendar() {
                   <button
                     type="button"
                     onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}
-                    className="p-1.5 rounded-full text-[#342511] hover:bg-[#F8F4EE] transition-colors"
+                    className="p-1.5 rounded-full text-primary-brown hover:bg-cream transition-colors"
                     aria-label="Previous Month"
                   >
                     <ChevronLeft size={18} />
@@ -356,7 +356,7 @@ export default function MyCalendar() {
                   <button
                     type="button"
                     onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}
-                    className="p-1.5 rounded-full text-[#342511] hover:bg-[#F8F4EE] transition-colors"
+                    className="p-1.5 rounded-full text-primary-brown hover:bg-cream transition-colors"
                     aria-label="Next Month"
                   >
                     <ChevronRight size={18} />
@@ -381,17 +381,17 @@ export default function MyCalendar() {
                       }}
                       className={`relative h-9 rounded-xl text-xs font-medium flex items-center justify-center transition-all ${
                         isSelected
-                          ? "bg-[#342511] text-white font-medium shadow-sm"
+                          ? "bg-primary-brown text-white font-medium shadow-sm"
                           : cell.isCurrentMonth
-                          ? "bg-white text-[#342511] border border-[#EDE8E4] hover:border-[#342511]"
-                          : "text-[#C4B7A6] bg-transparent hover:bg-[#F8F4EE]/50"
+                          ? "bg-white text-primary-brown border border-sand hover:border-primary-brown"
+                          : "text-sandstone bg-transparent hover:bg-cream/50"
                       }`}
                     >
                       {cell.dayNum}
                     {hasAuction && (
                       <span
                         aria-label="Auction date"
-                        className={`absolute bottom-1 h-1.5 w-1.5 rounded-full ${isSelected ? "bg-white" : "bg-[#8B5E34]"}`}
+                        className={`absolute bottom-1 h-1.5 w-1.5 rounded-full ${isSelected ? "bg-white" : "bg-chestnut-warm"}`}
                       />
                     )}
                     </button>
@@ -402,7 +402,7 @@ export default function MyCalendar() {
 
             {/* Filter Events */}
             <div className="mt-6">
-              <h3 className="text-base font-medium text-[#342511] mb-3">Filter Events</h3>
+              <h3 className="text-base font-medium text-primary-brown mb-3">Filter Events</h3>
               <div className="space-y-2.5">
                 {DESKTOP_FILTERS.map((filter) => {
                   const checked = desktopFilters.includes(filter);
@@ -419,13 +419,13 @@ export default function MyCalendar() {
                       <div
                         className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${
                           checked
-                            ? "bg-[#342511] border-[#342511] text-white"
-                            : "bg-white border-[#EDE8E4] group-hover:border-[#342511]"
+                            ? "bg-primary-brown border-primary-brown text-white"
+                            : "bg-white border-sand group-hover:border-primary-brown"
                         }`}
                       >
                         {checked && <Check size={13} strokeWidth={3} />}
                       </div>
-                      <span className="text-sm text-[#342511] group-hover:text-primary-brown transition-colors">
+                      <span className="text-sm text-primary-brown group-hover:text-primary-brown transition-colors">
                         {filter}
                       </span>
                     </label>
@@ -437,12 +437,12 @@ export default function MyCalendar() {
 
           {/* Right Column: Events */}
           <div className="flex-1 min-w-0">
-            <h2 className="text-xl font-medium text-[#342511] mb-4">
+            <h2 className="text-xl font-medium text-primary-brown mb-4">
               Events On {selectedDate.getDate()} {monthNames[selectedDate.getMonth()]}
             </h2>
             <div className="space-y-4 max-h-[calc(100vh-230px)] overflow-y-auto pr-2">
               {filteredDesktopEvents.length === 0 ? (
-                <div className="bg-white rounded-3xl p-10 border border-[#EDE8E4] text-center text-[#7C5F42]">
+                <div className="bg-white rounded-3xl p-10 border border-sand text-center text-primary-light-brown">
                   <p className="text-sm font-medium">No events found for this selection.</p>
                 </div>
               ) : (

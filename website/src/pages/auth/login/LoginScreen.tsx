@@ -59,7 +59,7 @@ export const LoginScreen = ({ go }: LoginScreenProps) => {
 
   return (
     <ScreenWrapper showBack={false} className="w-full flex flex-col mx-auto text-primary-brown">
-      <div className="my-auto py-[1rem] flex flex-col gap-[1.625rem] text-[#342511]">
+      <div className="my-auto py-[1rem] flex flex-col gap-[1.625rem] text-primary-brown">
         <img src={LogoM} alt="Briksy" className="block lg:hidden h-[3.5rem] mx-auto w-auto mb-1" />
         <h2 className="text-[1.875rem] font-medium leading-[2.25rem] tracking-[-0.03em]">Log in</h2>
 
@@ -110,7 +110,7 @@ export const LoginScreen = ({ go }: LoginScreenProps) => {
 
         <label className="flex items-center gap-3 cursor-pointer select-none">
           <input type="checkbox" className="peer sr-only" />
-          <div className="w-[22px] h-[22px] rounded-[5px] border border-[#EDE8E4] bg-white hover:border-primary-brown flex items-center justify-center shrink-0 transition-colors peer-checked:bg-[#342511] peer-checked:border-[#342511] peer-checked:[&>svg]:block">
+          <div className="w-[22px] h-[22px] rounded-[5px] border border-sand bg-white hover:border-primary-brown flex items-center justify-center shrink-0 transition-colors peer-checked:bg-primary-brown peer-checked:border-primary-brown peer-checked:[&>svg]:block">
             <svg width="12" height="10" viewBox="0 0 12 10" fill="none" className="hidden">
               <path d="M1.5 5L4.5 8L10.5 1.5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>

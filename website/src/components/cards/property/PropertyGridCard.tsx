@@ -44,7 +44,7 @@ const PropertyGridCard = ({ item, targetUrl: suppliedTargetUrl }: Props) => {
   return (
     <Link
       to={targetUrl}
-      className="relative mx-auto flex h-[21rem] w-[15rem] flex-col overflow-hidden rounded-[28px] bg-white text-left text-primary transition-shadow duration-200 border border-[#EBEBEB] hover:border-primary 
+      className="relative mx-auto flex h-[21rem] w-[15rem] flex-col overflow-hidden rounded-[28px] bg-white text-left text-primary transition-shadow duration-200 border border-soft-gray hover:border-primary 
        md:h-[22rem] md:w-[17.5rem] lg:h-[23rem] lg:w-[19.6667rem]"
     >
       <div className="relative h-[43%] shrink-0 md:h-[44%] lg:h-[50%]">
@@ -57,7 +57,7 @@ const PropertyGridCard = ({ item, targetUrl: suppliedTargetUrl }: Props) => {
           />
 
           {(item.purpose || item.badge || item.isAuction) && (
-            <span className="absolute left-3 top-3 rounded-full border border-white/50 bg-white/80 px-3 py-1 text-[11px] font-medium text-[#222] backdrop-blur-sm md:text-xs">
+            <span className="absolute left-3 top-3 rounded-full border border-white/50 bg-white/80 px-3 py-1 text-[11px] font-medium text-ink backdrop-blur-sm md:text-xs">
               {item.isAuction
                 ? "Auction"
                 : propertyStatusLabel(
@@ -78,7 +78,7 @@ const PropertyGridCard = ({ item, targetUrl: suppliedTargetUrl }: Props) => {
         </div>
 
         {item.isBriksyExclusive && (
-          <div className="absolute bottom-0 left-2/3 z-20 flex -translate-x-1/2 translate-y-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#EBEBEB] bg-white px-3 py-1.5 text-primary-brown shadow-[0_2px_8px_rgba(0,0,0,0.10)]">
+          <div className="absolute bottom-0 left-2/3 z-20 flex -translate-x-1/2 translate-y-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-soft-gray bg-white px-3 py-1.5 text-primary-brown shadow-[0_2px_8px_rgba(0,0,0,0.10)]">
             <img
               loading="lazy"
               decoding="async"
@@ -107,13 +107,13 @@ const PropertyGridCard = ({ item, targetUrl: suppliedTargetUrl }: Props) => {
           })}
         </p>
         {item.propertyType && (
-          <p className="mt-1 truncate text-[0.6875rem] text-[#8B6F54] md:text-xs">
+          <p className="mt-1 truncate text-[0.6875rem] text-muted-brown md:text-xs">
             {item.propertyType}
           </p>
         )}
 
         <div className="mt-2 flex min-w-0 items-center gap-2">
-          <MapPin className="h-4 w-4 shrink-0 text-[#BF9F7D]" />
+          <MapPin className="h-4 w-4 shrink-0 text-camel" />
           <span className="truncate text-[0.8125rem] md:text-sm ">
             {propertyLocation}
           </span>
@@ -125,7 +125,7 @@ const PropertyGridCard = ({ item, targetUrl: suppliedTargetUrl }: Props) => {
               <div key={label} className="flex shrink-0 items-center gap-1.5">
                 <Icon className="h-3 w-3 text-primary-brown md:h-[18px] md:w-[18px]" />
                 <span className="text-xs md:text-sm">{value}</span>
-                <span className="text-[#BF9F7D]">·</span>
+                <span className="text-camel">·</span>
               </div>
             ) : null,
           )}
@@ -141,7 +141,7 @@ const PropertyGridCard = ({ item, targetUrl: suppliedTargetUrl }: Props) => {
         </div>
 
         <div className="mt-auto">
-          <div className="mt-2 border-t border-[#EDE8E1]" />
+          <div className="mt-2 border-t border-divider-warm" />
 
           <div className="mt-2 flex min-w-0 items-center justify-between gap-2 md:mt-2.5">
             <div className="flex min-w-0 items-center gap-2">
@@ -158,7 +158,7 @@ const PropertyGridCard = ({ item, targetUrl: suppliedTargetUrl }: Props) => {
               </span>
             </div>
 
-            <ArrowRight className="h-4 w-4 shrink-0 text-[#8B6F54] md:h-5 md:w-5" />
+            <ArrowRight className="h-4 w-4 shrink-0 text-muted-brown md:h-5 md:w-5" />
           </div>
         </div>
       </div>

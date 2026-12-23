@@ -57,10 +57,10 @@ const AppPreview = () => {
   return (
     <>
       <div
-        className="sm:hidden w-[90%] max-w-[26rem] mx-auto rounded-[1.75rem] bg-[#372a18] bg-cover bg-center overflow-hidden"
+        className="sm:hidden w-[90%] max-w-[26rem] mx-auto rounded-[1.75rem] bg-umber bg-cover bg-center overflow-hidden"
         style={{ backgroundImage: `url(${Appbg})` }}
       >
-        <div className="relative w-full aspect-[63/34] overflow-hidden border-b border-[#7f664d]/80">
+        <div className="relative w-full aspect-[63/34] overflow-hidden border-b border-cocoa-light/80">
           <img
             src={Apppreview}
             alt="Briksy app preview"
@@ -69,7 +69,7 @@ const AppPreview = () => {
         </div>
 
         <div className="flex flex-col items-start px-[1.375rem] pt-[1.375rem] pb-[1.5rem] text-left">
-          <span className="text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-[#bd9d7c]">
+          <span className="text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-tan-muted">
             GET THE APP
           </span>
 
@@ -77,7 +77,7 @@ const AppPreview = () => {
             Download Briksy Today
           </h2>
 
-          <p className="mt-[0.75rem] text-[0.9375rem] leading-[1.45] text-[#e1cab1]">
+          <p className="mt-[0.75rem] text-[0.9375rem] leading-[1.45] text-biscuit">
             Find trusted builders, discover verified properties and manage your
             real estate journey in one place.
           </p>
@@ -89,12 +89,12 @@ const AppPreview = () => {
       </div>
 
       <div className="mx-auto hidden sm:flex w-full max-w-[120rem] px-4 md:px-8 justify-center items-center">
-        <div className="relative w-full h-[18.75rem] lg:h-[20rem] xl:h-[30rem] rounded-3xl border border-[#e2cbb3] overflow-hidden">
+        <div className="relative w-full h-[18.75rem] lg:h-[20rem] xl:h-[30rem] rounded-3xl border border-primary-bleach overflow-hidden">
           <div
             className="absolute inset-y-[10%] left-[5%] lg:left-[10%] right-[15%] rounded-3xl bg-cover bg-center flex flex-col justify-center gap-6 md:gap-8 px-6 md:px-10 lg:px-14 py-6 z-0"
             style={{ backgroundImage: `url(${Appbg})` }}
           >
-            <div className="flex flex-col gap-2 text-[#f8f4ee]">
+            <div className="flex flex-col gap-2 text-cream">
               <h2 className="text-2xl xl:text-[3.625rem] leading-tight">
                 Download Briksy Today
               </h2>

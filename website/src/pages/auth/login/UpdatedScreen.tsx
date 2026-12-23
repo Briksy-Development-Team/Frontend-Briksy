@@ -8,7 +8,7 @@ export const UpdatedScreen = ({ go }: { go: (s: Screen) => void }) => (
 
     <div className="lg:flex hidden  justify-center">
       <IconBubble>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C5F42" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary-light-brown)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
           <rect x="3" y="11" width="18" height="11" rx="2" />
           <path d="M7 11V7a5 5 0 0110 0v4" />
         </svg>

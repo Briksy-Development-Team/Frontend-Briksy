@@ -29,7 +29,7 @@ export default function MessageActions({ content, feedback, onFeedback, onRefres
   const isDisliked = feedback === "dislike";
 
   return (
-    <div className="mt-3 flex items-center gap-1.5 text-[#7C5F42]">
+    <div className="mt-3 flex items-center gap-1.5 text-primary-light-brown">
       {/* 1. Copy button */}
       <button
         type="button"
@@ -37,7 +37,7 @@ export default function MessageActions({ content, feedback, onFeedback, onRefres
         aria-label="Copy response"
         title={copied ? "Copied to clipboard" : "Copy response"}
         className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors cursor-pointer ${
-          copied ? "text-emerald-700 bg-emerald-50" : "text-[#7C5F42] hover:bg-black/5 hover:text-[#342511]"
+          copied ? "text-emerald-700 bg-emerald-50" : "text-primary-light-brown hover:bg-black/5 hover:text-primary-brown"
         }`}
       >
         {copied ? <Check size={16} strokeWidth={2.5} /> : <Copy size={16} />}
@@ -50,7 +50,7 @@ export default function MessageActions({ content, feedback, onFeedback, onRefres
         onClick={onRefresh}
         aria-label="Retry response"
         title="Retry whole message"
-        className="flex h-8 w-8 items-center justify-center rounded-lg text-[#7C5F42] hover:bg-black/5 hover:text-[#342511] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+        className="flex h-8 w-8 items-center justify-center rounded-lg text-primary-light-brown hover:bg-black/5 hover:text-primary-brown disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
       >
         <RotateCw size={16} className={disabled ? "animate-spin" : ""} />
       </button>
@@ -63,8 +63,8 @@ export default function MessageActions({ content, feedback, onFeedback, onRefres
         title="Good response"
         className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors cursor-pointer ${
           isLiked
-            ? "bg-[#342511] text-white shadow-2xs"
-            : "text-[#7C5F42] hover:bg-black/5 hover:text-[#342511]"
+            ? "bg-primary-brown text-white shadow-2xs"
+            : "text-primary-light-brown hover:bg-black/5 hover:text-primary-brown"
         }`}
       >
         <ThumbsUp size={16} fill={isLiked ? "currentColor" : "none"} />
@@ -78,8 +78,8 @@ export default function MessageActions({ content, feedback, onFeedback, onRefres
         title="Bad response"
         className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors cursor-pointer ${
           isDisliked
-            ? "bg-[#342511] text-white shadow-2xs"
-            : "text-[#7C5F42] hover:bg-black/5 hover:text-[#342511]"
+            ? "bg-primary-brown text-white shadow-2xs"
+            : "text-primary-light-brown hover:bg-black/5 hover:text-primary-brown"
         }`}
       >
         <ThumbsDown size={16} fill={isDisliked ? "currentColor" : "none"} />

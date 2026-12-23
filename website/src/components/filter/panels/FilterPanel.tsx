@@ -41,8 +41,8 @@ function GridSelectSection({ field, values, set }: { field: GridSelectField; val
             key={opt.id}
             onClick={() => toggle(opt.id)}
             className={`flex flex-col items-center justify-center p-2 rounded-xl border transition-colors ${isSelected
-                ? "bg-[#3D2C1D] border-[#3D2C1D] text-white"
-                : "bg-white border-[#EDE8E4] text-[#3D2C1D] hover:bg-[#F8F4EE]"
+                ? "bg-espresso border-espresso text-white"
+                : "bg-white border-sand text-espresso hover:bg-cream"
               }`}
           >
             <img
@@ -82,8 +82,8 @@ function PillSelectSection({ field, values, set }: { field: PillSelectField; val
             key={opt.id}
             onClick={() => toggle(opt.id)}
             className={`px-4 py-2 min-w-[3.5rem] rounded-lg border transition-colors text-[13px] ${isSelected
-                ? "bg-[#3D2C1D] border-[#3D2C1D] text-white"
-                : "bg-white border-[#EDE8E4] text-[#3D2C1D] hover:bg-[#F8F4EE]"
+                ? "bg-espresso border-espresso text-white"
+                : "bg-white border-sand text-espresso hover:bg-cream"
               }`}
           >
             {opt.label}
@@ -105,7 +105,7 @@ function SingleCheckboxSection({ field, values, set }: { field: SingleCheckboxFi
           checked={isChecked}
           onChange={(e) => set(field.key, e.target.checked)}
         />
-        <div className="h-5 w-5 rounded border border-gray-300 bg-white transition-colors peer-checked:border-[#3D2C1D] peer-checked:bg-[#3D2C1D] peer-focus-visible:ring-2 peer-focus-visible:ring-[#3D2C1D] peer-focus-visible:ring-offset-2"></div>
+        <div className="h-5 w-5 rounded border border-gray-300 bg-white transition-colors peer-checked:border-espresso peer-checked:bg-espresso peer-focus-visible:ring-2 peer-focus-visible:ring-espresso peer-focus-visible:ring-offset-2"></div>
         <svg
           className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-3.5 w-3.5 text-white opacity-0 transition-opacity peer-checked:opacity-100"
           viewBox="0 0 14 14"
@@ -124,8 +124,8 @@ function ToggleSection({ field, values, set }: { field: ToggleField; values: Val
   const isChecked = !!values[field.key];
   return (
     <label className="flex items-center justify-between cursor-pointer py-1">
-      <span className="text-[16px] text-[#333]">{field.label}</span>
-      <div className="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus-within:ring-2 focus-within:ring-[#3D2C1D] focus-within:ring-offset-2" style={{ backgroundColor: isChecked ? "#3D2C1D" : "#E5E7EB" }}>
+      <span className="text-[16px] text-charcoal">{field.label}</span>
+      <div className="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus-within:ring-2 focus-within:ring-espresso focus-within:ring-offset-2" style={{ backgroundColor: isChecked ? "var(--color-espresso)" : "var(--color-scroll-light)" }}>
         <input
           type="checkbox"
           className="sr-only"
@@ -167,7 +167,7 @@ function MinMaxSection({ field, values, set }: { field: MinMaxField; values: Val
           placeholder="Any"
           value={values[field.minKey] ?? ""}
           onChange={(e) => set(field.minKey, e.target.value)}
-          className="w-full rounded-lg border border-[#EDE8E4] px-4 py-2.5 text-[14px] outline-none transition-colors focus:border-[#3D2C1D]"
+          className="w-full rounded-lg border border-sand px-4 py-2.5 text-[14px] outline-none transition-colors focus:border-espresso"
         />
       </div>
       {maxKey && (
@@ -178,7 +178,7 @@ function MinMaxSection({ field, values, set }: { field: MinMaxField; values: Val
             placeholder="Any"
             value={values[maxKey] ?? ""}
             onChange={(e) => set(maxKey, e.target.value)}
-            className="w-full rounded-lg border border-[#EDE8E4] px-4 py-2.5 text-[14px] outline-none transition-colors focus:border-[#3D2C1D]"
+            className="w-full rounded-lg border border-sand px-4 py-2.5 text-[14px] outline-none transition-colors focus:border-espresso"
           />
         </div>
       )}
@@ -194,7 +194,7 @@ function InputSection({ field, values, set }: { field: InputField; values: Value
         placeholder={field.placeholder ?? ""}
         value={values[field.key] ?? ""}
         onChange={(e) => set(field.key, e.target.value)}
-        className="w-full rounded-lg border border-[#EDE8E4] px-4 py-3 text-[14px] outline-none transition-colors focus:border-[#3D2C1D]"
+        className="w-full rounded-lg border border-sand px-4 py-3 text-[14px] outline-none transition-colors focus:border-espresso"
       />
       {field.hint && <p className="mt-1.5 text-xs text-gray-500">{field.hint}</p>}
     </>
@@ -241,7 +241,7 @@ export default function FilterPanel({ mode, values, onChange }: FilterPanelProps
         {i > 0 && field.type !== "singleCheckbox" && <Divider />}
         <div className={containerClass}>
           {field.type !== "singleCheckbox" && field.type !== "toggle" && (
-            <h3 className="text-[17px] font-semibold text-[#333]">
+            <h3 className="text-[17px] font-semibold text-charcoal">
               {field.label}
             </h3>
           )}
@@ -266,7 +266,7 @@ export default function FilterPanel({ mode, values, onChange }: FilterPanelProps
 
   return (
     <div className="flex flex-col md:flex-row gap-8 md:h-full">
-      <div className="w-full md:w-[250px] overflow-y-auto lg:w-[300px] xl:w-[380px] shrink-0 border-b md:border-b-0 md:border-r border-[#EDE8E4] pb-8 md:pb-0 md:pr-8">
+      <div className="w-full md:w-[250px] overflow-y-auto lg:w-[300px] xl:w-[380px] shrink-0 border-b md:border-b-0 md:border-r border-sand pb-8 md:pb-0 md:pr-8">
         {leftFields.map(renderFieldWithLabel)}
       </div>
       <div className="flex-1 space-y-8 md:overflow-y-auto md:pr-4 md:pb-8 scrollbar-hide">
