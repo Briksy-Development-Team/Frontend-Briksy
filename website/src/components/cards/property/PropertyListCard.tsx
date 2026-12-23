@@ -40,10 +40,10 @@ const PropertyListCard = ({ item }: Props) => {
   return (
     <Link
       to={targetUrl}
-      className="group flex items-stretch gap-2.5 sm:gap-3 rounded-2xl border border-[#EDE8E4] bg-white p-2 font-helvetica text-primary-brown transition-all duration-200 hover:border-primary-brown hover:shadow-sm"
+      className="group flex items-stretch gap-2.5 sm:gap-3 rounded-2xl border border-sand bg-white p-2 font-helvetica text-primary-brown transition-all duration-200 hover:border-primary-brown hover:shadow-sm"
     >
       {/* Left Photo + Badge */}
-      <div className="relative w-[130px] sm:w-[137px] shrink-0 overflow-hidden rounded-lg bg-[#E2CBB3]">
+      <div className="relative w-[130px] sm:w-[137px] shrink-0 overflow-hidden rounded-lg bg-primary-bleach">
         <SafeImage
           loading="lazy"
           src={item.image}
@@ -51,7 +51,7 @@ const PropertyListCard = ({ item }: Props) => {
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
         {item.isBriksyExclusive && (
-          <span className="absolute right-2 top-2 z-10 rounded-full bg-[#342511] px-2 py-0.5 text-[9px] font-semibold tracking-wide text-white shadow-md">
+          <span className="absolute right-2 top-2 z-10 rounded-full bg-primary-brown px-2 py-0.5 text-[9px] font-semibold tracking-wide text-white shadow-md">
             Briksy Exclusive
           </span>
         )}
@@ -78,7 +78,7 @@ const PropertyListCard = ({ item }: Props) => {
                 targetType="property"
                 variant="icon-only"
                 iconSize={13}
-                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F8F4EE] hover:bg-[#EDE8E4] transition-colors"
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-cream hover:bg-sand transition-colors"
               />
             </div>
           </div>
@@ -113,10 +113,10 @@ const PropertyListCard = ({ item }: Props) => {
 
         {/* Bottom Poster Row & Divider */}
         <div className="flex flex-col gap-1.5 pt-1.5">
-          <div className="border-t border-[#EDE8E4] w-full" />
+          <div className="border-t border-sand w-full" />
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 min-w-0">
-              <div className="h-6 w-6 shrink-0 overflow-hidden rounded-full bg-[#F8F4EE]">
+              <div className="h-6 w-6 shrink-0 overflow-hidden rounded-full bg-cream">
                 <SafeImage
                   loading="lazy"
                   size="small"

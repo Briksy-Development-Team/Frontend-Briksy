@@ -56,7 +56,7 @@ const StatCounter = ({
 
   return (
     <div ref={ref} className="leading-tight">
-      <p className="text-[3rem] font-normal text-[#3D2A0B] sm:text-[3.75rem] lg::text-[5.125rem]  xl:text-[5.125rem]">
+      <p className="text-[3rem] font-normal text-espresso-rich sm:text-[3.75rem] lg::text-[5.125rem]  xl:text-[5.125rem]">
         {display}
         {suffix}
       </p>

@@ -76,7 +76,7 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="Mobile App Navigation"
-      className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-[#EDE8E4] shadow-[0_-2px_10px_rgba(0,0,0,0.03)] pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+      className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-sand shadow-[0_-2px_10px_rgba(0,0,0,0.03)] pb-[max(0.5rem,env(safe-area-inset-bottom))]"
     >
       <div className="grid grid-cols-5 h-[58px] max-w-md mx-auto">
         {navItems.map((item) => {
@@ -93,7 +93,7 @@ export default function BottomNav() {
               {/* Active top indicator bar */}
               <div
                 className={`w-7 h-[3px] rounded-full transition-all duration-200 ${
-                  active ? "bg-[#342511] opacity-100" : "bg-transparent opacity-0"
+                  active ? "bg-primary-brown opacity-100" : "bg-transparent opacity-0"
                 }`}
               />
 
@@ -103,7 +103,7 @@ export default function BottomNav() {
                   size={22}
                   strokeWidth={active ? 2 : 1.75}
                   className={`transition-colors duration-200 ${
-                    active ? "text-[#342511]" : "text-[#5C4A36]"
+                    active ? "text-primary-brown" : "text-walnut"
                   }`}
                   fill={active ? "currentColor" : "none"}
                 />
@@ -113,8 +113,8 @@ export default function BottomNav() {
               <span
                 className={`text-[11px] tracking-tight transition-all duration-200 ${
                   active
-                    ? "font-semibold text-[#342511]"
-                    : "font-normal text-[#5C4A36]"
+                    ? "font-semibold text-primary-brown"
+                    : "font-normal text-walnut"
                 }`}
               >
                 {item.label}

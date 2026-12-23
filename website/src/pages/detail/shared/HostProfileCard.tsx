@@ -18,7 +18,7 @@ type Props = {
 export default function HostProfileCard({ host, avatar, organizationName, role = "Property host" }: Props) {
   return (
     <div className="flex h-[18rem] w-[19.4375rem] flex-col overflow-hidden rounded-[20px] bg-white text-primary-brown">
-      <div className="flex items-center gap-4 bg-[#bed6d7] px-5 py-5">
+      <div className="flex items-center gap-4 bg-sage-mist px-5 py-5">
         <SafeImage
           size="small"
           src={avatar}

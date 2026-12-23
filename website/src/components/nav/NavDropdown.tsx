@@ -119,7 +119,7 @@ export default function NavDropdown({
     >
       <div
         ref={panelRef}
-        className="relative flex items-start justify-between gap-10 rounded-2xl bg-[#F8F4EE] p-6 shadow-[0_16px_40px_rgba(0,0,0,0.12)] border border-[#EDE8E4]/70"
+        className="relative flex items-start justify-between gap-10 rounded-2xl bg-cream p-6 shadow-[0_16px_40px_rgba(0,0,0,0.12)] border border-sand/70"
         style={{ opacity: 0, transform: "translateY(-6px) scale(0.98)" }}
       >
         <div className="absolute -top-3 left-0 right-0 h-3" />
@@ -146,7 +146,7 @@ export default function NavDropdown({
                         key={l.label}
                         to={l.to}
                         onClick={onClose}
-                        className="group dd-item py-1 text-base xl:text-md font-normal leading-5 text-black transition-colors duration-150 hover:text-[#8B6F54]"
+                        className="group dd-item py-1 text-base xl:text-md font-normal leading-5 text-black transition-colors duration-150 hover:text-muted-brown"
                       >
                         <p>{l.label}</p>
                       </Link>

@@ -204,7 +204,7 @@ function MediaViewer({ items, initialIndex = 0 }: { items: Media[]; initialIndex
 function FloorplanViewer({ src }: { src: string }) {
   return (
     <div className="flex-1 min-h-0 flex items-center justify-center">
-      <div className="w-full h-full rounded-xl sm:rounded-[1.25rem] overflow-hidden bg-[#F8F4EE]">
+      <div className="w-full h-full rounded-xl sm:rounded-[1.25rem] overflow-hidden bg-cream">
         <SafeImage src={src} alt="Floor plan" draggable={false} className="w-full h-full object-contain" />
       </div>
     </div>
@@ -291,7 +291,7 @@ export function PhotoTourModal({
       {/* Modal card */}
       <div
         className="
-          relative w-full max-w-7xl bg-[#F8F4EE] rounded-2xl shadow-2xl
+          relative w-full max-w-7xl bg-cream rounded-2xl shadow-2xl
           flex flex-col overflow-hidden
           h-[92svh] sm:h-[90svh] lg:h-[88svh] my-auto
         "

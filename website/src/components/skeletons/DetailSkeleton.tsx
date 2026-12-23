@@ -33,7 +33,7 @@ export default function DetailSkeleton({ gallery = true }: { gallery?: boolean }
               <Skeleton className="h-4 w-1/2 rounded-md" />
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 rounded-2xl bg-white border border-[#EDE8E4]">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 rounded-2xl bg-white border border-sand">
               <Skeleton className="h-12 w-full rounded-xl" />
               <Skeleton className="h-12 w-full rounded-xl" />
               <Skeleton className="h-12 w-full rounded-xl" />
@@ -51,7 +51,7 @@ export default function DetailSkeleton({ gallery = true }: { gallery?: boolean }
           </div>
 
           <aside className="w-full lg:w-[380px] xl:w-[420px] lg:sticky lg:top-24 shrink-0">
-            <div className="rounded-3xl border border-[#EDE8E4] bg-white p-6 space-y-4 shadow-sm">
+            <div className="rounded-3xl border border-sand bg-white p-6 space-y-4 shadow-sm">
               <Skeleton className="h-6 w-1/2 rounded" />
               <Skeleton className="h-10 w-3/4 rounded-xl" />
               <Skeleton className="h-24 w-full rounded-2xl" />

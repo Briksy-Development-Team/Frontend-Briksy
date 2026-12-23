@@ -107,7 +107,7 @@ export default function AppWelcome({ onGetStarted, onLogin }: AppWelcomeProps) {
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            "linear-gradient(180deg, rgba(31, 15, 10, 0.05) 0%, rgba(52, 37, 17, 0) 30%, rgba(52, 37, 17, 0.05) 50%, rgba(52, 37, 17, 0.4) 72%, rgba(52, 37, 17, 0.6) 90%, #342511 100%)",
+            "linear-gradient(180deg, rgba(31, 15, 10, 0.05) 0%, rgba(52, 37, 17, 0) 30%, rgba(52, 37, 17, 0.05) 50%, rgba(52, 37, 17, 0.4) 72%, rgba(52, 37, 17, 0.6) 90%, var(--color-primary-brown) 100%)",
         }}
       />
 
@@ -156,7 +156,7 @@ export default function AppWelcome({ onGetStarted, onLogin }: AppWelcomeProps) {
               onClick={() => setCurrentSlide(idx)}
               className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${idx === currentSlide
                 ? "w-5 bg-white"
-                : "w-1.5 bg-[#BF9F7D] hover:bg-white/70"
+                : "w-1.5 bg-camel hover:bg-white/70"
                 }`}
             />
           ))}

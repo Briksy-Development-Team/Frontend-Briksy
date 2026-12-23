@@ -16,7 +16,7 @@ export default function ListSkeleton({
       {Array.from({ length: count }).map((_, index) => (
         <div
           key={index}
-          className="flex w-full items-start gap-4 rounded-2xl bg-white p-4 shadow-sm border border-[#EDE8E4]/60"
+          className="flex w-full items-start gap-4 rounded-2xl bg-white p-4 shadow-sm border border-sand/60"
         >
           <Skeleton className="h-12 w-12 shrink-0 rounded-xl" />
           <div className="min-w-0 flex-1 space-y-2 pt-1">

@@ -45,8 +45,8 @@ export default function AppPopularNearYou({ initialCategoryId = "real-estate", m
   return (
     <section className="space-y-3.5">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-medium text-[#342511] tracking-tight">Popular near you</h2>
-        <Link to={seeAllUrl} className="text-xs text-[#7C5F42] hover:text-[#342511] font-medium flex items-center gap-1 transition-colors">
+        <h2 className="text-xl font-medium text-primary-brown tracking-tight">Popular near you</h2>
+        <Link to={seeAllUrl} className="text-xs text-primary-light-brown hover:text-primary-brown font-medium flex items-center gap-1 transition-colors">
           <span>See all</span>
           <ArrowRight size={13} />
         </Link>
@@ -60,8 +60,8 @@ export default function AppPopularNearYou({ initialCategoryId = "real-estate", m
             onClick={() => setTabParams(cat.id, null)}
             className={`py-1.5 px-3.5 text-xs font-medium rounded-full transition-all text-center whitespace-nowrap cursor-pointer shrink-0 ${
               cat.id === active.id
-                ? "bg-[#342511] text-white shadow-xs"
-                : "bg-white text-[#7C5F42] border border-[#EDE8E4] hover:bg-[#F8F4EE] hover:text-[#342511]"
+                ? "bg-primary-brown text-white shadow-xs"
+                : "bg-white text-primary-light-brown border border-sand hover:bg-cream hover:text-primary-brown"
             }`}
           >
             {cat.label}
@@ -80,7 +80,7 @@ export default function AppPopularNearYou({ initialCategoryId = "real-estate", m
                 type="button"
                 onClick={() => setTabParams(active.id, isAll ? null : sub.label)}
                 className={`py-1 px-3 text-[11px] rounded-full transition-all whitespace-nowrap cursor-pointer shrink-0 ${
-                  isSelected ? "bg-[#8B6F54] text-white font-medium" : "bg-[#EBE5DC] text-[#7C5F42] hover:bg-[#dfd7cc] font-normal"
+                  isSelected ? "bg-muted-brown text-white font-medium" : "bg-beige-surface text-primary-light-brown hover:bg-oat-hover font-normal"
                 }`}
               >
                 {sub.label}
@@ -94,9 +94,9 @@ export default function AppPopularNearYou({ initialCategoryId = "real-estate", m
         {isLoading ? (
           isOrg ? <BuilderListCardSkeleton count={3} /> : <PropertyListCardSkeleton count={3} />
         ) : items.length === 0 ? (
-          <div className="py-8 flex flex-col items-center justify-center text-[#7C5F42] gap-1">
+          <div className="py-8 flex flex-col items-center justify-center text-primary-light-brown gap-1">
             <span className="text-sm font-medium">No results found</span>
-            <span className="text-xs text-[#8B6F54]">Try selecting another tab or category</span>
+            <span className="text-xs text-muted-brown">Try selecting another tab or category</span>
           </div>
         ) : (
           items.slice(0, maxItems).map((item) =>

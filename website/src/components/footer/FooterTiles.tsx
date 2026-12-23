@@ -8,15 +8,15 @@ const H = 72;
 const STEP = 1000 / 60;
 
 const TILES = [
-    { label: "Penthouse", icon: Home, color: "#7a5640" },
-    { label: "Land/Plot", icon: LandPlot, color: "#d5cfc3", text: "#3a2f2a" },
-    { label: "Carpenters", icon: Hammer, color: "#564846" },
-    { label: "Electricians", icon: Zap, color: "#b58c62" },
-    { label: "Duplex", icon: Building, color: "#a35b42" },
-    { label: "Medical", icon: Hospital, color: "#b4a59b" },
-    { label: "Townhouse", icon: Building2, color: "#b8a194" },
-    { label: "Retail", icon: Store, color: "#b0864d" },
-    { label: "Landscaper", icon: Sprout, color: "#a58f6e" },
+    { label: "Penthouse", icon: Home, color: "var(--color-tile-penthouse)" },
+    { label: "Land/Plot", icon: LandPlot, color: "var(--color-tile-stone)", text: "var(--color-tile-land-text)" },
+    { label: "Carpenters", icon: Hammer, color: "var(--color-tile-carpenters)" },
+    { label: "Electricians", icon: Zap, color: "var(--color-tile-electricians)" },
+    { label: "Duplex", icon: Building, color: "var(--color-tile-duplex)" },
+    { label: "Medical", icon: Hospital, color: "var(--color-tile-medical)" },
+    { label: "Townhouse", icon: Building2, color: "var(--color-tile-townhouse)" },
+    { label: "Retail", icon: Store, color: "var(--color-tile-retail)" },
+    { label: "Landscaper", icon: Sprout, color: "var(--color-tile-landscaper)" },
 ];
 
 const ALL = [...TILES, ...TILES];
@@ -180,7 +180,7 @@ export default function FooterTiles() {
                         if (n) tiles.current[i] = n;
                     }}
                     className="pointer-events-auto absolute left-0 top-0 flex cursor-grab touch-none flex-col items-center justify-center gap-2 rounded-lg text-[12px] active:cursor-grabbing"
-                    style={{ width: W, height: H, background: color, color: text ?? "#fff" }}
+                    style={{ width: W, height: H, background: color, color: text ?? "var(--color-white)" }}
                 >
                     <Icon size={22} strokeWidth={1.5} />
                     {label}

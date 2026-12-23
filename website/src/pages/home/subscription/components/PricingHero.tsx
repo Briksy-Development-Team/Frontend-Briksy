@@ -17,10 +17,10 @@ interface PricingHeroProps {
 
 export default function PricingHero({ onExplorePlans, onTalkToTeam }: PricingHeroProps) {
   return (
-    <section className="relative flex w-full items-center overflow-hidden bg-[#F8F4EE] max-w-[1920px] mx-auto lg:h-[50vh]">
+    <section className="relative flex w-full items-center overflow-hidden bg-cream max-w-[1920px] mx-auto lg:h-[50vh]">
       {/* Background image + cream gradient from the left (desktop only) */}
       <img src={Bgimage} alt="" className="absolute inset-0 hidden size-full object-cover md:block" />
-      <div className="absolute inset-0 hidden bg-[linear-gradient(70.67deg,#F8F4EE_37.1%,rgba(248,244,238,0)_100%)] md:block" />
+      <div className="absolute inset-0 hidden bg-[linear-gradient(70.67deg,var(--color-cream)_37.1%,rgba(248,244,238,0)_100%)] md:block" />
 
       {/* Laptop + phone (desktop only) */}
       <img
@@ -63,7 +63,7 @@ export default function PricingHero({ onExplorePlans, onTalkToTeam }: PricingHer
             <button
               type="button"
               onClick={onExplorePlans}
-              className="inline-flex w-full md:w-auto cursor-pointer items-center justify-center gap-2 rounded-xl md:rounded-full bg-primary-brown px-6 py-3.5 md:py-3 text-sm font-medium text-[#F8F4EE] transition-colors hover:bg-[#4a361a]"
+              className="inline-flex w-full md:w-auto cursor-pointer items-center justify-center gap-2 rounded-xl md:rounded-full bg-primary-brown px-6 py-3.5 md:py-3 text-sm font-medium text-cream transition-colors hover:bg-roast"
             >
               Explore Business Plans
               <ArrowRight size={18} />
@@ -72,7 +72,7 @@ export default function PricingHero({ onExplorePlans, onTalkToTeam }: PricingHer
             <button
               type="button"
               onClick={onTalkToTeam}
-              className="inline-flex w-full md:w-auto cursor-pointer items-center justify-center gap-2 rounded-xl md:rounded-full border border-[#EDE8E4] md:border-primary-brown bg-white md:bg-transparent px-6 py-3.5 md:py-3 text-sm font-medium text-primary-brown transition-colors hover:bg-white/60"
+              className="inline-flex w-full md:w-auto cursor-pointer items-center justify-center gap-2 rounded-xl md:rounded-full border border-sand md:border-primary-brown bg-white md:bg-transparent px-6 py-3.5 md:py-3 text-sm font-medium text-primary-brown transition-colors hover:bg-white/60"
             >
               {/* <MessageSquareText size={18} /> */}
               <img src={Messages} alt="" />

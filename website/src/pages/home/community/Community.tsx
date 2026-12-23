@@ -16,14 +16,14 @@ const Community = () => {
 
   if (isDesktop) {
     return (
-      <div className="bg-[#F0EAE5]">
+      <div className="bg-skeleton">
         <DesktopCommunity />
       </div>
     );
   }
 
   return <>
-    <div className="bg-[#F0EAE5]">
+    <div className="bg-skeleton">
 
       <MobileCommunity />
     </div>

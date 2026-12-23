@@ -2,7 +2,7 @@ import Skeleton from "../Skeleton";
 
 export default function BlogListSkeleton({ count = 8 }: { count?: number }) {
   return (
-    <div className="min-h-screen bg-[#F8F4EE] pt-28 pb-20 font-helvetica">
+    <div className="min-h-screen bg-cream pt-28 pb-20 font-helvetica">
       <div className="mx-auto px-[3%]">
         <Skeleton className="h-5 w-36 rounded-md mb-6" />
         <Skeleton className="h-9 w-60 rounded-xl mb-8" />
@@ -11,7 +11,7 @@ export default function BlogListSkeleton({ count = 8 }: { count?: number }) {
           {Array.from({ length: count }).map((_, index) => (
             <div
               key={index}
-              className="flex h-[28rem] flex-col overflow-hidden rounded-3xl border border-[#ddd8cf] bg-white shadow-sm"
+              className="flex h-[28rem] flex-col overflow-hidden rounded-3xl border border-oat-muted bg-white shadow-sm"
             >
               <Skeleton className="h-[55%] w-full shrink-0" />
               <div className="flex flex-1 flex-col justify-between p-6">

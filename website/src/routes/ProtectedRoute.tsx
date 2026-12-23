@@ -22,8 +22,8 @@ const ProtectedRoute = () => {
 
   if (isBootstrapping) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f8f4ee] text-[#342511]">
-        <p className="text-sm tracking-wide text-[#7c5f42]">Loading your account...</p>
+      <div className="flex min-h-screen items-center justify-center bg-cream text-primary-brown">
+        <p className="text-sm tracking-wide text-primary-light-brown">Loading your account...</p>
       </div>
     )
   }

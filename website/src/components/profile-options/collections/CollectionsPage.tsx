@@ -76,7 +76,7 @@ export default function CollectionsPage({ showBack = true }: { showBack?: boolea
           type="button"
           aria-label="Back"
           onClick={() => navigate(-1)}
-          className="-mb-4 flex h-9 w-9 items-center justify-center rounded-full text-primary-brown transition-colors hover:bg-[#F0EBE5]"
+          className="-mb-4 flex h-9 w-9 items-center justify-center rounded-full text-primary-brown transition-colors hover:bg-linen"
         >
           <ArrowLeft size={18} />
         </button>
@@ -99,7 +99,7 @@ export default function CollectionsPage({ showBack = true }: { showBack?: boolea
       </div>
 
       {form && (
-        <div className="rounded-3xl bg-white border border-[#EDE8E4] p-6 shadow-sm animate-fade-in">
+        <div className="rounded-3xl bg-white border border-sand p-6 shadow-sm animate-fade-in">
           <h3 className="mb-4 text-base font-medium text-primary-brown">
             {form.id ? "Rename Collection" : "Create New Collection"}
           </h3>
@@ -111,12 +111,12 @@ export default function CollectionsPage({ showBack = true }: { showBack?: boolea
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               onKeyDown={(e) => e.key === "Enter" && submit()}
               placeholder="e.g. Dream Homes, Renovations, Investment Real Estate"
-              className="min-w-0 flex-1 rounded-2xl border border-[#E2CBB3] bg-[#F8F4EE]/50 px-4 py-3 text-sm outline-none text-primary-brown placeholder:text-primary-light-brown focus:border-primary-brown focus:bg-white transition-all"
+              className="min-w-0 flex-1 rounded-2xl border border-primary-bleach bg-cream/50 px-4 py-3 text-sm outline-none text-primary-brown placeholder:text-primary-light-brown focus:border-primary-brown focus:bg-white transition-all"
             />
             <button type="button" onClick={submit} className="rounded-2xl bg-primary-brown px-6 py-3 text-sm font-medium text-white shadow-sm hover:bg-primary-brown/90 transition-colors shrink-0">
               {form.id ? "Save Changes" : "Create"}
             </button>
-            <button type="button" onClick={() => setForm(null)} className="rounded-2xl border border-[#EDE8E4] bg-white px-5 py-3 text-sm font-medium text-primary-brown hover:bg-[#F8F4EE] transition-colors shrink-0">
+            <button type="button" onClick={() => setForm(null)} className="rounded-2xl border border-sand bg-white px-5 py-3 text-sm font-medium text-primary-brown hover:bg-cream transition-colors shrink-0">
               Cancel
             </button>
           </div>
@@ -136,7 +136,7 @@ export default function CollectionsPage({ showBack = true }: { showBack?: boolea
           />
         ) : collections.length === 0 ? (
           <div className="py-16 text-center text-primary-light-brown max-w-sm mx-auto">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F8F4EE] text-primary-brown mb-4">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-cream text-primary-brown mb-4">
               <HugeiconsIcon icon={Bookmark02Icon} size={26} />
             </div>
             <h3 className="text-base font-medium text-primary-brown mb-1">No collections yet</h3>
@@ -181,7 +181,7 @@ function CollectionMosaic({ imgs }: { imgs: string[] }) {
 
   if (!tiles.length) {
     return (
-      <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#4a2c1a] to-[#8B6340]">
+      <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-mahogany to-amber-brown">
         <HugeiconsIcon icon={Bookmark02Icon} size={40} className="text-white/30" />
       </div>
     );
@@ -229,7 +229,7 @@ function CollectionCard({
   const count = collection.items_count ?? collection.properties_count ?? 0;
 
   return (
-    <div className="group relative aspect-square overflow-hidden rounded-2xl bg-[#1a0e08] shadow-sm transition-shadow duration-200 hover:shadow-lg">
+    <div className="group relative aspect-square overflow-hidden rounded-2xl bg-espresso-black shadow-sm transition-shadow duration-200 hover:shadow-lg">
       <div className="absolute inset-0">
         <CollectionMosaic imgs={collection.preview_images ?? []} />
       </div>

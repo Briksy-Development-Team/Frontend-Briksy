@@ -102,7 +102,7 @@ export default function AiSidebar({
   const renderGroup = (label: string, items: ChatSession[], icon?: React.ReactNode) =>
     items.length > 0 && (
       <div className="flex flex-col gap-0.5">
-        <div className="flex items-center gap-1.5 px-2.5 pt-3 pb-1 text-[12px] font-medium uppercase tracking-[0.1em] text-[#8B6F54]">
+        <div className="flex items-center gap-1.5 px-2.5 pt-3 pb-1 text-[12px] font-medium uppercase tracking-[0.1em] text-muted-brown">
           {icon}
           <span>{label}</span>
         </div>
@@ -125,22 +125,22 @@ export default function AiSidebar({
   return (
     <>
       {isOpen && (
-        <div onClick={onClose} className="absolute inset-0 z-20 bg-[#342511]/25 backdrop-blur-xs md:hidden" />
+        <div onClick={onClose} className="absolute inset-0 z-20 bg-primary-brown/25 backdrop-blur-xs md:hidden" />
       )}
 
       <aside
-        className={`z-30 flex flex-col font-helvetica transition-all duration-300 ease-in-out absolute inset-y-0 left-0 bg-[#F8F4EE] shadow-2xl md:shadow-none md:static md:pointer-events-auto ${
+        className={`z-30 flex flex-col font-helvetica transition-all duration-300 ease-in-out absolute inset-y-0 left-0 bg-cream shadow-2xl md:shadow-none md:static md:pointer-events-auto ${
           isOpen
-            ? "translate-x-0 w-[272px] md:w-[272px] md:border-r md:border-[#EBEBEB] opacity-100"
+            ? "translate-x-0 w-[272px] md:w-[272px] md:border-r md:border-soft-gray opacity-100"
             : "-translate-x-full pointer-events-none md:translate-x-0 md:w-0 md:border-0 md:opacity-0 overflow-hidden"
         }`}
       >
-        <div className="flex h-full w-[272px] shrink-0 flex-col bg-[#F8F4EE]">
+        <div className="flex h-full w-[272px] shrink-0 flex-col bg-cream">
           {/* Brand Row */}
-          <div className="flex h-[60px] shrink-0 items-center justify-between border-b border-[#EBEBEB] px-3.5">
+          <div className="flex h-[60px] shrink-0 items-center justify-between border-b border-soft-gray px-3.5">
             <div className="flex items-center gap-2 pl-1">
-              <span className="text-[14px] font-medium leading-5 text-[#342511]">Briksy AI</span>
-              <span className="rounded-full bg-[#E2CBB3] px-2 py-0.5 text-[12px] font-medium leading-[1.5em] text-[#342511]">
+              <span className="text-[14px] font-medium leading-5 text-primary-brown">Briksy AI</span>
+              <span className="rounded-full bg-primary-bleach px-2 py-0.5 text-[12px] font-medium leading-[1.5em] text-primary-brown">
                 Beta
               </span>
             </div>
@@ -148,7 +148,7 @@ export default function AiSidebar({
               type="button"
               onClick={onClose}
               aria-label="Collapse sidebar"
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#7C5F42] hover:bg-black/5 transition-colors cursor-pointer"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-primary-light-brown hover:bg-black/5 transition-colors cursor-pointer"
             >
               <PanelLeftClose size={16} strokeWidth={1.75} />
             </button>
@@ -162,23 +162,23 @@ export default function AiSidebar({
                 onNewChat();
                 if (typeof window !== "undefined" && window.innerWidth < 768) onClose();
               }}
-              className="flex w-full items-center justify-between rounded-xl border border-[#EBEBEB] bg-white p-3 text-[14px] font-medium text-[#342511] shadow-2xs hover:border-[#342511]/30 hover:shadow-xs transition-all cursor-pointer"
+              className="flex w-full items-center justify-between rounded-xl border border-soft-gray bg-white p-3 text-[14px] font-medium text-primary-brown shadow-2xs hover:border-primary-brown/30 hover:shadow-xs transition-all cursor-pointer"
             >
               <span className="flex items-center gap-2">
-                <Plus size={18} className="text-[#342511]" strokeWidth={1.75} />
+                <Plus size={18} className="text-primary-brown" strokeWidth={1.75} />
                 <span>New chat</span>
               </span>
-              <span className="text-[12px] font-medium text-[#7C5F42]/60 tracking-wider">⌘N</span>
+              <span className="text-[12px] font-medium text-primary-light-brown/60 tracking-wider">⌘N</span>
             </button>
 
             <div className="scrollbar-custom flex-1 overflow-y-auto">
               {sessions.length === 0 ? (
-                <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#EBEBEB] p-5 text-center gap-2 mt-1">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#7C5F42] shadow-2xs">
+                <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-soft-gray p-5 text-center gap-2 mt-1">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-primary-light-brown shadow-2xs">
                     <History size={18} strokeWidth={1.75} />
                   </div>
-                  <p className="text-[14px] font-medium text-[#342511]">{user ? "No chats yet" : "Chat history"}</p>
-                  <p className="text-[12px] leading-relaxed text-[#7C5F42]">
+                  <p className="text-[14px] font-medium text-primary-brown">{user ? "No chats yet" : "Chat history"}</p>
+                  <p className="text-[12px] leading-relaxed text-primary-light-brown">
                     {user ? "Your conversations will be saved here so you can pick up any search later." : "Log in to save your chats."}
                   </p>
                 </div>
@@ -195,20 +195,20 @@ export default function AiSidebar({
           </div>
 
           {/* User profile footer */}
-          <div className="shrink-0 border-t border-[#EBEBEB] p-3">
+          <div className="shrink-0 border-t border-soft-gray p-3">
             {user ? (
               <div className="flex items-center gap-2.5 p-1">
                 {user.avatar_url ? (
-                  <SafeImage size="small" src={user.avatar_url} alt="" className="h-9 w-9 rounded-full object-cover border border-[#EBEBEB]" />
+                  <SafeImage size="small" src={user.avatar_url} alt="" className="h-9 w-9 rounded-full object-cover border border-soft-gray" />
                 ) : initials ? (
-                  <div aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#342511] text-[13px] font-medium text-white shadow-2xs">
+                  <div aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-brown text-[13px] font-medium text-white shadow-2xs">
                     {initials}
                   </div>
                 ) : null}
-                <p className="truncate text-[14px] font-medium text-[#342511]">{userName}</p>
+                <p className="truncate text-[14px] font-medium text-primary-brown">{userName}</p>
               </div>
             ) : (
-              <button type="button" onClick={onLogin} className="w-full rounded-xl px-3 py-2 text-left text-[14px] font-medium text-[#342511] transition-colors hover:bg-white/60 cursor-pointer">
+              <button type="button" onClick={onLogin} className="w-full rounded-xl px-3 py-2 text-left text-[14px] font-medium text-primary-brown transition-colors hover:bg-white/60 cursor-pointer">
                 Login
               </button>
             )}
@@ -264,7 +264,7 @@ function SessionItem({
             e.preventDefault();
             saveRename();
           }}
-          className="flex w-full items-center justify-between gap-1.5 rounded-lg border-[1.5px] border-[#E05A38] bg-white px-2.5 py-1.5 shadow-2xs"
+          className="flex w-full items-center justify-between gap-1.5 rounded-lg border-[1.5px] border-terracotta-warm bg-white px-2.5 py-1.5 shadow-2xs"
         >
           <input
             autoFocus
@@ -278,7 +278,7 @@ function SessionItem({
               }
             }}
             onBlur={saveRename}
-            className="w-full min-w-0 bg-transparent text-[14px] leading-5 text-[#342511] outline-none"
+            className="w-full min-w-0 bg-transparent text-[14px] leading-5 text-primary-brown outline-none"
           />
           <button
             type="submit"
@@ -287,7 +287,7 @@ function SessionItem({
               saveRename();
             }}
             aria-label="Confirm rename"
-            className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[8px] bg-[#E2CBB3]/40 hover:bg-[#E2CBB3] text-[#342511] transition-colors cursor-pointer"
+            className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[8px] bg-primary-bleach/40 hover:bg-primary-bleach text-primary-brown transition-colors cursor-pointer"
           >
             <Check size={14} strokeWidth={2.5} />
           </button>
@@ -301,8 +301,8 @@ function SessionItem({
       <button
         type="button"
         onClick={onSelect}
-        className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-[14px] leading-5 tracking-[0.03em] transition-colors cursor-pointer hover:bg-[#E2CBB3]/45 ${
-          isActive || menuOpen ? "bg-[#E2CBB3]/45 font-medium text-[#342511]" : "text-[#342511]"
+        className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-[14px] leading-5 tracking-[0.03em] transition-colors cursor-pointer hover:bg-primary-bleach/45 ${
+          isActive || menuOpen ? "bg-primary-bleach/45 font-medium text-primary-brown" : "text-primary-brown"
         }`}
       >
         <span className="truncate pr-2">{session.title}</span>
@@ -311,7 +311,7 @@ function SessionItem({
             e.stopPropagation();
             setMenuOpen((p) => !p);
           }}
-          className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[8px] border border-[#EBEBEB] bg-white text-[#342511] shadow-2xs transition-opacity cursor-pointer ${
+          className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[8px] border border-soft-gray bg-white text-primary-brown shadow-2xs transition-opacity cursor-pointer ${
             isActive || menuOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100"
           }`}
         >
@@ -322,36 +322,36 @@ function SessionItem({
       {menuOpen && (
         <>
           <div className="fixed inset-0 z-20" onClick={() => setMenuOpen(false)} />
-          <div className="absolute right-0 top-full z-30 mt-1 w-[200px] rounded-xl border border-[#EBEBEB] bg-white p-1.5 shadow-xl flex flex-col gap-0.5">
+          <div className="absolute right-0 top-full z-30 mt-1 w-[200px] rounded-xl border border-soft-gray bg-white p-1.5 shadow-xl flex flex-col gap-0.5">
             <button
               type="button"
               onClick={() => { setMenuOpen(false); onTogglePin(); }}
-              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[14px] text-[#342511] hover:bg-[#F8F4EE] transition-colors cursor-pointer"
+              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[14px] text-primary-brown hover:bg-cream transition-colors cursor-pointer"
             >
-              {session.pinned ? <PinOff size={15} /> : <Pin size={15} className="rotate-45 text-[#7C5F42]" />}
+              {session.pinned ? <PinOff size={15} /> : <Pin size={15} className="rotate-45 text-primary-light-brown" />}
               <span>{session.pinned ? "Unpin" : "Pin to top"}</span>
             </button>
             <button
               type="button"
               onClick={() => { setMenuOpen(false); setEditing(true); }}
-              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[14px] text-[#342511] hover:bg-[#F8F4EE] transition-colors cursor-pointer"
+              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[14px] text-primary-brown hover:bg-cream transition-colors cursor-pointer"
             >
-              <Pencil size={15} className="text-[#7C5F42]" />
+              <Pencil size={15} className="text-primary-light-brown" />
               <span>Rename</span>
             </button>
             <button
               type="button"
               onClick={handleShare}
-              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[14px] text-[#342511] hover:bg-[#F8F4EE] transition-colors cursor-pointer"
+              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[14px] text-primary-brown hover:bg-cream transition-colors cursor-pointer"
             >
-              <Share2 size={15} className="text-[#7C5F42]" />
+              <Share2 size={15} className="text-primary-light-brown" />
               <span>{copiedShare ? "Link copied!" : "Share link"}</span>
             </button>
-            <div className="my-1 border-t border-[#EBEBEB]" />
+            <div className="my-1 border-t border-soft-gray" />
             <button
               type="button"
               onClick={() => { setMenuOpen(false); onDelete(); }}
-              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[14px] text-[#B42318] hover:bg-red-50 transition-colors cursor-pointer"
+              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[14px] text-error hover:bg-red-50 transition-colors cursor-pointer"
             >
               <Trash2 size={15} />
               <span>Delete</span>

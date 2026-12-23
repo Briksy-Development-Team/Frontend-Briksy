@@ -237,7 +237,7 @@ export default function PriceRange({
   return (
     <div ref={rootRef} className="w-full">
       {tabs.length > 1 && (
-        <div className="grid grid-cols-3 rounded-[18px] border border-[#ddd] p-1">
+        <div className="grid grid-cols-3 rounded-[18px] border border-silver p-1">
           {tabs.map((tab) => {
             const active = activeTabId === tab.id;
             return (
@@ -247,7 +247,7 @@ export default function PriceRange({
                 onClick={() => handleTabChange(tab.id)}
                 className={`h-11 rounded-[14px] border-2 text-[14px] transition-all duration-200 ${
                   active
-                    ? "border-[#333] bg-white font-medium"
+                    ? "border-charcoal bg-white font-medium"
                     : "border-transparent bg-transparent"
                 }`}
               >
@@ -273,7 +273,7 @@ export default function PriceRange({
                 ref={(element) => {
                   barsRef.current[index] = element;
                 }}
-                className="min-w-0 flex-1 origin-bottom rounded-t-[2px] bg-[#C4A882]"
+                className="min-w-0 flex-1 origin-bottom rounded-t-[2px] bg-wheat"
                 style={{
                   height: `${height}%`,
                   opacity: isActive ? 1 : 0.28,
@@ -285,11 +285,11 @@ export default function PriceRange({
         </div>
 
         <div className="relative h-[42px]">
-          <div className="absolute left-0 right-0 top-[19px] h-[2px] bg-[#ddd]" />
+          <div className="absolute left-0 right-0 top-[19px] h-[2px] bg-silver" />
 
           <div
             ref={selectedTrackRef}
-            className="absolute top-[19px] h-[2px] bg-[#333]"
+            className="absolute top-[19px] h-[2px] bg-charcoal"
             style={{
               left: `${minPercent}%`,
               right: `${100 - maxPercent}%`,
@@ -335,7 +335,7 @@ export default function PriceRange({
             onKeyDown={(event) => {
               if (event.key === "Enter") commitMin();
             }}
-            className="w-full rounded-lg border border-[#ddd] bg-white px-4 py-2.5 text-[14px] outline-none focus:border-[#3D2C1D]"
+            className="w-full rounded-lg border border-silver bg-white px-4 py-2.5 text-[14px] outline-none focus:border-espresso"
           />
         </div>
 
@@ -359,7 +359,7 @@ export default function PriceRange({
             onKeyDown={(event) => {
               if (event.key === "Enter") commitMax();
             }}
-            className="w-full rounded-lg border border-[#ddd] bg-white px-4 py-2.5 text-[14px] outline-none focus:border-[#3D2C1D]"
+            className="w-full rounded-lg border border-silver bg-white px-4 py-2.5 text-[14px] outline-none focus:border-espresso"
           />
         </div>
       </div>
@@ -368,7 +368,7 @@ export default function PriceRange({
         <label className="flex items-center gap-3 cursor-pointer group">
           <div className="relative flex items-center">
             <input type="checkbox" className="peer sr-only" />
-            <div className="h-5 w-5 rounded border border-gray-300 bg-white transition-colors peer-checked:border-[#3D2C1D] peer-checked:bg-[#3D2C1D]"></div>
+            <div className="h-5 w-5 rounded border border-gray-300 bg-white transition-colors peer-checked:border-espresso peer-checked:bg-espresso"></div>
             <svg
               className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-3.5 w-3.5 text-white opacity-0 transition-opacity peer-checked:opacity-100"
               viewBox="0 0 14 14"

@@ -97,19 +97,19 @@ export default function FeatureTable({ plans, sections }: FeatureTableProps) {
   return (
     <div className="w-full">
       <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
-        <h2 className="text-[1.375rem] md:text-[1.625rem] font-medium text-[#222222] tracking-tight">
+        <h2 className="text-[1.375rem] md:text-[1.625rem] font-medium text-ink tracking-tight">
           Compare Plan Features
         </h2>
 
         <label className="inline-flex items-center gap-2.5 cursor-pointer select-none">
-          <span className="text-[0.8125rem] text-[#8B6F54]">Show differences only</span>
+          <span className="text-[0.8125rem] text-muted-brown">Show differences only</span>
           <button
             type="button"
             role="switch"
             aria-checked={showDifferencesOnly}
             onClick={() => setShowDifferencesOnly((prev) => !prev)}
             className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
-              showDifferencesOnly ? 'bg-primary-brown' : 'bg-[#E5E2DC]'
+              showDifferencesOnly ? 'bg-primary-brown' : 'bg-stone-muted'
             }`}
           >
             <span
@@ -132,7 +132,7 @@ export default function FeatureTable({ plans, sections }: FeatureTableProps) {
               className={`px-4 py-1.5 rounded-full text-[0.7125rem] font-medium transition-all cursor-pointer ${
                 safePlanIndex === index
                   ? 'bg-primary-brown text-white'
-                  : 'border border-[#EDE8E4] text-primary-brown bg-white'
+                  : 'border border-sand text-primary-brown bg-white'
               }`}
             >
               {plan.name}
@@ -140,7 +140,7 @@ export default function FeatureTable({ plans, sections }: FeatureTableProps) {
           ))}
         </div>
 
-        <div className="rounded-[16px] overflow-hidden border border-[#EDE8E4] bg-white divide-y divide-[#EDE8E4]">
+        <div className="rounded-[16px] overflow-hidden border border-sand bg-white divide-y divide-sand">
           {visibleSections.map((section, index) => {
             const Icon = getSectionIcon(section.title);
             const open = isSectionOpen(section.title, index);
@@ -152,7 +152,7 @@ export default function FeatureTable({ plans, sections }: FeatureTableProps) {
                   type="button"
                   aria-expanded={open}
                   onClick={() => toggleSection(section.title, open)}
-                  className="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-[#FAF8F5] transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-ivory transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <ChevronDown
@@ -172,7 +172,7 @@ export default function FeatureTable({ plans, sections }: FeatureTableProps) {
                 </button>
 
                 <SmoothCollapse open={open}>
-                  <div className="border-t border-[#F0ECE6] divide-y divide-[#F0ECE6]">
+                  <div className="border-t border-sand-light divide-y divide-sand-light">
                     {section.rows.map((row, rowIndex) => (
                       <div
                         key={rowIndex}
@@ -191,10 +191,10 @@ export default function FeatureTable({ plans, sections }: FeatureTableProps) {
       </div>
 
       {/* Desktop Table */}
-      <div className="hidden md:block w-full overflow-x-auto rounded-[16px] border border-[#EDE8E4] bg-white shadow-2xs">
+      <div className="hidden md:block w-full overflow-x-auto rounded-[16px] border border-sand bg-white shadow-2xs">
         <div className="min-w-[680px]">
           {/* Header Row */}
-          <div className="grid bg-[#E1CAB1]" style={desktopColumns}>
+          <div className="grid bg-biscuit" style={desktopColumns}>
             <div className="px-6 py-4 flex items-center text-[1rem] font-medium text-primary-brown">
               Features
             </div>
@@ -202,7 +202,7 @@ export default function FeatureTable({ plans, sections }: FeatureTableProps) {
               <div
                 key={plan.id}
                 className={`px-3 py-4 text-center flex flex-col justify-center ${
-                  plan.popular ? 'border-x border-t border-[#D2BCA3] bg-[#DEC4A7]' : ''
+                  plan.popular ? 'border-x border-t border-dune-warm bg-dune-gold' : ''
                 }`}
               >
                 <div className="text-[1rem] font-medium text-primary-brown leading-tight">
@@ -221,13 +221,13 @@ export default function FeatureTable({ plans, sections }: FeatureTableProps) {
             const open = isSectionOpen(section.title, index);
 
             return (
-              <div key={section.title} className="border-t border-[#F0ECE6]">
+              <div key={section.title} className="border-t border-sand-light">
                 <button
                   type="button"
                   aria-expanded={open}
                   onClick={() => toggleSection(section.title, open)}
                   style={desktopColumns}
-                  className="grid w-full items-center text-left hover:bg-[#FAF8F5]/60 transition-colors cursor-pointer"
+                  className="grid w-full items-center text-left hover:bg-ivory/60 transition-colors cursor-pointer"
                 >
                   <div className="px-6 py-4 flex items-center gap-3">
                     <ChevronDown
@@ -246,7 +246,7 @@ export default function FeatureTable({ plans, sections }: FeatureTableProps) {
                     <div
                       key={plan.id}
                       className={`h-full px-3 py-4 flex items-center justify-center ${
-                        plan.popular ? 'bg-[#F8F3ED] border-x border-[#E1D3C3]' : ''
+                        plan.popular ? 'bg-cream-warm border-x border-biscuit-light' : ''
                       }`}
                     >
                       <span className={`transition-opacity duration-200 ${open ? 'opacity-0' : 'opacity-100'}`}>
@@ -262,7 +262,7 @@ export default function FeatureTable({ plans, sections }: FeatureTableProps) {
                       <div
                         key={`${section.title}-${rowIndex}`}
                         style={desktopColumns}
-                        className="grid items-center border-t border-[#F0ECE6] hover:bg-[#FAF8F5]/40 transition-colors"
+                        className="grid items-center border-t border-sand-light hover:bg-ivory/40 transition-colors"
                       >
                         <div className="py-3.5 pl-14 pr-4 text-[0.8125rem] font-normal text-primary-light-brown">
                           {row.label}
@@ -271,7 +271,7 @@ export default function FeatureTable({ plans, sections }: FeatureTableProps) {
                           <div
                             key={plan.id}
                             className={`h-full py-3.5 px-3 flex items-center justify-center ${
-                              plan.popular ? 'bg-[#F8F3ED] border-x border-[#E1D3C3]' : ''
+                              plan.popular ? 'bg-cream-warm border-x border-biscuit-light' : ''
                             }`}
                           >
                             <Cell value={row.values[planIndex] ?? '—'} />
@@ -286,7 +286,7 @@ export default function FeatureTable({ plans, sections }: FeatureTableProps) {
           })}
 
           {visibleSections.length === 0 && (
-            <div className="py-8 text-center text-[0.875rem] text-primary-light-brown border-t border-[#F0ECE6]">
+            <div className="py-8 text-center text-[0.875rem] text-primary-light-brown border-t border-sand-light">
               All features are identical across the plans in this category.
             </div>
           )}

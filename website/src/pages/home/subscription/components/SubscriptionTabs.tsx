@@ -30,7 +30,7 @@ export default function SubscriptionTabs({ tabs, activeId, onChange }: Subscript
             className={`inline-flex items-center gap-2 px-3.5 md:px-5 py-2 md:py-2.5 rounded-full md:rounded-b-none md:rounded-t-xl text-[0.75rem] md:text-[0.875rem] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
               isActive
                 ? 'bg-primary-brown text-white'
-                : 'bg-white border border-[#EDE8E4] md:border-0 md:bg-transparent text-primary-brown/80 hover:text-primary-brown'
+                : 'bg-white border border-sand md:border-0 md:bg-transparent text-primary-brown/80 hover:text-primary-brown'
             }`}
           >
             {Icon && <Icon size={15} strokeWidth={1.7} />}

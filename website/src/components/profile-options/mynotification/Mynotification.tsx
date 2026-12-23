@@ -142,7 +142,7 @@ const Toggle = ({
 }) => (
   <button
     onClick={onClick}
-    className={`flex h-7 w-12 md:h-7 md:w-12 items-center rounded-full p-1 transition-colors duration-300 ease-in-out ${active ? "bg-[#3D2C1E]" : "bg-[#E0D8D0]"
+    className={`flex h-7 w-12 md:h-7 md:w-12 items-center rounded-full p-1 transition-colors duration-300 ease-in-out ${active ? "bg-espresso-deep" : "bg-sand-muted"
       }`}
   >
     <div
@@ -153,7 +153,7 @@ const Toggle = ({
 );
 
 const NotificationHeader = () => (
-  <div className=" items-center hidden md:flex justify-end px-6 py-4 bg-[#EDE8E4]/60 border-b border-white-100">
+  <div className=" items-center hidden md:flex justify-end px-6 py-4 bg-sand/60 border-b border-white-100">
     <div className="flex gap-8 items-center justify-center">
       <div className="w-12 flex justify-center">
         <span className="text-[0.75rem] text-primary-light-brown">Email</span>
@@ -253,7 +253,7 @@ const Mynotification = () => {
         </div>
       ))}
 
-      <div className="rounded-xl bg-[#EEECE0] px-6 py-5 text-[0.75rem] text-primary-light-brown">
+      <div className="rounded-xl bg-white-100 px-6 py-5 text-[0.75rem] text-primary-light-brown">
         Security alerts and messages about an active enquiry are always sent by
         email, whatever you choose here.
       </div>

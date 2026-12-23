@@ -88,7 +88,7 @@ const MobileCommunity = () => {
   return (
     <section
       ref={sectionRef}
-      className={`flex h-[100vh] w-full flex-col overflow-hidden bg-[#F0EAE5] font-helvetica ${isApp ? "pt-[1rem] pb-[4rem]" : "pt-[5rem]"
+      className={`flex h-[100vh] w-full flex-col overflow-hidden bg-skeleton font-helvetica ${isApp ? "pt-[1rem] pb-[4rem]" : "pt-[5rem]"
         }`}
     >
       <div className="flex h-1/2 w-full flex-col items-center px-[1.25rem] pt-[0.75rem] pb-[0.25rem]">

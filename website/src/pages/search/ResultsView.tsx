@@ -166,7 +166,7 @@ export default function ResultsView({
 
   return (
     <>
-      <p className="text-[0.75rem] text-[#8B6F54] mb-5">{total} verified results</p>
+      <p className="text-[0.75rem] text-muted-brown mb-5">{total} verified results</p>
 
       {showMap && !isAgents ? (
         <MapSplitView resultType={resultType} items={displayItems} />

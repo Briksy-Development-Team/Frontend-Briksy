@@ -28,10 +28,10 @@ const ProfileGridCard = ({ item }: Props) => {
   return (
     <Link
       to={targetUrl}
-      className="relative mx-auto flex h-[21rem] w-[15rem] flex-col overflow-hidden rounded-[28px] border border-[#EBEBEB] bg-white pb-2 text-left text-primary-brown transition-colors duration-200 hover:border-primary md:h-[22rem] md:w-[17.5rem] lg:h-[23rem] lg:w-[19.6667rem]"
+      className="relative mx-auto flex h-[21rem] w-[15rem] flex-col overflow-hidden rounded-[28px] border border-soft-gray bg-white pb-2 text-left text-primary-brown transition-colors duration-200 hover:border-primary md:h-[22rem] md:w-[17.5rem] lg:h-[23rem] lg:w-[19.6667rem]"
     >
       <div className="relative h-[43%] shrink-0 md:h-[45%]">
-        <div className="absolute inset-0 overflow-hidden rounded-t-[28px] bg-[#bed6d7]">
+        <div className="absolute inset-0 overflow-hidden rounded-t-[28px] bg-sage-mist">
           <SafeImage
             loading="lazy"
             src={item.bannerImage}
@@ -49,7 +49,7 @@ const ProfileGridCard = ({ item }: Props) => {
         </div>
 
         {item.isBriksyExclusive && (
-          <div className="absolute bottom-0 right-3 z-20 flex translate-y-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#EBEBEB] bg-white px-3 py-1.5 text-primary-brown shadow-[0_2px_8px_rgba(0,0,0,0.10)]">
+          <div className="absolute bottom-0 right-3 z-20 flex translate-y-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-soft-gray bg-white px-3 py-1.5 text-primary-brown shadow-[0_2px_8px_rgba(0,0,0,0.10)]">
             <img
               loading="lazy"
               decoding="async"
@@ -74,13 +74,13 @@ const ProfileGridCard = ({ item }: Props) => {
             alt={item.name}
             className="h-[54px] w-[54px] rounded-full border-2 border-white object-cover md:h-[62px] md:w-[62px] lg:h-[70px] lg:w-[70px]"
           />
-          <div className="-mt-3.5 h-5 w-5 overflow-hidden rounded-full border border-[#f8f4ee] bg-[#e2cbb3] lg:h-6 lg:w-6">
+          <div className="-mt-3.5 h-5 w-5 overflow-hidden rounded-full border border-cream bg-primary-bleach lg:h-6 lg:w-6">
             <img loading="lazy" src={Approves} alt="Verified" className="h-full w-full object-cover" />
           </div>
         </div>
 
         <div className={`mb-1 flex shrink-0 items-center gap-1 ${item.isBriksyExclusive ? "pt-5" : ""}`}>
-          <Star size={14} className="-mt-0.5 fill-[#FF8200] text-[#FF8200]" />
+          <Star size={14} className="-mt-0.5 fill-rating text-rating" />
           <span className="text-xs font-medium text-primary-brown lg:text-[0.8125rem]">{item.rating}</span>
           <span className="text-xs text-primary-brown lg:text-[0.8125rem]">({item.reviews.toLocaleString()})</span>
         </div>
@@ -111,7 +111,7 @@ const ProfileGridCard = ({ item }: Props) => {
                 {visibleTags.map((tag, index) => (
                   <span
                     key={index}
-                    className="flex h-[24px] items-center rounded-[14px] bg-[#ede8e4] px-2.5 text-[11px] text-[#222]"
+                    className="flex h-[24px] items-center rounded-[14px] bg-sand px-2.5 text-[11px] text-ink"
                   >
                     {tag}
                   </span>
@@ -140,7 +140,7 @@ const ProfileGridCard = ({ item }: Props) => {
               {visibleTags.map((tag, index) => (
                 <span
                   key={index}
-                  className="flex h-[24px] items-center rounded-[14px] bg-[#ede8e4] px-2.5 text-[11px] text-[#222]"
+                  className="flex h-[24px] items-center rounded-[14px] bg-sand px-2.5 text-[11px] text-ink"
                 >
                   {tag}
                 </span>

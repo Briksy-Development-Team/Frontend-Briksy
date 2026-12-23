@@ -23,7 +23,7 @@ export default function PricingCtaBanner({ onTalkToTeam }: PricingCtaBannerProps
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Link
             to="/register"
-            className="inline-flex items-center justify-center rounded-full bg-white px-6 py-2.5 text-[0.875rem] font-medium text-primary-brown hover:bg-[#F8F4EE] transition-colors"
+            className="inline-flex items-center justify-center rounded-full bg-white px-6 py-2.5 text-[0.875rem] font-medium text-primary-brown hover:bg-cream transition-colors"
           >
             Get Started Today
           </Link>

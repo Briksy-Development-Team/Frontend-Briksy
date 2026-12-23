@@ -40,21 +40,21 @@ const Home = () => {
       </div>
       <Community />
       <div className="w-full  py-10 bg-white">
-        <PropertyListSection fadeColor="#ffffff" />
+        <PropertyListSection fadeColor="var(--color-white)" />
       </div>
-      <div className="w-full  py-10 bg-[#F8F4EE]">
-        <AgentListSection fadeColor="#F8F4EE" />
+      <div className="w-full  py-10 bg-cream">
+        <AgentListSection fadeColor="var(--color-cream)" />
       </div>
       <div className="w-full  py-10 bg-white">
-        <BuilderListSection fadeColor="#ffffff" />
+        <BuilderListSection fadeColor="var(--color-white)" />
       </div>
-      <div className="w-full  py-10 bg-[#F8F4EE]">
-        <ServiceListSection fadeColor="#F8F4EE" />
+      <div className="w-full  py-10 bg-cream">
+        <ServiceListSection fadeColor="var(--color-cream)" />
       </div>
       {(homeReelsLoading || homeReels.length > 0) && (
         <ShortsSection items={homeReels} isLoading={homeReelsLoading} />
       )}
-      <div className="w-full mt-10 py-10 bg-[#F0ECE5]">
+      <div className="w-full mt-10 py-10 bg-linen-tint">
         <Blogs />
         <Contact />
       </div>

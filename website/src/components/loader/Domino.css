@@ -1,7 +1,7 @@
 /* Domino.css */
 
 .domino-loader {
-  --bar-colour: #562f00;
+  --bar-colour: var(--color-primary);
   --bar-width: 10px;
   --bar-height: 25px;
   --duration: 2.8s;

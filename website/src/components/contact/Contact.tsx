@@ -7,26 +7,26 @@ const Contact = () => {
   const navigate = useNavigate();
   return (
     <div className="mx-auto w-full max-w-[1920px] mt-10 px-4 md:px-8 font-helvetica">
-      <div className="w-full bg-[#F0ECE5] rounded-[2rem] lg:px-8 p-4 flex flex-col-reverse lg:flex-row items-center justify-between gap-10">
+      <div className="w-full bg-linen-tint rounded-[2rem] lg:px-8 p-4 flex flex-col-reverse lg:flex-row items-center justify-between gap-10">
         <div className="lg:w-[50%] w-full">
           <div className=" flex flex-wrap justify-center md:justify-start  gap-3 mb-8">
             {badges.map((badge) => (
               <span
                 key={badge}
-                className="bg-white rounded-full px-4 py-2 text-[0.75rem] text-[#2E2620]"
+                className="bg-white rounded-full px-4 py-2 text-[0.75rem] text-charcoal-brown"
               >
                 {badge}
               </span>
             ))}
           </div>
 
-          <h2 className="text-[#2E2620] text-[1.875rem] lg:text-[3.625rem] text-center md:text-start leading-tight font-medium">
+          <h2 className="text-charcoal-brown text-[1.875rem] lg:text-[3.625rem] text-center md:text-start leading-tight font-medium">
             Ready to Grow Your
             <br />
             Business on Briksy?
           </h2>
 
-          <p className="text-[#5C5347] text-[1rem] text-center md:text-start mt-5 max-w-lg">
+          <p className="text-bark-muted text-[1rem] text-center md:text-start mt-5 max-w-lg">
             Join 340+ verified builders, brokers, and trades. List your services, manage enquiries, and grow your business all in one platform.
           </p>
 

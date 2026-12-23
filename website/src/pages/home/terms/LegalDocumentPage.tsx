@@ -39,7 +39,7 @@ export default function LegalDocumentPage({
   const { isAuthenticated } = useAuth();
 
   return (
-    <main className="min-h-screen bg-[#F8F4EE] md:mt-20 font-helvetica text-primary-brown">
+    <main className="min-h-screen bg-cream md:mt-20 font-helvetica text-primary-brown">
       <div className="w-full max-w-[1920px] mx-auto px-[3%] py-3 border-b border-white-100">
         <p className="text-[0.75rem] text-primary-light-brown">
           Last Updated: {lastUpdated}

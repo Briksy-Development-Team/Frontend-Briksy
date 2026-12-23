@@ -17,17 +17,17 @@ export const PropertyCompanyDetails = ({ company }: { company: any }) => {
 
   return (
     <div className="flex flex-col gap-3.5 w-full">
-      <h2 className="text-[20px] font-medium leading-[28px] tracking-[-0.005em] text-[#222222]">
+      <h2 className="text-[20px] font-medium leading-[28px] tracking-[-0.005em] text-ink">
         Company Details
       </h2>
       <div className="w-full">
         {builderItem.id ? (
           <BuilderListCard item={builderItem as any} />
         ) : (
-          <div className="rounded-[1.25rem] border border-[#E7E7E4] bg-white p-4 text-[#342511]">
+          <div className="rounded-[1.25rem] border border-stone-border bg-white p-4 text-primary-brown">
             <h3 className="text-[16px] font-medium">{company.name}</h3>
             {company.location && (
-              <p className="text-[14px] text-[#6B6560] mt-1">{company.location}</p>
+              <p className="text-[14px] text-slate-warm mt-1">{company.location}</p>
             )}
           </div>
         )}

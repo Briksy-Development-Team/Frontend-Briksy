@@ -4,7 +4,7 @@ import ModalWrapper from "../../../components/wrapper/ModalWrapper";
 import { normalizeAustralianMobile } from "../../../utils/australianMobile";
 
 const inputClass =
-  "w-full rounded-xl border border-[#E7E7E4] bg-white px-4 py-3 text-sm text-primary-brown outline-none placeholder:text-primary-light-brown focus:border-primary-brown";
+  "w-full rounded-xl border border-stone-border bg-white px-4 py-3 text-sm text-primary-brown outline-none placeholder:text-primary-light-brown focus:border-primary-brown";
 
 export type EnquiryValues = {
   interested_in: string[];

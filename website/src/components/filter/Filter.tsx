@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import FilterPanel from "./panels/FilterPanel";
 // import { getFieldsForMode } from "./filterConfig";
 import type { FilterMode } from "./filterConfig";
+import { PROPERTY_TAB_PARAMS } from "./selectedFilterHelpers";
 import { SEARCH_CATEGORIES, SEARCH_TAB_CATEGORIES, serviceSlugForLabel } from "../../constants/categories";
 
 const FILTER_PARAM_KEYS: Record<string, string> = {
@@ -33,7 +34,7 @@ type FilterProps = {
   initialTab?: FilterMode;
   category?: string;
   initialValues?: Record<string, unknown>;
-  onApply?: (values: Record<string, unknown>) => void;
+  onApply?: (values: Record<string, unknown>, activeTab?: string) => void;
 };
 
 const getVisibleTabs = () => {
@@ -140,13 +141,13 @@ const Filter = ({
 
   const handleClear = () => {
     setCurrentValues({});
-    if (onApply) onApply({});
+    if (onApply) onApply({}, activeTab);
     else navigate(`${location.pathname}`, { replace: true });
   };
 
   const handleApply = () => {
     if (onApply) {
-      onApply(currentValues);
+      onApply(currentValues, activeTab);
       onClose();
       return;
     }
@@ -160,9 +161,7 @@ const Filter = ({
 
     if (isPropertyTab) {
       params.set("tab", activeTab);
-      if (activeTab === "buy") params.set("purpose", "sell");
-      if (activeTab === "rent") params.set("purpose", "rent");
-      if (activeTab === "sold") params.set("transaction_status", "SOLD");
+      if (PROPERTY_TAB_PARAMS[activeTab]) params.set(...PROPERTY_TAB_PARAMS[activeTab]);
     } else {
       // Extract propertyFor from currentValues if it's there
       const selectedPropType = currentValues.propertyFor;
@@ -252,7 +251,7 @@ const Filter = ({
           <button onClick={onClose} className="p-1 -ml-1 text-gray-500 transition hover:text-gray-900 mb-2 block">
             <X size={24} strokeWidth={1.5} />
           </button>
-          <h2 className="text-[22px] font-semibold text-[#333]">Filters</h2>
+          <h2 className="text-[22px] font-semibold text-charcoal">Filters</h2>
         </div>
 
         <div
@@ -267,7 +266,7 @@ const Filter = ({
               ref={(el) => { tabRefs.current[tab.value] = el; }}
               type="button"
               onClick={() => handleTabChange(tab.value)}
-              className={`shrink-0 border-2 rounded-xl cursor-pointer px-6 sm:px-8 md:px-8 xl:px-14 py-2 text-sm font-medium transition-all ${activeTab === tab.value ? "bg-[#3D2C1D] text-white border-[#3D2C1D]" : "border-[#DBDAD3] hover:text-gray-700"
+              className={`shrink-0 border-2 rounded-xl cursor-pointer px-6 sm:px-8 md:px-8 xl:px-14 py-2 text-sm font-medium transition-all ${activeTab === tab.value ? "bg-espresso text-white border-espresso" : "border-border-oat hover:text-gray-700"
                 }`}
             >
               {tab.label}
@@ -284,12 +283,12 @@ const Filter = ({
           <FilterPanel key={activeTab} mode={activeTab} values={currentValues} onChange={setCurrentValues} />
         </div>
 
-        <div className="flex shrink-0 items-center justify-end gap-3 border-t border-[#EDE8E4] px-6 py-4">
-          <button onClick={handleClear} className="rounded-[20px] border border-[#ccc] px-6 py-2.5 text-[14px] font-medium text-[#333] transition-colors hover:bg-gray-50">
+        <div className="flex shrink-0 items-center justify-end gap-3 border-t border-sand px-6 py-4">
+          <button onClick={handleClear} className="rounded-[20px] border border-silver-muted px-6 py-2.5 text-[14px] font-medium text-charcoal transition-colors hover:bg-gray-50">
             Clear filter
           </button>
-          <button onClick={handleApply} className="rounded-[20px] bg-[#3D2C1D] px-6 py-2.5 text-[14px] font-medium text-white transition-colors hover:bg-[#2c1f14]">
-            Show results
+          <button onClick={handleApply} className="rounded-[20px] bg-espresso px-6 py-2.5 text-[14px] font-medium text-white transition-colors hover:bg-espresso-hover">
+            {onApply ? "Apply filters" : "Show results"}
           </button>
         </div>
       </div>

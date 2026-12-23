@@ -54,8 +54,8 @@ const Footer = () => {
     const emailId = useId();
 
     return (
-        <footer className="font-helvetica bg-[#F8F4EE]  ">
-            <div className="relative border-t border-[#C2B4AA] py-3  md:py-5">
+        <footer className="font-helvetica bg-cream  ">
+            <div className="relative border-t border-warm-pebble py-3  md:py-5">
                 {/* tiles first = behind the text and logo */}
                 <FooterTiles />
 
@@ -70,7 +70,7 @@ const Footer = () => {
                             }}
                             className="pointer-events-auto flex flex-col gap-[0.625rem]"
                         >
-                            <label htmlFor={emailId} className="text-[0.875rem] text-[#372a18]">
+                            <label htmlFor={emailId} className="text-[0.875rem] text-umber">
                                 Let’s stay in touch
                             </label>
                             <div className="flex items-center gap-[0.625rem]">
@@ -81,11 +81,11 @@ const Footer = () => {
                                     required
                                     autoComplete="email"
                                     placeholder="yourmail@gmail.com"
-                                    className="min-w-0 flex-1 h-[2.75rem] rounded-[0.5rem] bg-white px-[0.875rem] text-[1rem] sm:text-[0.875rem] text-[#372a18] placeholder:text-[#8a6e55] focus-visible:outline-2 focus-visible:outline-[#372a18]"
+                                    className="min-w-0 flex-1 h-[2.75rem] rounded-[0.5rem] bg-white px-[0.875rem] text-[1rem] sm:text-[0.875rem] text-umber placeholder:text-clay focus-visible:outline-2 focus-visible:outline-umber"
                                 />
                                 <button
                                     type="submit"
-                                    className="h-[2.75rem] shrink-0 rounded-full bg-[#372a18] px-[1.375rem] text-[0.875rem] font-medium text-white hover:bg-[#4b3a22] transition-colors cursor-pointer"
+                                    className="h-[2.75rem] shrink-0 rounded-full bg-umber px-[1.375rem] text-[0.875rem] font-medium text-white hover:bg-roast-warm transition-colors cursor-pointer"
                                 >
                                     Subscribe
                                 </button>
@@ -93,7 +93,7 @@ const Footer = () => {
                         </form>
 
                         <div className="flex flex-col gap-[0.75rem]">
-                            <h3 className="text-[0.9375rem] font-medium text-[#372a18]">Connect</h3>
+                            <h3 className="text-[0.9375rem] font-medium text-umber">Connect</h3>
                             <div className="flex items-center gap-[0.875rem]">
                                 {socialLinks.map((social) => (
                                     <a
@@ -124,7 +124,7 @@ const Footer = () => {
                                         <li key={item.label}>
                                             <Link
                                                 to={item.href}
-                                                className="pointer-events-auto text-[0.875rem] text-wrap xl:text-nowrap text-primary-brown lg:text-[1rem] hover:text-[#A6632F] transition-colors"
+                                                className="pointer-events-auto text-[0.875rem] text-wrap xl:text-nowrap text-primary-brown lg:text-[1rem] hover:text-copper transition-colors"
                                             >
                                                 {item.label}
                                             </Link>
@@ -146,13 +146,13 @@ const Footer = () => {
                 </div>
             </div>
 
-            <div className=" flex flex-col gap-3 border-t border-[#E6DFD6] py-4 text-[0.75rem] px-2 sm:px-4 lg:px-6 max-w-[1920px] mx-auto md:text-[0.875rem] sm:flex-row sm:items-center sm:justify-between">
+            <div className=" flex flex-col gap-3 border-t border-sand-tint py-4 text-[0.75rem] px-2 sm:px-4 lg:px-6 max-w-[1920px] mx-auto md:text-[0.875rem] sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-primary-brown">
                     {legalLinks.map((item) => (
                         <Link
                             key={item.label}
                             to={item.href}
-                            className="hover:text-[#A6632F] transition-colors"
+                            className="hover:text-copper transition-colors"
                         >
                             {item.label}
                         </Link>

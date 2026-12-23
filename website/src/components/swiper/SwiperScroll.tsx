@@ -50,7 +50,7 @@ export function SwiperScroll({
           releaseOnEdges: true,
         }}
         className={`[overscroll-behavior-x:contain] touch-pan-y ${pagination
-            ? "!pb-9 [&_.swiper-pagination]:!bottom-0 [&_.swiper-pagination-bullet]:bg-[#8B6F54]/40 [&_.swiper-pagination-bullet-active]:!bg-[#562F00]"
+            ? "!pb-9 [&_.swiper-pagination]:!bottom-0 [&_.swiper-pagination-bullet]:bg-muted-brown/40 [&_.swiper-pagination-bullet-active]:!bg-primary"
             : ""
           } ${className}`}
       >

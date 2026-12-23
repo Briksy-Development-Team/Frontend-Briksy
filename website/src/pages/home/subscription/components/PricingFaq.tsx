@@ -40,13 +40,13 @@ export default function PricingFaq() {
   return (
     <section className="w-full">
       <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
-        <h2 className="text-[1.375rem] md:text-[1.625rem] font-medium text-[#222222] tracking-tight">
+        <h2 className="text-[1.375rem] md:text-[1.625rem] font-medium text-ink tracking-tight">
           Frequently Asked Questions
         </h2>
 
         <Link
           to="/help-support"
-          className="inline-flex items-center gap-1.5 text-[0.8125rem] font-medium text-[#8B6F54] hover:text-primary-brown transition-colors"
+          className="inline-flex items-center gap-1.5 text-[0.8125rem] font-medium text-muted-brown hover:text-primary-brown transition-colors"
         >
           <span>View All FAQs</span>
           <ArrowRight size={15} />
@@ -59,13 +59,13 @@ export default function PricingFaq() {
           return (
             <div
               key={item.question}
-              className="rounded-[14px] border border-[#EDE8E4] bg-white shadow-2xs overflow-hidden"
+              className="rounded-[14px] border border-sand bg-white shadow-2xs overflow-hidden"
             >
               <button
                 type="button"
                 aria-expanded={isOpen}
                 onClick={() => toggleItem(index)}
-                className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left text-[0.875rem] font-medium text-primary-brown hover:bg-[#FAF8F5]/60 transition-colors cursor-pointer"
+                className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left text-[0.875rem] font-medium text-primary-brown hover:bg-ivory/60 transition-colors cursor-pointer"
               >
                 <span>{item.question}</span>
                 <ChevronDown

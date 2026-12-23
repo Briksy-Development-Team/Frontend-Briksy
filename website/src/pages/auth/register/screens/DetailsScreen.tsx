@@ -59,13 +59,13 @@ export const DetailsScreen = ({ go, onBack, referralCode }: { go: (s: RegisterSt
         <RuleItem met={hasSymbol} label="One number or symbol" />
       </div>
       <label className="flex gap-3 items-start cursor-pointer group">
-        <div className={`mt-0.5 w-[1.375rem] h-[1.375rem] rounded-[5px] border flex items-center justify-center transition-colors shrink-0 ${agreed ? 'bg-primary-brown border-primary-brown' : 'border-[#EDE8E4] group-hover:border-primary-brown'}`}>
+        <div className={`mt-0.5 w-[1.375rem] h-[1.375rem] rounded-[5px] border flex items-center justify-center transition-colors shrink-0 ${agreed ? 'bg-primary-brown border-primary-brown' : 'border-sand group-hover:border-primary-brown'}`}>
           {agreed && <Check className="w-3.5 h-3.5 text-white" />}
         </div>
         <input type="checkbox" className="hidden" checked={agreed} onChange={e => setAgreed(e.target.checked)} />
         <span className="text-[1rem] text-primary-brown">I agree to Briksy's <a href="#" className="underline hover:opacity-75">Terms of Use</a> and <a href="#" className="underline hover:opacity-75">Privacy Policy</a></span>
       </label>
-      {error && <div className="rounded-xl border border-[#ecd7cf] bg-[#fff6f3] px-4 py-3 text-sm text-[#8b4d38]">{error}</div>}
+      {error && <div className="rounded-xl border border-blush-border bg-blush-tint px-4 py-3 text-sm text-rust-brown">{error}</div>}
       <Btn onClick={() => void submit()} disabled={!valid || loading} className="flex items-center justify-center gap-2">
         {loading && <LoaderCircle className="w-5 h-5 animate-spin" />}
         {loading ? 'Creating account…' : 'Continue'}

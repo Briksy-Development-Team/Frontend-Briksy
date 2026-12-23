@@ -33,10 +33,10 @@ export default function AppQuickActions() {
               onClick={() => navigate(item.to)}
               className="flex flex-col items-center gap-1.5 shrink-0 group focus:outline-none"
             >
-              <div className="w-13 h-13 rounded-2xl bg-white border border-[#EDE8E4] flex items-center justify-center text-[#342511] shadow-xs group-hover:bg-[#F8F4EE] group-active:scale-95 transition-all">
+              <div className="w-13 h-13 rounded-2xl bg-white border border-sand flex items-center justify-center text-primary-brown shadow-xs group-hover:bg-cream group-active:scale-95 transition-all">
                 <Icon size={20} strokeWidth={1.8} />
               </div>
-              <span className="text-[11px] font-medium text-[#342511] whitespace-nowrap">
+              <span className="text-[11px] font-medium text-primary-brown whitespace-nowrap">
                 {item.label}
               </span>
             </button>

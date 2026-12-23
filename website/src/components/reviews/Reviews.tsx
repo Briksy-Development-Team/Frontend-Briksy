@@ -76,19 +76,19 @@ export default function Reviews({ data, name, organizationId, propertyListingId 
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="lg:hidden text-[13px] font-medium text-[#7C5F42] hover:opacity-80 cursor-pointer shrink-0"
+            className="lg:hidden text-[13px] font-medium text-primary-light-brown hover:opacity-80 cursor-pointer shrink-0"
           >
             See all {data.count} &gt;
           </button>
         )}
       </div>
 
-      <div className="bg-white p-5 sm:p-8 rounded-2xl flex flex-row items-center gap-6 sm:gap-10 border border-[#EDE8E4] lg:border-gray-50 shadow-xs">
+      <div className="bg-white p-5 sm:p-8 rounded-2xl flex flex-row items-center gap-6 sm:gap-10 border border-sand lg:border-gray-50 shadow-xs">
         <div className="flex flex-col items-center shrink-0">
           <div className="text-[2.25rem] sm:text-[3.5rem] font-bold text-primary-brown leading-none">{data.overall}</div>
           <div className="flex items-center gap-1 mt-2 sm:mt-3">
             {[1, 2, 3, 4, 5].map((star) => (
-              <Star key={star} size={14} className={star <= Math.round(data.overall) ? "fill-[#F97316] text-[#F97316]" : "fill-white-100 text-white-100"} />
+              <Star key={star} size={14} className={star <= Math.round(data.overall) ? "fill-star-orange text-star-orange" : "fill-white-100 text-white-100"} />
             ))}
           </div>
           <div className="hidden lg:block text-[0.75rem] text-primary-light-brown mt-3">{data.count} reviews</div>
@@ -120,14 +120,14 @@ export default function Reviews({ data, name, organizationId, propertyListingId 
       </div>
 
       {reviewing && !submitted && (
-        <div className="rounded-2xl border border-[#EDE8E4] bg-white p-5">
+        <div className="rounded-2xl border border-sand bg-white p-5">
           <p className="font-medium text-primary-brown">Share your experience</p>
-          <div className="mt-3 flex items-center gap-1">{[1, 2, 3, 4, 5].map((value) => <button type="button" key={value} aria-label={`${value} stars`} onClick={() => setRating(value)} className="cursor-pointer"><Star size={22} className={value <= rating ? 'fill-[#F97316] text-[#F97316]' : 'text-[#D8D0C8]'} /></button>)}</div>
-          <textarea value={comment} onChange={(event) => setComment(event.target.value)} rows={4} maxLength={2000} placeholder="Tell us about your experience" className="mt-4 w-full rounded-xl border border-[#EDE8E4] p-3 text-sm outline-none focus:border-primary-brown" />
+          <div className="mt-3 flex items-center gap-1">{[1, 2, 3, 4, 5].map((value) => <button type="button" key={value} aria-label={`${value} stars`} onClick={() => setRating(value)} className="cursor-pointer"><Star size={22} className={value <= rating ? 'fill-star-orange text-star-orange' : 'text-pebble-light'} /></button>)}</div>
+          <textarea value={comment} onChange={(event) => setComment(event.target.value)} rows={4} maxLength={2000} placeholder="Tell us about your experience" className="mt-4 w-full rounded-xl border border-sand p-3 text-sm outline-none focus:border-primary-brown" />
           <button type="button" disabled={!comment.trim() || saving} onClick={() => void submitReview()} className="mt-3 rounded-full bg-primary-brown px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50">{saving ? 'Submitting…' : 'Submit review'}</button>
         </div>
       )}
-      {submitted && <div className="rounded-xl bg-[#E8F4ED] px-4 py-3 text-sm text-[#1D7A47]">Thank you. Your review has been submitted.</div>}
+      {submitted && <div className="rounded-xl bg-success-tint px-4 py-3 text-sm text-success">Thank you. Your review has been submitted.</div>}
 
       {(data.list?.length ?? 0) > 0 && (
         <div className="flex overflow-x-auto no-scrollbar gap-3 lg:flex-col lg:gap-8 lg:overflow-visible lg:mt-4">
@@ -142,7 +142,7 @@ export default function Reviews({ data, name, organizationId, propertyListingId 
                   </div>
                   <div className="flex items-center gap-1">
                     {[1, 2, 3, 4, 5].map((star) => (
-                      <Star key={star} size={12} className={star <= review.rating ? "fill-[#F97316] text-[#F97316]" : "fill-white-100 text-white-100"} />
+                      <Star key={star} size={12} className={star <= review.rating ? "fill-star-orange text-star-orange" : "fill-white-100 text-white-100"} />
                     ))}
                   </div>
                 </div>

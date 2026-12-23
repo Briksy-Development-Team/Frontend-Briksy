@@ -94,13 +94,13 @@ export default function CustomSelect({
                 className={`flex w-full items-center justify-between px-4 py-3 text-left text-sm transition
                   ${
                     active
-                      ? "bg-[#F7F2EC] text-[#3D2C1D] font-medium"
+                      ? "bg-cream-oat text-espresso font-medium"
                       : "hover:bg-gray-50"
                   }`}
               >
                 <span>{option.label}</span>
 
-                {active && <Check size={16} className="text-[#3D2C1D]" />}
+                {active && <Check size={16} className="text-espresso" />}
               </button>
             );
           })}

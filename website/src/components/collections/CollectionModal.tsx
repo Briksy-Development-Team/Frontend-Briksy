@@ -195,7 +195,7 @@ export default function CollectionModal({
         }}
       >
         <div className="flex items-center justify-between pb-3">
-          <h2 className="text-[14px] font-medium text-[#342511]">Collections</h2>
+          <h2 className="text-[14px] font-medium text-primary-brown">Collections</h2>
           <button
             type="button"
             onClick={(e) => {
@@ -204,22 +204,22 @@ export default function CollectionModal({
               setCreatingNew(true);
             }}
             aria-label="Create new collection"
-            className="rounded-full p-1 text-[#342511] transition-colors hover:bg-black/5"
+            className="rounded-full p-1 text-primary-brown transition-colors hover:bg-black/5"
           >
             <Plus size={20} strokeWidth={2.5} />
           </button>
         </div>
 
-        <div className="mb-3 w-full border-b border-[#EDE8E4]" />
+        <div className="mb-3 w-full border-b border-sand" />
 
         <div className="flex max-h-80 flex-col gap-[6px] overflow-y-auto scrollbar-hide">
           {loading && visibleCollections.length === 0 && (
-            <p className="px-3 py-4 text-center text-sm text-[#6B7280]">Loading Collections...</p>
+            <p className="px-3 py-4 text-center text-sm text-slate-muted">Loading Collections...</p>
           )}
 
           {!loading && visibleCollections.length === 0 && (
             <div className="flex flex-col items-center justify-center px-3 py-6 text-center">
-              <p className="text-sm text-[#6B7280]">
+              <p className="text-sm text-slate-muted">
                 You haven't created any Collections yet.
               </p>
               <button
@@ -229,7 +229,7 @@ export default function CollectionModal({
                   e.stopPropagation();
                   setCreatingNew(true);
                 }}
-                className="mt-3 flex items-center gap-1.5 rounded-full bg-[#342511] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#463116]"
+                className="mt-3 flex items-center gap-1.5 rounded-full bg-primary-brown px-4 py-2 text-xs font-medium text-white transition hover:bg-primary-dark"
               >
                 <Plus size={16} strokeWidth={2.5} />
                 Create a Collection
@@ -246,21 +246,21 @@ export default function CollectionModal({
                 e.stopPropagation();
                 void toggle(item.id);
               }}
-              className={`flex items-center gap-3 rounded-[10px] p-1 pr-3 text-left transition-colors ${selected.has(item.id) ? "bg-[#F3F4F3]" : "hover:bg-black/5"
+              className={`flex items-center gap-3 rounded-[10px] p-1 pr-3 text-left transition-colors ${selected.has(item.id) ? "bg-surface-mist" : "hover:bg-black/5"
                 }`}
             >
-              <div className="h-[56px] w-[57px] shrink-0 overflow-hidden rounded-[8px] bg-[#F5F4F2]">
+              <div className="h-[56px] w-[57px] shrink-0 overflow-hidden rounded-[8px] bg-surface-stone">
                 <SafeImage src={item.preview_images?.[0] ?? ""} alt={item.name} className="h-full w-full object-cover" />
               </div>
               <div className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-[14px] font-medium text-[#342511]">{item.name}</span>
-                <span className="mt-1 truncate text-[12px] text-[#6B7280]">
+                <span className="truncate text-[14px] font-medium text-primary-brown">{item.name}</span>
+                <span className="mt-1 truncate text-[12px] text-slate-muted">
                   {String(item.properties_count || 0).padStart(2, "0")} properties,{" "}
                   {String(item.items_count || 0).padStart(2, "0")} items
                 </span>
               </div>
               {selected.has(item.id) && (
-                <Check size={18} className="text-[#342511] shrink-0 stroke-[2.5]" />
+                <Check size={18} className="text-primary-brown shrink-0 stroke-[2.5]" />
               )}
             </button>
           ))}
@@ -298,11 +298,11 @@ export default function CollectionModal({
               >
                 <X size={28} strokeWidth={2} />
               </button>
-              <h2 className="text-[20px] font-medium text-[#222222]">New Collections</h2>
+              <h2 className="text-[20px] font-medium text-ink">New Collections</h2>
             </div>
 
             <div className="flex flex-col items-center gap-3">
-              <div className="h-[152px] w-[155px] shrink-0 overflow-hidden rounded-[8px] bg-[#F5F4F2]">
+              <div className="h-[152px] w-[155px] shrink-0 overflow-hidden rounded-[8px] bg-surface-stone">
                 <SafeImage src="" alt="Cover" className="h-full w-full object-cover" />
               </div>
               <input
@@ -317,7 +317,7 @@ export default function CollectionModal({
                   }
                 }}
                 placeholder="Collection Name"
-                className="mt-2 w-full rounded-[8px] border border-[#C7C5BA] p-[13px] text-[16px] text-black outline-none transition-colors placeholder:text-black/40 focus:border-[#342511]"
+                className="mt-2 w-full rounded-[8px] border border-sage-gray p-[13px] text-[16px] text-black outline-none transition-colors placeholder:text-black/40 focus:border-primary-brown"
               />
             </div>
 

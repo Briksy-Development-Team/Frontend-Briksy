@@ -40,7 +40,7 @@ const ProfileDesktop = () => {
                                 <Link
                                     key={item.id}
                                     to={`/profile/${item.id}`}
-                                    className={`flex w-full gap-4 rounded-xl border border-[#EDE8E4] px-4 py-5 transition-colors ${isActive ? "bg-primary-brown text-white" : "text-primary-brown hover:bg-[#EDE8E4]/50"
+                                    className={`flex w-full gap-4 rounded-xl border border-sand px-4 py-5 transition-colors ${isActive ? "bg-primary-brown text-white" : "text-primary-brown hover:bg-sand/50"
                                         }`}
                                 >
                                     <Icon />

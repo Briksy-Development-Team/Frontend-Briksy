@@ -99,7 +99,7 @@ export default function DetailShorts({
     <section className={`flex flex-col gap-4 w-full font-helvetica ${className}`} aria-label={title}>
       {/* Header with Title and Scroll navigation buttons */}
       <div className="flex items-center justify-between w-full">
-        <h3 className="text-[20px] font-medium leading-[28px] tracking-[-0.005em] text-[#222222]">
+        <h3 className="text-[20px] font-medium leading-[28px] tracking-[-0.005em] text-ink">
           {title}
         </h3>
 
@@ -109,7 +109,7 @@ export default function DetailShorts({
               type="button"
               disabled={isBeginning}
               onClick={() => swiper?.slidePrev()}
-              className="w-8 h-8 rounded-full border border-[#EDE8E4] bg-white flex items-center justify-center text-[#342511] hover:bg-[#F8F4EE] active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer shadow-2xs"
+              className="w-8 h-8 rounded-full border border-sand bg-white flex items-center justify-center text-primary-brown hover:bg-cream active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer shadow-2xs"
               aria-label="Scroll left"
             >
               <ChevronLeft size={16} />
@@ -118,7 +118,7 @@ export default function DetailShorts({
               type="button"
               disabled={isEnd}
               onClick={() => swiper?.slideNext()}
-              className="w-8 h-8 rounded-full border border-[#EDE8E4] bg-white flex items-center justify-center text-[#342511] hover:bg-[#F8F4EE] active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer shadow-2xs"
+              className="w-8 h-8 rounded-full border border-sand bg-white flex items-center justify-center text-primary-brown hover:bg-cream active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer shadow-2xs"
               aria-label="Scroll right"
             >
               <ChevronRight size={16} />
@@ -160,7 +160,7 @@ export default function DetailShorts({
                 className="w-full flex flex-col gap-2.5 cursor-pointer group select-none"
               >
                 {/* Reel thumbnail */}
-                <div className="relative w-full h-[345px] sm:h-[378px] rounded-xl overflow-hidden bg-[#EAE5DE] shadow-xs">
+                <div className="relative w-full h-[345px] sm:h-[378px] rounded-xl overflow-hidden bg-parchment-warm shadow-xs">
                   <SafeImage
                     src={reel.thumbnail}
                     alt={reel.title}
@@ -181,11 +181,11 @@ export default function DetailShorts({
 
                 {/* Reel info */}
                 <div className="flex flex-col gap-1 px-1">
-                  <p className="text-[14px] font-medium text-[#342511] line-clamp-2 leading-[20px] group-hover:text-black transition-colors">
+                  <p className="text-[14px] font-medium text-primary-brown line-clamp-2 leading-[20px] group-hover:text-black transition-colors">
                     {reel.title}
                   </p>
                   {reel.views && (
-                    <p className="text-[14px] text-[#8B6F54] leading-[20px]">
+                    <p className="text-[14px] text-muted-brown leading-[20px]">
                       {reel.views}
                     </p>
                   )}

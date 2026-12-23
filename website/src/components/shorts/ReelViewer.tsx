@@ -138,7 +138,7 @@ export default function ReelViewer({ shorts, initialIndex, isOpen, onClose }: Pr
               {/* Views + desc */}
               <div className="text-xs text-neutral-200">
                 <p className={expanded ? "max-h-20 overflow-y-auto pr-1" : "line-clamp-2"}>
-                  <span className="font-semibold text-[#F8F4EE] mr-1.5">{s.views}</span>{s.description}
+                  <span className="font-semibold text-cream mr-1.5">{s.views}</span>{s.description}
                 </p>
                 {(s.description?.length ?? 0) > 50 && (
                   <button type="button" onClick={() => setExpanded(x => !x)} className="text-neutral-400 text-[11px] underline cursor-pointer">
@@ -181,7 +181,7 @@ export default function ReelViewer({ shorts, initialIndex, isOpen, onClose }: Pr
 
           {/* Comment sheet */}
           {comments && (
-            <div className="absolute inset-x-0 bottom-0 h-[460px] max-h-[70%] bg-[#1a1715]/98 text-white rounded-t-3xl z-40 flex flex-col border-t border-white/10">
+            <div className="absolute inset-x-0 bottom-0 h-[460px] max-h-[70%] bg-reel-dark/98 text-white rounded-t-3xl z-40 flex flex-col border-t border-white/10">
               <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 shrink-0">
                 <span className="font-semibold text-sm">Comments <span className="text-neutral-400 font-normal text-xs">({commentList.length})</span></span>
                 <button type="button" onClick={() => setComments(false)} className="p-1 rounded-full hover:bg-white/10 text-neutral-300 cursor-pointer"><X size={17} /></button>
@@ -206,7 +206,7 @@ export default function ReelViewer({ shorts, initialIndex, isOpen, onClose }: Pr
                 ))}
               </div>
 
-              <form onSubmit={addComment} className="p-3 border-t border-white/10 bg-[#141210] flex items-center gap-2 shrink-0 pb-[max(1rem,env(safe-area-inset-bottom))]">
+              <form onSubmit={addComment} className="p-3 border-t border-white/10 bg-reel-footer flex items-center gap-2 shrink-0 pb-[max(1rem,env(safe-area-inset-bottom))]">
                 <div className="w-6 h-6 rounded-full bg-neutral-700 overflow-hidden shrink-0">
                   <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=60&q=80" alt="You" className="w-full h-full object-cover" />
                 </div>

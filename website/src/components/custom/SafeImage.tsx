@@ -52,7 +52,7 @@ export function SafeImage({
       loading={loading}
       decoding={decoding}
       draggable={draggable}
-      className={`${showSkeleton ? 'animate-pulse motion-reduce:animate-none bg-[#EAE4DC]' : ''} ${className}`}
+      className={`${showSkeleton ? 'animate-pulse motion-reduce:animate-none bg-skeleton-warm' : ''} ${className}`}
       style={style}
       onLoad={handleLoad}
       onError={handleError}

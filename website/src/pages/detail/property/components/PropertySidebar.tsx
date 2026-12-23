@@ -114,7 +114,7 @@ export const ListedByCard = ({
       <div className="w-full bg-white rounded-2xl border border-white-100 p-4 sm:p-5 shadow-xs flex flex-col gap-3.5">
         <div className="flex items-center gap-3.5">
           <div className="relative shrink-0 flex flex-col items-center">
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden border border-white-100 bg-[#F8F4EE]">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden border border-white-100 bg-cream">
               <SafeImage size="small" src={agentAvatar} alt={agentName} className="h-full w-full object-cover" />
             </div>
             <img
@@ -131,9 +131,9 @@ export const ListedByCard = ({
             </h3>
             <p className="text-[13px] text-primary-light-brown truncate mt-0.5">{agentRole}</p>
             <div className="flex items-center gap-1 mt-1 text-[13px] font-medium text-primary-brown">
-              <Star size={13} className="fill-[#EAA43A] text-[#EAA43A]" />
+              <Star size={13} className="fill-amber-star text-amber-star" />
               <span className="font-semibold">{displayRating}</span>
-              <span className="text-[#7C5F42]">({displayReviews} reviews)</span>
+              <span className="text-primary-light-brown">({displayReviews} reviews)</span>
             </div>
           </div>
         </div>
@@ -152,10 +152,10 @@ export const ListedByCard = ({
             />
             <div className="flex flex-col min-w-0">
               <span className="text-[13.5px] font-medium text-primary-brown truncate">{agencyName}</span>
-              <span className="text-[11.5px] text-[#7C5F42] truncate">{agencyTag}</span>
+              <span className="text-[11.5px] text-primary-light-brown truncate">{agencyTag}</span>
             </div>
           </div>
-          <ChevronRight size={15} className="text-[#7C5F42] shrink-0" />
+          <ChevronRight size={15} className="text-primary-light-brown shrink-0" />
         </button>
 
         <button
@@ -200,20 +200,20 @@ export const InspectionCard = ({ onEnquiry }: { onEnquiry?: () => void }) => {
       <div className="w-full bg-white rounded-2xl border border-white-100 overflow-hidden shadow-xs flex flex-col">
         <div className="flex items-center justify-between gap-3 p-3.5 sm:p-4">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="flex h-9 w-9 lg:h-auto lg:w-auto shrink-0 items-center justify-center rounded-full bg-[#F8F4EE] lg:bg-transparent">
+            <span className="flex h-9 w-9 lg:h-auto lg:w-auto shrink-0 items-center justify-center rounded-full bg-cream lg:bg-transparent">
               <Calendar size={17} className="text-primary-brown shrink-0" />
             </span>
             <div className="flex flex-col min-w-0">
-              <span className="text-[11px] text-[#7C5F42] lg:hidden">Next inspection</span>
+              <span className="text-[11px] text-primary-light-brown lg:hidden">Next inspection</span>
               <span className="text-[0.875rem] font-medium text-primary-brown truncate">{next.date}</span>
-              <span className="text-[12px] text-[#7C5F42] lg:hidden">{next.time}</span>
+              <span className="text-[12px] text-primary-light-brown lg:hidden">{next.time}</span>
             </div>
           </div>
 
           <button
             type="button"
             onClick={onEnquiry}
-            className="lg:hidden inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#EDE8E4] px-3 py-1.5 text-[12px] font-medium text-primary-brown hover:bg-white-50 cursor-pointer"
+            className="lg:hidden inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-sand px-3 py-1.5 text-[12px] font-medium text-primary-brown hover:bg-white-50 cursor-pointer"
           >
             <CalendarPlus size={14} />
             <span>Add</span>
@@ -230,13 +230,13 @@ export const InspectionCard = ({ onEnquiry }: { onEnquiry?: () => void }) => {
           >
             <div className="flex items-center gap-2.5 text-primary-brown min-w-0">
               <Calendar size={17} className="hidden lg:inline text-primary-brown shrink-0" />
-              <span className="text-[12.5px] lg:text-[0.875rem] font-medium text-[#7C5F42] lg:text-primary-brown truncate">
+              <span className="text-[12.5px] lg:text-[0.875rem] font-medium text-primary-light-brown lg:text-primary-brown truncate">
                 {item.date}
                 <span className="lg:hidden"> · {item.time}</span>
               </span>
             </div>
             <span className="hidden lg:inline text-[13px] text-primary-brown shrink-0">{item.time}</span>
-            <ChevronRight size={15} className="lg:hidden text-[#7C5F42] shrink-0" />
+            <ChevronRight size={15} className="lg:hidden text-primary-light-brown shrink-0" />
           </button>
         ))}
 
@@ -270,14 +270,14 @@ export const NeedHelpCard = () => {
             className="w-full p-3.5 sm:p-4 flex items-center justify-between text-left hover:bg-white-50 transition cursor-pointer"
           >
             <div className="flex items-center gap-3 text-primary-brown">
-              <span className="flex h-8 w-8 lg:h-auto lg:w-auto shrink-0 items-center justify-center rounded-full bg-[#F8F4EE] lg:bg-transparent">
+              <span className="flex h-8 w-8 lg:h-auto lg:w-auto shrink-0 items-center justify-center rounded-full bg-cream lg:bg-transparent">
                 {item.icon}
               </span>
               <span className="text-[13.5px] lg:text-[0.875rem] font-medium text-primary-brown">
                 {item.label}
               </span>
             </div>
-            <ChevronRight size={16} className="text-[#7C5F42] lg:text-primary-brown shrink-0" />
+            <ChevronRight size={16} className="text-primary-light-brown lg:text-primary-brown shrink-0" />
           </button>
         ))}
       </div>

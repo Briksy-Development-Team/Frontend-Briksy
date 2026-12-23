@@ -38,14 +38,14 @@ const VARIANTS = {
     header: "mb-10",
     title: "text-[30px] font-medium lg:text-[1.25rem] text-primary-brown",
     scrollClass: "",
-    fadeColor: "#ffffff" as string | undefined,
+    fadeColor: "var(--color-white)" as string | undefined,
   },
   detail: {
     container: "w-full max-w-[1920px] mx-auto",
     header: "mb-6",
     title: "text-[24px] md:text-[1.25rem] font-medium leading-[36px] tracking-[-0.03em] text-primary-brown",
     scrollClass: "!ml-0",
-    fadeColor: "#F8F4EE" as string | undefined,
+    fadeColor: "var(--color-cream)" as string | undefined,
   },
   search: {
     container: "w-full max-w-[1920px] mx-auto",
@@ -59,7 +59,7 @@ const VARIANTS = {
     header: "mb-3",
     title: "text-[1.25rem] font-semibold tracking-tight text-primary-brown",
     scrollClass: "!ml-0",
-    fadeColor: "#F8F4EE" as string | undefined,
+    fadeColor: "var(--color-cream)" as string | undefined,
   },
 } as const;
 
@@ -134,7 +134,7 @@ export function SwiperSection<T = unknown>({
                   <button
                     type="button"
                     onClick={handleViewAll}
-                    className={`${isPwa ? "inline-flex" : "inline-flex md:hidden"} shrink-0 cursor-pointer items-center gap-0.5 text-xs font-medium text-[#7C5F42] transition-colors hover:text-[#342511]`}
+                    className={`${isPwa ? "inline-flex" : "inline-flex md:hidden"} shrink-0 cursor-pointer items-center gap-0.5 text-xs font-medium text-primary-light-brown transition-colors hover:text-primary-brown`}
                   >
                     <span>{isPwa ? "See all" : resolvedViewAllText}</span>
                     <ChevronRight size={14} />
@@ -144,7 +144,7 @@ export function SwiperSection<T = unknown>({
                   <button
                     type="button"
                     onClick={handleViewAll}
-                    className="group cursor-pointer hidden md:flex items-center gap-1.5 text-[14px] md:text-[16px] font-medium text-[#8B6F54] hover:text-[#562F00] transition-colors"
+                    className="group cursor-pointer hidden md:flex items-center gap-1.5 text-[14px] md:text-[16px] font-medium text-muted-brown hover:text-primary transition-colors"
                   >
                     <p>{resolvedViewAllText}</p>
                     <span className="relative block overflow-hidden">
@@ -174,8 +174,8 @@ export function SwiperSection<T = unknown>({
                   onClick={() => setActiveIdx(i)}
                   className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-4 py-2 text-xs font-medium transition ${
                     activeIdx === i
-                      ? "border-[#342511] bg-[#342511] text-white"
-                      : "border-[#EDE8E4] bg-white text-[#342511]"
+                      ? "border-primary-brown bg-primary-brown text-white"
+                      : "border-sand bg-white text-primary-brown"
                   }`}
                 >
                   {tab.label}
@@ -189,7 +189,7 @@ export function SwiperSection<T = unknown>({
                   type="button"
                   key={tab.slug || tab.id || i}
                   onClick={() => setActiveIdx(i)}
-                  className={`min-w-[140px] rounded-xl border border-[#DBDAD3] hover:border-primary py-2 px-4 transition cursor-pointer ${activeIdx === i ? "bg-primary-brown text-white" : "bg-white text-primary-brown"
+                  className={`min-w-[140px] rounded-xl border border-border-oat hover:border-primary py-2 px-4 transition cursor-pointer ${activeIdx === i ? "bg-primary-brown text-white" : "bg-white text-primary-brown"
                     }`}
                 >
                   {tab.label}
@@ -224,7 +224,7 @@ export function SwiperSection<T = unknown>({
             <button
               type="button"
               onClick={handleViewAll}
-              className="inline-flex h-[2.5rem] cursor-pointer items-center justify-center rounded-full border border-[#E8E2DC] bg-white px-[1.5rem] text-[0.875rem] font-medium text-primary-brown shadow-[0_0.0625rem_0.25rem_rgba(52,37,17,0.04)]"
+              className="inline-flex h-[2.5rem] cursor-pointer items-center justify-center rounded-full border border-sand-neutral bg-white px-[1.5rem] text-[0.875rem] font-medium text-primary-brown shadow-[0_0.0625rem_0.25rem_rgba(52,37,17,0.04)]"
             >
               View all
             </button>

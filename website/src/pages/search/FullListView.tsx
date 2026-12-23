@@ -47,7 +47,7 @@ export default function FullListView({
   return (
     <div className="flex flex-col gap-8">
       <div className="flex items-center justify-between py-2">
-        <h2 className="text-[1.5rem] font-medium text-[#342511] tracking-tight">{getTitle()}</h2>
+        <h2 className="text-[1.5rem] font-medium text-primary-brown tracking-tight">{getTitle()}</h2>
       </div>
 
       {isLoading ? (
@@ -70,17 +70,17 @@ export default function FullListView({
 
       {totalPages >= 1 && (
         <div className="mt-8 flex items-center justify-center gap-2">
-          <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="flex items-center justify-center w-10 h-10 rounded-lg border border-[#E2CBB3] bg-white text-[#342511] disabled:opacity-50 hover:bg-[#F8F4EE] transition-colors">
+          <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="flex items-center justify-center w-10 h-10 rounded-lg border border-primary-bleach bg-white text-primary-brown disabled:opacity-50 hover:bg-cream transition-colors">
             <ChevronLeft size={20} />
           </button>
           <div className="flex items-center gap-1">
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-              <button key={p} onClick={() => setPage(p)} className={`flex items-center justify-center w-10 h-10 rounded-lg transition-colors ${page === p ? "bg-[#342511] text-white font-medium" : "border border-[#E2CBB3] bg-white text-[#342511] hover:bg-[#F8F4EE]"}`}>
+              <button key={p} onClick={() => setPage(p)} className={`flex items-center justify-center w-10 h-10 rounded-lg transition-colors ${page === p ? "bg-primary-brown text-white font-medium" : "border border-primary-bleach bg-white text-primary-brown hover:bg-cream"}`}>
                 {p}
               </button>
             ))}
           </div>
-          <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages} className="flex items-center justify-center w-10 h-10 rounded-lg border border-[#E2CBB3] bg-white text-[#342511] disabled:opacity-50 hover:bg-[#F8F4EE] transition-colors">
+          <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages} className="flex items-center justify-center w-10 h-10 rounded-lg border border-primary-bleach bg-white text-primary-brown disabled:opacity-50 hover:bg-cream transition-colors">
             <ChevronRight size={20} />
           </button>
         </div>

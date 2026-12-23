@@ -35,7 +35,7 @@ export default function ProfileMobile() {
     else if (section === 'privacy') label = 'Privacy';
 
     return (
-      <div className={`min-h-screen bg-[#F8F4EE] font-helvetica ${isApp ? "" : isNavbarHiddenBelowMd(location.pathname) ? "pt-0 md:pt-20" : "pt-20"}`}>
+      <div className={`min-h-screen bg-cream font-helvetica ${isApp ? "" : isNavbarHiddenBelowMd(location.pathname) ? "pt-0 md:pt-20" : "pt-20"}`}>
         <div className="flex bg-white items-center mb-4 gap-3 px-5 py-5 ">
           <button
             onClick={() => {
@@ -45,7 +45,7 @@ export default function ProfileMobile() {
                 navigate("/profile");
               }
             }}
-            className="flex items-center gap-2  text-[#342511] text-[15px] font-medium"
+            className="flex items-center gap-2  text-primary-brown text-[15px] font-medium"
           >
             <ArrowLeft className=" w-5 h-5" />
             {label}
@@ -73,7 +73,7 @@ export default function ProfileMobile() {
     <div className={`min-h-screen font-helvetica pb-8 ${isApp ? "py-8" : isNavbarHiddenBelowMd(location.pathname) ? "pt-6 md:pt-24 pb-8" : "pt-24 pb-8"}`}>
       {/* Top bar */}
       {/* <div className="flex items-center justify-between px-5 py-[18px]">
-        <h1 className="text-[1.875rem] font-medium text-[#342511]">Profile</h1>
+        <h1 className="text-[1.875rem] font-medium text-primary-brown">Profile</h1>
         <div className="flex gap-1">
           {["S", "A"].map((letter, i) => (
             <div
@@ -96,44 +96,44 @@ export default function ProfileMobile() {
               className="w-24 h-24 rounded-full object-cover border-4 border-white shadow"
             />
           ) : (
-            <div className="w-24 h-24 rounded-full bg-[#342511] flex items-center justify-center text-white text-3xl font-semibold">
+            <div className="w-24 h-24 rounded-full bg-primary-brown flex items-center justify-center text-white text-3xl font-semibold">
               {initials}
             </div>
           )}
-          <p className="text-[1.125rem] font-medium text-[#342511] mt-2">{user?.name}</p>
-          <p className="text-[0.75rem] text-[#8B6F54]">
+          <p className="text-[1.125rem] font-medium text-primary-brown mt-2">{user?.name}</p>
+          <p className="text-[0.75rem] text-muted-brown">
             Seeker account · joined {formatJoined(user?.created_at)}
           </p>
         </div>
 
         {/* Menu card 1 */}
-        <div className="bg-white rounded-2xl border border-[#EDE8E4] overflow-hidden">
+        <div className="bg-white rounded-2xl border border-sand overflow-hidden">
           {menuRows1.map((row, i) => (
             <div key={row.view}>
               <Link
                 to={`/profile/${row.view}`}
                 className="w-full flex items-center justify-between px-4 py-4"
               >
-                <span className="text-[14px] font-medium text-[#342511]">{row.label}</span>
-                <ChevronRight className="w-4 h-4 text-[#8B6F54]" />
+                <span className="text-[14px] font-medium text-primary-brown">{row.label}</span>
+                <ChevronRight className="w-4 h-4 text-muted-brown" />
               </Link>
-              {i < menuRows1.length - 1 && <div className="h-px bg-[#EDE8E4] mx-0" />}
+              {i < menuRows1.length - 1 && <div className="h-px bg-sand mx-0" />}
             </div>
           ))}
         </div>
 
         {/* Menu card 2 - Security */}
-        <div className="bg-white rounded-2xl border border-[#EDE8E4] overflow-hidden">
+        <div className="bg-white rounded-2xl border border-sand overflow-hidden">
           <button className="w-full flex items-center justify-between px-4 py-4">
-            <span className="text-[14px] font-medium text-[#342511]">Security</span>
-            <ChevronRight className="w-4 h-4 text-[#8B6F54]" />
+            <span className="text-[14px] font-medium text-primary-brown">Security</span>
+            <ChevronRight className="w-4 h-4 text-muted-brown" />
           </button>
         </div>
 
         {/* Log Out */}
         <button
           onClick={() => logout()}
-          className="w-full h-[50px] bg-white border border-[#E2E8F0] rounded-full text-[14px] font-medium text-[#342511]"
+          className="w-full h-[50px] bg-white border border-slate-border rounded-full text-[14px] font-medium text-primary-brown"
         >
           Log Out
         </button>

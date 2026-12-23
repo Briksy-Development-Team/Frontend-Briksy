@@ -42,17 +42,17 @@ const Blogs = () => {
     <section className="w-full font-helvetica mx-auto max-w-[1920px]">
       {/* Mobile */}
       <div className="mx-auto flex w-full flex-col items-center gap-5 rounded-xl bg-primary-brown p-4 md:hidden">
-        <span className="text-[0.6875rem] font-medium uppercase tracking-[1.5px] text-[#BF9F7D]">
+        <span className="text-[0.6875rem] font-medium uppercase tracking-[1.5px] text-camel">
           INSIGHTS
         </span>
 
-        <h2 className="text-center text-[1.5rem] font-medium leading-8 tracking-[-0.144px] text-[#F8F4EE]">
+        <h2 className="text-center text-[1.5rem] font-medium leading-8 tracking-[-0.144px] text-cream">
           Latest Property Insights &amp; Resources
         </h2>
 
         <Link
           to="/blogs"
-          className="rounded-xl bg-[#E2CBB3] px-5 py-3 text-[0.875rem] leading-5 tracking-[0.42px] text-primary-brown"
+          className="rounded-xl bg-primary-bleach px-5 py-3 text-[0.875rem] leading-5 tracking-[0.42px] text-primary-brown"
         >
           View All Articles
         </Link>
@@ -62,7 +62,7 @@ const Blogs = () => {
             <Link
               key={card.name}
               to="/blogs"
-              className="flex items-center gap-3 rounded-xl border border-[#EBEBEB] bg-white p-[6px]"
+              className="flex items-center gap-3 rounded-xl border border-soft-gray bg-white p-[6px]"
             >
               <SafeImage
                 size="small"
@@ -129,10 +129,10 @@ const Blogs = () => {
                     </p>
 
                     <div className="mt-4">
-                      <h4 className="text-[16px] text-[#98928E] font-normal leading-relaxed">
+                      <h4 className="text-[16px] text-ash font-normal leading-relaxed">
                         {card.name}
                       </h4>
-                      <p className="text-[16px] text-[#98928E] font-normal leading-relaxed">
+                      <p className="text-[16px] text-ash font-normal leading-relaxed">
                         from {card.company}
                       </p>
                     </div>

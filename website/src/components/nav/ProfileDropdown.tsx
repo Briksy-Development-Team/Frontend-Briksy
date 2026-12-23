@@ -59,7 +59,7 @@ const ProfileDropdown = () => {
             <div className="px-6 py-2 flex flex-col gap-3">
               <button
                 onClick={() => closeAndNav("/login")}
-                className="w-full bg-[#2B2B2B] hover:bg-black text-white rounded-2xl py-3 font-medium transition-colors"
+                className="w-full bg-graphite hover:bg-black text-white rounded-2xl py-3 font-medium transition-colors"
               >
                 Login
               </button>

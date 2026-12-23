@@ -180,11 +180,11 @@ const SearchPage = () => {
           <button
             type="button"
             onClick={() => navigate("/notification")}
-            className="relative w-10 h-10 rounded-full bg-white border border-[#342511]/10 flex items-center justify-center text-[#342511] hover:bg-[#342511]/10 active:scale-95 transition-all cursor-pointer shadow-sm"
+            className="relative w-10 h-10 rounded-full bg-white border border-primary-brown/10 flex items-center justify-center text-primary-brown hover:bg-primary-brown/10 active:scale-95 transition-all cursor-pointer shadow-sm"
             aria-label="Notifications"
           >
             <Bell size={19} />
-            <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[#F5551A] ring-2 ring-white" />
+            <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-flame ring-2 ring-white" />
           </button>
         </div>
       )}

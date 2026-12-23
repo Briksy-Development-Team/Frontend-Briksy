@@ -5,10 +5,10 @@ import Verify from "../../../assets/icons/verify.svg";
 import BusinessPlaceholder from "../../../assets/lazy/smallerspacesvg.svg";
 import { SafeImage } from "../../../components/custom/SafeImage";
 
-const CARD = "w-full bg-white rounded-[16px] border border-[#EDE8E4] p-4 sm:p-5 flex flex-col gap-3.5 shadow-xs";
-const LIST_CARD = "w-full bg-white rounded-[14px] border border-[#EDE8E4] overflow-hidden shadow-xs";
-const PRIMARY_BTN = "w-full h-10 rounded-full bg-[#342511] text-[#F8F4EE] text-[14px] font-medium hover:bg-[#251a0b] active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center";
-const OUTLINE_BTN = "h-10 rounded-full border border-[#EDE8E4] bg-white text-[#342511] text-[14px] font-medium hover:bg-neutral-50 active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center";
+const CARD = "w-full bg-white rounded-[16px] border border-sand p-4 sm:p-5 flex flex-col gap-3.5 shadow-xs";
+const LIST_CARD = "w-full bg-white rounded-[14px] border border-sand overflow-hidden shadow-xs";
+const PRIMARY_BTN = "w-full h-10 rounded-full bg-primary-brown text-cream text-[14px] font-medium hover:bg-deep-bark active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center";
+const OUTLINE_BTN = "h-10 rounded-full border border-sand bg-white text-primary-brown text-[14px] font-medium hover:bg-neutral-50 active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center";
 
 const NEED_HELP = [
   ["Find a Buyer's Agent", "/agents?tab=buyers-agent"],
@@ -29,7 +29,7 @@ export const OrganizationVerifiedBadge = () => (
     style={{ boxShadow: "0px 0px 13px 0px rgba(0, 0, 0, 0.12)" }}
   >
     <img src={Verify} alt="Verified by Briksy" className="w-[51px] h-[34px] object-contain" />
-    <span className="font-medium text-[0.875rem] text-[#342511]">Verified by Briksy</span>
+    <span className="font-medium text-[0.875rem] text-primary-brown">Verified by Briksy</span>
   </div>
 );
 
@@ -56,21 +56,21 @@ export function OrganizationContactCard({
 
   return (
     <div className="flex flex-col gap-2 w-full">
-      <h3 className="lg:hidden text-[18px] font-medium leading-[28px] text-[#222222]">
+      <h3 className="lg:hidden text-[18px] font-medium leading-[28px] text-ink">
         Contact details
       </h3>
       <div className={CARD}>
-        <h3 className="hidden lg:block text-[20px] font-medium leading-[28px] tracking-[-0.005em] text-[#342511]">
+        <h3 className="hidden lg:block text-[20px] font-medium leading-[28px] tracking-[-0.005em] text-primary-brown">
           Contact Details
         </h3>
 
-        <div className="lg:border lg:border-[#E7E7E4] lg:rounded-[10px] lg:p-3 flex flex-col divide-y divide-[#EDE8E4] lg:divide-y-0 lg:gap-1.5">
+        <div className="lg:border lg:border-stone-border lg:rounded-[10px] lg:p-3 flex flex-col divide-y divide-sand lg:divide-y-0 lg:gap-1.5">
           {rows.map(([label, value], i) => (
             <div key={label} className={i > 0 ? "pt-3 lg:pt-0" : ""}>
-              {i > 0 && <div className="hidden lg:block h-[1px] bg-[#E7E7E4] w-full my-1" />}
+              {i > 0 && <div className="hidden lg:block h-[1px] bg-stone-border w-full my-1" />}
               <div className={`flex items-center gap-3 lg:flex-col lg:items-start lg:gap-0.5 ${i < rows.length - 1 ? "pb-3 lg:pb-0" : ""}`}>
                 <div className="min-w-0 flex flex-col gap-0.5">
-                  <span className="text-[12px] font-normal text-[#8B6F54]">{label}</span>
+                  <span className="text-[12px] font-normal text-muted-brown">{label}</span>
                   <span className="text-[14px] font-medium text-primary-brown lg:text-black leading-tight break-words">{value}</span>
                 </div>
               </div>
@@ -105,20 +105,20 @@ export function OrganizationNeedHelpCard() {
 
   return (
     <div className="flex flex-col gap-1.5 w-full">
-      <h3 className="px-1.5 text-[20px] font-medium leading-[28px] tracking-[-0.005em] text-[#222222]">
+      <h3 className="px-1.5 text-[20px] font-medium leading-[28px] tracking-[-0.005em] text-ink">
         Need Help with ?
       </h3>
       <div className={LIST_CARD}>
         {NEED_HELP.map(([label, href], i) => (
           <div key={label}>
-            {i > 0 && <div className="h-[1px] bg-[#EDE8E4] w-full" />}
+            {i > 0 && <div className="h-[1px] bg-sand w-full" />}
             <button
               type="button"
               onClick={() => navigate(href)}
-              className="w-full p-4 flex items-center justify-between text-left transition-colors hover:bg-[#F8F4EE] active:bg-[#EDE8E4]/50 cursor-pointer"
+              className="w-full p-4 flex items-center justify-between text-left transition-colors hover:bg-cream active:bg-sand/50 cursor-pointer"
             >
-              <span className="text-[14px] font-medium leading-[20px] text-[#342511]">{label}</span>
-              <ChevronRight size={18} className="text-[#342511] shrink-0" />
+              <span className="text-[14px] font-medium leading-[20px] text-primary-brown">{label}</span>
+              <ChevronRight size={18} className="text-primary-brown shrink-0" />
             </button>
           </div>
         ))}
@@ -178,29 +178,29 @@ export function AgentProfileCard({
             src={avatar || BusinessPlaceholder}
             fallback={BusinessPlaceholder}
             alt={displayName}
-            className="w-[72px] h-[72px] rounded-full object-cover border border-[#EDE8E4] bg-[#F8F4EE]"
+            className="w-[72px] h-[72px] rounded-full object-cover border border-sand bg-cream"
           />
           {isVerified && (
             <img
               src={Approves}
               alt="Verified"
-              className="absolute -bottom-2 left-1/2 -translate-x-1/2 h-[26px] w-[26px] rounded-full border border-[#F8F4EE] bg-[#E2CBB3] object-cover shadow-2xs"
+              className="absolute -bottom-2 left-1/2 -translate-x-1/2 h-[26px] w-[26px] rounded-full border border-cream bg-primary-bleach object-cover shadow-2xs"
             />
           )}
         </div>
 
         <div className="min-w-0 flex-1 flex flex-col gap-0.5">
-          <h3 className="text-[20px] font-medium leading-[26px] tracking-[-0.005em] text-[#342511] break-words">
+          <h3 className="text-[20px] font-medium leading-[26px] tracking-[-0.005em] text-primary-brown break-words">
             {displayName}
           </h3>
-          <p className="text-[13px] font-normal leading-[18px] text-[#8B6F54] truncate">
+          <p className="text-[13px] font-normal leading-[18px] text-muted-brown truncate">
             {profession || "Profession"}
           </p>
-          <div className="flex items-center gap-1.5 mt-1 text-[13px] text-[#342511]">
-            <Star size={14} className="fill-[#FF8200] text-[#FF8200] shrink-0" />
+          <div className="flex items-center gap-1.5 mt-1 text-[13px] text-primary-brown">
+            <Star size={14} className="fill-rating text-rating shrink-0" />
             <span className="font-medium">{Number(rating) > 0 ? Number(rating).toFixed(1) : "New"}</span>
             {reviewsCount > 0 && (
-              <span className="text-[#8B6F54]">
+              <span className="text-muted-brown">
                 ({reviewsCount} {reviewsCount === 1 ? "review" : "reviews"})
               </span>
             )}
@@ -221,22 +221,22 @@ export function AgentProfileCard({
           Keep the Admin Panel/API data intact so this section can be restored later. */}
       {/*
       <div className="flex flex-col gap-2 w-full">
-        <h4 className="px-1 text-[13px] font-semibold uppercase tracking-[0.02em] text-[#342511]">
+        <h4 className="px-1 text-[13px] font-semibold uppercase tracking-[0.02em] text-primary-brown">
           OPENING HOURS
         </h4>
         <div className={LIST_CARD}>
           {DAYS.map((day, i) => (
             <div key={day}>
-              {i > 0 && <div className="h-[1px] bg-[#EDE8E4] w-full" />}
+              {i > 0 && <div className="h-[1px] bg-sand w-full" />}
               <div className="px-4 py-3.5 flex items-center justify-between gap-3 text-[14px]">
-                <span className="flex items-center gap-2.5 font-medium text-[#342511]">
+                <span className="flex items-center gap-2.5 font-medium text-primary-brown">
                   <Calendar size={16} className="shrink-0" />
                   {day}
                   {day === today && (
-                    <span className="lg:hidden font-normal text-[#7C5F42]"> · Today</span>
+                    <span className="lg:hidden font-normal text-primary-light-brown"> · Today</span>
                   )}
                 </span>
-                <span className="text-[13px] text-[#8B6F54] shrink-0">
+                <span className="text-[13px] text-muted-brown shrink-0">
                   {formatDayHours(openingHours, day)}
                 </span>
               </div>
