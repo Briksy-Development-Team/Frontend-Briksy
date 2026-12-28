@@ -1,16 +1,33 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { fetchPropertyNearbyPlacesApi, type AdminNearbyPlace } from "../property.api";
 
-type Props = { data: { id?: string } };
+type Props = {
+  data: {
+    id?: string;
+    latitude?: number | string | null;
+    longitude?: number | string | null;
+  };
+};
 
-const categories = ["Schools", "Child care"];
+const PAGE_SIZE = 5;
+
+const hasCoordinate = (val?: number | string | null) =>
+  val !== null && val !== undefined && val !== "" && Number.isFinite(Number(val));
 
 const NearbyPlacesPanel = ({ data }: Props) => {
   const [places, setPlaces] = useState<AdminNearbyPlace[]>([]);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [loading, setLoading] = useState(false);
+  const isPinned = hasCoordinate(data?.latitude) && hasCoordinate(data?.longitude);
 
   useEffect(() => {
-    if (!data?.id) return;
+    setVisibleCount(PAGE_SIZE);
+    if (!data?.id || !isPinned) {
+      setPlaces([]);
+      setLoading(false);
+      return;
+    }
+
     let active = true;
     setLoading(true);
     void fetchPropertyNearbyPlacesApi(data.id)
@@ -18,38 +35,105 @@ const NearbyPlacesPanel = ({ data }: Props) => {
       .catch(() => { if (active) setPlaces([]); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [data?.id]);
+  }, [data?.id, isPinned]);
 
-  const grouped = useMemo(
-    () => categories.map((category) => ({ category, places: places.filter((place) => place.category === category) })),
-    [places],
-  );
-
-  if (loading) return <div className="text-muted">Finding nearby schools and child care…</div>;
-  if (!places.length) return <div className="text-muted">No nearby schools or child care places were found.</div>;
+  const visiblePlaces = places.slice(0, visibleCount);
+  const hasMore = visibleCount < places.length;
+  const canShowLess = visibleCount > PAGE_SIZE && places.length > PAGE_SIZE;
+  const toggleBtnStyle = {
+    background: "#ffffff",
+    border: "1px solid #e2d9ce",
+    borderRadius: 8,
+    padding: "5px 12px",
+    fontSize: 12,
+    fontWeight: 500,
+    color: "#1f160d",
+    cursor: "pointer",
+  } as const;
 
   return (
-    <div className="d-flex flex-column gap-5">
-      {grouped.filter((group) => group.places.length > 0).map((group) => (
-        <div key={group.category}>
-          <h4 className="fs-6 fw-bold text-gray-900 mb-3">{group.category}</h4>
-          <div className="table-responsive">
-            <table className="table table-row-dashed align-middle mb-0">
-              <thead><tr><th>Name</th><th>Address</th><th className="text-end">Distance</th></tr></thead>
-              <tbody>
-                {group.places.map((place) => (
-                  <tr key={place.id}>
-                    <td><a href={place.google_maps_uri || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.name)}`} target="_blank" rel="noreferrer" className="fw-semibold text-gray-800 text-hover-primary">{place.name}</a></td>
-                    <td className="text-muted">{place.address || "—"}</td>
-                    <td className="text-end text-muted">{Number(place.distance_km).toFixed(2)} km</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+    <div className="briksy-d-card">
+      <div className="briksy-d-card-head briksy-d-card-head--divided">
+        <span className="briksy-d-card-title">Nearby services</span>
+        {places.length > 0 && (
+          <span style={{ fontSize: 11.5, color: "#7a6b5d", fontFamily: "ui-monospace, monospace" }}>
+            Showing {visiblePlaces.length} of {places.length}
+          </span>
+        )}
+      </div>
+
+      {loading ? (
+        <div style={{ fontSize: 12.5, color: "#7a6b5d" }}>Finding nearby services...</div>
+      ) : !isPinned ? (
+        <div style={{ fontSize: 12.5, color: "#7a6b5d" }}>
+          Pin property coordinates to load nearby schools, childcare, and local services.
         </div>
-      ))}
-      <div className="text-muted fs-8">Places and distances provided by Google.</div>
+      ) : places.length === 0 ? (
+        <div style={{ fontSize: 12.5, color: "#7a6b5d" }}>No nearby services found for this location.</div>
+      ) : (
+        <>
+          <div>
+            {visiblePlaces.map((place) => {
+              const rightSummary = [
+                place.address,
+                Number.isFinite(Number(place.distance_km)) ? `${Number(place.distance_km).toFixed(1)} km` : null,
+              ]
+                .filter(Boolean)
+                .join(" · ");
+              const mapsHref =
+                place.google_maps_uri ||
+                `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.name)}`;
+
+              return (
+                <div
+                  key={place.id}
+                  className="d-flex flex-wrap justify-content-between align-items-center gap-3"
+                  style={{ padding: "12px 0", borderBottom: "1px solid #f0eae1", fontSize: 13 }}
+                >
+                  <a
+                    href={mapsHref}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ color: "#7a6b5d", textDecoration: "none", fontWeight: 400 }}
+                  >
+                    {place.name}
+                  </a>
+                  <span style={{ color: "#1f160d", fontWeight: 500 }} className="text-end">
+                    {rightSummary || "—"}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+          <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-3">
+            <span style={{ fontSize: 11.5, color: "#7a6b5d" }}>
+              Places and distances provided by Google.
+            </span>
+            {(canShowLess || hasMore) && (
+              <div className="d-flex align-items-center gap-2">
+                {canShowLess && (
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount(PAGE_SIZE)}
+                    style={toggleBtnStyle}
+                  >
+                    Show less
+                  </button>
+                )}
+                {hasMore && (
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                    style={toggleBtnStyle}
+                  >
+                    Show more
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 };

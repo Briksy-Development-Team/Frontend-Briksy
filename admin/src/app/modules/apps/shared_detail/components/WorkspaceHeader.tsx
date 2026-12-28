@@ -12,6 +12,13 @@ type Props<T> = {
   rowActions?: RowAction<T>[];
 };
 
+const badgeTone = (color?: string) => {
+  if (color === "success") return { bg: "#e8f5ee", color: "#1f7a4c" };
+  if (color === "danger") return { bg: "#fbeae8", color: "#c0392b" };
+  if (color === "warning") return { bg: "#fef3dc", color: "#9a6700" };
+  return { bg: "#f3eee6", color: "#4a3d31" };
+};
+
 export default function WorkspaceHeader<T>({ config, data, rowActions }: Props<T>) {
   const { hasPermission } = usePermissionAccess();
   const navigate = useNavigate();
@@ -47,7 +54,6 @@ export default function WorkspaceHeader<T>({ config, data, rowActions }: Props<T
 
   const resolve = (accessor: keyof T | ((d: T) => React.ReactNode)) =>
     typeof accessor === "function" ? accessor(data) : (data[accessor] as React.ReactNode);
-
   const resolveStr = (accessor: keyof T | ((d: T) => string)) =>
     typeof accessor === "function" ? accessor(data) : String(data[accessor] ?? "");
 
@@ -58,7 +64,13 @@ export default function WorkspaceHeader<T>({ config, data, rowActions }: Props<T
   const rawCover = config.coverAccessor
     ? (typeof config.coverAccessor === "function" ? config.coverAccessor(data) : String(data[config.coverAccessor] ?? ""))
     : (d?.images?.[0]?.url ?? avatarUrl ?? null);
-  const coverUrl = rawCover || null;
+  const coverUrl = rawCover && (/^(https?:|data:|blob:|\/)/i.test(rawCover) || /\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(rawCover)) ? rawCover : null;
+  const monogram = String(title ?? "")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("") || "•";
 
   const idText = config.idAccessor?.(data) ?? (() => {
     const computed = getDisplayId(d);
@@ -68,236 +80,185 @@ export default function WorkspaceHeader<T>({ config, data, rowActions }: Props<T
   const visibleMetrics = (config.metrics ?? []).filter((m) => !m.showIf || m.showIf(data));
   const priceBox = config.priceAccessor?.(data) ?? (visibleMetrics[0] ? {
     label: typeof visibleMetrics[0].label === "function" ? "" : String(visibleMetrics[0].label),
-    value: resolve(visibleMetrics[0].valueAccessor),
+    value: String(resolve(visibleMetrics[0].valueAccessor) ?? ""),
   } : null);
-  const extraMetrics = config.priceAccessor ? visibleMetrics : visibleMetrics.slice(1);
-  const editAction = visibleActions.find((a) => a.label.toLowerCase() === "edit");
+
+  const primaryBadge = config.badges?.find((b) => !b.showIf || b.showIf(data));
+  const primaryBadgeLabel = primaryBadge ? resolveStr(primaryBadge.label) : null;
+  const primaryBadgeColor = primaryBadge ? (typeof primaryBadge.color === "function" ? primaryBadge.color(data) : primaryBadge.color) : undefined;
+  const tone = badgeTone(primaryBadgeColor);
+
+  const eyebrow = [config.eyebrowAccessor ? config.eyebrowAccessor(data).split("·")[0]?.trim() : backLabel.toUpperCase(), idText].filter(Boolean).join(" · ");
+  const inlineActions = visibleActions.slice(0, 3);
+  const overflowActions = visibleActions.slice(3);
 
   return (
-    <>
+    <div className="d-flex flex-column gap-4">
       <div>
         <button
           type="button"
-          className="d-inline-flex align-items-center gap-2"
-          style={{
-            background: "#ffffff",
-            border: "1px solid #e6ddd2",
-            borderRadius: 8,
-            padding: "6px 12px",
-            fontSize: 12,
-            fontWeight: 600,
-            color: "#4a3d31",
-            cursor: "pointer",
-          }}
+          className="d-inline-flex align-items-center justify-content-center gap-2"
+          style={{ background: "none", border: "none", padding: 0, fontSize: 14, fontWeight: 500, color: "#4a3d31", cursor: "pointer", lineHeight: 1.25 }}
           onClick={() => navigate(-1)}
         >
-          <span>←</span>
+          <span
+            className="d-inline-flex align-items-center justify-content-center"
+            style={{ width: 17, height: 17, flexShrink: 0 }}
+            aria-hidden="true"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+          </span>
           <span>Back to {backLabel}</span>
         </button>
       </div>
 
-      <div
-        style={{
-          position: "relative",
-          borderRadius: 16,
-          overflow: "visible",
-          background: "linear-gradient(135deg, #2e2214 0%, #1d150c 100%)",
-          color: "#ffffff",
-          minHeight: coverUrl ? 225 : 170,
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          padding: "20px 24px 22px",
-        }}
-      >
-        {coverUrl && (
-          <div style={{ position: "absolute", inset: 0, borderRadius: 16, overflow: "hidden", pointerEvents: "none" }}>
-            <div
-              style={{
-                position: "absolute",
-                inset: 0,
-                backgroundImage: `url("${coverUrl}")`,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-                opacity: 0.52,
-              }}
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div className="d-flex align-items-center gap-4" style={{ minWidth: 0 }}>
+          {coverUrl ? (
+            <img
+              src={coverUrl}
+              alt=""
+              style={{ width: 88, height: 88, borderRadius: 14, objectFit: "cover", border: "1px solid #e6ddd2", flexShrink: 0, background: "#ffffff" }}
             />
-            <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(24,18,12,0.45) 0%, rgba(20,14,8,0.86) 100%)" }} />
-          </div>
-        )}
-
-        {/* Top row: ID + Badges + Actions */}
-        <div className="d-flex flex-wrap justify-content-between align-items-center gap-2" style={{ position: "relative", zIndex: 2 }}>
-          <div className="d-flex flex-wrap align-items-center gap-2">
-            {idText && (
-              <span style={{ background: "rgba(255,255,255,0.16)", border: "1px solid rgba(255,255,255,0.18)", borderRadius: 999, padding: "4px 11px", fontSize: 11.5, fontWeight: 600 }}>
-                {idText}
-              </span>
+          ) : (
+            <span
+              style={{
+                width: 88,
+                height: 88,
+                borderRadius: 14,
+                border: "1px solid #e6ddd2",
+                background: "#ffffff",
+                color: "#4a3d31",
+                fontSize: 24,
+                fontWeight: 600,
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
+              {monogram}
+            </span>
+          )}
+          <div style={{ minWidth: 0 }}>
+            {eyebrow && (
+              <div className="mb-1" style={{ fontSize: 12.5, fontWeight: 500, letterSpacing: "0.05em", color: "#5c4e41", textTransform: "uppercase" }}>
+                {eyebrow}
+              </div>
             )}
-            {config.badges?.map((b, idx) => {
-              if (b.showIf && !b.showIf(data)) return null;
-              const label = resolveStr(b.label);
-              const color = typeof b.color === "function" ? b.color(data) : b.color;
-              const bg = color === "success" ? "#1f7a4c" : color === "danger" ? "#c0392b" : color === "warning" ? "#b4690e" : "rgba(255,255,255,0.18)";
-              return (
-                <span key={idx} style={{ background: idx === 0 ? bg : "rgba(255,255,255,0.14)", border: "1px solid rgba(255,255,255,0.16)", borderRadius: 999, padding: "4px 11px", fontSize: 11.5, fontWeight: 600 }}>
-                  {idx === 0 ? `• ${label}` : label}
+            <h1 className="fw-semibold mb-2 text-truncate" style={{ fontSize: 26, color: "#1f160d", letterSpacing: "-0.3px", lineHeight: 1.2 }}>
+              {title}
+            </h1>
+            <div className="d-flex flex-wrap align-items-center gap-3" style={{ fontSize: 14.5 }}>
+              {primaryBadgeLabel && (
+                <span style={{ background: tone.bg, color: tone.color, borderRadius: 6, padding: "2px 10px", fontSize: 12, fontWeight: 600 }} className="text-capitalize">
+                  {primaryBadgeLabel}
                 </span>
-              );
-            })}
+              )}
+              {priceBox?.value && (
+                <span className="fw-semibold" style={{ color: "#1f160d" }}>{priceBox.value}</span>
+              )}
+              {subtitle && (
+                <span style={{ color: "#4a3d31" }}>{subtitle}</span>
+              )}
+            </div>
           </div>
+        </div>
 
-          {visibleActions.length > 0 && (
-            <div className="d-flex align-items-center gap-2">
-              {!priceBox && editAction && (
+        {visibleActions.length > 0 && (
+          <div className="d-flex flex-wrap align-items-center gap-2">
+            {inlineActions.map((action, idx) => {
+              const isPrimary = idx === 0 && !action.label.toLowerCase().includes("delete") && !action.label.toLowerCase().includes("reject");
+              const isEdit = action.label.toLowerCase() === "edit";
+              return (
                 <button
+                  key={idx}
                   type="button"
-                  onClick={() => editAction.onClick(data)}
-                  className="d-inline-flex align-items-center gap-1"
+                  onClick={() => action.onClick(data)}
+                  className="d-inline-flex align-items-center gap-2"
                   style={{
-                    background: "rgba(255,255,255,0.16)",
-                    color: "#ffffff",
-                    border: "1px solid rgba(255,255,255,0.22)",
-                    borderRadius: 999,
-                    padding: "6px 14px",
+                    background: isPrimary ? "#241a0f" : "#ffffff",
+                    color: isPrimary ? "#ffffff" : action.className?.includes("danger") ? "#c0392b" : "#1f160d",
+                    border: isPrimary ? "1px solid #241a0f" : "1px solid #dfd6ca",
+                    borderRadius: 8,
+                    height: 34,
+                    padding: "0 13px",
                     fontSize: 12.5,
-                    fontWeight: 600,
+                    fontWeight: 500,
                     cursor: "pointer",
                   }}
                 >
-                  <span>✎ Edit</span>
+                  {isEdit && <span style={{ fontSize: 11.5 }}>✎</span>}
+                  <span>{action.label}</span>
                 </button>
-              )}
+              );
+            })}
+
+            {overflowActions.length > 0 && (
               <div ref={actionsRef} style={{ position: "relative" }}>
-              <button
-                type="button"
-                onClick={() => setActionsOpen((p) => !p)}
-                className="d-inline-flex align-items-center gap-2"
-                style={{
-                  background: "#ffffff",
-                  color: "#1f160d",
-                  border: "none",
-                  borderRadius: 999,
-                  padding: "6px 14px",
-                  fontSize: 12.5,
-                  fontWeight: 600,
-                  cursor: "pointer",
-                  boxShadow: "0 2px 8px rgba(0,0,0,0.18)",
-                }}
-              >
-                <span>Actions</span>
-                <span style={{ fontSize: 10 }}>{actionsOpen ? "▴" : "▾"}</span>
-              </button>
-
-              {actionsOpen && (
-                <div
-                  className="shadow-sm"
+                <button
+                  type="button"
+                  onClick={() => setActionsOpen((p) => !p)}
+                  className="d-inline-flex align-items-center"
                   style={{
-                    position: "absolute",
-                    right: 0,
-                    top: "calc(100% + 6px)",
-                    minWidth: 210,
                     background: "#ffffff",
-                    border: "1px solid #e6ddd2",
-                    borderRadius: 12,
-                    padding: 6,
-                    zIndex: 1060,
+                    color: "#1f160d",
+                    border: "1px solid #dfd6ca",
+                    borderRadius: 8,
+                    height: 34,
+                    padding: "0 12px",
+                    fontSize: 12.5,
+                    fontWeight: 500,
+                    cursor: "pointer",
                   }}
                 >
-                  {visibleActions.map((action, idx) => {
-                    const isDelete = action.label.toLowerCase().includes("delete") || action.label.toLowerCase().includes("reject");
-                    return (
-                      <button
-                        key={idx}
-                        type="button"
-                        className={`dropdown-item d-flex align-items-center gap-2 rounded py-2 px-3 ${isDelete ? "text-danger" : ""}`}
-                        style={{
-                          fontSize: 13,
-                          fontWeight: 500,
-                          color: isDelete ? "#c0392b" : "#1f160d",
-                          background: "transparent",
-                        }}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          setActionsOpen(false);
-                          action.onClick(data);
-                        }}
-                      >
-                        {action.icon && <KTIcon iconName={action.icon} className={`fs-4 ${isDelete ? "text-danger" : ""}`} />}
-                        <span>{action.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+                  More ▾
+                </button>
+                {actionsOpen && (
+                  <div
+                    className="shadow-sm"
+                    style={{
+                      position: "absolute",
+                      right: 0,
+                      top: "calc(100% + 6px)",
+                      minWidth: 190,
+                      background: "#ffffff",
+                      border: "1px solid #e6ddd2",
+                      borderRadius: 10,
+                      padding: 6,
+                      zIndex: 1060,
+                    }}
+                  >
+                    {overflowActions.map((action, idx) => {
+                      const isDelete = action.label.toLowerCase().includes("delete") || action.label.toLowerCase().includes("reject");
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          className={`dropdown-item d-flex align-items-center gap-2 rounded py-2 px-3 ${isDelete ? "text-danger" : ""}`}
+                          style={{ fontSize: 12.5, fontWeight: 500 }}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            setActionsOpen(false);
+                            action.onClick(data);
+                          }}
+                        >
+                          {action.icon && <KTIcon iconName={action.icon} className={`fs-4 ${isDelete ? "text-danger" : ""}`} />}
+                          <span>{action.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
-            </div>
-          )}
-        </div>
-
-        {/* Bottom row: Title + Subline + Metric/Price Box */}
-        <div className="d-flex flex-wrap justify-content-between align-items-end gap-4 mt-8" style={{ position: "relative", zIndex: 1 }}>
-          <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: 10.5, letterSpacing: "0.08em", color: "rgba(255,255,255,0.72)", fontWeight: 600, textTransform: "uppercase", marginBottom: 4 }}>
-              {config.eyebrowAccessor ? config.eyebrowAccessor(data) : backLabel}
-            </div>
-            <h1 className="fw-semibold mb-1" style={{ fontSize: 24, color: "#ffffff", letterSpacing: "-0.3px" }}>
-              {title}
-            </h1>
-            <div style={{ fontSize: 12.5, color: "rgba(255,255,255,0.78)" }}>
-              {config.sublineAccessor ? config.sublineAccessor(data) : subtitle}
-            </div>
+            )}
           </div>
-
-          {(priceBox || extraMetrics.length > 0) && (
-            <div className="d-flex flex-wrap align-items-center gap-3">
-              {extraMetrics.map((m, i) => (
-                <div
-                  key={i}
-                  style={{
-                    background: "rgba(255,255,255,0.1)",
-                    border: "1px solid rgba(255,255,255,0.15)",
-                    borderRadius: 12,
-                    padding: "9px 14px",
-                    textAlign: "right",
-                  }}
-                >
-                  <div style={{ fontSize: 10, letterSpacing: "0.06em", color: "rgba(255,255,255,0.7)", fontWeight: 600, textTransform: "uppercase" }}>
-                    {typeof m.label === "function" ? m.label(data) : m.label}
-                  </div>
-                  <div style={{ fontSize: 18, fontWeight: 600, color: "#ffffff", marginTop: 2 }}>{resolve(m.valueAccessor)}</div>
-                </div>
-              ))}
-
-              {priceBox && (
-                <div
-                  onClick={() => editAction?.onClick(data)}
-                  style={{
-                    background: "rgba(255,255,255,0.12)",
-                    border: "1px solid rgba(255,255,255,0.18)",
-                    backdropFilter: "blur(8px)",
-                    borderRadius: 12,
-                    padding: "10px 16px",
-                    textAlign: "right",
-                    cursor: editAction ? "pointer" : "default",
-                  }}
-                >
-                  {priceBox.label && (
-                    <div style={{ fontSize: 10, letterSpacing: "0.08em", color: "rgba(255,255,255,0.72)", fontWeight: 600, textTransform: "uppercase" }}>
-                      {priceBox.label}
-                    </div>
-                  )}
-                  <div className="d-flex align-items-center justify-content-end gap-2 mt-1">
-                    <span style={{ fontSize: 22, fontWeight: 600, color: "#ffffff", lineHeight: 1.1 }}>{priceBox.value}</span>
-                    {editAction && <span style={{ fontSize: 12, opacity: 0.8 }}>✎</span>}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+        )}
       </div>
-    </>
+    </div>
   );
 }

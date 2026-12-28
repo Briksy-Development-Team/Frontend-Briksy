@@ -120,17 +120,6 @@ export default function GalleryWidget<T>({ config, data, onTriggerAction }: Prop
 
   return (
     <div className="d-flex flex-column gap-4" style={{ color: "#1f160d" }}>
-      <style>{`
-        .briksy-pin-boards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,275px));gap:16px;align-items:start}
-        @media(max-width:575.98px){.briksy-pin-boards-grid{grid-template-columns:1fr}}
-        .briksy-pin-board{background:#fff;border:1px solid #e6ddd2;border-radius:16px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:border-color .16s,box-shadow .16s,transform .16s}
-        .briksy-pin-board:hover{border-color:#2e2214;box-shadow:0 8px 22px rgba(46,34,20,.08);transform:translateY(-2px)}
-        .briksy-pin-masonry{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,310px));gap:16px;align-items:start}
-        @media(max-width:575.98px){.briksy-pin-masonry{grid-template-columns:1fr}}
-        .briksy-pin-card{position:relative;border-radius:14px;overflow:hidden;border:1px solid #e6ddd2;background:#fff;cursor:pointer}
-        .briksy-pin-card:hover{border-color:#2e2214}
-      `}</style>
-
       {selectedBoard === null ? (
         <>
           {/* Header Bar */}

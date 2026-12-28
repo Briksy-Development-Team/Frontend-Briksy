@@ -63,6 +63,7 @@ export interface MapSectionConfig<T> extends BaseSectionConfig {
   type: "map";
   latAccessor: Extract<keyof T, string> | ((data: T) => number);
   lngAccessor: Extract<keyof T, string> | ((data: T) => number);
+  mapHeight?: number;
 }
 
 // Config for "notes" sections
@@ -78,6 +79,7 @@ export interface CustomSectionConfig<T> extends BaseSectionConfig {
     data: T;
     onSelectTab?: (tabId: string) => void;
     onTriggerAction?: (labelMatch: string) => void;
+    sectionFilter?: string;
   }) => ReactNode;
 }
 
@@ -100,7 +102,6 @@ export type DetailConfig<T> = {
     coverAccessor?: Extract<keyof T, string> | ((data: T) => string | undefined | null);
     idAccessor?: (data: T) => string;
     eyebrowAccessor?: (data: T) => string;
-    sublineAccessor?: (data: T) => ReactNode;
     priceAccessor?: (data: T) => { label: string; value: string } | null;
     badges?: Array<{
       label: Extract<keyof T, string> | ((data: T) => string);

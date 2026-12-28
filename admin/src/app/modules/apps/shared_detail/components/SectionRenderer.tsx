@@ -15,6 +15,7 @@ type Props<T> = {
   onTriggerAction?: (labelMatch: string) => void;
   editActionLabel?: string;
   onEditAction?: () => void;
+  sectionFilter?: string;
 };
 
 function NotesWidget({ data }: { data: any }) {
@@ -63,7 +64,7 @@ function NotesWidget({ data }: { data: any }) {
   );
 }
 
-export default function SectionRenderer<T>({ config, data, onSelectTab, onTriggerAction, editActionLabel, onEditAction }: Props<T>) {
+export default function SectionRenderer<T>({ config, data, onSelectTab, onTriggerAction, editActionLabel, onEditAction, sectionFilter }: Props<T>) {
   switch (config.type) {
     case "info":
       return <InfoCard config={config} data={data} onTriggerAction={onTriggerAction} editActionLabel={editActionLabel} onEditAction={onEditAction} />;
@@ -72,14 +73,19 @@ export default function SectionRenderer<T>({ config, data, onSelectTab, onTrigge
       return <RelatedTable config={config} data={data} />;
     
     case "custom": {
-      const CustomComponent = config.component;
+      const CustomComponent = config.component as React.ComponentType<{
+        data: T;
+        onSelectTab?: (tabId: string) => void;
+        onTriggerAction?: (labelMatch: string) => void;
+        sectionFilter?: string;
+      }>;
       if (config.bare) {
-        return <CustomComponent data={data} onSelectTab={onSelectTab} onTriggerAction={onTriggerAction} />;
+        return <CustomComponent data={data} onSelectTab={onSelectTab} onTriggerAction={onTriggerAction} sectionFilter={sectionFilter} />;
       }
       return (
-        <div style={{ background: "#ffffff", border: "1px solid #e6ddd2", borderRadius: 16 }} className="h-100 p-5">
-          <div className="fw-semibold mb-4" style={{ fontSize: 15, color: "#1f160d" }}>{config.title}</div>
-          <CustomComponent data={data} onSelectTab={onSelectTab} onTriggerAction={onTriggerAction} />
+        <div style={{ background: "#ffffff", border: "1px solid #e6ddd2", borderRadius: 14 }} className="h-100 p-5">
+          <div className="fw-semibold mb-4" style={{ fontSize: 14.5, color: "#1f160d" }}>{config.title}</div>
+          <CustomComponent data={data} onSelectTab={onSelectTab} onTriggerAction={onTriggerAction} sectionFilter={sectionFilter} />
         </div>
       );
     }

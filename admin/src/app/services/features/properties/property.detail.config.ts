@@ -8,6 +8,14 @@ import { inquiryConfig } from "../inquiries/inquiry.config";
 import { store, type RootState } from "../../store";
 import PropertyAnalyticsPanel from "./PropertyAnalyticsPanel";
 import NearbyPlacesPanel from "./component/NearbyPlacesPanel";
+import AddressConnectivityCard from "./component/AddressConnectivityCard";
+import PropertyOverviewPanel from "./PropertyOverviewPanel";
+import type { Property } from "./property.types";
+
+type PropertyDetailRecord = Property & {
+  agents?: Array<{ id?: string; name?: string; email?: string }>;
+  assigned_agents?: Array<{ id?: string; name?: string; email?: string }>;
+};
 
 const transactionStatusLabels: Record<string, string> = {
   BUY: "For Sale",
@@ -16,14 +24,14 @@ const transactionStatusLabels: Record<string, string> = {
   LEASED: "Leased",
 };
 
-const formatPrice = (data: any) =>
+const formatPrice = (data: PropertyDetailRecord) =>
   data?.pricing_type === "estimated" && data?.price_min != null && data?.price_max != null
     ? `$${Number(data.price_min).toLocaleString()} – $${Number(data.price_max).toLocaleString()}`
     : data?.price != null
       ? `$${Number(data.price).toLocaleString()}`
       : null;
 
-export const propertyDetailConfig: DetailConfig<any> = {
+export const propertyDetailConfig: DetailConfig<PropertyDetailRecord> = {
   bentoTabs: true,
   header: {
     titleAccessor: "title",
@@ -39,13 +47,6 @@ export const propertyDetailConfig: DetailConfig<any> = {
         .filter(Boolean)
         .map((s) => String(s).toUpperCase())
         .join(" · "),
-    sublineAccessor: (data) => {
-      const org = data?.organization?.name ? `Listed by ${data.organization.name}` : null;
-      const rev = data?.reviewer?.name
-        ? `Reviewed by ${data.reviewer.name}${data?.reviewed_at ? ` on ${new Date(data.reviewed_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}` : ""}`
-        : null;
-      return [org, rev].filter(Boolean).join(" · ") || data?.full_address || data?.address || "—";
-    },
     priceAccessor: (data) => {
       const value = formatPrice(data);
       return value ? { label: "Listing Price", value } : null;
@@ -71,7 +72,7 @@ export const propertyDetailConfig: DetailConfig<any> = {
     {
       id: "overview",
       label: "Overview",
-      sections: ["property_info", "location_map", "nearby_places", "builder_info"],
+      sections: ["property_overview"],
     },
     {
       id: "gallery",
@@ -79,8 +80,13 @@ export const propertyDetailConfig: DetailConfig<any> = {
       sections: ["property_gallery"],
     },
     {
+      id: "location",
+      label: "Location",
+      sections: ["property_location", "address_connectivity", "nearby_places"],
+    },
+    {
       id: "performance",
-      label: "Performance & Insights",
+      label: "Performance",
       sections: ["property_analytics"],
     },
     {
@@ -102,62 +108,42 @@ export const propertyDetailConfig: DetailConfig<any> = {
   ],
   sections: [
     {
-      id: "property_info",
-      type: "info",
-      title: "Property Information",
-      gridColumnSpan: 6,
-      fields: [
-        { label: "ID", accessor: (data) => getDisplayId(data), colSpan: 12 },
-        { label: "Title", accessor: "title", colSpan: 6 },
-        { label: "Status", accessor: "status", colSpan: 6 },
-        { label: "Property Type", accessor: (data) => data?.property_type?.name ?? "—", colSpan: 6 },
-        { label: "Property Category", accessor: (data) => data?.property_category ?? data?.property_type?.category ?? "—", colSpan: 6 },
-        { label: "Price", accessor: (data) => data?.pricing_type === "estimated" && data?.price_min != null && data?.price_max != null ? `$${Number(data.price_min).toLocaleString()} – $${Number(data.price_max).toLocaleString()}` : data?.price != null ? `$${Number(data.price).toLocaleString()}` : "—", colSpan: 6 },
-        { label: "Transaction / Listing Status", accessor: (data) => transactionStatusLabels[data?.transaction_status] ?? data?.transaction_status ?? "—", colSpan: 6 },
-        { label: "Address", accessor: "address", colSpan: 6 },
-        { label: "Address Line 1", accessor: "address_line_1", colSpan: 6 },
-        { label: "Address Line 2", accessor: "address_line_2", colSpan: 6 },
-        { label: "Full Address", accessor: "full_address", colSpan: 12 },
-        { label: "Formatted Address", accessor: "formatted_address", colSpan: 12 },
-        { label: "Suburb", accessor: "suburb", colSpan: 6 },
-        { label: "State", accessor: "state", colSpan: 6 },
-        { label: "Postcode", accessor: "postcode", colSpan: 6 },
-        { label: "Country", accessor: "country", colSpan: 6 },
-        { label: "Place ID", accessor: "place_id", colSpan: 12 },
-        { label: "Location Verified", accessor: (data) => (data?.location_verified ? "Yes" : "No"), colSpan: 6 },
-        { label: "Reviewer", accessor: (data) => data?.reviewer?.name ?? "—", colSpan: 6 },
-        { label: "Reviewed On", accessor: (data) => data?.reviewed_at ?? "—", colSpan: 6 },
-        { label: "Published On", accessor: (data) => data?.published_at ?? "—", colSpan: 6 },
-        { label: "Rejection Reason", accessor: (data) => data?.rejection_reason ?? "—", colSpan: 12 },
-      ],
-    },
-    {
-      id: "builder_info",
-      type: "info",
-      title: "Builder / Organization",
-      gridColumnSpan: 6,
-      fields: [
-        { label: "Organization", accessor: (data) => data?.organization?.name ?? "—", colSpan: 6 },
-        { label: "Assigned Agent(s)", accessor: (data) => Array.isArray(data?.agents) && data.agents.length ? data.agents.map((agent: any) => agent.name || agent.email || "Unnamed agent").join(", ") : "No agents assigned", colSpan: 12 },
-        { label: "Creator", accessor: (data) => data?.creator?.name ?? "—", colSpan: 6 },
-        { label: "Creator Email", accessor: (data) => data?.creator?.email ?? "—", colSpan: 6 },
-        { label: "Rating", accessor: (data) => data?.rating ?? "—", colSpan: 6 },
-      ],
-    },
-    {
-      id: "location_map",
-      type: "map",
-      title: "Location Map",
+      id: "property_overview",
+      type: "custom",
+      bare: true,
+      title: "Overview",
       gridColumnSpan: 12,
+      component: (props) =>
+        React.createElement(PropertyOverviewPanel, {
+          data: props.data,
+          onSelectTab: props.onSelectTab,
+          onTriggerAction: props.onTriggerAction,
+          sectionFilter: props.sectionFilter,
+        }),
+    },
+    {
+      id: "property_location",
+      type: "map",
+      title: "Property location",
+      gridColumnSpan: 6,
       latAccessor: "latitude",
       lngAccessor: "longitude",
+      mapHeight: 300,
+    },
+    {
+      id: "address_connectivity",
+      type: "custom",
+      bare: true,
+      title: "Address & connectivity",
+      gridColumnSpan: 6,
+      component: ({ data }) => React.createElement(AddressConnectivityCard, { data }),
     },
     {
       id: "nearby_places",
       type: "custom",
-      title: "Nearby Schools & Child Care",
+      bare: true,
+      title: "Nearby services",
       gridColumnSpan: 12,
-      showIf: (data) => data?.latitude != null && data?.longitude != null,
       component: ({ data }) => React.createElement(NearbyPlacesPanel, { data }),
     },
     {
@@ -165,7 +151,7 @@ export const propertyDetailConfig: DetailConfig<any> = {
       type: "gallery",
       title: "Image Gallery",
       gridColumnSpan: 12,
-      imagesAccessor: (data) => (Array.isArray(data?.images) ? data.images.map((image: any) => image.url).filter(Boolean) : []),
+      imagesAccessor: (data) => (Array.isArray(data?.images) ? data.images.map((image) => image.url).filter(Boolean) : []),
     },
     {
       id: "property_inquiries",
