@@ -1,24 +1,9 @@
 {
-  "rewrites": [
-    {
-      "source": "/admin",
-      "destination": "/admin/index.html"
-    },
-    {
-      "source": "/admin/(.*)",
-      "destination": "/admin/index.html"
-    },
-    {
-      "source": "/super-admin",
-      "destination": "/admin/index.html"
-    },
-    {
-      "source": "/super-admin/(.*)",
-      "destination": "/admin/index.html"
-    },
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+  "version": 2,
+  "routes": [
+    { "handle": "filesystem" },
+    { "src": "/admin(?:/.*)?", "dest": "/admin/index.html" },
+    { "src": "/super-admin(?:/.*)?", "dest": "/admin/index.html" },
+    { "src": "/(.*)", "dest": "/index.html" }
   ]
 }

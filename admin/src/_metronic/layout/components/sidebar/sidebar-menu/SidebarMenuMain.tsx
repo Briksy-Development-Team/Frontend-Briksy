@@ -73,7 +73,6 @@ const buildMarketplaceMenu = ({
     if (canViewBuilderProjects) {
       children.push(
         { title: "Builder Projects", to: `${portalBase}/builder-projects` },
-        { title: "Builder Profile Reviews", to: `${portalBase}/builder-profiles` },
         { title: "Builder Home Design", to: `${portalBase}/home-designs` },
         { title: "Inclusion Package Management", to: `${portalBase}/inclusion-packages` },
         { title: "Display Home Reviews", to: `${portalBase}/display-homes` },

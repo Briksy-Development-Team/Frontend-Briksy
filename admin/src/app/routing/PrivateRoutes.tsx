@@ -43,7 +43,6 @@ const BuilderMarketplacePage = lazy(() => import("../pages/platform/BuilderMarke
 const InclusionPackagePage = lazy(() => import("../pages/platform/InclusionPackagePage"));
 const BuilderCatalogueDetailPage = lazy(() => import("../pages/platform/BuilderCatalogueDetailPage"));
 const BuilderAnalyticsPage = lazy(() => import("../pages/platform/BuilderAnalyticsPage"));
-const BuilderProfileReviewPage = lazy(() => import("../pages/platform/BuilderProfileReviewPage"));
 const InquiryPage = lazy(() => import("../pages/platform/InquiryPage"));
 const PermissionsPage = lazy(() => import("../pages/platform/PermissionsPage"));
 const SettingsPage = lazy(() => import("../pages/platform/SettingsPage"));
@@ -524,7 +523,6 @@ const PrivateRoutes = () => {
         <Route path="/admin/builder-analytics/*" element={<RoleGuard allow={["admin", "admin_staff"]}><ModuleGuard anyOf={["builder_management"]}><PermissionGuard anyOf={["project.view"]}><SuspensedView><BuilderAnalyticsPage /></SuspensedView></PermissionGuard></ModuleGuard></RoleGuard>} />
         <Route path="/super-admin/display-homes/*" element={<RoleGuard allow={["super_admin", "super_admin_employee"]}><SuspensedView><BuilderMarketplacePage /></SuspensedView></RoleGuard>} />
         <Route path="/super-admin/display-homes/:id" element={<RoleGuard allow={["super_admin", "super_admin_employee"]}><SuspensedView><BuilderCatalogueDetailPage /></SuspensedView></RoleGuard>} />
-        <Route path="/super-admin/builder-profiles/*" element={<RoleGuard allow={["super_admin", "super_admin_employee"]}><SuspensedView><BuilderProfileReviewPage /></SuspensedView></RoleGuard>} />
         <Route path="/super-admin/house-land-packages/*" element={<RoleGuard allow={["super_admin", "super_admin_employee"]}><SuspensedView><BuilderMarketplacePage /></SuspensedView></RoleGuard>} />
         <Route path="/super-admin/house-land-packages/:id" element={<RoleGuard allow={["super_admin", "super_admin_employee"]}><SuspensedView><BuilderCatalogueDetailPage /></SuspensedView></RoleGuard>} />
         <Route path="/super-admin/builder-enquiries/*" element={<RoleGuard allow={["super_admin", "super_admin_employee"]}><SuspensedView><BuilderMarketplacePage /></SuspensedView></RoleGuard>} />

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { Content } from "../../../_metronic/layout/components/content";
-import { EntityList, type Column, type RowAction } from "../../modules/apps/shared_table/entity-list/EntityList";
+import { PageHeader } from "../../modules/apps/shared_table/entity-list/components/header/PageHeader";
+import { EntityList, type Column, type QueryParams, type RowAction, type SummaryCardItem } from "../../modules/apps/shared_table/entity-list/EntityList";
 import { SearchFilterBar } from "../../modules/apps/shared_table/entity-list/components/header/SearchFilterBar";
 import { useServerListing } from "../../modules/apps/shared_table/hooks/useServerListing";
 import { ModalShell } from "../../modules/apps/component/ModalShell";
@@ -18,9 +19,9 @@ type Resource = { id: string; name: string; slug?: string | null; status?: strin
 type StaffOption = { id: string; name?: string; display_name?: string; email?: string };
 type DesignOption = { id: string; name: string; reference?: string | null };
 type FaqItem = { question: string; answer: string };
-type Profile = { tagline: string; short_introduction: string; company_description: string; website: string; google_reviews_url: string; abn: string; acn: string; licence_number: string; years_in_business: string; specialisations: string; service_areas: string; brand_colours: string; social_links: string; faqs: string; verification_status?: string; is_published?: boolean; information_packs?: Array<{ id: string; name?: string; url: string }> };
+type Profile = { id: string; tagline: string; short_introduction: string; company_description: string; website: string; google_reviews_url: string; abn: string; acn: string; licence_number: string; years_in_business: string; specialisations: string; service_areas: string; brand_colours: string; social_links: string; faqs: string; verification_status?: string; is_published?: boolean; public_profile_enabled?: boolean; information_packs?: Array<{ id: string; name?: string; url: string }>; updated_at?: string };
 
-const emptyProfile: Profile = { tagline: "", short_introduction: "", company_description: "", website: "", google_reviews_url: "", abn: "", acn: "", licence_number: "", years_in_business: "", specialisations: "", service_areas: "", brand_colours: "", social_links: "", faqs: "", verification_status: "unverified", is_published: false };
+const emptyProfile: Profile = { id: "", tagline: "", short_introduction: "", company_description: "", website: "", google_reviews_url: "", abn: "", acn: "", licence_number: "", years_in_business: "", specialisations: "", service_areas: "", brand_colours: "", social_links: "", faqs: "", verification_status: "unverified", is_published: false };
 
 const BuilderMarketplacePage = () => {
   const location = useLocation();
@@ -34,6 +35,8 @@ const BuilderMarketplacePage = () => {
   const endpoint = basePath + "/" + resource;
   const listing = useServerListing<Resource>(isProfile || segment === "builder-enquiries" ? undefined : endpoint);
   const [profile, setProfile] = useState<Profile>(emptyProfile);
+  const [showProfileEditor, setShowProfileEditor] = useState(false);
+  const [profileListingParams, setProfileListingParams] = useState<QueryParams>({ page: 1, per_page: 10, search: "", filters: {} });
   const [items, setItems] = useState<Resource[]>([]);
   const [editing, setEditing] = useState<Resource | null>(null);
   const [historyResource, setHistoryResource] = useState<Resource | null>(null);
@@ -69,6 +72,7 @@ const BuilderMarketplacePage = () => {
     void axiosInstance.get("/admin/builder-profile").then((response) => {
       const value = response.data?.data ?? {};
       setProfile({
+        id: value.id ?? "builder-profile",
         tagline: value.tagline ?? "", short_introduction: value.short_introduction ?? "",
         company_description: value.company_description ?? "", website: value.website ?? "", google_reviews_url: value.google_reviews_url ?? "",
         abn: value.abn ?? "", acn: value.acn ?? "", licence_number: value.licence_number ?? "",
@@ -78,7 +82,7 @@ const BuilderMarketplacePage = () => {
         brand_colours: JSON.stringify(value.brand_colours ?? {}, null, 2),
         social_links: JSON.stringify(value.social_links ?? {}, null, 2),
         faqs: JSON.stringify(value.faqs ?? [], null, 2),
-        verification_status: value.verification_status ?? "unverified", is_published: Boolean(value.is_published),
+        verification_status: value.verification_status ?? "unverified", is_published: Boolean(value.is_published), public_profile_enabled: Boolean(value.public_profile_enabled),
         information_packs: value.information_packs ?? [],
       });
       setFaqs(Array.isArray(value.faqs) ? value.faqs.map((faq: Partial<FaqItem>) => ({ question: faq.question ?? "", answer: faq.answer ?? "" })) : []);
@@ -169,7 +173,7 @@ const BuilderMarketplacePage = () => {
     setSaving(true); setError(null);
     try {
       const parseJson = (value: string, fallback: unknown) => { try { return value.trim() ? JSON.parse(value) : fallback; } catch { throw new Error("Brand colours and social links must contain valid JSON."); } };
-      await axiosInstance.put("/admin/builder-profile", {
+      const response = await axiosInstance.put<{ data?: { verification_status?: string; is_published?: boolean } }>("/admin/builder-profile", {
         ...profile,
         years_in_business: profile.years_in_business ? Number(profile.years_in_business) : null,
         specialisations: profile.specialisations.split(",").map((v) => v.trim()).filter(Boolean),
@@ -178,18 +182,22 @@ const BuilderMarketplacePage = () => {
         social_links: parseJson(profile.social_links, {}),
         faqs,
       });
+      const savedProfile = response.data?.data;
+      if (savedProfile) {
+        setProfile((current) => ({
+          ...current,
+          verification_status: savedProfile.verification_status ?? current.verification_status,
+          is_published: Boolean(savedProfile.is_published),
+        }));
+      }
       if (profileDocuments.length > 0) {
         const upload = new FormData();
         profileDocuments.forEach((file) => upload.append("documents[]", file));
         await axiosInstance.post("/admin/builder-profile/documents", upload, { headers: { "Content-Type": "multipart/form-data" } });
         setProfileDocuments([]);
       }
+      setShowProfileEditor(false);
     } catch (reason) { setError(getApiErrorMessage(reason)); } finally { setSaving(false); }
-  };
-  const submitProfile = async () => {
-    setSaving(true); setError(null);
-    try { await axiosInstance.post("/admin/builder-profile/submit"); setProfile((current) => ({ ...current, verification_status: "pending", is_published: false })); }
-    catch (reason) { setError(getApiErrorMessage(reason)); } finally { setSaving(false); }
   };
   const updateEnquiry = async () => {
     if (!selectedEnquiry) return;
@@ -237,27 +245,98 @@ const BuilderMarketplacePage = () => {
     ...(resource === "house-land-packages" ? [{ Header: "Total price", accessor: "total_price", Cell: ({ value }: { value: unknown }) => value ? "$" + Number(value).toLocaleString() : "Contact builder" } as Column<Resource>] : []),
   ], [resource]);
 
+  const profileRows = profile.id ? [profile] : [];
+  const profileListRows = profileRows.filter((row) => {
+    const query = profileListingParams.search.trim().toLowerCase();
+    const matchesSearch = !query || [row.tagline, row.website, row.specialisations, row.service_areas].some((value) => String(value ?? "").toLowerCase().includes(query));
+    const status = profileListingParams.filters?.status;
+    const matchesStatus = !status || (status === "published" ? Boolean(row.is_published) : !row.is_published);
+    return matchesSearch && matchesStatus;
+  });
+  const profileSummaryCards: SummaryCardItem[] = [
+    { id: "all", label: "All builder profiles", count: profileRows.length, filterKey: "status", filterValue: undefined, active: !profileListingParams.filters?.status },
+    { id: "published", label: "Published", count: profile.is_published ? 1 : 0, filterKey: "status", filterValue: "published", active: profileListingParams.filters?.status === "published" },
+    { id: "unavailable", label: "Plan unavailable", count: profile.is_published ? 0 : profileRows.length, filterKey: "status", filterValue: "unavailable", active: profileListingParams.filters?.status === "unavailable" },
+  ];
+  const profileColumns: Column<Profile>[] = [
+    {
+      Header: "Builder profile",
+      accessor: "tagline",
+      sortable: true,
+      Cell: ({ row }) => <div><span className="fw-semibold d-block">{row.tagline || "Builder profile"}</span><span className="text-muted fs-7">{row.website || "Public builder storefront"}</span></div>,
+    },
+    { Header: "Status", accessor: "is_published", Cell: ({ row }) => <span className={`badge ${row.is_published ? "badge-light-success" : "badge-light-warning"}`}>{row.is_published ? "published" : "plan unavailable"}</span> },
+    { Header: "Service areas", accessor: "service_areas", Cell: ({ row }) => `${(row.service_areas ?? "").split(",").filter(Boolean).length} locations` },
+    { Header: "Years in business", accessor: "years_in_business", sortable: true, Cell: ({ row }) => row.years_in_business || "—" },
+    { Header: "Updated", accessor: "updated_at", sortable: true, Cell: ({ row }) => row.updated_at ? new Date(row.updated_at).toLocaleDateString() : "—" },
+  ];
+
   if (isProfile) return (
     <Content>
-      <div className="d-flex flex-wrap justify-content-between align-items-start gap-4 mb-8">
-        <div><h1 className="fw-bold mb-2">Builder Profile</h1><p className="text-muted mb-0">Manage the public builder storefront and Australian service areas.</p></div>
-        <div className="d-flex align-items-center gap-3"><span className="badge badge-light-primary text-capitalize">{profile.verification_status}</span><button type="button" className="btn btn-primary" disabled={saving} onClick={() => void profileSave()}>{saving ? "Saving…" : "Save changes"}</button></div>
-      </div>
-      {error && <div className="alert alert-danger d-flex align-items-center mb-6" role="alert"><span>{error}</span></div>}
-      <div className="card card-flush mb-6"><div className="card-header"><h3 className="card-title">Company details</h3><div className="card-toolbar"><span className="text-muted fs-7">These details appear on your public builder profile.</span></div></div><div className="card-body"><div className="row g-5">
-        {(["tagline", "website", "google_reviews_url", "abn", "acn", "licence_number", "years_in_business"] as const).map((key) => <div className="col-md-6" key={key}><label className="form-label fw-semibold text-capitalize">{key === "google_reviews_url" ? "Google reviews profile link" : key.replace(/_/g, " ")}</label><input type={key === "years_in_business" ? "number" : ["website", "google_reviews_url"].includes(key) ? "url" : "text"} className="form-control form-control-solid" value={profile[key]} onChange={(event) => setProfile((current) => ({ ...current, [key]: event.target.value }))} /></div>)}
-        <div className="col-12"><label className="form-label fw-semibold">Short introduction</label><textarea rows={3} className="form-control form-control-solid" value={profile.short_introduction} onChange={(event) => setProfile((current) => ({ ...current, short_introduction: event.target.value }))} /></div>
-        <div className="col-12"><label className="form-label fw-semibold">Company description</label><textarea rows={6} className="form-control form-control-solid" value={profile.company_description} onChange={(event) => setProfile((current) => ({ ...current, company_description: event.target.value }))} /></div>
-      </div></div></div>
-      <div className="card card-flush mb-6"><div className="card-header"><h3 className="card-title">Public profile settings</h3></div><div className="card-body"><div className="row g-5">
-        <div className="col-md-6"><label className="form-label fw-semibold">Specialisations</label><input className="form-control form-control-solid" placeholder="Luxury homes, Knockdown rebuild" value={profile.specialisations} onChange={(event) => setProfile((current) => ({ ...current, specialisations: event.target.value }))} /><div className="form-text">Separate items with commas.</div></div>
-        <div className="col-md-6"><label className="form-label fw-semibold">Service areas</label><input className="form-control form-control-solid" placeholder="Melbourne, Geelong, Regional Victoria" value={profile.service_areas} onChange={(event) => setProfile((current) => ({ ...current, service_areas: event.target.value }))} /><div className="form-text">Separate locations with commas.</div></div>
-        <div className="col-md-6"><label className="form-label fw-semibold">Brand colours <span className="text-muted fw-normal">(JSON)</span></label><textarea rows={5} className="form-control form-control-solid" placeholder={'{"primary":"#342511"}'} value={profile.brand_colours} onChange={(event) => setProfile((current) => ({ ...current, brand_colours: event.target.value }))} /></div>
-        <div className="col-md-6"><label className="form-label fw-semibold">Social links <span className="text-muted fw-normal">(JSON)</span></label><textarea rows={5} className="form-control form-control-solid" placeholder={'{"facebook":"https://..."}'} value={profile.social_links} onChange={(event) => setProfile((current) => ({ ...current, social_links: event.target.value }))} /></div>
-      </div></div></div>
-      <div className="card card-flush mb-6"><div className="card-header"><h3 className="card-title">Frequently asked questions</h3></div><div className="card-body">{faqs.map((faq, index) => <div className="border border-gray-300 rounded p-4 mb-4" key={index}><input className="form-control form-control-solid mb-3" placeholder="Question" value={faq.question} onChange={(event) => setFaqs((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, question: event.target.value } : item))} /><textarea rows={3} className="form-control form-control-solid" placeholder="Answer" value={faq.answer} onChange={(event) => setFaqs((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, answer: event.target.value } : item))} /><div className="d-flex flex-wrap gap-2 mt-3"><button type="button" className="btn btn-sm btn-light" disabled={index === 0} onClick={() => setFaqs((current) => { const next = [...current]; [next[index - 1], next[index]] = [next[index], next[index - 1]]; return next; })}>Move up</button><button type="button" className="btn btn-sm btn-light" disabled={index === faqs.length - 1} onClick={() => setFaqs((current) => { const next = [...current]; [next[index], next[index + 1]] = [next[index + 1], next[index]]; return next; })}>Move down</button><button type="button" className="btn btn-sm btn-light-danger" onClick={() => setFaqs((current) => current.filter((_, itemIndex) => itemIndex !== index))}>Remove</button></div></div>)}<button type="button" className="btn btn-light-primary" onClick={() => setFaqs((current) => [...current, { question: "", answer: "" }])}>Add FAQ</button><div className="form-text mt-2">FAQs appear publicly in this order.</div></div></div>
-      <div className="card card-flush mb-6"><div className="card-header"><h3 className="card-title">Information packs and brochures</h3></div><div className="card-body"><input type="file" multiple accept="application/pdf,.doc,.docx" className="form-control form-control-solid" onChange={(event) => setProfileDocuments(Array.from(event.target.files ?? []))} /><div className="form-text">Upload public builder documents customers can request or download.</div>{(profile.information_packs ?? []).map((document) => <a key={document.id} href={document.url} target="_blank" rel="noreferrer" className="d-block mt-3">{document.name || "Open information pack"}</a>)}</div></div>
-      <div className="card card-flush"><div className="card-body d-flex flex-wrap align-items-center gap-3"><button type="button" className="btn btn-primary" disabled={saving} onClick={() => void profileSave()}>{saving ? "Saving…" : "Save changes"}</button><button type="button" className="btn btn-light-primary" disabled={saving || profile.verification_status === "pending" || profile.is_published} onClick={() => void submitProfile()}>{profile.is_published ? "Published" : profile.verification_status === "pending" ? "Pending review" : "Submit for review"}</button><span className="text-muted ms-md-2">Status: <span className="text-capitalize">{profile.verification_status}</span></span></div></div>
+      <PageHeader title="Builder Profile" subtitle="Manage your builder profile, coverage, FAQs, and public documents" />
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      {!showProfileEditor ? <EntityList
+        data={profileListRows}
+        total={profileListRows.length}
+        params={profileListingParams}
+        onParamsChange={setProfileListingParams}
+        columns={profileColumns}
+        summaryCards={profileSummaryCards}
+        entityName="builder profiles"
+        searchPlaceholder="Search builder profile"
+        profileType="none"
+        storageKey="builder-profile-list"
+        headerActions={profileRows.length === 0 ? [{ label: "Add Builder Profile", onClick: () => setShowProfileEditor(true) }] : []}
+        rowActions={[{ label: "Edit profile", onClick: () => setShowProfileEditor(true) }]}
+      /> : <form className="card card-flush" onSubmit={(event) => { event.preventDefault(); void profileSave(); }} noValidate>
+        <div className="card-header align-items-center">
+          <div>
+            <h2 className="card-title mb-1">Builder profile form</h2>
+            <div className="text-muted fs-7">These details are used on your public builder profile.</div>
+          </div>
+          <span className={`badge ${profile.is_published ? "badge-light-success" : "badge-light-warning"}`}>{profile.is_published ? "Published" : profile.public_profile_enabled === false ? "Plan unavailable" : "Not published"}</span>
+        </div>
+        <div className="card-body">
+          <div className="border-bottom pb-6 mb-7">
+            <h3 className="fw-bold mb-2">Company details</h3>
+            <div className="text-muted fs-7">Required business information and the public introduction customers will see.</div>
+          </div>
+          <div className="row">
+            {(["tagline", "website", "google_reviews_url", "abn", "acn", "licence_number", "years_in_business"] as const).map((key) => (
+              <div className="col-md-6" key={key}>
+                <div className="fv-row mb-5">
+                  <label className="form-label">{key === "google_reviews_url" ? "Google reviews profile link" : key.replace(/_/g, " ")}</label>
+                  <input type={key === "years_in_business" ? "number" : ["website", "google_reviews_url"].includes(key) ? "url" : "text"} className="form-control form-control-solid" value={profile[key]} onChange={(event) => setProfile((current) => ({ ...current, [key]: event.target.value }))} />
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="fv-row mb-5"><label className="form-label">Short introduction</label><textarea rows={4} className="form-control form-control-solid" value={profile.short_introduction} onChange={(event) => setProfile((current) => ({ ...current, short_introduction: event.target.value }))} /></div>
+          <div className="fv-row mb-5"><label className="form-label">Company description</label><textarea rows={6} className="form-control form-control-solid" value={profile.company_description} onChange={(event) => setProfile((current) => ({ ...current, company_description: event.target.value }))} /></div>
+
+          <div className="border-bottom pb-6 mb-7 mt-10"><h3 className="fw-bold mb-2">Public profile settings</h3><div className="text-muted fs-7">Tell customers what you specialise in and where you operate.</div></div>
+          <div className="row">
+            <div className="col-md-6"><div className="fv-row mb-5"><label className="form-label">Specialisations</label><input className="form-control form-control-solid" placeholder="Luxury homes, Knockdown rebuild" value={profile.specialisations} onChange={(event) => setProfile((current) => ({ ...current, specialisations: event.target.value }))} /><div className="form-text">Separate items with commas.</div></div></div>
+            <div className="col-md-6"><div className="fv-row mb-5"><label className="form-label">Service areas</label><input className="form-control form-control-solid" placeholder="Melbourne, Geelong, Regional Victoria" value={profile.service_areas} onChange={(event) => setProfile((current) => ({ ...current, service_areas: event.target.value }))} /><div className="form-text">Separate locations with commas.</div></div></div>
+            <div className="col-md-6"><div className="fv-row mb-5"><label className="form-label">Brand colours <span className="text-muted">(JSON)</span></label><textarea rows={5} className="form-control form-control-solid" placeholder={'{"primary":"#342511"}'} value={profile.brand_colours} onChange={(event) => setProfile((current) => ({ ...current, brand_colours: event.target.value }))} /></div></div>
+            <div className="col-md-6"><div className="fv-row mb-5"><label className="form-label">Social links <span className="text-muted">(JSON)</span></label><textarea rows={5} className="form-control form-control-solid" placeholder={'{"facebook":"https://..."}'} value={profile.social_links} onChange={(event) => setProfile((current) => ({ ...current, social_links: event.target.value }))} /></div></div>
+          </div>
+
+          <div className="border-bottom pb-6 mb-7 mt-10"><h3 className="fw-bold mb-2">Frequently asked questions</h3><div className="text-muted fs-7">Answer common customer questions on your public profile.</div></div>
+          {faqs.map((faq, index) => <div className="border rounded p-4 mb-4" key={index}><div className="fv-row mb-4"><label className="form-label">Question</label><input className="form-control form-control-solid" placeholder="Question" value={faq.question} onChange={(event) => setFaqs((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, question: event.target.value } : item))} /></div><div className="fv-row"><label className="form-label">Answer</label><textarea rows={3} className="form-control form-control-solid" placeholder="Answer" value={faq.answer} onChange={(event) => setFaqs((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, answer: event.target.value } : item))} /></div><div className="d-flex flex-wrap gap-2 mt-3"><button type="button" className="btn btn-sm btn-light" disabled={index === 0} onClick={() => setFaqs((current) => { const next = [...current]; [next[index - 1], next[index]] = [next[index], next[index - 1]]; return next; })}>Move up</button><button type="button" className="btn btn-sm btn-light" disabled={index === faqs.length - 1} onClick={() => setFaqs((current) => { const next = [...current]; [next[index], next[index + 1]] = [next[index + 1], next[index]]; return next; })}>Move down</button><button type="button" className="btn btn-sm btn-light-danger" onClick={() => setFaqs((current) => current.filter((_, itemIndex) => itemIndex !== index))}>Remove</button></div></div>)}
+          <button type="button" className="btn btn-light-primary" onClick={() => setFaqs((current) => [...current, { question: "", answer: "" }])}>Add FAQ</button>
+          <div className="form-text mt-2">FAQs appear publicly in this order.</div>
+
+          <div className="border-bottom pb-6 mb-7 mt-10"><h3 className="fw-bold mb-2">Information packs and brochures</h3><div className="text-muted fs-7">Upload public builder documents customers can request or download.</div></div>
+          <div className="fv-row mb-5"><label className="form-label">Builder documents</label><input type="file" multiple accept="application/pdf,.doc,.docx" className="form-control form-control-solid" onChange={(event) => setProfileDocuments(Array.from(event.target.files ?? []))} />{profileDocuments.length > 0 && <div className="text-muted fs-7 mt-2">{profileDocuments.length} selected.</div>}<div className="form-text">PDF, DOC or DOCX files.</div></div>
+          {(profile.information_packs ?? []).map((document) => <a key={document.id} href={document.url} target="_blank" rel="noreferrer" className="d-block mb-2">{document.name || "Open information pack"}</a>)}
+
+          <div className="border-top pt-6 mt-10 d-flex align-items-center justify-content-between gap-4 flex-wrap">
+            <div className="d-flex align-items-center gap-3"><button type="button" className="btn btn-light" disabled={saving} onClick={() => setShowProfileEditor(false)}>Cancel</button><button type="submit" className="btn btn-primary" disabled={saving}>{saving ? "Saving…" : "Save profile"}</button></div>
+            <span className="text-muted fs-7">{profile.is_published ? "Your public builder profile is visible according to your current plan." : profile.public_profile_enabled === false ? "Your current plan does not include public builder profile visibility." : "Save your profile to make it visible according to your current plan."}</span>
+          </div>
+        </div>
+      </form>}
     </Content>
   );
 

@@ -10,7 +10,7 @@
       href="https://fonts.googleapis.com/css?family=Inter:300,400,500,600,700"
     />
     <title>Briksy</title>
-    <link rel="shortcut icon" href="media/logos/minilogo.svg" />
+    <link rel="shortcut icon" href="/admin/media/logos/minilogo.svg" />
     <link
       rel="stylesheet"
       id="layout-styles-anchor"
@@ -52,6 +52,17 @@
     <!--end::Loading markup-->
 
     <div id="root-modals"></div>
+    <script>
+      // ReactDOM emits this development-only invitation before the entry
+      // module can run. Filter only that exact informational message.
+      (function () {
+        const originalInfo = console.info.bind(console);
+        console.info = function (...args) {
+          if (typeof args[0] === "string" && args[0].includes("Download the React DevTools")) return;
+          originalInfo(...args);
+        };
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

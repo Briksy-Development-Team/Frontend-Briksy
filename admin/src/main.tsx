@@ -22,6 +22,7 @@ import './app/modules/apps/shared_table/entity-list/EntityList.css'
 import { AppRoutes } from './app/routing/AppRoutes'
 import { AuthInit, AuthProvider, setupAxios } from './app/modules/auth'
 import { FormValidation } from './app/components/forms/FormValidation'
+
 /**
  * Inject Metronic interceptors for axios.
  *

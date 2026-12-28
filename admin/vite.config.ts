@@ -34,6 +34,10 @@ export default defineConfig(({ mode }) => {
   build: {
     outDir: "../dist/admin",
     emptyOutDir: false,
+    // Keep all admin styles in the entry stylesheet. Hostinger deployments
+    // have intermittently omitted the separately emitted Metronic CSS asset,
+    // which leaves detail pages without Bootstrap grid/layout rules.
+    cssCodeSplit: false,
     target: "esnext",
     chunkSizeWarningLimit: 600,
     rollupOptions: {

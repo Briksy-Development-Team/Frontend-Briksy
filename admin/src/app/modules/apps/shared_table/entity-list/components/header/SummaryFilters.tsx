@@ -34,22 +34,20 @@ export function SummaryFilters({ cards, params, onParamsChange }: Props) {
   };
 
   return (
-    <div className="briksy-summary-grid">
+    <div className="briksy-summary-tabs" role="tablist" aria-label="Listing filters">
       {cards.map((card) => {
         const content = (
           <>
-            <span className="briksy-card-label-row">
-              <span className="briksy-dot" style={{ backgroundColor: card.dotColor ?? "#342511" }} />
-              <span className="briksy-card-label">{card.label}</span>
+            <span className="briksy-summary-tab-label">{card.label}</span>
+            <span className="briksy-summary-tab-count">
+              {card.count}
             </span>
-            <span className="briksy-card-count">{card.count}</span>
-            {card.subtitle && <span className="briksy-card-subtitle">{card.subtitle}</span>}
           </>
         );
-        const className = `briksy-summary-card${card.active ? " briksy-summary-card--active" : ""}`;
+        const className = `briksy-summary-tab${card.active ? " briksy-summary-tab--active" : ""}`;
         return card.filterKey || card.onClick
-          ? <button key={card.id} type="button" className={className} aria-pressed={Boolean(card.active)} onClick={() => apply(card)}>{content}</button>
-          : <div key={card.id} className={className}>{content}</div>;
+          ? <button key={card.id} type="button" role="tab" className={className} aria-selected={Boolean(card.active)} onClick={() => apply(card)}>{content}</button>
+          : <div key={card.id} className={className} role="tab" aria-selected={Boolean(card.active)}>{content}</div>;
       })}
     </div>
   );

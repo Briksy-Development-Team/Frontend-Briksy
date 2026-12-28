@@ -173,21 +173,21 @@ export function EntityList<T extends { id: number | string }>({
         />
       )}
 
-      {/* 2. Summary Filters (#4771:6661) above table */}
-      {!hideSummaryFilters && (cards ? (
-        <SummaryFilters cards={cards} params={params} onParamsChange={onParamsChange} />
-      ) : (
-        <LegacySummaryFilters
-          data={data}
-          total={total}
-          params={params}
-          onParamsChange={onParamsChange}
-          entityName={entityName}
-        />
-      ))}
-
-      {/* 3. Table Card (#4771:6686) */}
+      {/* 2. Table Card (#4771:6686) */}
       <div className="briksy-table-card">
+        {/* Compact status/filter tabs stay attached to the listing surface. */}
+        {!hideSummaryFilters && (cards ? (
+          <SummaryFilters cards={cards} params={params} onParamsChange={onParamsChange} />
+        ) : (
+          <LegacySummaryFilters
+            data={data}
+            total={total}
+            params={params}
+            onParamsChange={onParamsChange}
+            entityName={entityName}
+          />
+        ))}
+
         <EntityHeader
           search={params.search}
           onSearchChange={(val) =>
