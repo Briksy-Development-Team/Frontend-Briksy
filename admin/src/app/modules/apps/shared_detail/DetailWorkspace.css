@@ -29,6 +29,8 @@
 
 .briksy-detail-side {
   min-width: 0;
+  position: sticky;
+  top: calc(var(--kt-app-header-height, 70px) + 16px);
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -143,6 +145,9 @@
 @media (max-width: 991px) {
   .briksy-detail-grid {
     grid-template-columns: 1fr;
+  }
+  .briksy-detail-side {
+    position: static;
   }
 }
 
