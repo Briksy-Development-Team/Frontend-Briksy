@@ -1,8 +1,16 @@
-import { useEffect, useRef, useState } from "react";
-import type { DetailConfig } from "./core/DetailTypes";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { DetailConfig, TableSectionConfig } from "./core/DetailTypes";
 import WorkspaceHeader from "./components/WorkspaceHeader";
 import SectionRenderer from "./components/SectionRenderer";
 import CampaignJourneyCard from "./components/sections/CampaignJourneyCard";
+import TimelineWidget from "./components/sections/TimelineWidget";
+import RelatedTable from "./components/sections/RelatedTable";
+import BillingTabPanel from "./components/sections/BillingTabPanel";
+import ProfileFieldsTabPanel from "./components/sections/ProfileFieldsTabPanel";
+import { listingSummaries } from "../shared_table/listingSummaries";
+import { fetchInquiries } from "../../../services/features/inquiries/inquiry.slice";
+import { inquiryConfig } from "../../../services/features/inquiries/inquiry.config";
+import { store, type RootState } from "../../../services/store";
 import { getDisplayId } from "../../../services/utils/displayId";
 import type { RowAction } from "../shared_table/entity-list/table/EntityTable";
 import { usePermissionAccess } from "../../auth";
@@ -44,13 +52,61 @@ type Props<T> = {
 const fmtBannerDate = (val?: string | null) =>
   val ? new Date(val).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : null;
 
+// ponytail: Shared default detail tabs appended when missing; replace empty-tab card with real sections later.
+const STANDARD_TABS: Array<{ id: string; label: string; aliases: string[] }> = [
+  { id: "billing", label: "Billing", aliases: ["billing"] },
+  { id: "enquiries", label: "Enquiries", aliases: ["enquiries", "inquiries", "enquir"] },
+  { id: "emails", label: "Emails", aliases: ["emails", "email"] },
+  { id: "support", label: "Support", aliases: ["support"] },
+  { id: "activity", label: "Activity", aliases: ["activity"] },
+  { id: "notes", label: "Notes", aliases: ["notes", "note"] },
+  { id: "profile_fields", label: "Profile fields", aliases: ["profile_fields", "profile field"] },
+];
+
+const sharedEnquiriesSection: TableSectionConfig<Record<string, unknown>> = {
+  id: "shared_enquiries",
+  type: "table",
+  title: "Related Enquiries",
+  gridColumnSpan: 12,
+  listingSummary: (rec) =>
+    rec?.id && window.location.pathname.startsWith("/super-admin/") ? listingSummaries.inquiries : undefined,
+  scopeFilters: (rec) => {
+    if (!rec?.id) return {};
+    if ("abn" in rec || "business_type" in rec) return { organization_id: rec.id };
+    if ("organization_id" in rec && rec.organization_id && !("price" in rec)) return { organization_id: rec.organization_id };
+    if ("email" in rec && "mobile_number" in rec) return { user_id: rec.id };
+    return {};
+  },
+  fetchFn: (params, rec) => {
+    if (!rec?.id) return;
+    void store.dispatch(fetchInquiries(params));
+  },
+  dataSelector: (state: RootState) => state.inquiries.data,
+  totalSelector: (state: RootState) => state.inquiries.total,
+  columns: inquiryConfig.columns,
+};
+
 export default function DynamicWorkspace<T>({ config, data, isLoading, error, rowActions }: Props<T>) {
   const { hasPermission } = usePermissionAccess();
   const [activeTab, setActiveTab] = useState<string>(config.tabs[0]?.id || "");
   const [sectionFilter, setSectionFilter] = useState<string>("all");
   const [filterOpen, setFilterOpen] = useState(false);
   const filterRef = useRef<HTMLDivElement>(null);
-  const visibleTabs = config.tabs.filter((tab) => !tab.showIf || (data && tab.showIf(data)));
+  const configuredTabs = useMemo(
+    () => config.tabs.filter((tab) => !tab.showIf || (data && tab.showIf(data))),
+    [config.tabs, data],
+  );
+  const visibleTabs = useMemo(() => {
+    const missing = STANDARD_TABS.filter(
+      (std) =>
+        !configuredTabs.some(
+          (t) =>
+            t.id === std.id ||
+            std.aliases.some((alias) => t.id.toLowerCase().includes(alias) || t.label.toLowerCase().includes(alias)),
+        ),
+    ).map((std) => ({ id: std.id, label: std.label, sections: [] as string[] }));
+    return [...configuredTabs, ...missing];
+  }, [configuredTabs]);
 
   const recordId = (data as BentoRecord | null)?.id;
   useEffect(() => {
@@ -163,8 +219,26 @@ export default function DynamicWorkspace<T>({ config, data, isLoading, error, ro
       ? tabSections.filter((s) => s.id === sectionFilter)
       : tabSections;
 
-  const showJourneyOutside = isOverview && !isPropertyOverview && visibleTabs.some((t) => t.id === "activity");
+  const kpiSections = visibleSections.filter((s) => s.type === "kpis");
+  const bodySections = visibleSections.filter((s) => s.type !== "kpis");
+  const sideSections = bodySections.filter((s) => s.slot === "side");
+  const mainSections = bodySections.filter((s) => s.slot !== "side");
+  const hasSideRail = sideSections.length > 0;
+  const showJourneyOutside = isOverview && !isPropertyOverview && !hasSideRail && configuredTabs.some((t) => t.id === "activity");
   const displayId = getDisplayId(d);
+
+  const renderSection = (section: (typeof visibleSections)[number], passFilter = false) => (
+    <SectionRenderer
+      key={section.id}
+      config={section}
+      data={data}
+      onSelectTab={setActiveTab}
+      onTriggerAction={editTrigger}
+      editActionLabel={editLabel}
+      onEditAction={editTarget ? () => editTarget.onClick(data) : undefined}
+      sectionFilter={passFilter ? sectionFilter : undefined}
+    />
+  );
 
   return (
     <div className="briksy-detail-shell d-flex flex-column gap-4">
@@ -288,33 +362,58 @@ export default function DynamicWorkspace<T>({ config, data, isLoading, error, ro
         </div>
       )}
 
-      <div className="row g-4">
-        {visibleSections.map((section) => (
-          <div key={section.id} className={`col-12 col-lg-${section.gridColumnSpan || 12}`}>
-            <SectionRenderer
-              config={section}
-              data={data}
-              onSelectTab={setActiveTab}
-              onTriggerAction={editTrigger}
-              editActionLabel={editLabel}
-              onEditAction={editTarget ? () => editTarget.onClick(data) : undefined}
-              sectionFilter={isPropertyOverview ? sectionFilter : undefined}
-            />
-          </div>
-        ))}
-        {showJourneyOutside && (
-          <div className="col-12">
-            <CampaignJourneyCard data={data} />
-          </div>
-        )}
-        {visibleSections.length === 0 && (
-          <div className="col-12">
-            <div className="briksy-d-card text-center" style={{ color: "#7a6b5d" }}>
-              No sections configured for this tab.
+      {kpiSections.map((section) => renderSection(section))}
+
+      {hasSideRail ? (
+        <div
+          className="briksy-detail-grid"
+          style={mainSections.length === 0 ? { gridTemplateColumns: "1fr" } : undefined}
+        >
+          {mainSections.length > 0 && (
+            <div className="briksy-detail-main">
+              {mainSections.map((section) => renderSection(section))}
             </div>
+          )}
+          <div className="briksy-detail-side">
+            {sideSections.map((section) => renderSection(section))}
           </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        <div className="row g-4">
+          {bodySections.map((section) => (
+            <div key={section.id} className={`col-12 col-lg-${section.gridColumnSpan || 12}`}>
+              {renderSection(section, isPropertyOverview)}
+            </div>
+          ))}
+          {showJourneyOutside && (
+            <div className="col-12">
+              <CampaignJourneyCard data={data} />
+            </div>
+          )}
+          {visibleSections.length === 0 && (
+            <div className="col-12">
+              {activeTab === "activity" ? (
+                <TimelineWidget config={{ id: "activity_timeline", type: "timeline", title: "Activity Timeline" }} data={data} />
+              ) : activeTab === "enquiries" ? (
+                <RelatedTable config={sharedEnquiriesSection} data={data as Record<string, unknown>} />
+              ) : activeTab === "billing" ? (
+                <BillingTabPanel data={data} onTriggerAction={editTrigger} />
+              ) : activeTab === "profile_fields" ? (
+                <ProfileFieldsTabPanel data={data} />
+              ) : activeTab === "notes" ? (
+                <SectionRenderer config={{ id: "notes", type: "notes", title: "Internal Notes" }} data={data} />
+              ) : (
+                <div className="briksy-d-card py-8 text-center">
+                  <div className="briksy-d-card-title mb-1">{currentTabConfig?.label || "Section"}</div>
+                  <div style={{ fontSize: 13, color: "#7a6b5d" }}>
+                    Details for {currentTabConfig?.label || "this section"} will appear here.
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       {displayId !== "—" && (
         <div className="d-flex flex-wrap justify-content-between align-items-center pt-2" style={{ fontSize: 11.5, color: "#8c7d6e" }}>

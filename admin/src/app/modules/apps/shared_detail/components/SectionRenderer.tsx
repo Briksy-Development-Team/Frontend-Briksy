@@ -64,8 +64,52 @@ function NotesWidget({ data }: { data: any }) {
   );
 }
 
+const KPI_TONES = {
+  green: { bg: "#e8f5ee", color: "#1f7a4c" },
+  teal: { bg: "#e6f5f0", color: "#157f66" },
+  blue: { bg: "#ebf2fc", color: "#2563eb" },
+  amber: { bg: "#fef3dc", color: "#9a6700" },
+} as const;
+
 export default function SectionRenderer<T>({ config, data, onSelectTab, onTriggerAction, editActionLabel, onEditAction, sectionFilter }: Props<T>) {
   switch (config.type) {
+    case "kpis":
+      return (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 16 }}>
+          {config.items.map((item) => {
+            const tone = KPI_TONES[item.tone ?? "amber"];
+            const sub = typeof item.sublabel === "function" ? item.sublabel(data) : item.sublabel;
+            return (
+              <div key={item.label} className="briksy-d-card d-flex align-items-start gap-3" style={{ padding: "16px 18px" }}>
+                {item.icon && (
+                  <span
+                    style={{
+                      width: 34,
+                      height: 34,
+                      borderRadius: 9,
+                      background: tone.bg,
+                      color: tone.color,
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      flexShrink: 0,
+                      marginTop: 2,
+                    }}
+                  >
+                    {item.icon}
+                  </span>
+                )}
+                <div style={{ minWidth: 0 }}>
+                  <div className="briksy-d-label" style={{ marginBottom: 2 }}>{item.label}</div>
+                  <div className="fw-semibold" style={{ fontSize: 22, lineHeight: 1.15, color: "#1f160d" }}>{item.value(data)}</div>
+                  {sub && <div style={{ fontSize: 11.5, color: "#635547", marginTop: 4 }}>{sub}</div>}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      );
+
     case "info":
       return <InfoCard config={config} data={data} onTriggerAction={onTriggerAction} editActionLabel={editActionLabel} onEditAction={onEditAction} />;
     

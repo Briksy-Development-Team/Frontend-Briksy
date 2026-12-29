@@ -2,7 +2,7 @@ import type { ListingSummary } from "../../shared_table/hooks/useListingSummary"
 import type { ReactNode } from "react";
 import type { QueryParams, Column, RowAction } from "../../shared_table/entity-list/EntityList";
 
-export type SectionType = "info" | "table" | "timeline" | "emails" | "gallery" | "map" | "notes" | "custom";
+export type SectionType = "info" | "table" | "timeline" | "emails" | "gallery" | "map" | "notes" | "kpis" | "custom";
 
 // Base config for all sections
 export interface BaseSectionConfig {
@@ -10,6 +10,7 @@ export interface BaseSectionConfig {
   title: string;
   type: SectionType;
   gridColumnSpan?: number; // e.g. 6 or 12 for half/full width
+  slot?: "main" | "side";
   showIf?: (data: any) => boolean;
 }
 
@@ -20,6 +21,10 @@ export interface InfoSectionConfig<T> extends BaseSectionConfig {
     label: string;
     accessor: Extract<keyof T, string> | ((data: T) => ReactNode);
     colSpan?: number; // For layout inside the card
+  }>;
+  footerFields?: Array<{
+    label: string;
+    accessor: Extract<keyof T, string> | ((data: T) => ReactNode);
   }>;
 }
 
@@ -83,6 +88,17 @@ export interface CustomSectionConfig<T> extends BaseSectionConfig {
   }) => ReactNode;
 }
 
+export interface KpiSectionConfig<T> extends BaseSectionConfig {
+  type: "kpis";
+  items: Array<{
+    label: string;
+    value: (data: T) => ReactNode;
+    sublabel?: string | ((data: T) => string);
+    tone?: "green" | "teal" | "blue" | "amber";
+    icon?: ReactNode;
+  }>;
+}
+
 export type SectionConfig<T> =
   | InfoSectionConfig<T>
   | TableSectionConfig<T>
@@ -91,6 +107,7 @@ export type SectionConfig<T> =
   | GallerySectionConfig<T>
   | MapSectionConfig<T>
   | NotesSectionConfig
+  | KpiSectionConfig<T>
   | CustomSectionConfig<T>;
 
 export type DetailConfig<T> = {

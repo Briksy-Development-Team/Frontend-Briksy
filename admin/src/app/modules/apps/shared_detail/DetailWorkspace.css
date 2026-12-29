@@ -15,7 +15,7 @@
 
 .briksy-detail-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 330px;
+  grid-template-columns: minmax(0, 1fr) 460px;
   gap: 20px;
   align-items: start;
 }
@@ -138,7 +138,7 @@
 
 @media (max-width: 1099px) {
   .briksy-detail-grid {
-    grid-template-columns: minmax(0, 1fr) 290px;
+    grid-template-columns: minmax(0, 1fr) 380px;
   }
 }
 

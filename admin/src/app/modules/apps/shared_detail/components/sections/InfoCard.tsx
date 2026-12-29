@@ -64,6 +64,10 @@ export default function InfoCard<T>({ config, data, onTriggerAction, editActionL
 
   const handleEdit = onEditAction ?? (onTriggerAction ? () => onTriggerAction("Edit") : undefined);
   const visibleFields = hideUnset ? fields.filter((f) => !isUnsetValue(f.value)) : fields;
+  const footerFields = (config.footerFields ?? []).map((field) => ({
+    label: field.label,
+    value: typeof field.accessor === "function" ? field.accessor(data) : data[field.accessor as keyof T],
+  }));
 
   return (
     <div className="briksy-d-card h-100">
@@ -97,6 +101,17 @@ export default function InfoCard<T>({ config, data, onTriggerAction, editActionL
             <div key={idx} style={f.colSpan >= 12 ? { gridColumn: "1 / -1" } : undefined}>
               <div className="briksy-d-label">{f.label}</div>
               <div className="briksy-d-val">{renderFieldValue(f.label, f.value)}</div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {footerFields.length > 0 && (
+        <div className="mt-4 pt-3" style={{ borderTop: "1px solid #f0eae1" }}>
+          {footerFields.map((f) => (
+            <div key={f.label} className="briksy-d-kv">
+              <span style={{ color: "#635547" }}>{f.label}</span>
+              <span className="fw-semibold text-end">{renderFieldValue(f.label, f.value)}</span>
             </div>
           ))}
         </div>
