@@ -5,18 +5,12 @@ import { KTIcon } from "../../../../../_metronic/helpers";
 import type { RowAction } from "../../shared_table/entity-list/table/EntityTable";
 import { usePermissionAccess } from "../../../auth";
 import { getDisplayId } from "../../../../services/utils/displayId";
+import { getInitials, getTonePillClass } from "../core/detailHelpers";
 
 type Props<T> = {
   config: DetailConfig<T>["header"];
   data: T;
   rowActions?: RowAction<T>[];
-};
-
-const badgeTone = (color?: string) => {
-  if (color === "success") return { bg: "#e8f5ee", color: "#1f7a4c" };
-  if (color === "danger") return { bg: "#fbeae8", color: "#c0392b" };
-  if (color === "warning") return { bg: "#fef3dc", color: "#9a6700" };
-  return { bg: "#f3eee6", color: "#4a3d31" };
 };
 
 export default function WorkspaceHeader<T>({ config, data, rowActions }: Props<T>) {
@@ -65,12 +59,7 @@ export default function WorkspaceHeader<T>({ config, data, rowActions }: Props<T
     ? (typeof config.coverAccessor === "function" ? config.coverAccessor(data) : String(data[config.coverAccessor] ?? ""))
     : (d?.images?.[0]?.url ?? avatarUrl ?? null);
   const coverUrl = rawCover && (/^(https?:|data:|blob:|\/)/i.test(rawCover) || /\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(rawCover)) ? rawCover : null;
-  const monogram = String(title ?? "")
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? "")
-    .join("") || "•";
+  const monogram = getInitials(String(title ?? ""));
 
   const idText = config.idAccessor?.(data) ?? (() => {
     const computed = getDisplayId(d);
@@ -86,7 +75,7 @@ export default function WorkspaceHeader<T>({ config, data, rowActions }: Props<T
   const primaryBadge = config.badges?.find((b) => !b.showIf || b.showIf(data));
   const primaryBadgeLabel = primaryBadge ? resolveStr(primaryBadge.label) : null;
   const primaryBadgeColor = primaryBadge ? (typeof primaryBadge.color === "function" ? primaryBadge.color(data) : primaryBadge.color) : undefined;
-  const tone = badgeTone(primaryBadgeColor);
+  const badgePillClass = getTonePillClass(primaryBadgeColor);
 
   const eyebrow = [config.eyebrowAccessor ? config.eyebrowAccessor(data).split("·")[0]?.trim() : backLabel.toUpperCase(), idText].filter(Boolean).join(" · ");
   const inlineActions = visibleActions.slice(0, 3);
@@ -154,7 +143,7 @@ export default function WorkspaceHeader<T>({ config, data, rowActions }: Props<T
             </h1>
             <div className="d-flex flex-wrap align-items-center gap-3" style={{ fontSize: 14.5 }}>
               {primaryBadgeLabel && (
-                <span style={{ background: tone.bg, color: tone.color, borderRadius: 6, padding: "2px 10px", fontSize: 12, fontWeight: 600 }} className="text-capitalize">
+                <span className={`${badgePillClass} text-capitalize`}>
                   {primaryBadgeLabel}
                 </span>
               )}

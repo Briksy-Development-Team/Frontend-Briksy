@@ -25,8 +25,6 @@ const apiMediaUrl = (media: { id?: string; file_url?: string }) => {
 
 const formatValue = (value: unknown) => (value === null || value === undefined || value === "" ? "—" : String(value));
 const money = (value: unknown) => (value === null || value === undefined || value === "" ? "Contact builder" : `AUD $${Number(value).toLocaleString()}`);
-const SUB_CARD = { background: "#faf7f2", border: "1px solid #ece4da", borderRadius: 14, padding: 16 };
-const TILE = { background: "#ffffff", border: "1px solid #ece4da", borderRadius: 12, padding: "10px 14px" };
 
 export default function HomeDesignDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -133,13 +131,13 @@ export default function HomeDesignDetailPage() {
           const interiors = d?.interior_options ?? [];
           return (
             <div className="d-flex flex-column gap-4">
-              <div style={SUB_CARD}>
+              <div className="briksy-d-subcard">
                 <div className="fw-semibold mb-3" style={{ fontSize: 13 }}>Design Variants ({variants.length})</div>
                 {variants.length ? (
                   <div className="row g-3">
                     {variants.map((v) => (
                       <div key={v.id ?? v.name} className="col-md-4">
-                        <div style={TILE}>
+                        <div className="briksy-d-tile">
                           <div className="fw-semibold" style={{ fontSize: 13.5 }}>{v.name}</div>
                           <div style={{ fontSize: 11.5, color: "#7a6b5d" }}>Ref: {formatValue(v.reference)} · {money(v.pricing?.base_price)}</div>
                           <div style={{ fontSize: 11.5, color: "#5c4e41", marginTop: 4 }}>
@@ -156,10 +154,10 @@ export default function HomeDesignDetailPage() {
 
               <div className="row g-3">
                 <div className="col-md-6">
-                  <div style={SUB_CARD} className="h-100">
+                  <div className="briksy-d-subcard h-100">
                     <div className="fw-semibold mb-3" style={{ fontSize: 13 }}>Approved Facades ({facades.length})</div>
                     {facades.length ? facades.map((f) => (
-                      <div key={f.id ?? f.name} style={TILE} className="mb-2">
+                      <div key={f.id ?? f.name} className="briksy-d-tile mb-2">
                         <div className="fw-semibold" style={{ fontSize: 13 }}>{f.name}{f.is_primary ? " · Primary" : ""}</div>
                         <div style={{ fontSize: 11.5, color: "#7a6b5d" }}>{f.architectural_style || "Standard facade"} · {f.classification || "standard"}</div>
                       </div>
@@ -167,10 +165,10 @@ export default function HomeDesignDetailPage() {
                   </div>
                 </div>
                 <div className="col-md-6">
-                  <div style={SUB_CARD} className="h-100">
+                  <div className="briksy-d-subcard h-100">
                     <div className="fw-semibold mb-3" style={{ fontSize: 13 }}>Interior Options ({interiors.length})</div>
                     {interiors.length ? interiors.map((o) => (
-                      <div key={o.id ?? o.name} style={TILE} className="mb-2">
+                      <div key={o.id ?? o.name} className="briksy-d-tile mb-2">
                         <div className="fw-semibold" style={{ fontSize: 13 }}>{o.name}</div>
                         <div style={{ fontSize: 11.5, color: "#7a6b5d" }}>{o.category} · {o.is_upgrade ? "Upgrade" : "Included option"}</div>
                       </div>

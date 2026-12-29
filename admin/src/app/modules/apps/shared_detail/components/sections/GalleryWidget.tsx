@@ -15,8 +15,6 @@ const toUrls = (value: unknown): string[] => {
   return url ? [url] : [];
 };
 
-const CARD = { background: "#ffffff", border: "1px solid #e6ddd2", borderRadius: 16 };
-
 export default function GalleryWidget<T>({ config, data, onTriggerAction }: Props<T>) {
   const record = (data ?? {}) as Record<string, unknown>;
   const raw = typeof config.imagesAccessor === "function" ? config.imagesAccessor(data) : (data[config.imagesAccessor as keyof T] as unknown);
@@ -123,7 +121,7 @@ export default function GalleryWidget<T>({ config, data, onTriggerAction }: Prop
       {selectedBoard === null ? (
         <>
           {/* Header Bar */}
-          <div style={CARD} className="p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div className="briksy-d-card p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
               <div className="fw-semibold" style={{ fontSize: 14.5 }}>Media Collections</div>
               <div style={{ fontSize: 12, color: "#7a6b5d" }}>
@@ -238,7 +236,7 @@ export default function GalleryWidget<T>({ config, data, onTriggerAction }: Prop
       ) : (
         <>
           {/* Opened Board Navigation & Filter Bar */}
-          <div style={CARD} className="p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div className="briksy-d-card p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div className="d-flex align-items-center gap-2 flex-wrap">
               <button type="button" onClick={() => setSelectedBoard(null)} style={{ background: "#faf7f2", border: "1px solid #e6ddd2", borderRadius: 999, padding: "6px 12px", fontSize: 12, fontWeight: 600, color: "#1f160d", cursor: "pointer" }}>
                 ← All Boards

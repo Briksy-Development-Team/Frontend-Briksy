@@ -4,6 +4,7 @@ import { fetchPropertyFeaturesApi } from "./property.api";
 import { getDisplayId } from "../../utils/displayId";
 import { LocationMapCard } from "../../../modules/apps/shared_detail/components/sections/MapWidget";
 import CampaignJourneyCard from "../../../modules/apps/shared_detail/components/sections/CampaignJourneyCard";
+import { getInitials, getStatusPillClass } from "../../../modules/apps/shared_detail/core/detailHelpers";
 
 type Props = {
   data: Property & {
@@ -26,9 +27,6 @@ const fmtCompactMoney = (val?: number | null) => {
   const n = Number(val);
   return n >= 1_000_000 ? `$${Number((n / 1_000_000).toFixed(2))}M` : `$${n.toLocaleString()}`;
 };
-
-const initials = (name?: string | null) =>
-  (name ?? "").trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("") || "•";
 
 export default function PropertyOverviewPanel({ data, onSelectTab, onTriggerAction, sectionFilter = "all" }: Props) {
   const [featureGroups, setFeatureGroups] = useState<PropertyFeatureGroup[]>([]);
@@ -104,13 +102,6 @@ export default function PropertyOverviewPanel({ data, onSelectTab, onTriggerActi
     ...numericFeatures.map((f) => ({ label: f.name, val: String(f.quantity) })),
   ];
   const measurements = rawMeasurements.filter((m): m is { label: string; val: string } => Boolean(m.val));
-
-  const statusTone =
-    data?.status === "Published" || data?.status === "Approved"
-      ? { bg: "#e8f5ee", color: "#1f7a4c" }
-      : data?.status === "Rejected"
-        ? { bg: "#fbeae8", color: "#c0392b" }
-        : { bg: "#fef3dc", color: "#9a6700" };
 
   const ratingText =
     data?.rating != null
@@ -342,23 +333,21 @@ export default function PropertyOverviewPanel({ data, onSelectTab, onTriggerActi
                 <div>
                   <div className="briksy-d-label">Status</div>
                   <div>
-                    <span style={{ background: statusTone.bg, color: statusTone.color, borderRadius: 6, padding: "2px 8px", fontSize: 11.5, fontWeight: 600 }}>
+                    <span className={getStatusPillClass(data?.status ?? "Draft")}>
                       {data?.status ?? "Draft"}
                     </span>
                   </div>
                 </div>
-                <div>
-                  <div className="briksy-d-label">Reviewed by</div>
-                  <div className="briksy-d-val">{data?.reviewer?.name || "—"}</div>
-                </div>
-                <div>
-                  <div className="briksy-d-label">Reviewed on</div>
-                  <div className="briksy-d-val">{fmtDate(data?.reviewed_at)}</div>
-                </div>
-                <div>
-                  <div className="briksy-d-label">Published on</div>
-                  <div className="briksy-d-val">{fmtDate(data?.published_at)}</div>
-                </div>
+                {[
+                  ["Reviewed by", data?.reviewer?.name || "—"],
+                  ["Reviewed on", fmtDate(data?.reviewed_at)],
+                  ["Published on", fmtDate(data?.published_at)],
+                ].map(([lbl, val]) => (
+                  <div key={lbl}>
+                    <div className="briksy-d-label">{lbl}</div>
+                    <div className="briksy-d-val">{val}</div>
+                  </div>
+                ))}
                 <div style={{ gridColumn: "1 / -1" }}>
                   <div className="briksy-d-label">Rejection reason</div>
                   <div className={`briksy-d-val ${data?.rejection_reason ? "text-danger" : ""}`}>{data?.rejection_reason || "—"}</div>
@@ -378,7 +367,7 @@ export default function PropertyOverviewPanel({ data, onSelectTab, onTriggerActi
               </div>
               <div className="d-flex align-items-center gap-3 pb-3 mb-2" style={{ borderBottom: "1px solid #f0eae1" }}>
                 <span style={{ width: 36, height: 36, borderRadius: 9, background: "#241a0f", color: "#fff", fontSize: 12, fontWeight: 600, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                  {initials(data?.organization?.name)}
+                  {getInitials(data?.organization?.name)}
                 </span>
                 <div style={{ minWidth: 0 }}>
                   <div className="fw-semibold text-truncate" style={{ fontSize: 13 }}>{data?.organization?.name || "—"}</div>

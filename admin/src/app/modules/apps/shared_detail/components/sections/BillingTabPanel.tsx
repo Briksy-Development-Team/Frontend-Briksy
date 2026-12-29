@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { getDisplayId } from "../../../../../services/utils/displayId";
+import { getInitials, getStatusPillClass } from "../../core/detailHelpers";
 
 type InvoiceItem = {
   id: string;
@@ -38,9 +39,6 @@ type BillingRecord = {
   orders?: OrderItem[];
 };
 
-const initials = (name: string) =>
-  name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("") || "•";
-
 const downloadCsv = (filename: string, rows: InvoiceItem[]) => {
   const header = ["Invoice", "Description", "Amount", "Status", "Date"];
   const body = rows.map((r) => [r.number, r.description, r.amount, r.status, r.date].map((c) => `"${String(c).replace(/"/g, '""')}"`).join(","));
@@ -75,6 +73,75 @@ const COUNT_PILL = {
   fontSize: 11,
   fontWeight: 600,
 } as const;
+
+type SideRowItem = {
+  id: string;
+  title: string;
+  subtitle: string;
+  status: string;
+  date: string;
+  icon: ReactNode;
+  iconStyle: React.CSSProperties;
+};
+
+function BillingSideListCard({
+  title,
+  count,
+  headerRight,
+  rows,
+}: {
+  title: string;
+  count: number;
+  headerRight?: ReactNode;
+  rows: SideRowItem[];
+}) {
+  return (
+    <div className="briksy-d-card">
+      <div className="briksy-d-card-head briksy-d-card-head--divided">
+        <div className="d-flex align-items-center gap-2">
+          <span className="briksy-d-card-title">{title}</span>
+          <span style={COUNT_PILL}>{count}</span>
+        </div>
+        {headerRight}
+      </div>
+
+      <div>
+        {rows.map((row, idx) => (
+          <div
+            key={row.id}
+            className="d-flex justify-content-between align-items-center gap-3"
+            style={{ padding: "10px 0", borderBottom: idx < rows.length - 1 ? "1px solid #f0eae1" : undefined }}
+          >
+            <div className="d-flex align-items-center gap-3" style={{ minWidth: 0 }}>
+              <span
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: 9,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                  ...row.iconStyle,
+                }}
+              >
+                {row.icon}
+              </span>
+              <div style={{ minWidth: 0 }}>
+                <div className="fw-semibold text-truncate" style={{ fontSize: 13 }}>{row.title}</div>
+                <div className="text-truncate" style={{ fontSize: 11.5, color: "#635547" }}>{row.subtitle}</div>
+              </div>
+            </div>
+            <div className="text-end" style={{ flexShrink: 0 }}>
+              <span className={getStatusPillClass(row.status)}>{row.status}</span>
+              <div style={{ fontSize: 11, color: "#7a6b5d", marginTop: 3 }}>{row.date}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function BillingTabPanel({
   data,
@@ -239,13 +306,11 @@ export default function BillingTabPanel({
       </div>
 
       <div className="briksy-detail-side">
-        <div className="briksy-d-card">
-          <div className="briksy-d-card-head briksy-d-card-head--divided">
-            <div className="d-flex align-items-center gap-2">
-              <span className="briksy-d-card-title">Subscriptions</span>
-              <span style={COUNT_PILL}>{subscriptions.length}</span>
-            </div>
-            {onTriggerAction && (
+        <BillingSideListCard
+          title="Subscriptions"
+          count={subscriptions.length}
+          headerRight={
+            onTriggerAction ? (
               <button
                 type="button"
                 onClick={() => onTriggerAction("Edit")}
@@ -253,114 +318,39 @@ export default function BillingTabPanel({
               >
                 Manage plans
               </button>
-            )}
-          </div>
+            ) : undefined
+          }
+          rows={subscriptions.map((sub) => ({
+            id: sub.id,
+            title: sub.title,
+            subtitle: `${sub.code} · ${sub.rate}`,
+            status: sub.status,
+            date: sub.date,
+            icon: getInitials(sub.title),
+            iconStyle: { background: "#e8f5ee", color: "#1f7a4c", fontSize: 11.5, fontWeight: 600 },
+          }))}
+        />
 
-          <div>
-            {subscriptions.map((sub, idx) => (
-              <div
-                key={sub.id}
-                className="d-flex justify-content-between align-items-center gap-3"
-                style={{ padding: "10px 0", borderBottom: idx < subscriptions.length - 1 ? "1px solid #f0eae1" : undefined }}
-              >
-                <div className="d-flex align-items-center gap-3" style={{ minWidth: 0 }}>
-                  <span
-                    style={{
-                      width: 34,
-                      height: 34,
-                      borderRadius: 9,
-                      background: "#e8f5ee",
-                      color: "#1f7a4c",
-                      fontSize: 11.5,
-                      fontWeight: 600,
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      flexShrink: 0,
-                    }}
-                  >
-                    {initials(sub.title)}
-                  </span>
-                  <div style={{ minWidth: 0 }}>
-                    <div className="fw-semibold text-truncate" style={{ fontSize: 13 }}>{sub.title}</div>
-                    <div style={{ fontSize: 11.5, color: "#635547" }}>{sub.code} · {sub.rate}</div>
-                  </div>
-                </div>
-                <div className="text-end" style={{ flexShrink: 0 }}>
-                  <span style={{ background: "#e8f5ee", color: "#1f7a4c", borderRadius: 6, padding: "2px 8px", fontSize: 11, fontWeight: 600 }}>
-                    {sub.status}
-                  </span>
-                  <div style={{ fontSize: 11, color: "#7a6b5d", marginTop: 3 }}>{sub.date}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="briksy-d-card">
-          <div className="briksy-d-card-head briksy-d-card-head--divided">
-            <div className="d-flex align-items-center gap-2">
-              <span className="briksy-d-card-title">Orders</span>
-              <span style={COUNT_PILL}>{orders.length}</span>
-            </div>
-            <span style={{ fontSize: 12, fontWeight: 500, color: "#1f160d" }}>All orders</span>
-          </div>
-
-          <div>
-            {orders.map((ord, idx) => {
-              const isActive = ord.status === "Active";
-              return (
-                <div
-                  key={ord.id}
-                  className="d-flex justify-content-between align-items-center gap-3"
-                  style={{ padding: "10px 0", borderBottom: idx < orders.length - 1 ? "1px solid #f0eae1" : undefined }}
-                >
-                  <div className="d-flex align-items-center gap-3" style={{ minWidth: 0 }}>
-                    <span
-                      style={{
-                        width: 34,
-                        height: 34,
-                        borderRadius: 9,
-                        background: "#faf7f2",
-                        border: "1px solid #ece4da",
-                        color: "#4a3d31",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        flexShrink: 0,
-                      }}
-                    >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
-                        <line x1="3" y1="6" x2="21" y2="6" />
-                        <path d="M16 10a4 4 0 0 1-8 0" />
-                      </svg>
-                    </span>
-                    <div style={{ minWidth: 0 }}>
-                      <div className="fw-semibold" style={{ fontSize: 13 }}>{ord.number}</div>
-                      <div className="text-truncate" style={{ fontSize: 11.5, color: "#635547" }}>{ord.description}</div>
-                    </div>
-                  </div>
-                  <div className="text-end" style={{ flexShrink: 0 }}>
-                    <span
-                      style={{
-                        background: isActive ? "#e8f5ee" : "#f3eee6",
-                        color: isActive ? "#1f7a4c" : "#6b5a48",
-                        borderRadius: 6,
-                        padding: "2px 8px",
-                        fontSize: 11,
-                        fontWeight: 600,
-                      }}
-                    >
-                      {ord.status}
-                    </span>
-                    <div style={{ fontSize: 11, color: "#7a6b5d", marginTop: 3 }}>{ord.date}</div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        <BillingSideListCard
+          title="Orders"
+          count={orders.length}
+          headerRight={<span style={{ fontSize: 12, fontWeight: 500, color: "#1f160d" }}>All orders</span>}
+          rows={orders.map((ord) => ({
+            id: ord.id,
+            title: ord.number,
+            subtitle: ord.description,
+            status: ord.status,
+            date: ord.date,
+            icon: (
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
+              </svg>
+            ),
+            iconStyle: { background: "#faf7f2", border: "1px solid #ece4da", color: "#4a3d31" },
+          }))}
+        />
       </div>
     </div>
   );

@@ -1,3 +1,5 @@
+import { getInitials, getStatusPillClass } from "../../../modules/apps/shared_detail/core/detailHelpers";
+
 type OrgOffice = { id?: string; name?: string; address?: string };
 type OrgEnquiry = { id?: string; name?: string; subtitle?: string; status?: string; date?: string };
 type OrgData = {
@@ -13,9 +15,6 @@ type OrgData = {
     scheduled_change?: string;
   } | null;
 };
-
-const initials = (name?: string | null) =>
-  (name ?? "").trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("") || "•";
 
 // ponytail: Replace dummy fallbacks when organization offices/enquiries/subscription APIs are connected.
 const DUMMY_ENQUIRIES: OrgEnquiry[] = [
@@ -88,7 +87,7 @@ export function RecentEnquiriesCard({ data, onSelectTab }: { data: OrgData; onSe
           <div key={item.id ?? idx} className="d-flex flex-wrap justify-content-between align-items-center gap-3" style={{ padding: "11px 0", borderBottom: idx < enquiries.length - 1 ? "1px solid #f0eae1" : undefined }}>
             <div className="d-flex align-items-center gap-3" style={{ minWidth: 0 }}>
               <span style={{ width: 32, height: 32, borderRadius: "50%", background: "#edf2fa", color: "#2d5594", fontSize: 11, fontWeight: 600, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                {initials(item.name)}
+                {getInitials(item.name)}
               </span>
               <div style={{ minWidth: 0 }}>
                 <div className="fw-semibold text-truncate" style={{ fontSize: 13 }}>{item.name}</div>
@@ -98,7 +97,7 @@ export function RecentEnquiriesCard({ data, onSelectTab }: { data: OrgData; onSe
               </div>
             </div>
             <div className="text-end">
-              <span style={{ background: "#fef3dc", color: "#9a6700", borderRadius: 6, padding: "2px 8px", fontSize: 11, fontWeight: 600 }}>
+              <span className={getStatusPillClass(item.status || "Pending")}>
                 {item.status || "Open"}
               </span>
               {item.date && <div style={{ fontSize: 11, color: "#7a6b5d", marginTop: 3 }}>{item.date}</div>}
@@ -130,7 +129,7 @@ export function SubscriptionCard({ data, onTriggerAction }: { data: OrgData; onT
           <div key={label} className="briksy-d-kv">
             <span style={{ color: "#635547" }}>{label}</span>
             {label === "Status" ? (
-              <span style={{ background: "#e8f5ee", color: "#1f7a4c", borderRadius: 6, padding: "2px 8px", fontSize: 11.5, fontWeight: 600 }}>
+              <span className={getStatusPillClass(String(val))}>
                 {val}
               </span>
             ) : (

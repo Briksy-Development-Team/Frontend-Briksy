@@ -1,16 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { DetailConfig, TableSectionConfig } from "./core/DetailTypes";
+import type { DetailConfig } from "./core/DetailTypes";
 import WorkspaceHeader from "./components/WorkspaceHeader";
 import SectionRenderer from "./components/SectionRenderer";
 import CampaignJourneyCard from "./components/sections/CampaignJourneyCard";
-import TimelineWidget from "./components/sections/TimelineWidget";
-import RelatedTable from "./components/sections/RelatedTable";
-import BillingTabPanel from "./components/sections/BillingTabPanel";
-import ProfileFieldsTabPanel from "./components/sections/ProfileFieldsTabPanel";
-import { listingSummaries } from "../shared_table/listingSummaries";
-import { fetchInquiries } from "../../../services/features/inquiries/inquiry.slice";
-import { inquiryConfig } from "../../../services/features/inquiries/inquiry.config";
-import { store, type RootState } from "../../../services/store";
+import StandardTabFallback from "./components/StandardTabFallback";
+import { STANDARD_TABS } from "./core/standardDetailTabs";
 import { getDisplayId } from "../../../services/utils/displayId";
 import type { RowAction } from "../shared_table/entity-list/table/EntityTable";
 import { usePermissionAccess } from "../../auth";
@@ -51,40 +45,6 @@ type Props<T> = {
 
 const fmtBannerDate = (val?: string | null) =>
   val ? new Date(val).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : null;
-
-// ponytail: Shared default detail tabs appended when missing; replace empty-tab card with real sections later.
-const STANDARD_TABS: Array<{ id: string; label: string; aliases: string[] }> = [
-  { id: "billing", label: "Billing", aliases: ["billing"] },
-  { id: "enquiries", label: "Enquiries", aliases: ["enquiries", "inquiries", "enquir"] },
-  { id: "emails", label: "Emails", aliases: ["emails", "email"] },
-  { id: "support", label: "Support", aliases: ["support"] },
-  { id: "activity", label: "Activity", aliases: ["activity"] },
-  { id: "notes", label: "Notes", aliases: ["notes", "note"] },
-  { id: "profile_fields", label: "Profile fields", aliases: ["profile_fields", "profile field"] },
-];
-
-const sharedEnquiriesSection: TableSectionConfig<Record<string, unknown>> = {
-  id: "shared_enquiries",
-  type: "table",
-  title: "Related Enquiries",
-  gridColumnSpan: 12,
-  listingSummary: (rec) =>
-    rec?.id && window.location.pathname.startsWith("/super-admin/") ? listingSummaries.inquiries : undefined,
-  scopeFilters: (rec) => {
-    if (!rec?.id) return {};
-    if ("abn" in rec || "business_type" in rec) return { organization_id: rec.id };
-    if ("organization_id" in rec && rec.organization_id && !("price" in rec)) return { organization_id: rec.organization_id };
-    if ("email" in rec && "mobile_number" in rec) return { user_id: rec.id };
-    return {};
-  },
-  fetchFn: (params, rec) => {
-    if (!rec?.id) return;
-    void store.dispatch(fetchInquiries(params));
-  },
-  dataSelector: (state: RootState) => state.inquiries.data,
-  totalSelector: (state: RootState) => state.inquiries.total,
-  columns: inquiryConfig.columns,
-};
 
 export default function DynamicWorkspace<T>({ config, data, isLoading, error, rowActions }: Props<T>) {
   const { hasPermission } = usePermissionAccess();
@@ -392,24 +352,12 @@ export default function DynamicWorkspace<T>({ config, data, isLoading, error, ro
           )}
           {visibleSections.length === 0 && (
             <div className="col-12">
-              {activeTab === "activity" ? (
-                <TimelineWidget config={{ id: "activity_timeline", type: "timeline", title: "Activity Timeline" }} data={data} />
-              ) : activeTab === "enquiries" ? (
-                <RelatedTable config={sharedEnquiriesSection} data={data as Record<string, unknown>} />
-              ) : activeTab === "billing" ? (
-                <BillingTabPanel data={data} onTriggerAction={editTrigger} />
-              ) : activeTab === "profile_fields" ? (
-                <ProfileFieldsTabPanel data={data} />
-              ) : activeTab === "notes" ? (
-                <SectionRenderer config={{ id: "notes", type: "notes", title: "Internal Notes" }} data={data} />
-              ) : (
-                <div className="briksy-d-card py-8 text-center">
-                  <div className="briksy-d-card-title mb-1">{currentTabConfig?.label || "Section"}</div>
-                  <div style={{ fontSize: 13, color: "#7a6b5d" }}>
-                    Details for {currentTabConfig?.label || "this section"} will appear here.
-                  </div>
-                </div>
-              )}
+              <StandardTabFallback
+                tabId={activeTab}
+                tabLabel={currentTabConfig?.label}
+                data={data}
+                onTriggerAction={editTrigger}
+              />
             </div>
           )}
         </div>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { getDisplayId } from "../../../../../services/utils/displayId";
+import { getStatusPillClass } from "../../core/detailHelpers";
 
 const fmtDate = (val?: unknown) => {
   if (typeof val !== "string" || !val) return null;
@@ -81,7 +82,7 @@ export default function ProfileFieldsTabPanel({ data }: { data: unknown }) {
               <div key={f.label} style={f.full ? { gridColumn: "1 / -1" } : undefined}>
                 <div className="briksy-d-label">{f.label}</div>
                 {f.label === "Status" ? (
-                  <span style={{ background: "#e8f5ee", color: "#1f7a4c", borderRadius: 6, padding: "2px 8px", fontSize: 11.5, fontWeight: 600 }} className="d-inline-block text-capitalize">
+                  <span className={`${getStatusPillClass(String(f.value))} text-capitalize`}>
                     {f.value}
                   </span>
                 ) : (
@@ -100,16 +101,7 @@ export default function ProfileFieldsTabPanel({ data }: { data: unknown }) {
           </div>
           <div className="briksy-d-kv">
             <span style={{ color: "#635547" }}>Marketing consent</span>
-            <span
-              style={{
-                background: optedIn ? "#e8f5ee" : "#fbeae8",
-                color: optedIn ? "#1f7a4c" : "#c0392b",
-                borderRadius: 6,
-                padding: "2px 8px",
-                fontSize: 11.5,
-                fontWeight: 600,
-              }}
-            >
+            <span className={getStatusPillClass(optedIn ? "opted in" : "opted out")}>
               {optedIn ? "Opted in" : "Opted out"}
             </span>
           </div>

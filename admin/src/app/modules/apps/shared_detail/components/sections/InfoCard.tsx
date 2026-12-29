@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import type { InfoSectionConfig } from "../../core/DetailTypes";
+import { getStatusPillClass } from "../../core/detailHelpers";
 
 type Props<T> = {
   config: InfoSectionConfig<T>;
@@ -28,21 +29,13 @@ const isUnsetValue = (val: unknown) => {
   return false;
 };
 
-const getStatusColors = (raw: string) => {
-  const lower = raw.toLowerCase();
-  if (/publish|approv|active|paid|verif|complet/.test(lower)) return { bg: "#e8f5ee", color: "#1f7a4c" };
-  if (/reject|cancel|fail|inact|expir|block/.test(lower)) return { bg: "#fbeae8", color: "#c0392b" };
-  return { bg: "#fef3dc", color: "#9a6700" };
-};
-
 const renderFieldValue = (label: string, val: unknown): React.ReactNode => {
   if (val === null || val === undefined || val === "") return <span style={{ color: "#8c7d6e" }}>—</span>;
   const str = String(val);
   const lowerLbl = label.toLowerCase();
   if (lowerLbl === "status" || lowerLbl.endsWith(" status")) {
-    const tone = getStatusColors(str);
     return (
-      <span style={{ background: tone.bg, color: tone.color, borderRadius: 6, padding: "2px 8px", fontSize: 11.5, fontWeight: 600 }} className="d-inline-block text-capitalize">
+      <span className={`${getStatusPillClass(str)} text-capitalize`}>
         {val as React.ReactNode}
       </span>
     );
