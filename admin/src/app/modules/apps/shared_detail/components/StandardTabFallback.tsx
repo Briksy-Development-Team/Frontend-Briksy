@@ -10,7 +10,7 @@ type Props<T> = {
   tabId: string;
   tabLabel?: string;
   data: T | null;
-  onTriggerAction?: () => void;
+  onTriggerAction?: (labelMatch: string) => void;
 };
 
 type TabRenderer<T> = (props: Props<T>) => ReactNode;

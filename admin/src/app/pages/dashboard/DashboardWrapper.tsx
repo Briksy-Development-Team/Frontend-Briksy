@@ -1,6 +1,5 @@
 import { FC, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ToolbarWrapper } from "../../../_metronic/layout/components/toolbar";
 import { Content } from "../../../_metronic/layout/components/content";
 import { useAuth, useRoleAccess } from "../../modules/auth";
 import {
@@ -125,7 +124,6 @@ const DashboardPage: FC = () => {
 
   return (
     <>
-      <ToolbarWrapper />
       <Content>
         <div className="briksy-dash-root">
           <DashboardShellStyles />

@@ -129,121 +129,188 @@ export default function AdminBillingPage() {
       <PageHeader title="Billing" subtitle="Choose a plan and optional add-ons" />
       {current ? (
         <div
-          className="card mb-6 overflow-hidden border-0 shadow-sm"
+          className="mb-4"
           style={{
-            background: "linear-gradient(135deg, rgba(245, 85, 26, 0.08) 0%, rgba(52, 37, 17, 0.03) 100%)",
-            border: "1.5px solid rgba(245, 85, 26, 0.2)",
-            borderRadius: "16px",
+            background: "#f7f4ef",
+            border: "1px solid #e6ddd2",
+            borderRadius: 12,
+            padding: "14px 20px",
           }}
         >
-          <div className="card-body p-6 d-flex align-items-center justify-content-between flex-wrap gap-4">
-            <div className="d-flex align-items-center gap-4">
-              <div
-                className="d-flex align-items-center justify-content-center rounded-circle text-white shadow-sm"
-                style={{ width: 44, height: 44, background: "#f5551a", fontSize: 20 }}
-              >
-                ⚡
-              </div>
-              <div>
-                <span className="text-muted fs-8 fw-bold text-uppercase" style={{ letterSpacing: "0.05em" }}>
-                  Active Subscription
-                </span>
-                <h3 className="mb-0 fw-bolder text-gray-900 fs-4">
-                  {current.plan?.name ?? "No Active Plan"}
-                  <span
-                    className={`badge ms-3 fs-8 py-2 px-3 text-capitalize ${
-                      current.status === "active" ? "bg-success text-white" : "bg-warning text-dark"
-                    }`}
-                    style={{ borderRadius: 12 }}
-                  >
-                    ✓ {current.status}
-                  </span>
-                </h3>
-              </div>
-              <div className="d-flex align-items-center gap-3 flex-wrap">
-                <div>
-                  <div className="text-muted fs-8 fw-bold text-uppercase">Latest invoice</div>
-                  <div className="fw-semibold">{current.latest_invoice_id ?? "No invoice yet"}</div>
+          <div className="d-flex align-items-center justify-content-between flex-wrap gap-4">
+            <div className="d-flex align-items-center gap-4 flex-wrap">
+              <div className="d-flex align-items-center gap-3">
+                <div
+                  className="d-flex align-items-center justify-content-center"
+                  style={{ width: 34, height: 34, borderRadius: 9, background: "#2e2214", color: "#ffffff", flexShrink: 0 }}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                  </svg>
                 </div>
-                {current.invoice_download_url ? (
-                  <a
-                    className="btn btn-sm btn-light-primary"
-                    href={current.invoice_download_url}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Download invoice
-                  </a>
-                ) : null}
-                <Link className="btn btn-sm btn-light" to="/admin/invoices">
-                  View all invoices
-                </Link>
+                <div>
+                  <div className="fw-semibold text-uppercase" style={{ fontSize: 10.5, letterSpacing: "0.05em", color: "#7a6b5d" }}>
+                    Active Subscription
+                  </div>
+                  <div className="d-flex align-items-center gap-2 mt-1">
+                    <span className="fw-semibold" style={{ fontSize: 15, color: "#1f160d" }}>
+                      {current.plan?.name ?? "No Active Plan"}
+                    </span>
+                    <span
+                      className="text-capitalize fw-semibold"
+                      style={{
+                        background: current.status === "active" ? "#e8f5ee" : "#fef3dc",
+                        color: current.status === "active" ? "#1f7a4c" : "#9a6700",
+                        border: current.status === "active" ? "1px solid #c5e6d2" : "1px solid #f0dcad",
+                        borderRadius: 999,
+                        padding: "2px 9px",
+                        fontSize: 11,
+                      }}
+                    >
+                      ✓ {current.status}
+                    </span>
+                  </div>
+                </div>
               </div>
+
+              <div className="d-none d-sm-block" style={{ width: 1, height: 28, background: "#e2d9cd" }} />
+
+              <div>
+                <div className="fw-semibold text-uppercase" style={{ fontSize: 10.5, letterSpacing: "0.05em", color: "#7a6b5d" }}>
+                  Latest Invoice
+                </div>
+                <div className="mt-1" style={{ fontSize: 12.5, color: "#1f160d", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>
+                  {current.latest_invoice_id ?? "No invoice yet"}
+                </div>
+              </div>
+            </div>
+
+            <div className="d-flex align-items-center gap-2 flex-wrap">
+              {current.invoice_download_url ? (
+                <a
+                  className="d-inline-flex align-items-center gap-2 text-decoration-none"
+                  href={current.invoice_download_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{
+                    background: "#ffffff",
+                    border: "1px solid #dfd6ca",
+                    borderRadius: 8,
+                    padding: "7px 14px",
+                    fontSize: 12.5,
+                    fontWeight: 500,
+                    color: "#1f160d",
+                  }}
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  Download invoice
+                </a>
+              ) : null}
+              <Link
+                className="d-inline-flex align-items-center text-decoration-none"
+                to="/admin/invoices"
+                style={{
+                  background: "#ffffff",
+                  border: "1px solid #dfd6ca",
+                  borderRadius: 8,
+                  padding: "7px 14px",
+                  fontSize: 12.5,
+                  fontWeight: 500,
+                  color: "#1f160d",
+                }}
+              >
+                View all invoices
+              </Link>
             </div>
           </div>
         </div>
       ) : null}
 
       <div className="row g-5">
-        {/* Plans Catalog Full Width Column (4 per row desktop, 2 tablet, 1 mobile) */}
         <div className="col-12">
-          <div className="card mb-6 border-0 shadow-sm" style={{ borderRadius: 18, background: "#fff" }}>
-            <div className="card-body py-4 px-6 d-flex align-items-center justify-content-between flex-wrap gap-4">
-              <div>
-                <h4 className="fw-bolder text-gray-900 mb-1">Billing Cycle</h4>
-                <p className="text-muted fs-7 mb-0">Choose annual billing to receive a 20% discount on all plans</p>
-              </div>
-              <div
-                className="d-inline-flex align-items-center p-1"
-                style={{ background: "#f5f2ed", borderRadius: 30, border: "1px solid #ede8e4" }}
+          <div
+            className="mb-4 d-flex align-items-center justify-content-between flex-wrap gap-4"
+            style={{
+              background: "#ffffff",
+              border: "1px solid #e6ddd2",
+              borderRadius: 12,
+              padding: "16px 20px",
+            }}
+          >
+            <div>
+              <h4 className="fw-semibold mb-1" style={{ fontSize: 16, color: "#1f160d" }}>
+                Choose Your Plan
+              </h4>
+              <p className="mb-0" style={{ fontSize: 12.5, color: "#7a6b5d" }}>
+                {current?.plan?.name ? (
+                  <>
+                    Current plan: <span className="fw-semibold" style={{ color: "#1f160d" }}>{current.plan.name}</span> — upgrade anytime or switch to annual billing to save 20%.
+                  </>
+                ) : (
+                  "Upgrade anytime or switch to annual billing to save 20%."
+                )}
+              </p>
+            </div>
+
+            <div
+              className="d-inline-flex align-items-center"
+              style={{ background: "#faf8f5", borderRadius: 10, border: "1px solid #e6ddd2", padding: 3 }}
+            >
+              <button
+                type="button"
+                className="border-0 fw-semibold"
+                style={{
+                  borderRadius: 7,
+                  padding: "6px 14px",
+                  fontSize: 12.5,
+                  background: billingCycle === "monthly" ? "#2e2214" : "transparent",
+                  color: billingCycle === "monthly" ? "#ffffff" : "#4a3d31",
+                  transition: "all 0.15s ease",
+                  cursor: "pointer",
+                }}
+                onClick={() => setBillingCycle("monthly")}
               >
-                <button
-                  type="button"
-                  className="btn btn-sm px-6 py-2 fw-bold"
+                Monthly
+              </button>
+              <button
+                type="button"
+                className="border-0 fw-semibold d-inline-flex align-items-center gap-2"
+                style={{
+                  borderRadius: 7,
+                  padding: "6px 12px",
+                  fontSize: 12.5,
+                  background: billingCycle === "yearly" ? "#2e2214" : "transparent",
+                  color: billingCycle === "yearly" ? "#ffffff" : "#4a3d31",
+                  transition: "all 0.15s ease",
+                  cursor: "pointer",
+                }}
+                onClick={() => setBillingCycle("yearly")}
+              >
+                Annual
+                <span
+                  className="fw-semibold"
                   style={{
-                    borderRadius: 24,
-                    background: billingCycle === "monthly" ? "#f5551a" : "transparent",
-                    color: billingCycle === "monthly" ? "#fff" : "#6b5846",
-                    border: "none",
-                    boxShadow: billingCycle === "monthly" ? "0 4px 12px rgba(245,85,26,0.3)" : "none",
-                    transition: "all 0.2s",
+                    background: billingCycle === "yearly" ? "rgba(255,255,255,0.18)" : "#e8f5ee",
+                    color: billingCycle === "yearly" ? "#ffffff" : "#1f7a4c",
+                    borderRadius: 999,
+                    padding: "2px 7px",
+                    fontSize: 10.5,
                   }}
-                  onClick={() => setBillingCycle("monthly")}
                 >
-                  Monthly
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-sm px-6 py-2 fw-bold d-flex align-items-center gap-2"
-                  style={{
-                    borderRadius: 24,
-                    background: billingCycle === "yearly" ? "#f5551a" : "transparent",
-                    color: billingCycle === "yearly" ? "#fff" : "#6b5846",
-                    border: "none",
-                    boxShadow: billingCycle === "yearly" ? "0 4px 12px rgba(245,85,26,0.3)" : "none",
-                    transition: "all 0.2s",
-                  }}
-                  onClick={() => setBillingCycle("yearly")}
-                >
-                  Annual
-                  <span
-                    className="badge py-1 px-2 fs-9 fw-bolder"
-                    style={{
-                      background: billingCycle === "yearly" ? "#fff" : "#10b981",
-                      color: billingCycle === "yearly" ? "#f5551a" : "#fff",
-                      borderRadius: 10,
-                    }}
-                  >
-                    Save 20%
-                  </span>
-                </button>
-              </div>
+                  Save 20%
+                </span>
+              </button>
             </div>
           </div>
 
           <SubscriptionList
             plans={catalogPlans}
             canManage={false}
+            hideHeader
             billingCycle={billingCycle}
             onSelectPlan={(plan) => handleSelectPlan(plan)}
           />
