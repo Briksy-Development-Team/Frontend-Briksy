@@ -64,7 +64,7 @@ function Section<T extends { id: string | number }>({
         <h2 className="text-[1.5rem] ml-2 font-medium tracking-tight text-primary-brown">
           {title}
         </h2>
-        <p className="mt-2 ml-2 text-sm text-[#8B6F54]">
+        <p className="mt-2 ml-2 text-sm text-muted-brown">
           No {title.toLowerCase()} available
         </p>
       </div>

@@ -29,7 +29,7 @@ export const NewPasswordScreen = ({ go }: { go: (s: Screen) => void }) => {
           value={pw}
           onChange={e => setPw(e.target.value)}
         >
-          <button type="button" onClick={() => setShowPw(!showPw)} className="absolute right-[0.75rem] top-1/2 -translate-y-1/2 text-[#A89F95] hover:text-[primary-brown] transition-colors">
+          <button type="button" onClick={() => setShowPw(!showPw)} className="absolute right-[0.75rem] top-1/2 -translate-y-1/2 text-taupe hover:text-[primary-brown] transition-colors">
             {showPw ? <EyeOff className="w-[1.25rem] h-[1.25rem]" /> : <Eye className="w-[1.25rem] h-[1.25rem]" />}
           </button>
         </Field>
@@ -40,7 +40,7 @@ export const NewPasswordScreen = ({ go }: { go: (s: Screen) => void }) => {
           value={confirm}
           onChange={e => setConfirm(e.target.value)}
         >
-          <button type="button" onClick={() => setShowConfirm(!showConfirm)} className="absolute right-[0.75rem] top-1/2 -translate-y-1/2 text-[#A89F95] hover:text-[primary-brown] transition-colors">
+          <button type="button" onClick={() => setShowConfirm(!showConfirm)} className="absolute right-[0.75rem] top-1/2 -translate-y-1/2 text-taupe hover:text-[primary-brown] transition-colors">
             {showConfirm ? <EyeOff className="w-[1.25rem] h-[1.25rem]" /> : <Eye className="w-[1.25rem] h-[1.25rem]" />}
           </button>
         </Field>

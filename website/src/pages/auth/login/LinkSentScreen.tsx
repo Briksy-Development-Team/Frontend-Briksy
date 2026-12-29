@@ -19,7 +19,7 @@ export const LinkSentScreen = ({ go }: { go: (s: Screen) => void }) => (
           height="20"
           viewBox="0 0 24 24"
           fill="none"
-          stroke="#7C5F42"
+          stroke="var(--color-primary-light-brown)"
           strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -35,7 +35,7 @@ export const LinkSentScreen = ({ go }: { go: (s: Screen) => void }) => (
       subtitle="We sent a reset link. It expires in 30 minutes and can only be used once."
     />
 
-    <span className="bg-[#F8F4EE] rounded-[0.875rem] p-2 space-y-2">
+    <span className="bg-cream rounded-[0.875rem] p-2 space-y-2">
       <p>Didn't arrive?</p>
       <p>
         Check your spam folder, and make sure you used the address you signed up

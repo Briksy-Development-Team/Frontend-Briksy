@@ -99,7 +99,7 @@ export const AuthModalLayout = ({
         {/* Left panel - identical across Login and Register */}
         <aside
           aria-label="Briksy highlights"
-          className="relative shrink-0 hidden lg:flex flex-col justify-between w-[23.875rem] px-[2.25rem] py-[2.25rem] overflow-hidden bg-[#0E0D0A] text-white"
+          className="relative shrink-0 hidden lg:flex flex-col justify-between w-[23.875rem] px-[2.25rem] py-[2.25rem] overflow-hidden bg-ink-black text-white"
         >
           <img
             src={Brandpanel}
@@ -124,18 +124,18 @@ export const AuthModalLayout = ({
                 <br />
                 Journey,
                 <br />
-                <span className="text-[#BE9D7C]">all in one place.</span>
+                <span className="text-tan">all in one place.</span>
               </h2>
               <span
                 aria-hidden="true"
-                className="block w-[2.75rem] h-[0.1875rem] rounded-full bg-[#BE9D7C]"
+                className="block w-[2.75rem] h-[0.1875rem] rounded-full bg-tan"
               />
             </div>
 
             <ul className="flex flex-col gap-[1.25rem] pt-[0.25rem]">
               {AUTH_PANEL_HIGHLIGHTS.map(({ lines, icon }) => (
                 <li key={lines[0]} className="flex items-center gap-[0.9375rem]">
-                  <span className="h-[2.625rem] w-[2.625rem] shrink-0 rounded-full bg-[#7A634C]/90 border-[0.0625rem] border-[#C6A786]/25 text-white flex items-center justify-center">
+                  <span className="h-[2.625rem] w-[2.625rem] shrink-0 rounded-full bg-hazel-dark/90 border-[0.0625rem] border-camel-soft/25 text-white flex items-center justify-center">
                     {icon}
                   </span>
                   <span className="text-[0.9375rem] font-medium leading-[1.3] text-white">
@@ -148,7 +148,7 @@ export const AuthModalLayout = ({
             </ul>
           </div>
 
-          <div className="relative z-10 inline-flex items-center gap-[0.625rem] self-start rounded-full border-[0.0625rem] border-[#BE9D7C]/65 bg-[#0E0D0A]/15 backdrop-blur-[0.25rem] px-[1.375rem] py-[0.5625rem] text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-white/95 select-none">
+          <div className="relative z-10 inline-flex items-center gap-[0.625rem] self-start rounded-full border-[0.0625rem] border-tan/65 bg-ink-black/15 backdrop-blur-[0.25rem] px-[1.375rem] py-[0.5625rem] text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-white/95 select-none">
             <span>BUY</span>
             <span aria-hidden="true">·</span>
             <span>BUILD</span>
@@ -242,7 +242,7 @@ export const Field = ({ label, error, children, ...props }: { label: string; err
   <div className="flex flex-col gap-2 mb-3 lg:mb-0 w-full">
     <label className="text-sm font-medium text-primary-brown">{label}</label>
     <div className="relative">
-      <input {...props} className={`w-full border rounded-[0.375rem] px-3 py-3 text-sm text-primary-brown placeholder:text-primary-light-brown outline-none transition-colors ${error ? 'border-red-400' : 'border-[#CBD5E1] focus:border-primary-brown'} ${props.className ?? ''}`} />
+      <input {...props} className={`w-full border rounded-[0.375rem] px-3 py-3 text-sm text-primary-brown placeholder:text-primary-light-brown outline-none transition-colors ${error ? 'border-red-400' : 'border-slate-muted-border focus:border-primary-brown'} ${props.className ?? ''}`} />
       {children}
     </div>
     {error && <p className="text-[0.688rem] text-red-500">{error}</p>}
@@ -250,13 +250,13 @@ export const Field = ({ label, error, children, ...props }: { label: string; err
 );
 
 export const Btn = ({ children, className = '', ...props }: ButtonHTMLAttributes<HTMLButtonElement>) => (
-  <button {...props} className={`w-full bg-primary-brown text-[#EEECE0] font-medium rounded-full py-[0.5rem] h-[3.125rem] transition-colors cursor-pointer hover:bg-[#281c0c] disabled:opacity-70 ${className}`}>{children}</button>
+  <button {...props} className={`w-full bg-primary-brown text-white-100 font-medium rounded-full py-[0.5rem] h-[3.125rem] transition-colors cursor-pointer hover:bg-dark-bark disabled:opacity-70 ${className}`}>{children}</button>
 );
 
 export const StepIndicator = ({ step, go }: { step: number; go?: (s: RegisterStep) => void }) => (
   <div className="flex flex-col gap-1">
     <div className="flex gap-1.5">
-      {[1, 2].map(i => <div key={i} className={`h-[0.1875rem] flex-1 rounded-full ${i <= step ? 'bg-primary-brown' : 'bg-[#EDE8E4]'}`} />)}
+      {[1, 2].map(i => <div key={i} className={`h-[0.1875rem] flex-1 rounded-full ${i <= step ? 'bg-primary-brown' : 'bg-sand'}`} />)}
     </div>
     <div className="flex justify-between text-[0.7rem] text-primary-light-brown">
       <span>Step {step} of 2</span>
@@ -267,12 +267,12 @@ export const StepIndicator = ({ step, go }: { step: number; go?: (s: RegisterSte
 
 // Used by login screens
 export const IconBubble = ({ children }: { children: ReactNode }) => (
-  <div className="w-11 h-11 rounded-full bg-[#F8F4EE] flex items-center justify-center">{children}</div>
+  <div className="w-11 h-11 rounded-full bg-cream flex items-center justify-center">{children}</div>
 );
 
 export const RuleItem = ({ met, label }: { met: boolean; label: string }) => (
-  <div className="flex items-center gap-2.5 text-xs select-none transition-colors" style={{ color: met ? '#342511' : '#A89F95' }}>
-    <span className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-all duration-200 ${met ? 'bg-primary-brown border-primary-brown text-white' : 'border-[#EDE8E4] bg-white'}`}>
+  <div className="flex items-center gap-2.5 text-xs select-none transition-colors" style={{ color: met ? 'var(--color-primary-brown)' : 'var(--color-taupe)' }}>
+    <span className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-all duration-200 ${met ? 'bg-primary-brown border-primary-brown text-white' : 'border-sand bg-white'}`}>
       {met && (
         <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
           <path d="M1.5 4l2 2 3-3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -285,7 +285,7 @@ export const RuleItem = ({ met, label }: { met: boolean; label: string }) => (
 
 export const SocialAuthButtons = ({ title = 'Or continue with', showLabel = false }: { title?: string; showLabel?: boolean }) => (
   <div className="flex flex-col gap-3.5">
-    {title && <p className="text-center text-sm text-[#7C5F42]">{title}</p>}
+    {title && <p className="text-center text-sm text-primary-light-brown">{title}</p>}
     <div className="flex items-center gap-3 w-full">
       {[
         { src: appleIcon, name: 'Apple' },
@@ -295,7 +295,7 @@ export const SocialAuthButtons = ({ title = 'Or continue with', showLabel = fals
           key={name}
           type="button"
           aria-label={`Continue with ${name}`}
-          className="flex-1 h-[3.125rem] border border-[#8B6F54] rounded-full flex items-center justify-center gap-2 hover:bg-[#F8F4EE]/60 transition-colors cursor-pointer text-sm font-medium text-primary-brown"
+          className="flex-1 h-[3.125rem] border border-muted-brown rounded-full flex items-center justify-center gap-2 hover:bg-cream/60 transition-colors cursor-pointer text-sm font-medium text-primary-brown"
         >
           <img src={src} alt={name} className="w-[1.375rem] h-[1.40625rem]" />
           {showLabel && <span>{name}</span>}
@@ -304,7 +304,7 @@ export const SocialAuthButtons = ({ title = 'Or continue with', showLabel = fals
     </div>
     <Link
       to="/"
-      className="self-center pt-1 text-sm font-medium text-[#7C5F42] hover:text-primary-brown hover:underline underline-offset-4 transition-colors"
+      className="self-center pt-1 text-sm font-medium text-primary-light-brown hover:text-primary-brown hover:underline underline-offset-4 transition-colors"
     >
       Back to Home
     </Link>

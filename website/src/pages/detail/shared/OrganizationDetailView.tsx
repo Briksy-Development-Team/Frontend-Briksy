@@ -287,10 +287,10 @@ export function OrganizationDetailView({
   };
 
   const quickActionClass =
-    "flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#EDE8E4] bg-white py-3 text-[12px] font-medium text-primary-brown hover:bg-white-50 transition cursor-pointer";
+    "flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-sand bg-white py-3 text-[12px] font-medium text-primary-brown hover:bg-white-50 transition cursor-pointer";
 
   return (
-    <div className="min-h-screen md:mt-20 mt-0 font-helvetica bg-[#F8F4EE] flex flex-col md:pb-0">
+    <div className="min-h-screen md:mt-20 mt-0 font-helvetica bg-cream flex flex-col md:pb-0">
       <main className="flex-1 w-full max-w-[1920px] mx-auto px-4 sm:px-8 lg:px-20 pb-6 md:py-6">
         <div className="hidden md:flex flex-col sm:flex-row justify-between sm:items-center mb-6 gap-4">
           <Breadcrumb
@@ -327,15 +327,15 @@ export function OrganizationDetailView({
               {!isOrgSidebar && (
                 <div className="flex items-center gap-1.5 text-[12.5px] lg:hidden">
                   <span
-                    className={`h-2 w-2 rounded-full ${new Date().getDay() === 0 ? "bg-[#98928E]" : "bg-[#1D7A47]"}`}
+                    className={`h-2 w-2 rounded-full ${new Date().getDay() === 0 ? "bg-ash" : "bg-success"}`}
                   />
                   <span
-                    className={`font-medium ${new Date().getDay() === 0 ? "text-[#7C5F42]" : "text-[#1D7A47]"}`}
+                    className={`font-medium ${new Date().getDay() === 0 ? "text-primary-light-brown" : "text-success"}`}
                   >
                     {new Date().getDay() === 0 ? "Closed today" : "Open now"}
                   </span>
                   {new Date().getDay() !== 0 && (
-                    <span className="text-[#7C5F42]">· Closes 7:00pm</span>
+                    <span className="text-primary-light-brown">· Closes 7:00pm</span>
                   )}
                 </div>
               )}
@@ -397,14 +397,14 @@ export function OrganizationDetailView({
               </div>
 
               {resolvedAboutStats.length > 0 && (
-                <div className="grid grid-cols-3 divide-x divide-[#EDE8E4] rounded-2xl border border-[#EDE8E4] bg-white py-3 lg:hidden">
+                <div className="grid grid-cols-3 divide-x divide-sand rounded-2xl border border-sand bg-white py-3 lg:hidden">
                   {resolvedAboutStats.slice(0, 3).map((stat, idx) => (
                     <div
                       key={`${stat.label}-${idx}`}
                       className="flex flex-col items-center justify-center px-2 text-center min-w-0"
                     >
                       {stat.href ? <a href={stat.href} target="_blank" rel="noreferrer" className="text-[15px] font-semibold text-primary-brown underline underline-offset-2 truncate max-w-full">{stat.value}</a> : <strong className="text-[15px] font-semibold text-primary-brown truncate max-w-full">{stat.value}</strong>}
-                      {stat.href ? <a href={stat.href} target="_blank" rel="noreferrer" className="text-[11px] text-[#7C5F42] underline underline-offset-2 truncate max-w-full">{stat.label}</a> : <span className="text-[11px] text-[#7C5F42] truncate max-w-full">{stat.label}</span>}
+                      {stat.href ? <a href={stat.href} target="_blank" rel="noreferrer" className="text-[11px] text-primary-light-brown underline underline-offset-2 truncate max-w-full">{stat.label}</a> : <span className="text-[11px] text-primary-light-brown truncate max-w-full">{stat.label}</span>}
                     </div>
                   ))}
                 </div>
@@ -418,10 +418,10 @@ export function OrganizationDetailView({
               <BuilderAbout about={aboutData} stats={resolvedAboutStats} />
             </div>
             {(organization.agents?.length ?? 0) > 0 && (
-              <div id="agents" className="order-5 lg:order-none rounded-2xl border border-[#EDE8E4] bg-white p-5 sm:p-7">
+              <div id="agents" className="order-5 lg:order-none rounded-2xl border border-sand bg-white p-5 sm:p-7">
                 <div className="mb-5 flex items-center justify-between gap-4"><div><h2 className="text-xl font-semibold text-primary-brown">Meet Our Agents</h2><p className="mt-1 text-sm text-primary-light-brown">Professional agents from {organization.name}.</p></div><a className="text-sm font-semibold text-primary-brown underline" href="/result?type=agents&tab=real-estate">View all agents</a></div>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  {organization.agents?.map((agent) => <a key={agent.id} href={`/agent/${agent.slug}`} className="flex gap-4 rounded-xl border border-[#EDE8E4] p-3 transition hover:border-primary-brown"><div className="h-16 w-16 shrink-0 overflow-hidden rounded-full bg-[#e8ded3]"><SafeImage size="small" src={agent.photo_url} alt={agent.display_name || "Agent"} className="h-full w-full object-cover" /></div><div className="min-w-0"><h3 className="truncate font-semibold text-primary-brown">{agent.display_name || "Real Estate Agent"}</h3><p className="text-sm text-primary-light-brown">{agent.designation || "Real Estate Agent"}</p>{agent.service_areas?.length ? <p className="mt-1 truncate text-xs text-primary-light-brown">{agent.service_areas.slice(0, 2).join(", ")}</p> : null}</div></a>)}
+                  {organization.agents?.map((agent) => <a key={agent.id} href={`/agent/${agent.slug}`} className="flex gap-4 rounded-xl border border-sand p-3 transition hover:border-primary-brown"><div className="h-16 w-16 shrink-0 overflow-hidden rounded-full bg-avatar-bg"><SafeImage size="small" src={agent.photo_url} alt={agent.display_name || "Agent"} className="h-full w-full object-cover" /></div><div className="min-w-0"><h3 className="truncate font-semibold text-primary-brown">{agent.display_name || "Real Estate Agent"}</h3><p className="text-sm text-primary-light-brown">{agent.designation || "Real Estate Agent"}</p>{agent.service_areas?.length ? <p className="mt-1 truncate text-xs text-primary-light-brown">{agent.service_areas.slice(0, 2).join(", ")}</p> : null}</div></a>)}
                 </div>
               </div>
             )}

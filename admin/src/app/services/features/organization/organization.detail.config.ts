@@ -1,3 +1,4 @@
+import { createElement } from "react";
 import { listingSummaries } from "../../../modules/apps/shared_table/listingSummaries";
 import type { DetailConfig } from "../../../modules/apps/shared_detail/core/DetailTypes";
 import { fetchStaff } from "../staff/staff.slice";
@@ -9,6 +10,7 @@ import { serviceListConfig } from "../service/service_list.config";
 import { store, type RootState } from "../../store";
 import { getDisplayId } from "../../utils/displayId";
 import BuilderProjectsReviewSection from "./BuilderProjectsReviewSection";
+import { OfficesCard, QuickActionsCard, RecentEnquiriesCard, SubscriptionCard } from "./OrganizationOverviewWidgets";
 
 const getOrganizationId = (data: any) => String(data?.id ?? data?.organization_id ?? "");
 
@@ -107,7 +109,15 @@ export const organizationDetailConfig: DetailConfig<any> = {
     {
       id: "overview",
       label: "Overview",
-      sections: ["company_info", "organization_map"],
+      sections: [
+        "org_kpis",
+        "company_info",
+        "org_offices",
+        "org_enquiries",
+        "org_subscription",
+        "org_quick_actions",
+        "organization_map",
+      ],
     },
     {
       id: "staff",
@@ -135,40 +145,103 @@ export const organizationDetailConfig: DetailConfig<any> = {
   ],
   sections: [
     {
+      id: "org_kpis",
+      type: "kpis",
+      title: "Business KPIs",
+      items: [
+        {
+          label: "Account health",
+          tone: "green",
+          value: (data) => (data?.is_verified ? "Healthy" : "Pending"),
+          sublabel: (data) => (data?.is_verified ? "Receiving enquiries" : "Awaiting verification"),
+        },
+        {
+          label: "Monthly plan",
+          tone: "teal",
+          // ponytail: Dummy plan fallback until organization subscription API is wired.
+          value: (data) => (data?.subscription?.monthly_rate != null ? `$${data.subscription.monthly_rate}` : "$399"),
+          sublabel: (data) => data?.subscription?.plan_name || "Elite",
+        },
+        {
+          label: "Enquiries",
+          tone: "blue",
+          value: (data) => data?.enquiries_count ?? 7,
+          sublabel: "Last 30 days",
+        },
+        {
+          label: "Open tickets",
+          tone: "amber",
+          value: (data) => data?.open_tickets_count ?? 0,
+          sublabel: "Support history",
+        },
+      ],
+    },
+    {
       id: "company_info",
       type: "info",
-      title: "Company Information",
-      gridColumnSpan: 8,
+      title: "Account summary",
+      slot: "main",
       fields: [
-        { label: "Company Name", accessor: "name", colSpan: 6 },
-        { label: "ID", accessor: getOrganizationDisplayId, colSpan: 6 },
-        {
-          label: "Category",
-          accessor: (data) => data?.type?.name ?? "—",
-          colSpan: 6,
-        },
+        { label: "Business type", accessor: (data) => data?.type?.name ?? "—", colSpan: 6 },
+        { label: "ABN", accessor: "abn", colSpan: 6 },
         { label: "Email", accessor: "contact_email", colSpan: 6 },
         { label: "Phone", accessor: "contact_phone", colSpan: 6 },
-        { label: "ABN", accessor: "abn", colSpan: 6 },
-        { label: "ACN", accessor: "acn", colSpan: 6 },
-        { label: "Address", accessor: "address", colSpan: 6 },
-        { label: "State", accessor: "state", colSpan: 3 },
-        { label: "Postcode", accessor: "postcode", colSpan: 3 },
-        { label: "Website", accessor: "website", colSpan: 6 },
-        { label: "Slug", accessor: "slug", colSpan: 6 },
+        { label: "Street address", accessor: "address", colSpan: 6 },
         {
-          label: "Service Areas",
-          accessor: (data) => Array.isArray(data?.service_areas) && data.service_areas.length ? data.service_areas.join(", ") : null,
-          colSpan: 12,
+          label: "Location",
+          accessor: (data) => [data?.suburb, data?.state, data?.postcode].filter(Boolean).join(" ") || "—",
+          colSpan: 6,
         },
-        { label: "Description", accessor: "description", colSpan: 12 },
+        {
+          label: "Member since",
+          accessor: (data) => (data?.created_at ? new Date(data.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—"),
+          colSpan: 6,
+        },
+        { label: "Status", accessor: (data) => (data?.is_verified ? "Verified" : getVerificationStatus(data)), colSpan: 6 },
       ],
+      footerFields: [
+        // ponytail: Dummy owner/follow-up fallback until account owner/follow-up fields exist on API.
+        { label: "Account owner", accessor: (data) => data?.owner?.name ?? data?.creator?.name ?? "William Walker" },
+        { label: "Next follow-up", accessor: (data) => data?.next_follow_up ?? "None scheduled" },
+      ],
+    },
+    {
+      id: "org_offices",
+      type: "custom",
+      bare: true,
+      slot: "main",
+      title: "Offices",
+      component: ({ data, onTriggerAction }) => createElement(OfficesCard, { data, onTriggerAction }),
+    },
+    {
+      id: "org_enquiries",
+      type: "custom",
+      bare: true,
+      slot: "main",
+      title: "Recent customer enquiries",
+      component: ({ data, onSelectTab }) => createElement(RecentEnquiriesCard, { data, onSelectTab }),
+    },
+    {
+      id: "org_subscription",
+      type: "custom",
+      bare: true,
+      slot: "side",
+      title: "Subscription",
+      component: ({ data, onTriggerAction }) => createElement(SubscriptionCard, { data, onTriggerAction }),
+    },
+    {
+      id: "org_quick_actions",
+      type: "custom",
+      bare: true,
+      slot: "side",
+      title: "Quick actions",
+      component: ({ onSelectTab, onTriggerAction }) => createElement(QuickActionsCard, { onSelectTab, onTriggerAction }),
     },
     {
       id: "organization_map",
       type: "map",
-      title: "Location Map",
-      gridColumnSpan: 4,
+      slot: "side",
+      title: "Office location",
       latAccessor: "latitude",
       lngAccessor: "longitude",
     },

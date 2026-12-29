@@ -1,41 +1,38 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { DetailConfig } from "./core/DetailTypes";
 import WorkspaceHeader from "./components/WorkspaceHeader";
 import SectionRenderer from "./components/SectionRenderer";
-import PinterestTabBar, { type PinterestTabItem } from "./components/PinterestTabBar";
 import CampaignJourneyCard from "./components/sections/CampaignJourneyCard";
+import StandardTabFallback from "./components/StandardTabFallback";
+import { STANDARD_TABS } from "./core/standardDetailTabs";
 import { getDisplayId } from "../../../services/utils/displayId";
 import type { RowAction } from "../shared_table/entity-list/table/EntityTable";
 import { usePermissionAccess } from "../../auth";
+import "./DetailWorkspace.css";
 
 type BentoRecord = {
   id?: string | null;
   display_id?: string | null;
   generated_id?: string | null;
-  title?: string;
   status?: string;
-  price?: number | null;
-  price_min?: number | null;
-  price_max?: number | null;
-  pricing_type?: string | null;
-  transaction_status?: string | null;
-  full_address?: string | null;
-  address?: string | null;
   location_verified?: boolean;
-  property_type?: { name?: string | null } | null;
+  location_verified_at?: string | null;
+  location_verifier?: { name?: string | null } | null;
   reviewer?: { name?: string | null } | null;
-  images?: Array<{ url?: string }>;
-  floorplan?: { url?: string } | null;
-  videos?: unknown[];
-  shorts?: unknown[];
-  timeline_events?: unknown[];
-  inquiries_count?: number;
-  enquiries_count?: number;
-  views_count?: number;
-  analytics_summary?: { views?: number };
-  updated_at?: string | null;
-  reviewed_at?: string | null;
+  organization?: { name?: string | null } | null;
+  creator?: { name?: string | null } | null;
+  agents?: Array<{ id?: string; name?: string }>;
+  assigned_agents?: Array<{ id?: string; name?: string }>;
+  price?: unknown;
+  price_min?: unknown;
+  amount?: unknown;
+  pricing?: unknown;
+  budget_min?: unknown;
+  discount_value?: unknown;
+  submitted_at?: string | null;
   created_at?: string | null;
+  reviewed_at?: string | null;
+  published_at?: string | null;
 };
 
 type Props<T> = {
@@ -46,24 +43,35 @@ type Props<T> = {
   rowActions?: RowAction<T>[];
 };
 
-const shortDate = (val?: string | null) =>
-  val ? new Date(val).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "—";
-
-const listingPrice = (d: BentoRecord) => {
-  if (d?.pricing_type === "estimated" && d?.price_min != null && d?.price_max != null) {
-    return `$${Number(d.price_min).toLocaleString()} – $${Number(d.price_max).toLocaleString()}`;
-  }
-  return d?.price != null ? `$${Number(d.price).toLocaleString()}` : "—";
-};
+const fmtBannerDate = (val?: string | null) =>
+  val ? new Date(val).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : null;
 
 export default function DynamicWorkspace<T>({ config, data, isLoading, error, rowActions }: Props<T>) {
   const { hasPermission } = usePermissionAccess();
   const [activeTab, setActiveTab] = useState<string>(config.tabs[0]?.id || "");
-  const visibleTabs = config.tabs.filter((tab) => !tab.showIf || (data && tab.showIf(data)));
+  const [sectionFilter, setSectionFilter] = useState<string>("all");
+  const [filterOpen, setFilterOpen] = useState(false);
+  const filterRef = useRef<HTMLDivElement>(null);
+  const configuredTabs = useMemo(
+    () => config.tabs.filter((tab) => !tab.showIf || (data && tab.showIf(data))),
+    [config.tabs, data],
+  );
+  const visibleTabs = useMemo(() => {
+    const missing = STANDARD_TABS.filter(
+      (std) =>
+        !configuredTabs.some(
+          (t) =>
+            t.id === std.id ||
+            std.aliases.some((alias) => t.id.toLowerCase().includes(alias) || t.label.toLowerCase().includes(alias)),
+        ),
+    ).map((std) => ({ id: std.id, label: std.label, sections: [] as string[] }));
+    return [...configuredTabs, ...missing];
+  }, [configuredTabs]);
 
   const recordId = (data as BentoRecord | null)?.id;
   useEffect(() => {
     setActiveTab(visibleTabs[0]?.id || "");
+    setSectionFilter("all");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config, recordId]);
 
@@ -72,6 +80,20 @@ export default function DynamicWorkspace<T>({ config, data, isLoading, error, ro
       setActiveTab(visibleTabs[0]?.id || "");
     }
   }, [activeTab, visibleTabs]);
+
+  useEffect(() => {
+    setSectionFilter("all");
+    setFilterOpen(false);
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (!filterOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (!filterRef.current?.contains(e.target as Node | null)) setFilterOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [filterOpen]);
 
   if (isLoading) {
     return (
@@ -95,9 +117,10 @@ export default function DynamicWorkspace<T>({ config, data, isLoading, error, ro
   }
 
   const currentTabConfig = visibleTabs.find((t) => t.id === activeTab);
-  const activeSections = config.sections.filter(
-    (s) => currentTabConfig?.sections.includes(s.id) && (!s.showIf || s.showIf(data)),
-  );
+  const sectionMap = new Map(config.sections.map((s) => [s.id, s]));
+  const tabSections = (currentTabConfig?.sections ?? [])
+    .map((id) => sectionMap.get(id))
+    .filter((s): s is NonNullable<typeof s> => Boolean(s && (!s.showIf || s.showIf(data))));
 
   const findAction = (labelMatch: string) =>
     rowActions?.find(
@@ -107,202 +130,245 @@ export default function DynamicWorkspace<T>({ config, data, isLoading, error, ro
         (!a.showIf || a.showIf(data)),
     );
   const triggerAction = (labelMatch: string) => {
-    findAction(labelMatch)?.onClick?.(data);
+    const target =
+      findAction(labelMatch) ??
+      (labelMatch.toLowerCase() === "assign" ? findAction("edit") : undefined);
+    target?.onClick?.(data);
   };
+  const assignAction = findAction("assign");
   const editTarget = findAction("edit") ?? findAction("change status");
-  const editTrigger = editTarget ? triggerAction : undefined;
+  const editTrigger = editTarget || assignAction ? triggerAction : undefined;
   const editLabel = editTarget?.label?.toLowerCase().includes("edit") ? "Edit" : editTarget?.label;
 
-  const d = data as BentoRecord & {
-    status?: string;
-    staff_count?: number;
-    properties_count?: number;
-    projects_count?: number;
-    orders_count?: number;
-    services_count?: number;
-  };
-  const photos: string[] = Array.isArray(d?.images) ? d.images.map((i) => i?.url ?? "").filter(Boolean) : [];
-  const floorplans: string[] = d?.floorplan?.url ? [d.floorplan.url] : [];
-  const videosCount = (Array.isArray(d?.videos) ? d.videos.length : 0) + (Array.isArray(d?.shorts) ? d.shorts.length : 0);
-  const mediaThumbs = [...photos, ...floorplans].slice(0, 3);
-  const mediaTotal = photos.length + floorplans.length + videosCount;
-  const timelineList = Array.isArray(d?.timeline_events) ? d.timeline_events : [];
-  const approvalList = Array.isArray((d as Record<string, unknown>)?.approval_events)
-    ? ((d as Record<string, unknown>).approval_events as unknown[])
-    : [];
-  const fallbackActivityCount = [
-    d?.created_at,
-    d?.reviewed_at,
-    (d as Record<string, unknown>)?.published_at,
-    d?.updated_at && d.updated_at !== d.created_at ? d.updated_at : null,
-  ].filter(Boolean).length;
-  const activityCount = timelineList.length || approvalList.length || fallbackActivityCount;
-  const enquiriesCount = Number(d?.inquiries_count ?? d?.enquiries_count ?? 0);
-  const viewsCount = Number(d?.views_count ?? d?.analytics_summary?.views ?? 0);
-  const checksPassed = [Boolean(d?.title), Boolean(d?.full_address ?? d?.address), Boolean(d?.location_verified), Boolean(d?.reviewer?.name || d?.status === "Approved" || d?.status === "Published"), d?.status === "Published"].filter(Boolean).length;
-  const txLabel = d?.transaction_status === "LEASE" ? "FOR RENT" : d?.transaction_status === "SOLD" ? "SOLD" : d?.transaction_status === "LEASED" ? "LEASED" : "FOR SALE";
-  const firstMetric = config.header.metrics?.find((m) => !m.showIf || m.showIf(data));
-  const extraRec = d as Record<string, unknown>;
-  const tabOrder = ["overview", "gallery", "media", "inquiries", "activity", "performance", "documents", "offers"];
-  const orderedTabs = [...visibleTabs].sort((a, b) => {
-    const ai = tabOrder.indexOf(a.id);
-    const bi = tabOrder.indexOf(b.id);
-    return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
-  });
+  const d = data as BentoRecord;
+  const isOverview = activeTab === visibleTabs[0]?.id;
+  const isPropertyWorkspace = Boolean(config.bentoTabs);
+  const isPropertyOverview = Boolean(isPropertyWorkspace && isOverview);
+  const startRaw = d?.submitted_at ?? d?.created_at ?? d?.published_at;
+  const daysOnMarket = startRaw
+    ? Math.max(1, Math.floor((Date.now() - new Date(startRaw).getTime()) / 86400000) + 1)
+    : null;
+  const reviewedStr = fmtBannerDate(d?.reviewed_at);
+  const verifiedStr = fmtBannerDate(d?.location_verified_at);
+  const publishedStr = fmtBannerDate(d?.published_at);
+  const assignedCount = (d?.assigned_agents ?? d?.agents ?? []).length;
+  const hasMonetaryField =
+    "price" in d || "price_min" in d || "amount" in d || "pricing" in d || "budget_min" in d || "discount_value" in d;
+  const actorLabel = d?.organization?.name || d?.creator?.name || null;
 
-  const pinterestTabs: PinterestTabItem[] = orderedTabs.map((tab) => {
-    if (tab.id === visibleTabs[0]?.id) {
-      const idBadge = getDisplayId(d);
-      const ovSub = config.bentoTabs
-        ? `${(d?.property_type?.name ?? "PROPERTY").toUpperCase()} · ${txLabel}`
-        : firstMetric && typeof firstMetric.label !== "function"
-          ? String(firstMetric.label)
-          : "STATUS";
-      const ovVal = config.bentoTabs
-        ? listingPrice(d)
-        : firstMetric
-          ? typeof firstMetric.valueAccessor === "function"
-            ? firstMetric.valueAccessor(data)
-            : String(extraRec[firstMetric.valueAccessor] ?? "—")
-          : d?.status ?? "Active";
-      return {
-        id: tab.id,
-        label: tab.label,
-        subtitle: config.bentoTabs ? "Specs, lifecycle & map" : "Specs & record summary",
-        variant: "overview",
-        badge: idBadge !== "—" ? idBadge : undefined,
-        keyLabel: ovSub,
-        keyValue: ovVal,
-        statusText: config.bentoTabs ? `✓ ${checksPassed}/5 Verified` : d?.status ?? "Overview",
-      };
-    }
+  const overviewFilterOptions = isPropertyOverview
+    ? [
+        { value: "all", label: "All sections" },
+        { value: "hero", label: "Gallery preview" },
+        { value: "listing", label: "Listing" },
+        { value: "measurements", label: "Measurements & Features" },
+        { value: "journey", label: "Campaign journey" },
+        { value: "address", label: "Address" },
+        { value: "publication", label: "Publication" },
+        { value: "listed_by", label: "Listed by" },
+        { value: "location", label: "Property location" },
+      ]
+    : [
+        { value: "all", label: "All sections" },
+        ...tabSections.map((s) => ({ value: s.id, label: s.title })),
+      ];
 
-    if (tab.id === "gallery" || tab.id === "media") {
-      return {
-        id: tab.id,
-        label: tab.label,
-        subtitle: `${photos.length} Photos · ${floorplans.length} Plan · ${videosCount} Video`,
-        variant: "gallery",
-        count: mediaTotal,
-        images: mediaThumbs,
-      };
-    }
+  const activeFilterLabel = overviewFilterOptions.find((o) => o.value === sectionFilter)?.label ?? "All sections";
+  const visibleSections =
+    !isPropertyOverview && sectionFilter !== "all"
+      ? tabSections.filter((s) => s.id === sectionFilter)
+      : tabSections;
 
-    if (tab.id === "performance") {
-      const rawSeries = Array.isArray((d?.analytics_summary as { series?: Array<{ views?: number }> } | undefined)?.series)
-        ? (d?.analytics_summary as { series: Array<{ views?: number }> }).series.map((s) => Number(s.views ?? 0))
-        : undefined;
-      return {
-        id: tab.id,
-        label: "Performance",
-        subtitle: "Views & engagement",
-        variant: "performance",
-        badge: "30d",
-        count: viewsCount,
-        sparkline: rawSeries,
-      };
-    }
+  const kpiSections = visibleSections.filter((s) => s.type === "kpis");
+  const bodySections = visibleSections.filter((s) => s.type !== "kpis");
+  const sideSections = bodySections.filter((s) => s.slot === "side");
+  const mainSections = bodySections.filter((s) => s.slot !== "side");
+  const hasSideRail = sideSections.length > 0;
+  const showJourneyOutside = isOverview && !isPropertyOverview && !hasSideRail && configuredTabs.some((t) => t.id === "activity");
+  const displayId = getDisplayId(d);
 
-    if (tab.id === "activity") {
-      const updatedText = `Updated ${shortDate(d?.updated_at ?? d?.reviewed_at ?? d?.created_at)}`;
-      const timeline = Array.isArray(d?.timeline_events)
-        ? (d.timeline_events as Array<{ label?: string; title?: string; created_at?: string }>)
-        : [];
-      const activityItems = timeline.length
-        ? timeline.slice(0, 2).map((ev, i) => ({
-            text: [ev.label ?? ev.title ?? "Event", ev.created_at ? shortDate(ev.created_at) : ""].filter(Boolean).join(" · "),
-            dotColor: i === 0 ? "#1f7a4c" : "#b4690e",
-          }))
-        : [
-            { text: `${d?.status ?? "Created"} · ${shortDate(d?.reviewed_at ?? d?.created_at)}`, dotColor: "#1f7a4c" },
-            { text: d?.reviewer?.name ? `Approved by ${d.reviewer.name}` : updatedText, dotColor: "#b4690e" },
-          ];
-      return {
-        id: tab.id,
-        label: tab.label,
-        subtitle: updatedText,
-        variant: "activity",
-        count: activityCount,
-        activityItems,
-      };
-    }
-
-    if (tab.id === "documents") {
-      return {
-        id: tab.id,
-        label: tab.label,
-        variant: "documents",
-        count: Array.isArray(extraRec.documents) ? extraRec.documents.length : undefined,
-        tags: ["Contract", "Compliance", "Records"],
-      };
-    }
-
-    const tabCount =
-      tab.id === "inquiries"
-        ? enquiriesCount
-        : tab.id === "staff" && (d?.staff_count ?? extraRec.staff_members_count) != null
-          ? Number(d?.staff_count ?? extraRec.staff_members_count)
-          : tab.id === "properties" && (d?.properties_count ?? extraRec.property_count) != null
-            ? Number(d?.properties_count ?? extraRec.property_count)
-            : tab.id === "services" && (d?.services_count ?? extraRec.service_count) != null
-              ? Number(d?.services_count ?? extraRec.service_count)
-              : tab.id === "projects" && (d?.projects_count ?? extraRec.builder_project_count) != null
-                ? Number(d?.projects_count ?? extraRec.builder_project_count)
-                : null;
-
-    const subMap: Record<string, string> = {
-      inquiries: "Customer enquiries",
-      staff: "Team members",
-      properties: "Listed properties",
-      services: "Active services",
-      projects: "Builder projects",
-      permissions: "Roles & access",
-      emails: "Communication log",
-      notes: "Internal notes",
-      variants: "Design options",
-    };
-
-    return {
-      id: tab.id,
-      label: tab.label,
-      subtitle: subMap[tab.id] ?? `View ${tab.label.toLowerCase()}`,
-      variant: "metric",
-      count: tabCount,
-    };
-  });
+  const renderSection = (section: (typeof visibleSections)[number], passFilter = false) => (
+    <SectionRenderer
+      key={section.id}
+      config={section}
+      data={data}
+      onSelectTab={setActiveTab}
+      onTriggerAction={editTrigger}
+      editActionLabel={editLabel}
+      onEditAction={editTarget ? () => editTarget.onClick(data) : undefined}
+      sectionFilter={passFilter ? sectionFilter : undefined}
+    />
+  );
 
   return (
-    <div className="d-flex flex-column gap-5" style={{ fontFamily: "Inter, Helvetica, sans-serif" }}>
+    <div className="briksy-detail-shell d-flex flex-column gap-4">
       <WorkspaceHeader config={config.header} data={data} rowActions={rowActions} />
 
-      <PinterestTabBar tabs={pinterestTabs} activeTab={activeTab} onChange={setActiveTab} />
+      {(d?.location_verified || reviewedStr || publishedStr) && (
+        <div className="d-flex flex-column gap-3">
+          {(d?.location_verified || reviewedStr) && (
+            <div className="briksy-d-banner d-flex flex-wrap justify-content-between align-items-center gap-3">
+              <div className="d-flex align-items-start gap-2">
+                <span style={{ color: "#1f7a4c" }}>✓</span>
+                <div>
+                  <div className="fw-semibold">
+                    {d?.location_verified ? "Location Verified" : "Reviewed"}
+                    {isPropertyWorkspace && daysOnMarket != null ? ` · Day ${daysOnMarket} on Market` : ""}
+                  </div>
+                  {(reviewedStr || verifiedStr) && (
+                    <div style={{ fontSize: 12, color: "#4a3d31", marginTop: 2 }}>
+                      {reviewedStr
+                        ? `Reviewed${d?.reviewer?.name ? ` by ${d.reviewer.name}` : ""} on ${reviewedStr}`
+                        : `Verified${d?.location_verifier?.name ? ` by ${d.location_verifier.name}` : ""} on ${verifiedStr}`}
+                    </div>
+                  )}
+                </div>
+              </div>
+              {(assignAction || (isPropertyWorkspace && editTrigger)) && (
+                <button
+                  type="button"
+                  onClick={() => triggerAction("Assign")}
+                  style={{ background: "none", border: "none", padding: 0, fontSize: 12.5, fontWeight: 600, color: "#1f160d", cursor: "pointer" }}
+                >
+                  {assignedCount > 0 ? "Manage agents" : "Assign agent"}
+                </button>
+              )}
+            </div>
+          )}
 
-      {activeTab === visibleTabs[0]?.id && visibleTabs.some((t) => t.id === "activity") && (
-        <CampaignJourneyCard data={data} />
+          {publishedStr && (
+            <div className="briksy-d-banner d-flex align-items-center gap-2" style={{ color: "#2b2117" }}>
+              <span>📅</span>
+              <span>
+                Published on {publishedStr}
+                {d?.status === "Published" ? " · Active on marketplace" : d?.status ? ` · ${d.status}` : ""}
+              </span>
+            </div>
+          )}
+        </div>
       )}
 
-      {/* Main Content Grid */}
-      <div className="row g-5">
-        {activeSections.map((section) => (
-          <div key={section.id} className={`col-12 col-xl-${section.gridColumnSpan || 12}`}>
-            <SectionRenderer
-              config={section}
-              data={data}
-              onSelectTab={setActiveTab}
-              onTriggerAction={editTrigger}
-              editActionLabel={editLabel}
-              onEditAction={editTarget ? () => editTarget.onClick(data) : undefined}
-            />
+      {visibleTabs.length > 1 && (
+        <div className="d-flex flex-wrap justify-content-between align-items-center gap-3" style={{ borderBottom: "1px solid #e6ddd2" }}>
+          <div role="tablist" aria-label="Detail workspace sections" className="d-flex flex-wrap align-items-center gap-5">
+            {visibleTabs.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveTab(tab.id)}
+                  style={{
+                    background: "none",
+                    border: "none",
+                    borderBottom: isActive ? "2px solid #241a0f" : "2px solid transparent",
+                    padding: "10px 2px",
+                    marginBottom: -1,
+                    fontSize: 13,
+                    fontWeight: isActive ? 600 : 500,
+                    color: isActive ? "#1f160d" : "#7a6b5d",
+                    cursor: "pointer",
+                  }}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
-        ))}
-        {activeSections.length === 0 && (
-          <div className="col-12">
-            <div className="card">
-              <div className="card-body p-10 text-center text-muted">No sections configured for this tab.</div>
+
+          {overviewFilterOptions.length > 2 && (
+            <div ref={filterRef} style={{ position: "relative" }} className="pb-2">
+              <button type="button" className="briksy-d-filter-btn" onClick={() => setFilterOpen((p) => !p)}>
+                <span>{activeFilterLabel}</span>
+                <span style={{ fontSize: 10, color: "#7a6b5d" }}>▾</span>
+              </button>
+              {filterOpen && (
+                <div
+                  className="shadow-sm"
+                  style={{
+                    position: "absolute",
+                    right: 0,
+                    top: "calc(100% + 4px)",
+                    minWidth: 190,
+                    background: "#ffffff",
+                    border: "1px solid #e6ddd2",
+                    borderRadius: 10,
+                    padding: 5,
+                    zIndex: 1060,
+                  }}
+                >
+                  {overviewFilterOptions.map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      className="dropdown-item d-flex justify-content-between align-items-center rounded py-2 px-3"
+                      style={{
+                        fontSize: 12.5,
+                        fontWeight: opt.value === sectionFilter ? 600 : 400,
+                        background: opt.value === sectionFilter ? "#f5f0e8" : "transparent",
+                      }}
+                      onClick={() => { setSectionFilter(opt.value); setFilterOpen(false); }}
+                    >
+                      <span>{opt.label}</span>
+                      {opt.value === sectionFilter && <span>✓</span>}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
+          )}
+        </div>
+      )}
+
+      {kpiSections.map((section) => renderSection(section))}
+
+      {hasSideRail ? (
+        <div
+          className="briksy-detail-grid"
+          style={mainSections.length === 0 ? { gridTemplateColumns: "1fr" } : undefined}
+        >
+          {mainSections.length > 0 && (
+            <div className="briksy-detail-main">
+              {mainSections.map((section) => renderSection(section))}
+            </div>
+          )}
+          <div className="briksy-detail-side">
+            {sideSections.map((section) => renderSection(section))}
           </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        <div className="row g-4">
+          {bodySections.map((section) => (
+            <div key={section.id} className={`col-12 col-lg-${section.gridColumnSpan || 12}`}>
+              {renderSection(section, isPropertyOverview)}
+            </div>
+          ))}
+          {showJourneyOutside && (
+            <div className="col-12">
+              <CampaignJourneyCard data={data} />
+            </div>
+          )}
+          {visibleSections.length === 0 && (
+            <div className="col-12">
+              <StandardTabFallback
+                tabId={activeTab}
+                tabLabel={currentTabConfig?.label}
+                data={data}
+                onTriggerAction={editTrigger}
+              />
+            </div>
+          )}
+        </div>
+      )}
+
+      {displayId !== "—" && (
+        <div className="d-flex flex-wrap justify-content-between align-items-center pt-2" style={{ fontSize: 11.5, color: "#8c7d6e" }}>
+          <span>{actorLabel ? `${actorLabel} · ` : ""}Record {displayId}</span>
+          {hasMonetaryField && <span>AUD</span>}
+        </div>
+      )}
     </div>
   );
 }

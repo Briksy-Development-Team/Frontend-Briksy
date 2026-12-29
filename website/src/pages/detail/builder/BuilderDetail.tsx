@@ -308,7 +308,7 @@ const BuilderDetail = () => {
   };
 
   return (
-    <div className="min-h-screen  md:mt-20 mt-0 font-helvetica bg-[#F8F4EE] flex flex-col  md:pb-0">
+    <div className="min-h-screen  md:mt-20 mt-0 font-helvetica bg-cream flex flex-col  md:pb-0">
       <main className="flex-1 w-full max-w-[1920px] mx-auto sm:px-8 lg:px-20 pb-6 md:py-6">
         <div className="hidden md:flex flex-col sm:flex-row justify-between sm:items-center mb-6 gap-4">
           <Breadcrumb

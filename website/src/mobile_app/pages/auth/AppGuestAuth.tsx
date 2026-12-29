@@ -44,7 +44,7 @@ export default function AppGuestAuth() {
           <button
             type="button"
             onClick={handleSignIn}
-            className="flex-1 py-[0.5rem] px-[1.5rem] rounded-full bg-primary-brown text-white font-medium text-[0.875rem] flex items-center justify-center tracking-wide active:scale-[0.98] transition-all shadow-sm cursor-pointer hover:bg-[#251a0b]"
+            className="flex-1 py-[0.5rem] px-[1.5rem] rounded-full bg-primary-brown text-white font-medium text-[0.875rem] flex items-center justify-center tracking-wide active:scale-[0.98] transition-all shadow-sm cursor-pointer hover:bg-deep-bark"
           >
             Sign in
           </button>
@@ -52,7 +52,7 @@ export default function AppGuestAuth() {
           <button
             type="button"
             onClick={handleJoinNow}
-            className="flex-1 py-[0.5rem] px-[1.5rem] rounded-full bg-white text-primary-brown border border-[#E2E8F0] font-medium text-[0.875rem] flex items-center justify-center tracking-wide active:scale-[0.98] transition-all shadow-sm cursor-pointer hover:bg-neutral-50"
+            className="flex-1 py-[0.5rem] px-[1.5rem] rounded-full bg-white text-primary-brown border border-slate-border font-medium text-[0.875rem] flex items-center justify-center tracking-wide active:scale-[0.98] transition-all shadow-sm cursor-pointer hover:bg-neutral-50"
           >
             Join now
           </button>
@@ -60,7 +60,7 @@ export default function AppGuestAuth() {
       </div>
 
       <div className="mt-8 mb-4">
-        <div className="bg-white rounded-[14px] border border-[#EDE8E4] overflow-hidden shadow-sm">
+        <div className="bg-white rounded-[14px] border border-sand overflow-hidden shadow-sm">
           {links.map((link, idx) => (
             <div key={link.label}>
               <button
@@ -74,7 +74,7 @@ export default function AppGuestAuth() {
                 <ChevronRight size={18} className="text-primary-light-brown" />
               </button>
               {idx < links.length - 1 && (
-                <div className="h-[1px] bg-[#EDE8E4] w-full" />
+                <div className="h-[1px] bg-sand w-full" />
               )}
             </div>
           ))}

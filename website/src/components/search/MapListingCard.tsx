@@ -36,9 +36,9 @@ export function MapPropertyCard({
   return (
     <Link
       to={targetUrl}
-      className="group flex items-stretch gap-3 rounded-2xl border border-[#EDE8E4] bg-white p-2.5 font-helvetica text-primary-brown shadow-xs transition-all duration-200 hover:border-primary-brown hover:shadow-sm"
+      className="group flex items-stretch gap-3 rounded-2xl border border-sand bg-white p-2.5 font-helvetica text-primary-brown shadow-xs transition-all duration-200 hover:border-primary-brown hover:shadow-sm"
     >
-      <div className="relative w-[124px] sm:w-[148px] shrink-0 overflow-hidden rounded-xl bg-[#EFEAE3]">
+      <div className="relative w-[124px] sm:w-[148px] shrink-0 overflow-hidden rounded-xl bg-oat">
         <SafeImage
           loading="lazy"
           src={item.image}
@@ -46,12 +46,12 @@ export function MapPropertyCard({
           className="h-full min-h-[116px] w-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
         {badgeText && (
-          <span className="absolute left-2 top-2 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-medium text-[#342511] shadow-xs">
+          <span className="absolute left-2 top-2 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-medium text-primary-brown shadow-xs">
             {badgeText}
           </span>
         )}
         {item.isBriksyExclusive && (
-          <span className="absolute bottom-2 left-2 rounded-full bg-[#342511] px-2 py-0.5 text-[9px] font-semibold tracking-wide text-white shadow-sm">
+          <span className="absolute bottom-2 left-2 rounded-full bg-primary-brown px-2 py-0.5 text-[9px] font-semibold tracking-wide text-white shadow-sm">
             Briksy Exclusive
           </span>
         )}
@@ -61,11 +61,11 @@ export function MapPropertyCard({
         <div className="space-y-1">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="truncate text-[15px] font-semibold leading-tight text-[#342511]">
+              <p className="truncate text-[15px] font-semibold leading-tight text-primary-brown">
                 {priceDisplay}
               </p>
               {item.propertyType && (
-                <p className="truncate text-[11px] text-[#8B6F54]">{item.propertyType}</p>
+                <p className="truncate text-[11px] text-muted-brown">{item.propertyType}</p>
               )}
             </div>
             <div
@@ -81,14 +81,14 @@ export function MapPropertyCard({
                 targetType="property"
                 variant="icon-only"
                 iconSize={13}
-                className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F8F4EE] transition-colors hover:bg-[#EDE8E4]"
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-cream transition-colors hover:bg-sand"
               />
               {onClose && (
                 <button
                   type="button"
                   onClick={onClose}
                   aria-label="Close property details"
-                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-[#F8F4EE] text-[#342511] transition-colors hover:bg-[#EDE8E4]"
+                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-cream text-primary-brown transition-colors hover:bg-sand"
                 >
                   <X size={14} />
                 </button>
@@ -96,26 +96,26 @@ export function MapPropertyCard({
             </div>
           </div>
 
-          <h3 className="truncate text-[13px] font-medium text-[#342511]">
+          <h3 className="truncate text-[13px] font-medium text-primary-brown">
             {item.title || "Untitled property"}
           </h3>
 
-          <div className="flex items-center gap-1 text-[11px] text-[#7C5F42]">
-            <MapPin size={12} className="shrink-0 text-[#BF9F7D]" />
+          <div className="flex items-center gap-1 text-[11px] text-primary-light-brown">
+            <MapPin size={12} className="shrink-0 text-camel" />
             <span className="truncate">{item.location || item.address || "Australia"}</span>
           </div>
 
           {(specs.length > 0 || (item.sqm != null && item.sqm > 0)) && (
-            <div className="flex items-center gap-2.5 pt-0.5 text-[11px] text-[#342511]/85">
+            <div className="flex items-center gap-2.5 pt-0.5 text-[11px] text-primary-brown/85">
               {specs.map(({ Icon, value }, index) => (
                 <span key={index} className="inline-flex items-center gap-1">
-                  <Icon size={13} className="text-[#8B6F54]" />
+                  <Icon size={13} className="text-muted-brown" />
                   <span>{value}</span>
                 </span>
               ))}
               {item.sqm != null && item.sqm > 0 && (
                 <span className="inline-flex items-center gap-1 truncate">
-                  <House size={13} className="shrink-0 text-[#8B6F54]" />
+                  <House size={13} className="shrink-0 text-muted-brown" />
                   <span className="truncate">
                     {item.sqm} {item.areaUnit || "sqm"}
                   </span>
@@ -125,7 +125,7 @@ export function MapPropertyCard({
           )}
         </div>
 
-        <div className="mt-2 flex items-center justify-between gap-2 border-t border-[#F2ECE6] pt-1.5">
+        <div className="mt-2 flex items-center justify-between gap-2 border-t border-surface-linen pt-1.5">
           <div className="flex min-w-0 items-center gap-1.5">
             <SafeImage
               loading="lazy"
@@ -134,13 +134,13 @@ export function MapPropertyCard({
               alt={item.posterName || "Briksy"}
               className="h-5 w-5 shrink-0 rounded-full object-cover"
             />
-            <span className="truncate text-[11px] text-[#7C5F42]">
+            <span className="truncate text-[11px] text-primary-light-brown">
               {item.posterName || "Briksy"}
             </span>
           </div>
           <ArrowRight
             size={14}
-            className="shrink-0 text-[#8B6F54] transition-transform duration-200 group-hover:translate-x-0.5"
+            className="shrink-0 text-muted-brown transition-transform duration-200 group-hover:translate-x-0.5"
           />
         </div>
       </div>
@@ -169,9 +169,9 @@ export function MapOrganizationCard({
   return (
     <Link
       to={targetUrl}
-      className="group flex items-stretch gap-3 rounded-2xl border border-[#EDE8E4] bg-white p-2.5 font-helvetica text-primary-brown shadow-xs transition-all duration-200 hover:border-primary-brown hover:shadow-sm"
+      className="group flex items-stretch gap-3 rounded-2xl border border-sand bg-white p-2.5 font-helvetica text-primary-brown shadow-xs transition-all duration-200 hover:border-primary-brown hover:shadow-sm"
     >
-      <div className="relative w-[112px] sm:w-[132px] shrink-0 overflow-hidden rounded-xl bg-[#EFEAE3]">
+      <div className="relative w-[112px] sm:w-[132px] shrink-0 overflow-hidden rounded-xl bg-oat">
         <SafeImage
           loading="lazy"
           src={item.bannerImage || item.avatar}
@@ -183,7 +183,7 @@ export function MapOrganizationCard({
       <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5">
         <div className="space-y-1">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="truncate text-[14px] font-semibold text-[#342511]">{item.name}</h3>
+            <h3 className="truncate text-[14px] font-semibold text-primary-brown">{item.name}</h3>
             <div
               onClick={(e) => {
                 e.preventDefault();
@@ -196,28 +196,28 @@ export function MapOrganizationCard({
                 targetType={favoriteType}
                 variant="icon-only"
                 iconSize={13}
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F8F4EE] transition-colors hover:bg-[#EDE8E4]"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cream transition-colors hover:bg-sand"
               />
             </div>
           </div>
 
-          <p className="truncate text-[12px] text-[#7C5F42]">{subtitle}</p>
+          <p className="truncate text-[12px] text-primary-light-brown">{subtitle}</p>
 
-          <div className="flex items-center gap-1 text-[11px] text-[#8B6F54]">
-            <MapPin size={12} className="shrink-0 text-[#BF9F7D]" />
+          <div className="flex items-center gap-1 text-[11px] text-muted-brown">
+            <MapPin size={12} className="shrink-0 text-camel" />
             <span className="truncate">{item.location || "Australia"}</span>
           </div>
         </div>
 
-        <div className="mt-2 flex items-center justify-between gap-2 border-t border-[#F2ECE6] pt-1.5 text-[11px]">
-          <div className="flex items-center gap-1 text-[#342511]">
-            <Star size={12} className="fill-[#FF8200] text-[#FF8200]" />
+        <div className="mt-2 flex items-center justify-between gap-2 border-t border-surface-linen pt-1.5 text-[11px]">
+          <div className="flex items-center gap-1 text-primary-brown">
+            <Star size={12} className="fill-rating text-rating" />
             <span className="font-medium">{ratingText}</span>
-            {item.reviews > 0 && <span className="text-[#8B6F54]">({item.reviews})</span>}
+            {item.reviews > 0 && <span className="text-muted-brown">({item.reviews})</span>}
           </div>
           <ArrowRight
             size={14}
-            className="shrink-0 text-[#8B6F54] transition-transform duration-200 group-hover:translate-x-0.5"
+            className="shrink-0 text-muted-brown transition-transform duration-200 group-hover:translate-x-0.5"
           />
         </div>
       </div>

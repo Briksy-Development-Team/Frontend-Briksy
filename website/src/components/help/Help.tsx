@@ -142,9 +142,9 @@ const Help = () => {
                             placeholder="Search our help centre..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full rounded-full bg-white py-3 pl-5 pr-14 md:py-4 md:pl-6 md:pr-16 text-[0.75rem] md:text-[0.875rem] text-primary-brown shadow-[0_2px_10px_rgba(0,0,0,0.04)] outline-none placeholder:text-[#A89F95]"
+                            className="w-full rounded-full bg-white py-3 pl-5 pr-14 md:py-4 md:pl-6 md:pr-16 text-[0.75rem] md:text-[0.875rem] text-primary-brown shadow-[0_2px_10px_rgba(0,0,0,0.04)] outline-none placeholder:text-taupe"
                         />
-                        <button className="absolute right-2 top-1/2 flex h-8 w-8 md:h-10 md:w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[#3D2C1E] text-white transition-colors hover:bg-black">
+                        <button className="absolute right-2 top-1/2 flex h-8 w-8 md:h-10 md:w-10 -translate-y-1/2 items-center justify-center rounded-full bg-espresso-deep text-white transition-colors hover:bg-black">
                             <Search size={16} className="md:w-[18px] md:h-[18px]" strokeWidth={2.5} />
                         </button>
                     </div>
@@ -166,15 +166,15 @@ const Help = () => {
                                     className="flex w-full items-center justify-between px-4 py-4 md:px-6 md:py-5 text-left"
                                 >
                                     <div className="flex items-center gap-3 md:gap-4 pr-4">
-                                        <Icon size={16} className="text-[#8A7969] md:w-[18px] md:h-[18px]" strokeWidth={1.5} />
+                                        <Icon size={16} className="text-mocha md:w-[18px] md:h-[18px]" strokeWidth={1.5} />
                                         <span className="text-[0.875rem] md:text-[0.95rem] font-medium text-primary-brown leading-snug">
                                             {faq.question}
                                         </span>
                                     </div>
                                     {isExpanded ? (
-                                        <ChevronUp size={16} className="text-[#8A7969] shrink-0 md:w-[18px] md:h-[18px]" />
+                                        <ChevronUp size={16} className="text-mocha shrink-0 md:w-[18px] md:h-[18px]" />
                                     ) : (
-                                        <ChevronDown size={16} className="text-[#8A7969] shrink-0 md:w-[18px] md:h-[18px]" />
+                                        <ChevronDown size={16} className="text-mocha shrink-0 md:w-[18px] md:h-[18px]" />
                                     )}
                                 </button>
 

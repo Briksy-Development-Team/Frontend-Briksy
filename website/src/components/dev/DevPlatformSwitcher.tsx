@@ -27,22 +27,22 @@ export default function DevPlatformSwitcher() {
     <div
       role="region"
       aria-label="Development Platform Switcher"
-      className="fixed bottom-20 right-4 z-[9999] flex md:hidden items-center gap-1.5 bg-[#1F170E]/90 backdrop-blur-md text-white px-3 py-1.5 rounded-full shadow-2xl border border-white/15 select-none"
+      className="fixed bottom-20 right-4 z-[9999] flex md:hidden items-center gap-1.5 bg-obsidian-warm/90 backdrop-blur-md text-white px-3 py-1.5 rounded-full shadow-2xl border border-white/15 select-none"
     >
       <button
         type="button"
         onClick={togglePlatform}
-        className="flex items-center gap-1.5 text-[11px] font-medium tracking-wide cursor-pointer hover:text-[#DFB28A] transition-colors"
+        className="flex items-center gap-1.5 text-[11px] font-medium tracking-wide cursor-pointer hover:text-apricot transition-colors"
         title="Click to toggle between PWA Mobile App UI and Web UI in Dev"
       >
         {isApp ? (
           <>
-            <Smartphone size={13} className="text-[#E0A86E]" />
+            <Smartphone size={13} className="text-amber-sand" />
             <span>📱 PWA UI</span>
           </>
         ) : (
           <>
-            <Globe size={13} className="text-[#6EA8E0]" />
+            <Globe size={13} className="text-sky-accent" />
             <span>🌐 Web UI</span>
           </>
         )}
@@ -52,7 +52,7 @@ export default function DevPlatformSwitcher() {
         <button
           type="button"
           onClick={replayWelcome}
-          className="ml-1 px-1.5 py-0.5 text-[10px] bg-white/10 hover:bg-white/20 text-[#DFB28A] rounded-full flex items-center gap-1 transition-colors cursor-pointer"
+          className="ml-1 px-1.5 py-0.5 text-[10px] bg-white/10 hover:bg-white/20 text-apricot rounded-full flex items-center gap-1 transition-colors cursor-pointer"
           title="Replay first-time welcome screen"
         >
           <Sparkles size={10} />

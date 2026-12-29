@@ -86,7 +86,7 @@ export default function CollectionDetailPage({ showBack = true }: { showBack?: b
             type="button"
             aria-label="Back to Collections"
             onClick={() => navigate(-1)}
-            className="flex items-center justify-center w-9 h-9 rounded-full hover:bg-[#F0EBE5] text-primary-brown transition-colors shrink-0"
+            className="flex items-center justify-center w-9 h-9 rounded-full hover:bg-linen text-primary-brown transition-colors shrink-0"
           >
             <ArrowLeft size={18} />
           </button>
@@ -99,7 +99,7 @@ export default function CollectionDetailPage({ showBack = true }: { showBack?: b
             {collection.name}
           </h1>
           {parts.length > 0 && (
-            <p className="text-sm text-[#6B7280] leading-5 tracking-wide">
+            <p className="text-sm text-slate-muted leading-5 tracking-wide">
               {parts.join(", ")}
             </p>
           )}
@@ -199,13 +199,13 @@ function Section({
 
       {validItems.length === 0 ? (
         /* Empty state card — matches Figma exactly */
-        <div className="w-full rounded-2xl border border-[#EDE8E4] bg-white">
+        <div className="w-full rounded-2xl border border-sand bg-white">
           <div className="flex flex-col items-center gap-4 py-[72px] px-10 text-center">
             <img src={PlaceholderProperty} alt="" className="w-[216px]" />
             <h3 className="text-2xl font-medium text-primary-brown leading-8 tracking-tight">
               No saved searches yet
             </h3>
-            <p className="text-base text-[#7C5F42] leading-7 max-w-[440px]">
+            <p className="text-base text-primary-light-brown leading-7 max-w-[440px]">
               Run a search, then hit Save. We'll email you when a new verified professional or listing matches what you're after.
             </p>
             <div className="flex gap-3 pt-1.5 flex-wrap justify-center">
@@ -217,7 +217,7 @@ function Section({
               </Link>
               <Link
                 to="/buy"
-                className="rounded-full border border-[#EDE8E4] bg-white text-primary-brown px-[26px] py-[14px] text-sm font-medium hover:bg-[#F8F4EE] transition-colors"
+                className="rounded-full border border-sand bg-white text-primary-brown px-[26px] py-[14px] text-sm font-medium hover:bg-cream transition-colors"
               >
                 Browse properties
               </Link>

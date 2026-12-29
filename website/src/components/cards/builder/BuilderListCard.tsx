@@ -38,13 +38,13 @@ const BuilderListCard = ({ item }: Props) => {
   return (
     <Link
       to={linkUrl}
-      className="group flex flex-col justify-between rounded-2xl border border-[#EDE8E4] bg-white p-2.5 sm:p-3 text-primary-brown transition-all duration-200 hover:border-primary-brown hover:shadow-sm"
+      className="group flex flex-col justify-between rounded-2xl border border-sand bg-white p-2.5 sm:p-3 text-primary-brown transition-all duration-200 hover:border-primary-brown hover:shadow-sm"
     >
       {/* Top Section */}
       <div className="flex items-start gap-3">
         {/* Avatar + Verified Badge */}
         <div className="relative shrink-0 flex flex-col items-center">
-          <div className="h-[60px] w-[60px] overflow-hidden rounded-full border-2 border-white bg-[#F8F4EE]">
+          <div className="h-[60px] w-[60px] overflow-hidden rounded-full border-2 border-white bg-cream">
             <SafeImage
               loading="lazy"
               size="small"
@@ -76,7 +76,7 @@ const BuilderListCard = ({ item }: Props) => {
                 targetType={favoriteType}
                 variant="icon-only"
                 iconSize={13}
-                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F8F4EE] hover:bg-[#EDE8E4] transition-colors"
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-cream hover:bg-sand transition-colors"
               />
             </div>
           </div>
@@ -99,7 +99,7 @@ const BuilderListCard = ({ item }: Props) => {
               .map((tag, i) => (
                 <span
                   key={`${tag}-${i}`}
-                  className="rounded-md bg-[#EDE8E4] px-2 py-0.5 text-[10px] text-primary-brown whitespace-nowrap"
+                  className="rounded-md bg-sand px-2 py-0.5 text-[10px] text-primary-brown whitespace-nowrap"
                 >
                   {tag}
                 </span>
@@ -109,19 +109,19 @@ const BuilderListCard = ({ item }: Props) => {
       </div>
 
       {/* Divider */}
-      <div className="my-2 border-t border-[#EDE8E4] w-full" />
+      <div className="my-2 border-t border-sand w-full" />
 
       {/* Bottom Row */}
       <div className="flex items-center justify-between px-1 text-[11px] text-primary-brown">
         {/* Rating */}
         <div className="flex items-center gap-1">
-          <Star size={12} fill="#FF8200" className="text-[#FF8200]" />
+          <Star size={12} fill="var(--color-rating)" className="text-rating" />
           <span className="font-medium text-[12px]">{ratingValue}</span>
           <span className="text-[10px] text-primary-brown/75">({reviewsCount})</span>
         </div>
 
         {/* Separator Dot */}
-        <span className="text-[#E2CBB3] text-[12px]">·</span>
+        <span className="text-primary-bleach text-[12px]">·</span>
 
         {/* Year + Arrow */}
         <div className="flex items-center gap-1.5">

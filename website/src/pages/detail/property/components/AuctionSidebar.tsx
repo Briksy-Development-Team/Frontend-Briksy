@@ -144,16 +144,16 @@ export function AuctionSidebar({
         </div>
       )}
 
-      <div className="w-full bg-white rounded-2xl border border-[#EDE8E4] flex flex-col gap-3.5 p-[26px]">
+      <div className="w-full bg-white rounded-2xl border border-sand flex flex-col gap-3.5 p-[26px]">
         <div className="flex items-baseline gap-1.5">
           <span className="text-[1.25rem] font-medium leading-7 text-primary-brown">
             Auction details
           </span>
         </div>
 
-        <div className="w-full rounded-[10px] border border-[#E7E7E4] p-3 flex flex-col gap-1.5">
+        <div className="w-full rounded-[10px] border border-stone-border p-3 flex flex-col gap-1.5">
           <div className="flex flex-col gap-0.5">
-            <span className="text-[0.75rem] leading-[1.5em] text-[#98928E]">
+            <span className="text-[0.75rem] leading-[1.5em] text-ash">
               Venue
             </span>
             <span className="text-[0.875rem] font-medium leading-5 text-black">
@@ -161,10 +161,10 @@ export function AuctionSidebar({
             </span>
           </div>
 
-          <div className="w-full h-px bg-[#E7E7E4] my-0.5" />
+          <div className="w-full h-px bg-stone-border my-0.5" />
 
           <div className="flex flex-col gap-0.5">
-            <span className="text-[0.75rem] leading-[1.5em] text-[#98928E]">
+            <span className="text-[0.75rem] leading-[1.5em] text-ash">
               Date
             </span>
             <span className="text-[0.875rem] font-medium leading-5 text-black">
@@ -172,10 +172,10 @@ export function AuctionSidebar({
             </span>
           </div>
 
-          <div className="w-full h-px bg-[#E7E7E4] my-0.5" />
+          <div className="w-full h-px bg-stone-border my-0.5" />
 
           <div className="flex flex-col gap-0.5">
-            <span className="text-[0.75rem] leading-[1.5em] text-[#98928E]">
+            <span className="text-[0.75rem] leading-[1.5em] text-ash">
               Time
             </span>
             <span className="text-[0.875rem] font-medium leading-5 text-black">
@@ -184,32 +184,32 @@ export function AuctionSidebar({
           </div>
 
           {auctioneer && <>
-            <div className="w-full h-px bg-[#E7E7E4] my-0.5" />
+            <div className="w-full h-px bg-stone-border my-0.5" />
             <div className="flex flex-col gap-0.5">
-              <span className="text-[0.75rem] leading-[1.5em] text-[#98928E]">Auctioneer</span>
+              <span className="text-[0.75rem] leading-[1.5em] text-ash">Auctioneer</span>
               <span className="text-[0.875rem] font-medium leading-5 text-black">{auctioneer}</span>
             </div>
           </>}
 
           {auctionContact && <>
-            <div className="w-full h-px bg-[#E7E7E4] my-0.5" />
+            <div className="w-full h-px bg-stone-border my-0.5" />
             <div className="flex flex-col gap-0.5">
-              <span className="text-[0.75rem] leading-[1.5em] text-[#98928E]">Contact</span>
+              <span className="text-[0.75rem] leading-[1.5em] text-ash">Contact</span>
               <span className="text-[0.875rem] font-medium leading-5 text-black">{auctionContact}</span>
             </div>
           </>}
 
           {auctionDescription && <>
-            <div className="w-full h-px bg-[#E7E7E4] my-0.5" />
+            <div className="w-full h-px bg-stone-border my-0.5" />
             <div className="flex flex-col gap-0.5">
-              <span className="text-[0.75rem] leading-[1.5em] text-[#98928E]">Additional information</span>
+              <span className="text-[0.75rem] leading-[1.5em] text-ash">Additional information</span>
               <span className="whitespace-pre-line text-[0.875rem] font-medium leading-5 text-black">{auctionDescription}</span>
             </div>
           </>}
         </div>
 
         {canAddToCalendar && (
-          <div className="rounded-xl border border-[#E7DED0] bg-[#FCFAF7] p-3">
+          <div className="rounded-xl border border-sand-oat bg-alabaster p-3">
             <button
               type="button"
               onClick={openRegistration}
@@ -246,15 +246,15 @@ export function AuctionSidebar({
             </div>
             <form onSubmit={registerForAuction} className="space-y-4">
               {isAuthenticated && isSeeker ? (
-                <div className="rounded-xl bg-[#F8F4EE] px-4 py-3 text-sm text-primary-brown">
+                <div className="rounded-xl bg-cream px-4 py-3 text-sm text-primary-brown">
                   Registering as <strong>{user?.name}</strong> ({user?.email}).
                   {user?.mobile_number ? <span className="block text-xs text-primary-light-brown">Contact: {user.mobile_number}</span> : <span className="block pt-1 text-xs text-amber-700">Add a contact number to your profile to continue.</span>}
                 </div>
               ) : (
                 <>
-                  <input required value={registration.name} onChange={(event) => setRegistration({ ...registration, name: event.target.value })} className="w-full rounded-xl border border-[#E7E7E4] px-4 py-3 text-sm" placeholder="Full name" />
-                  <input required type="email" value={registration.email} onChange={(event) => setRegistration({ ...registration, email: event.target.value })} className="w-full rounded-xl border border-[#E7E7E4] px-4 py-3 text-sm" placeholder="Email address" />
-                  <input required type="tel" inputMode="numeric" value={registration.phone} onChange={(event) => setRegistration({ ...registration, phone: normalizeAustralianMobile(event.target.value) })} className="w-full rounded-xl border border-[#E7E7E4] px-4 py-3 text-sm" placeholder="+61 400 000 000" />
+                  <input required value={registration.name} onChange={(event) => setRegistration({ ...registration, name: event.target.value })} className="w-full rounded-xl border border-stone-border px-4 py-3 text-sm" placeholder="Full name" />
+                  <input required type="email" value={registration.email} onChange={(event) => setRegistration({ ...registration, email: event.target.value })} className="w-full rounded-xl border border-stone-border px-4 py-3 text-sm" placeholder="Email address" />
+                  <input required type="tel" inputMode="numeric" value={registration.phone} onChange={(event) => setRegistration({ ...registration, phone: normalizeAustralianMobile(event.target.value) })} className="w-full rounded-xl border border-stone-border px-4 py-3 text-sm" placeholder="+61 400 000 000" />
                 </>
               )}
               {registrationError && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{registrationError}</p>}

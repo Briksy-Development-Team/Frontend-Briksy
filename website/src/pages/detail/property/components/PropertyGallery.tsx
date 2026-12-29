@@ -7,7 +7,7 @@ import { resolveMediaUrl } from '../../../../utils/mediaUrl';
 
 type ImageInput = string | { src?: string; type?: 'image' | 'video'; videoSrc?: string };
 
-const COLORS = ['#c8cfc4', '#b8c4b4', '#d0cdc0', '#c4cfc9', '#cbc4af'];
+const COLORS = ['var(--color-gallery-sage)', 'var(--color-gallery-moss)', 'var(--color-gallery-stone)', 'var(--color-gallery-mint)', 'var(--color-gallery-sand)'];
 
 const Thumb = ({ m, size = 48 }: { m: Media; size?: number }) => (
   <>

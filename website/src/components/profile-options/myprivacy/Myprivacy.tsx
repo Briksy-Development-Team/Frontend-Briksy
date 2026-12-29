@@ -9,7 +9,7 @@ const Toggle = ({
 }) => (
     <button
         onClick={onClick}
-        className={`flex h-7 w-12 md:h-7 md:w-12 items-center rounded-full p-1 transition-colors duration-300 ease-in-out ${active ? "bg-[#3D2C1E]" : "bg-[#E0D8D0]"
+        className={`flex h-7 w-12 md:h-7 md:w-12 items-center rounded-full p-1 transition-colors duration-300 ease-in-out ${active ? "bg-espresso-deep" : "bg-sand-muted"
             }`}
     >
         <div
@@ -103,7 +103,7 @@ const Myprivacy = () => {
                         <h3 className="font-medium text-primary-brown text-[0.875rem] md:text-[1rem]">
                             What we collect, and why
                         </h3>
-                        <p className="mt-1 text-[0.75rem] md:text-[0.875rem] text-[#8A7969]">
+                        <p className="mt-1 text-[0.75rem] md:text-[0.875rem] text-mocha">
                             Every category of data we hold, in plain English.
                         </p>
                     </div>
@@ -114,7 +114,7 @@ const Myprivacy = () => {
             </div>
 
             {/* Footer Note */}
-            <div className="rounded-xl bg-[#EEECE0] px-[3%] md:text-[0.875rem] px-4 md:px-6 py-5 text-[0.75rem] text-primary-light-brown">
+            <div className="rounded-xl bg-white-100 px-[3%] md:text-[0.875rem] px-4 md:px-6 py-5 text-[0.75rem] text-primary-light-brown">
                 Briksy never sells your contact details. Providers only see your name
                 and message after you send them an enquiry.
             </div>

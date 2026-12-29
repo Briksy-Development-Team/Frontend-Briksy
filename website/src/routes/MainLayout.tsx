@@ -62,7 +62,7 @@ const MainLayout = () => {
 
     return (
         <div className="min-h-screen w-full overflow-x-clip flex flex-col">
-            <div className="h-7 shrink-0 bg-[#E2CBB3] px-4 text-center text-xs leading-7 text-[#342511]">
+            <div className="h-7 shrink-0 bg-primary-bleach px-4 text-center text-xs leading-7 text-primary-brown">
                 Meet the new way to discover property
             </div>
             <Navbar mode={mode} setMode={setMode} hasHero={hasHero} hideOnMobile={hideOnMobile} visibilityClass={navVisibilityClass} announcementVisible={announcementVisible} />

@@ -61,7 +61,7 @@ export function BuilderHeader({ builder }: { builder: BuilderHeaderModel }) {
 
   return (
     <div className="w-full flex flex-col">
-      <div className="relative h-[220px] sm:h-[280px] md:h-60 -mx-4 sm:mx-0 md:rounded-[16px] overflow-hidden bg-[#E2CBB3]">
+      <div className="relative h-[220px] sm:h-[280px] md:h-60 -mx-4 sm:mx-0 md:rounded-[16px] overflow-hidden bg-primary-bleach">
         {/* Mobile Overlay Header */}
         <div className="md:hidden absolute top-4 inset-x-0 px-4 flex justify-between z-10">
           <button
@@ -119,7 +119,7 @@ export function BuilderHeader({ builder }: { builder: BuilderHeaderModel }) {
               {builder.name}
             </h1>
             {builder.isVerified && (
-              <span className="lg:hidden inline-flex items-center gap-1 rounded-full bg-[#E8F4ED] border border-[#CBE7D5] px-2.5 py-0.5 text-[11px] font-medium text-[#1D7A47]">
+              <span className="lg:hidden inline-flex items-center gap-1 rounded-full bg-success-tint border border-success-border px-2.5 py-0.5 text-[11px] font-medium text-success">
                 <Check size={12} />
                 <span>Verified</span>
               </span>
@@ -127,7 +127,7 @@ export function BuilderHeader({ builder }: { builder: BuilderHeaderModel }) {
           </div>
 
           {(builder.type || builder.address) && (
-            <div className="flex flex-wrap items-center gap-1.5 text-[13.5px] sm:text-[0.9375rem] text-[#7C5F42] lg:text-primary-brown">
+            <div className="flex flex-wrap items-center gap-1.5 text-[13.5px] sm:text-[0.9375rem] text-primary-light-brown lg:text-primary-brown">
               {builder.type && <span className="lg:hidden">{builder.type}</span>}
               {builder.type && builder.address && <span className="lg:hidden">·</span>}
               {builder.address && (
@@ -141,7 +141,7 @@ export function BuilderHeader({ builder }: { builder: BuilderHeaderModel }) {
 
           <div className="flex flex-wrap items-center gap-2.5 mt-0.5 text-[0.875rem] text-primary-brown">
             <div className="flex items-center gap-1.5">
-              <Star size={16} className="fill-[#F55620] text-[#F55620] -mt-0.5 shrink-0" />
+              <Star size={16} className="fill-ai-orange text-ai-orange -mt-0.5 shrink-0" />
               <span className="font-medium">{formattedRating}</span>
               {builder.reviewsCount > 0 && (
                 <span className="text-primary-light-brown">
@@ -181,7 +181,7 @@ export function BuilderAbout({
   return (
     <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start w-full">
       <div className="flex-1 min-w-0 flex flex-col gap-2.5">
-        <h2 className="text-[18px] sm:text-[1.375rem] font-medium leading-[28px] text-[#222222]">
+        <h2 className="text-[18px] sm:text-[1.375rem] font-medium leading-[28px] text-ink">
           About {about.name}
         </h2>
 
@@ -197,7 +197,7 @@ export function BuilderAbout({
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
-            className="w-fit flex items-center gap-1.5 text-[0.875rem] font-medium text-[#8B6F54] hover:opacity-80 transition cursor-pointer mt-1"
+            className="w-fit flex items-center gap-1.5 text-[0.875rem] font-medium text-muted-brown hover:opacity-80 transition cursor-pointer mt-1"
           >
             <span>{expanded ? "read less" : "read more"}</span>
             <ChevronDown
@@ -209,7 +209,7 @@ export function BuilderAbout({
       </div>
 
       {stats.length > 0 && (
-        <div className="hidden lg:block w-full lg:w-[304px] shrink-0 bg-white rounded-[14px] border border-[#EDE8E4] shadow-2xs divide-y divide-[#F0ECE9] overflow-hidden">
+        <div className="hidden lg:block w-full lg:w-[304px] shrink-0 bg-white rounded-[14px] border border-sand shadow-2xs divide-y divide-sand-pale overflow-hidden">
           {stats.map((stat, idx) => (
             <div key={`${stat.label}-${idx}`} className="flex items-center gap-3 px-4 py-4 text-[0.875rem]">
               <HugeiconsIcon
@@ -259,7 +259,7 @@ export function BuilderContact({ name = "this organisation" }: { name?: string }
         </div>
 
         <div className="flex justify-end mt-2">
-          <button className="bg-primary-brown text-white py-3 px-20 rounded-xl font-medium text-[0.875rem] hover:bg-[#4a361a] transition-colors">
+          <button className="bg-primary-brown text-white py-3 px-20 rounded-xl font-medium text-[0.875rem] hover:bg-roast transition-colors">
             Next
           </button>
         </div>

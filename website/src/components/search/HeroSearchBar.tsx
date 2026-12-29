@@ -112,7 +112,7 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
       <button
         type="button"
         onClick={() => setTypeOpen((v) => !v)}
-        className="flex w-full items-center justify-between gap-2 text-[#6B7280] text-[15px] hover:text-[#342511] transition"
+        className="flex w-full items-center justify-between gap-2 text-slate-muted text-[15px] hover:text-primary-brown transition"
       >
         <span className="truncate">{propType.label}</span>
         <ChevronDown
@@ -122,12 +122,12 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
       </button>
 
       {typeOpen && (
-        <div className="absolute right-0 bottom-full mb-4 w-56 bg-white rounded-2xl shadow-xl border border-[#EDE8E4] z-50 overflow-hidden">
+        <div className="absolute right-0 bottom-full mb-4 w-56 bg-white rounded-2xl shadow-xl border border-sand z-50 overflow-hidden">
           <div
             data-lenis-prevent
             onWheel={(e) => e.stopPropagation()}
             style={{ maxHeight: LIST_MAX_HEIGHT }}
-            className="overflow-y-auto overscroll-contain p-1.5 [scrollbar-width:thin] [scrollbar-color:#D9CFC5_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#D9CFC5]"
+            className="overflow-y-auto overscroll-contain p-1.5 [scrollbar-width:thin] [scrollbar-color:var(--color-scroll-thumb)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-scroll-thumb"
           >
             {selected.propTypes.map((pt) => {
               const active = propType.id === pt.id;
@@ -139,13 +139,13 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
                     setPropType(pt);
                     setTypeOpen(false);
                   }}
-                  className={`flex w-full h-10 items-center justify-between rounded-lg px-3 text-[15px] transition-colors hover:bg-[#F8F4EE] ${active
-                    ? "bg-[#F8F4EE] font-medium text-[#342511]"
+                  className={`flex w-full h-10 items-center justify-between rounded-lg px-3 text-[15px] transition-colors hover:bg-cream ${active
+                    ? "bg-cream font-medium text-primary-brown"
                     : "text-gray-700"
                     }`}
                 >
                   <span className="truncate">{pt.label}</span>
-                  {active && <Check size={16} className="shrink-0 text-[#562F00]" />}
+                  {active && <Check size={16} className="shrink-0 text-primary" />}
                 </button>
               );
             })}
@@ -161,19 +161,19 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
   };
 
   // ── Desktop input row ────────────────────────────────────────────────────────
-  const divider = <div className="w-px h-8 bg-[#EDE8E4] shrink-0" />;
+  const divider = <div className="w-px h-8 bg-sand shrink-0" />;
   const aiButtonColors =
-    "bg-white border-[1.5px] border-[#F55620] shadow-[inset_0_0_20px_rgba(245,86,32,0.4)] text-[#F55620] hover:opacity-90 transition";
+    "bg-white border-[1.5px] border-ai-orange shadow-[inset_0_0_20px_rgba(245,86,32,0.4)] text-ai-orange hover:opacity-90 transition";
 
   const inputRow = (
     <div className="flex items-center gap-3">
-      <div className="flex flex-1 items-center bg-white border border-[#EDE8E4] rounded-xl h-12 px-5 gap-3 shadow-sm">
+      <div className="flex flex-1 items-center bg-white border border-sand rounded-xl h-12 px-5 gap-3 shadow-sm">
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && goToResults()}
           placeholder={selected.placeholder}
-          className="flex-1 min-w-0 bg-transparent outline-none text-gray-700 placeholder:text-[#6B7280] text-base"
+          className="flex-1 min-w-0 bg-transparent outline-none text-gray-700 placeholder:text-slate-muted text-base"
         />
 
         {selected.id !== "address" && (
@@ -188,7 +188,7 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
             <button
               type="button"
               onClick={() => setFilterOpen(true)}
-              className="text-gray-500 hover:text-[#342511] transition p-1"
+              className="text-gray-500 hover:text-primary-brown transition p-1"
               aria-label="Open filters"
             >
               <SlidersHorizontal size={16} />
@@ -200,7 +200,7 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
           type="button"
           onClick={() => goToResults()}
           aria-label="Search"
-          className="flex items-center justify-center w-10 h-10 rounded-xl bg-[#562F00] text-white hover:bg-[#3d2000] transition shrink-0"
+          className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary text-white hover:bg-primary-hover transition shrink-0"
         >
           <Search size={16} />
         </button>
@@ -230,7 +230,7 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
     return () => window.removeEventListener("briksy:select-hero-tab", handleSelectTab);
   }, []);
 
-  const glass = "w-full rounded-2xl border border-white/10 bg-[#342511]/88 backdrop-blur-md shadow-lg overflow-visible";
+  const glass = "w-full rounded-2xl border border-white/10 bg-primary-brown/88 backdrop-blur-md shadow-lg overflow-visible";
 
   return (
     <div ref={rootRef} id="hero-search-bar" className="mx-auto w-full max-w-5xl relative">
@@ -241,7 +241,7 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
         </div>
 
         <div className="pb-3 px-3 flex items-center gap-2">
-          <div className="flex flex-1 min-w-0 items-center gap-2 bg-white border border-[#EDE8E4] rounded-xl px-4 py-[10px] shadow-sm">
+          <div className="flex flex-1 min-w-0 items-center gap-2 bg-white border border-sand rounded-xl px-4 py-[10px] shadow-sm">
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -274,7 +274,6 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
         <SelectedFilterChips
           chips={filterChips}
           onRemove={(chip) => setSelectedFilters((prev) => removeFilterChipFromRecord(prev, chip))}
-          variant="light"
           className="px-3 pb-3"
         />
       </div>
@@ -286,7 +285,6 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
         <SelectedFilterChips
           chips={filterChips}
           onRemove={(chip) => setSelectedFilters((prev) => removeFilterChipFromRecord(prev, chip))}
-          variant="light"
           className="px-3 pb-3"
         />
       </div>
@@ -297,7 +295,13 @@ const HeroSearchBar = ({ mode, setMode }: Props) => {
         category={selected.defaultTab ? "real-estate" : selected.id}
         initialTab={selected.defaultTab ? selected.label : (propType?.label || "All")}
         initialValues={selectedFilters}
-        onApply={setSelectedFilters}
+        onApply={(values, tab) => {
+          setSelectedFilters(values);
+          if (tab) {
+            const matched = SEARCH_TAB_CATEGORIES.find((c) => c.id === tab);
+            if (matched) selectCategory(matched);
+          }
+        }}
       />
     </div>
   );

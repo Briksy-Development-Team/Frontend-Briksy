@@ -20,22 +20,22 @@ export default function AppHome({ homeReels, homeReelsLoading }: AppHomeProps) {
     <div className="min-h-screen  pb-24 font-helvetica select-none">
       <AppHomeHero />
 
-      <div className="relative z-20 -mt-7 bg-[#F8F4EE] rounded-t-[28px] px-4 pt-3 space-y-6 max-w-5xl mx-auto shadow-[-2px_0_12px_rgba(0,0,0,0.06)]">
+      <div className="relative z-20 -mt-7 bg-cream rounded-t-[28px] px-4 pt-3 space-y-6 max-w-5xl mx-auto shadow-[-2px_0_12px_rgba(0,0,0,0.06)]">
         <div className="mx-auto w-18 h-1 rounded-full bg-primary-brown" />
 
         <AppVerifiedPromo />
         {/* <AppPopularNearYou /> */}
         <div className="w-full  ">
-          <PropertyListSection fadeColor="#F8F4EE" />
+          <PropertyListSection fadeColor="var(--color-cream)" />
         </div>
         <div className="w-full  ">
-          <AgentListSection fadeColor="#F8F4EE" />
+          <AgentListSection fadeColor="var(--color-cream)" />
         </div>
         <div className="w-full   ">
-          <BuilderListSection fadeColor="#F8F4EE" />
+          <BuilderListSection fadeColor="var(--color-cream)" />
         </div>
         <div className="w-full   ">
-          <ServiceListSection fadeColor="#F8F4EE" />
+          <ServiceListSection fadeColor="var(--color-cream)" />
         </div>
 
         {(homeReelsLoading || homeReels.length > 0) && (

@@ -299,7 +299,7 @@ export default function LeftVisual({
 
           {PILL_TAGS.map(({ icon, label, className }) => (
             <div key={label} data-z={INFO_CARD_Z} className={`float-layer absolute ${className}`}>
-              <div className="pill-bubble flex items-center gap-2.5 rounded-full border border-[#07172a]/5 bg-[#fffefa]/95 px-4 py-2.5 text-[#342511] shadow-[0_12px_28px_rgba(7,23,42,0.12)] backdrop-blur-md">
+              <div className="pill-bubble flex items-center gap-2.5 rounded-full border border-midnight/5 bg-warm-white/95 px-4 py-2.5 text-primary-brown shadow-[0_12px_28px_rgba(7,23,42,0.12)] backdrop-blur-md">
                 <img src={icon} alt="" className="h-5 w-5 shrink-0" />
                 <span className="whitespace-pre-line text-[13px] font-medium leading-[1.2]">{label}</span>
               </div>
@@ -308,13 +308,13 @@ export default function LeftVisual({
 
           <div
             data-z={INFO_CARD_Z}
-            className="float-layer absolute -left-12 bottom-12 w-[200px] overflow-hidden rounded-[8px] border border-[#07172a]/10 bg-[#fffefa]/[0.86] shadow-[0_9px_24px_rgba(7,23,42,0.09),inset_0_1px_0_rgba(255,255,255,0.72)] backdrop-blur-[9px]"
+            className="float-layer absolute -left-12 bottom-12 w-[200px] overflow-hidden rounded-[8px] border border-midnight/10 bg-warm-white/[0.86] shadow-[0_9px_24px_rgba(7,23,42,0.09),inset_0_1px_0_rgba(255,255,255,0.72)] backdrop-blur-[9px]"
           >
             <div className="flex items-start gap-[7px] px-[11px] py-2">
               <img src={HouseBrownIcon} alt="" className="h-4 w-4 shrink-0" />
               <span className="text-[0.7rem] leading-4 ">Your property ecosystem</span>
             </div>
-            <div className="flex items-center gap-[5px] border-t border-[#07172a]/5 bg-[#07172a]/[0.02] px-[11px] py-[7px]">
+            <div className="flex items-center gap-[5px] border-t border-midnight/5 bg-midnight/[0.02] px-[11px] py-[7px]">
               <Loader size={13} className="spin-icon shrink-0" />
               <span className="text-[0.6rem]  tracking-[0.28px] ">
                 Build, Buy, Connect. All in One page
@@ -326,7 +326,7 @@ export default function LeftVisual({
             type="button"
             onClick={() => outletCtx?.setMode?.("ai")}
             data-z={ASK_BUTTON_Z}
-            className="float-layer absolute -right-10 bottom-24 flex items-center gap-1.5 whitespace-nowrap rounded-full border-[3px] border-[#F5551A] bg-white px-5 py-2.5 text-sm leading-none font-semibold text-[#F5551A] shadow-[0_12px_24px_rgba(245,85,26,0.22),inset_0_0_16px_rgba(245,85,26,0.35)] cursor-pointer"
+            className="float-layer absolute -right-10 bottom-24 flex items-center gap-1.5 whitespace-nowrap rounded-full border-[3px] border-flame bg-white px-5 py-2.5 text-sm leading-none font-semibold text-flame shadow-[0_12px_24px_rgba(245,85,26,0.22),inset_0_0_16px_rgba(245,85,26,0.35)] cursor-pointer"
           >
             <img src={AiIcon} alt="" className="h-[18px] w-[18px] shrink-0" />
             Ask AI

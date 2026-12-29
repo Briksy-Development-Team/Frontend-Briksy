@@ -15,8 +15,6 @@ const toUrls = (value: unknown): string[] => {
   return url ? [url] : [];
 };
 
-const CARD = { background: "#ffffff", border: "1px solid #e6ddd2", borderRadius: 16 };
-
 export default function GalleryWidget<T>({ config, data, onTriggerAction }: Props<T>) {
   const record = (data ?? {}) as Record<string, unknown>;
   const raw = typeof config.imagesAccessor === "function" ? config.imagesAccessor(data) : (data[config.imagesAccessor as keyof T] as unknown);
@@ -120,21 +118,10 @@ export default function GalleryWidget<T>({ config, data, onTriggerAction }: Prop
 
   return (
     <div className="d-flex flex-column gap-4" style={{ color: "#1f160d" }}>
-      <style>{`
-        .briksy-pin-boards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,275px));gap:16px;align-items:start}
-        @media(max-width:575.98px){.briksy-pin-boards-grid{grid-template-columns:1fr}}
-        .briksy-pin-board{background:#fff;border:1px solid #e6ddd2;border-radius:16px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:border-color .16s,box-shadow .16s,transform .16s}
-        .briksy-pin-board:hover{border-color:#2e2214;box-shadow:0 8px 22px rgba(46,34,20,.08);transform:translateY(-2px)}
-        .briksy-pin-masonry{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,310px));gap:16px;align-items:start}
-        @media(max-width:575.98px){.briksy-pin-masonry{grid-template-columns:1fr}}
-        .briksy-pin-card{position:relative;border-radius:14px;overflow:hidden;border:1px solid #e6ddd2;background:#fff;cursor:pointer}
-        .briksy-pin-card:hover{border-color:#2e2214}
-      `}</style>
-
       {selectedBoard === null ? (
         <>
           {/* Header Bar */}
-          <div style={CARD} className="p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div className="briksy-d-card p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
               <div className="fw-semibold" style={{ fontSize: 14.5 }}>Media Collections</div>
               <div style={{ fontSize: 12, color: "#7a6b5d" }}>
@@ -249,7 +236,7 @@ export default function GalleryWidget<T>({ config, data, onTriggerAction }: Prop
       ) : (
         <>
           {/* Opened Board Navigation & Filter Bar */}
-          <div style={CARD} className="p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div className="briksy-d-card p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div className="d-flex align-items-center gap-2 flex-wrap">
               <button type="button" onClick={() => setSelectedBoard(null)} style={{ background: "#faf7f2", border: "1px solid #e6ddd2", borderRadius: 999, padding: "6px 12px", fontSize: 12, fontWeight: 600, color: "#1f160d", cursor: "pointer" }}>
                 ← All Boards

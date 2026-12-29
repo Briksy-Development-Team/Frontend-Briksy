@@ -21,7 +21,7 @@ export default function ResultsSkeleton({
         {Array.from({ length: count }).map((_, index) => (
           <div
             key={index}
-            className={`overflow-hidden bg-white border border-[#EDE8E4] shadow-sm ${cardClassName}`}
+            className={`overflow-hidden bg-white border border-sand shadow-sm ${cardClassName}`}
           >
             {/* Media area — matching the 60% ratio of the cards */}
             <Skeleton className="h-[60%] w-full shrink-0" />
@@ -34,7 +34,7 @@ export default function ResultsSkeleton({
                 <Skeleton className="h-3.5 w-2/5 rounded-md" />
               </div>
 
-              <div className="pt-3 border-t border-[#EDE8E4]/60 flex items-center justify-between">
+              <div className="pt-3 border-t border-sand/60 flex items-center justify-between">
                 <Skeleton className="h-4 w-24 rounded" />
                 <Skeleton className="h-7 w-7 rounded-full" />
               </div>

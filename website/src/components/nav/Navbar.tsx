@@ -84,7 +84,7 @@ const Navbar = ({ mode, setMode, hasHero = false, hideOnMobile = false, visibili
   return (
     <>
       <nav
-        className={`fixed left-0 right-0 ${announcementVisible ? "top-7" : "top-0"} z-50 h-20 border-b w-full border-[#d8d8d8] bg-primary-brown text-white transition-[top] duration-200 ${visibilityClass ?? (hideOnMobile ? "hidden md:block" : "")
+        className={`fixed left-0 right-0 ${announcementVisible ? "top-7" : "top-0"} z-50 h-20 border-b w-full border-ash-light bg-primary-brown text-white transition-[top] duration-200 ${visibilityClass ?? (hideOnMobile ? "hidden md:block" : "")
           }`}
       >
         <div className="mx-auto flex h-20 w-full max-w-[1920px]  items-center justify-between px-2 sm:px-4 lg:px-6">
@@ -154,7 +154,7 @@ const Navbar = ({ mode, setMode, hasHero = false, hideOnMobile = false, visibili
             {/* {isAuthenticated && (
               <button type="button" onClick={() => navigate("/profile/notifications")} className="relative hidden lg:block text-white transition hover:opacity-70" aria-label="Notifications">
                 <Bell size={18} />
-                {unreadNotifications > 0 && <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E86749] px-1 text-[10px] font-bold text-white">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}
+                {unreadNotifications > 0 && <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-coral px-1 text-[10px] font-bold text-white">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}
               </button>
             )} */}
             <button
@@ -184,18 +184,18 @@ const Navbar = ({ mode, setMode, hasHero = false, hideOnMobile = false, visibili
           }`}
       />
       <nav
-        className={`fixed left-0 bottom-0 ${drawerTop} z-40 w-full overflow-y-auto bg-[#f5f2ed] px-6 py-4 transition-transform duration-300 ease-in-out lg:hidden ${mobileOpen ? "translate-x-0" : "-translate-x-full"
+        className={`fixed left-0 bottom-0 ${drawerTop} z-40 w-full overflow-y-auto bg-surface-sand px-6 py-4 transition-transform duration-300 ease-in-out lg:hidden ${mobileOpen ? "translate-x-0" : "-translate-x-full"
           }`}
       >
         {navMenu.map((item) => (
-          <div key={item.label} className="border-b border-[#e5e0d8]">
+          <div key={item.label} className="border-b border-stone-light">
             {item.children.length > 0 ? (
               <div>
                 <button
                   onClick={() =>
                     setMobileExpanded((prev) => (prev === item.label ? null : item.label))
                   }
-                  className="w-full text-left py-4 text-[1.0625rem] font-medium text-primary-brown hover:text-[#6b4c2a] transition-colors flex items-center justify-between"
+                  className="w-full text-left py-4 text-[1.0625rem] font-medium text-primary-brown hover:text-chestnut transition-colors flex items-center justify-between"
                 >
                   <span>{item.label}</span>
                   <span className="text-sm font-semibold text-gray-500">
@@ -208,7 +208,7 @@ const Navbar = ({ mode, setMode, hasHero = false, hideOnMobile = false, visibili
                       <button
                         key={child.label}
                         onClick={() => goMobile(child.to)}
-                        className="w-full text-left py-1.5 text-[0.9375rem] text-[#5c4a36] hover:text-primary-brown transition-colors"
+                        className="w-full text-left py-1.5 text-[0.9375rem] text-walnut hover:text-primary-brown transition-colors"
                       >
                         {child.label}
                       </button>
@@ -219,7 +219,7 @@ const Navbar = ({ mode, setMode, hasHero = false, hideOnMobile = false, visibili
             ) : (
               <button
                 onClick={() => goMobile(item.to)}
-                className="w-full text-left py-4 text-[1.0625rem] font-medium text-primary-brown hover:text-[#6b4c2a]  transition-colors"
+                className="w-full text-left py-4 text-[1.0625rem] font-medium text-primary-brown hover:text-chestnut  transition-colors"
               >
                 {item.label}
               </button>
@@ -232,7 +232,7 @@ const Navbar = ({ mode, setMode, hasHero = false, hideOnMobile = false, visibili
             setMobileOpen(false);
             setLangModalOpen(true);
           }}
-          className="w-full text-left py-4 text-[1.0625rem] font-medium text-primary-brown border-b border-[#e5e0d8] hover:text-[#6b4c2a] transition-colors"
+          className="w-full text-left py-4 text-[1.0625rem] font-medium text-primary-brown border-b border-stone-light hover:text-chestnut transition-colors"
         >
           Language
         </button>
@@ -240,7 +240,7 @@ const Navbar = ({ mode, setMode, hasHero = false, hideOnMobile = false, visibili
         {isAuthenticated ? (
           <button
             onClick={() => goMobile("/profile")}
-            className="w-full text-left py-4 text-[1.0625rem] font-medium text-primary-brown border-b border-[#e5e0d8] hover:text-[#6b4c2a] transition-colors"
+            className="w-full text-left py-4 text-[1.0625rem] font-medium text-primary-brown border-b border-stone-light hover:text-chestnut transition-colors"
           >
             Profile
           </button>

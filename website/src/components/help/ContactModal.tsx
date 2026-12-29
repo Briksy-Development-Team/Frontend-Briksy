@@ -46,9 +46,9 @@ const ContactModal = ({ isOpen, onClose }: ContactModalProps) => {
                                             type="text"
                                             readOnly
                                             placeholder="Choose a topic"
-                                            className="w-full cursor-pointer rounded-xl border border-white-100 py-3 pl-4 pr-10 md:py-4 md:pl-4 md:pr-12 text-[0.75rem] md:text-[0.875rem] text-primary-brown outline-none placeholder:text-[#A89F95]"
+                                            className="w-full cursor-pointer rounded-xl border border-white-100 py-3 pl-4 pr-10 md:py-4 md:pl-4 md:pr-12 text-[0.75rem] md:text-[0.875rem] text-primary-brown outline-none placeholder:text-taupe"
                                         />
-                                        <ChevronDown className="absolute right-3 md:right-4 top-1/2 -translate-y-1/2 text-[#A89F95] w-4 h-4 md:w-5 md:h-5" />
+                                        <ChevronDown className="absolute right-3 md:right-4 top-1/2 -translate-y-1/2 text-taupe w-4 h-4 md:w-5 md:h-5" />
                                     </div>
                                 </div>
 
@@ -61,7 +61,7 @@ const ContactModal = ({ isOpen, onClose }: ContactModalProps) => {
                                         <input
                                             type="text"
                                             placeholder="Jordan Fairweather"
-                                            className="w-full rounded-xl border border-white-100 p-3 md:p-4 text-[0.75rem] md:text-[0.875rem] text-primary-brown outline-none placeholder:text-[#A89F95]"
+                                            className="w-full rounded-xl border border-white-100 p-3 md:p-4 text-[0.75rem] md:text-[0.875rem] text-primary-brown outline-none placeholder:text-taupe"
                                         />
                                     </div>
                                     <div>
@@ -71,7 +71,7 @@ const ContactModal = ({ isOpen, onClose }: ContactModalProps) => {
                                         <input
                                             type="email"
                                             placeholder="you@example.com"
-                                            className="w-full rounded-xl border border-white-100 p-3 md:p-4 text-[0.75rem] md:text-[0.875rem] text-primary-brown outline-none placeholder:text-[#A89F95]"
+                                            className="w-full rounded-xl border border-white-100 p-3 md:p-4 text-[0.75rem] md:text-[0.875rem] text-primary-brown outline-none placeholder:text-taupe"
                                         />
                                     </div>
                                 </div>
@@ -80,14 +80,14 @@ const ContactModal = ({ isOpen, onClose }: ContactModalProps) => {
                                 <div>
                                     <label className="mb-1.5 md:mb-2 flex items-center gap-1.5 md:gap-2 text-[0.75rem] md:text-[0.875rem] font-medium text-primary-brown">
                                         Related enquiry or profile{" "}
-                                        <span className="text-[0.65rem] md:text-[0.75rem] text-[#A89F95] font-normal">
+                                        <span className="text-[0.65rem] md:text-[0.75rem] text-taupe font-normal">
                                             optional
                                         </span>
                                     </label>
                                     <input
                                         type="text"
                                         placeholder="Paste a link, or an enquiry reference"
-                                        className="w-full rounded-xl border border-white-100 p-3 md:p-4 text-[0.75rem] md:text-[0.875rem] text-primary-brown outline-none placeholder:text-[#A89F95]"
+                                        className="w-full rounded-xl border border-white-100 p-3 md:p-4 text-[0.75rem] md:text-[0.875rem] text-primary-brown outline-none placeholder:text-taupe"
                                     />
                                 </div>
 
@@ -99,7 +99,7 @@ const ContactModal = ({ isOpen, onClose }: ContactModalProps) => {
                                     <textarea
                                         rows={4}
                                         placeholder="Tell us what happened, and what you were expecting instead."
-                                        className="w-full resize-none rounded-xl border border-white-100 p-3 md:p-4 text-[0.75rem] md:text-[0.875rem] text-primary-brown outline-none placeholder:text-[#A89F95] md:rows-5"
+                                        className="w-full resize-none rounded-xl border border-white-100 p-3 md:p-4 text-[0.75rem] md:text-[0.875rem] text-primary-brown outline-none placeholder:text-taupe md:rows-5"
                                     />
                                 </div>
 
@@ -108,11 +108,11 @@ const ContactModal = ({ isOpen, onClose }: ContactModalProps) => {
                                 <div className="flex flex-col  sm:flex-row sm:items-center gap-3 sm:gap-6 py-2 md:py-4">
                                     <button
                                         type="submit"
-                                        className="rounded-full w-full sm:w-auto bg-[#3D2C1E] px-6 py-2.5 md:px-8 md:py-3.5 text-[0.75rem] md:text-[0.875rem] font-medium text-white transition-opacity hover:opacity-90"
+                                        className="rounded-full w-full sm:w-auto bg-espresso-deep px-6 py-2.5 md:px-8 md:py-3.5 text-[0.75rem] md:text-[0.875rem] font-medium text-white transition-opacity hover:opacity-90"
                                     >
                                         Send message
                                     </button>
-                                    <span className="text-[0.65rem] md:text-[0.75rem] text-[#A89F95] text-center sm:text-left">
+                                    <span className="text-[0.65rem] md:text-[0.75rem] text-taupe text-center sm:text-left">
                                         We never share your details with providers.
                                     </span>
                                 </div>

@@ -55,7 +55,7 @@ const Heroone = () => {
     <>
       <section
         ref={sectionRef}
-        className="relative h-[90vh] md:h-screen portrait:sm:h-[80vh] overflow-clip bg-[#E9E1D7] lg:px-0 font-helvetica"
+        className="relative h-[90vh] md:h-screen portrait:sm:h-[80vh] overflow-clip bg-sand-blush lg:px-0 font-helvetica"
       >
         <div className="relative z-20 mx-auto flex w-full max-w-[1920px] flex-col items-center top-[16%]">
           <h1
@@ -94,7 +94,7 @@ const Heroone = () => {
             right-[-10%]
             bottom-[-80px]
             h-[150px]
-            bg-[#FFFFFF]
+            bg-white
             blur-[15px]
         "
           />

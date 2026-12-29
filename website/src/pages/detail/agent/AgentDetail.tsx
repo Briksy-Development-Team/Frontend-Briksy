@@ -161,21 +161,21 @@ export const AgentDetail = () => {
       }
     };
     return (
-      <div className="min-h-screen bg-[#f8f4ee] px-[5%] pb-20 pt-32 text-primary-brown">
+      <div className="min-h-screen bg-cream px-[5%] pb-20 pt-32 text-primary-brown">
         <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl bg-white shadow-sm">
-          <div className="h-48 overflow-hidden bg-[#d9c4ad]">
+          <div className="h-48 overflow-hidden bg-banner-sand">
             <SafeImage src={agentProfile.cover_image_url} alt={agentProfile.display_name || "Agent"} className="h-full w-full object-cover" />
           </div>
           <div className="px-6 pb-10 md:px-12">
             <div className="-mt-16 flex flex-wrap items-end gap-5">
-              <SafeImage size="small" src={agentProfile.photo_url} alt={agentProfile.display_name || "Agent"} className="h-32 w-32 rounded-full border-4 border-white bg-[#e8ded3] object-cover" />
+              <SafeImage size="small" src={agentProfile.photo_url} alt={agentProfile.display_name || "Agent"} className="h-32 w-32 rounded-full border-4 border-white bg-avatar-bg object-cover" />
               <div className="pb-2"><h1 className="text-3xl font-semibold">{agentProfile.display_name}</h1><p className="text-primary-light-brown">{agentProfile.designation || agentProfile.agent_type?.label || "Real Estate Agent"}</p></div>
             </div>
             {agentProfile.organization && <p className="mt-5 text-lg">{agentProfile.organization.name}</p>}
             {agentProfile.tagline && <p className="mt-3 text-xl">{agentProfile.tagline}</p>}
             {agentProfile.short_introduction && <p className="mt-5 text-primary-light-brown">{agentProfile.short_introduction}</p>}
             {agentProfile.biography && <section className="mt-10"><h2 className="text-xl font-semibold">About the agent</h2><p className="mt-3 whitespace-pre-line text-primary-light-brown">{agentProfile.biography}</p></section>}
-            <div className="mt-8 flex flex-wrap gap-2">{(agentProfile.specialisations || []).map((value) => <span key={value} className="rounded-full bg-[#ede8e4] px-3 py-1 text-sm">{value}</span>)}</div>
+            <div className="mt-8 flex flex-wrap gap-2">{(agentProfile.specialisations || []).map((value) => <span key={value} className="rounded-full bg-sand px-3 py-1 text-sm">{value}</span>)}</div>
             <div className="mt-8 grid gap-4 text-sm md:grid-cols-3"><div><span className="font-semibold">Service areas</span><p className="mt-1 text-primary-light-brown">{agentProfile.service_areas?.join(", ") || "—"}</p></div><div><span className="font-semibold">Languages</span><p className="mt-1 text-primary-light-brown">{agentProfile.languages?.join(", ") || "—"}</p></div>{experienceText && <div><span className="font-semibold">Experience</span><p className="mt-1 text-primary-light-brown">{experienceText}</p></div>}</div>
             <div className="mt-10 flex flex-wrap gap-3">{agentProfile.professional_email && <button type="button" className="rounded-full bg-primary-brown px-5 py-3 text-white" onClick={() => { setEnquiryError(null); setEnquirySuccess(null); setIsEnquiryOpen(true); void trackAgentAnalytics(agentProfile.id, "contact_click", { channel: "email" }).catch(() => undefined); }}>Contact Agent</button>}{agentProfile.professional_phone && <a className="rounded-full border border-primary-brown px-5 py-3" href={`tel:${agentProfile.professional_phone}`} onClick={() => { void trackAgentAnalytics(agentProfile.id, "contact_click", { channel: "phone" }).catch(() => undefined); }}>Call Agent</a>}{agentProfile.organization?.slug && <a className="rounded-full border border-primary-brown px-5 py-3" href={`/builder/${agentProfile.organization.slug}`}>View Agency</a>}</div>
           </div>
