@@ -4,13 +4,13 @@ import { getDisplayId } from "../../utils/displayId";
 
 export const planRequestDetailConfig: DetailConfig<PlanRequest> = {
   header: {
-    titleAccessor: (data) => data.company_name ?? data.contact_name ?? "Unknown Company",
+    titleAccessor: (data) => data.company_name ?? data.contact_name ?? "—",
     subtitleAccessor: (data) =>
-      data.contact_email ? `Requested by: ${data.contact_email}` : "Plan request details",
+      data.contact_email ? `Requested by: ${data.contact_email}` : "—",
     avatarAccessor: () => "",
     badges: [
       {
-        label: (data) => data.status || "Unknown",
+        label: (data) => data.status || "—",
         color: (data) =>
           data.status === "approved"
             ? "success"

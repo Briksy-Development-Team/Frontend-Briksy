@@ -35,7 +35,8 @@ const getVerificationStatus = (data: any) => {
     return data.business_verification_status;
   }
 
-  return data?.is_verified ? "verified" : "pending";
+  if (typeof data?.is_verified === "boolean") return data.is_verified ? "verified" : "pending";
+  return "—";
 };
 
 const getVerificationColor = (data: any) => {
@@ -53,13 +54,13 @@ const getVerificationColor = (data: any) => {
 };
 
 const getPropertyMetric = (data: any) =>
-  data?.property_count ?? data?.properties_count ?? data?.properties?.length ?? 0;
+  data?.property_count ?? data?.properties_count ?? data?.properties?.length ?? "—";
 
 const getStaffMetric = (data: any) =>
-  data?.staff_count ?? data?.staff_members_count ?? data?.staff?.length ?? 0;
+  data?.staff_count ?? data?.staff_members_count ?? data?.staff?.length ?? "—";
 
 const getServiceMetric = (data: any) =>
-  data?.service_count ?? data?.services_count ?? data?.services?.length ?? 0;
+  data?.service_count ?? data?.services_count ?? data?.services?.length ?? "—";
 
 const getPortalBase = () =>
   typeof window !== "undefined" && window.location.pathname.startsWith("/super-admin")
@@ -81,7 +82,10 @@ export const organizationDetailConfig: DetailConfig<any> = {
   header: {
     titleAccessor: "name",
     idAccessor: getOrganizationDisplayId,
-    coverAccessor: (data) => data?.banner_url ?? data?.logo_url ?? null,
+    coverAccessor: (data) => {
+      const url = data?.banner_url ?? data?.logo_url;
+      return typeof url === "string" && url.trim() && !/example\.com/i.test(url) ? url : null;
+    },
     eyebrowAccessor: (data) =>
       [data?.type?.name ?? "ORGANISATION", data?.business_type?.replace(/_/g, " "), data?.state]
         .filter(Boolean)
@@ -152,27 +156,26 @@ export const organizationDetailConfig: DetailConfig<any> = {
         {
           label: "Account health",
           tone: "green",
-          value: (data) => (data?.is_verified ? "Healthy" : "Pending"),
-          sublabel: (data) => (data?.is_verified ? "Receiving enquiries" : "Awaiting verification"),
+          value: (data) => typeof data?.is_verified === "boolean" ? (data.is_verified ? "Verified" : "Pending") : "—",
+          sublabel: (data) => typeof data?.is_verified === "boolean" ? (data.is_verified ? "Business verification complete" : "Awaiting verification") : "—",
         },
         {
           label: "Monthly plan",
           tone: "teal",
-          // ponytail: Dummy plan fallback until organization subscription API is wired.
-          value: (data) => (data?.subscription?.monthly_rate != null ? `$${data.subscription.monthly_rate}` : "$399"),
-          sublabel: (data) => data?.subscription?.plan_name || "Elite",
+          value: (data) => (data?.subscription?.monthly_rate != null ? `$${data.subscription.monthly_rate}` : "—"),
+          sublabel: (data) => data?.subscription?.plan_name || "—",
         },
         {
           label: "Enquiries",
           tone: "blue",
-          value: (data) => data?.enquiries_count ?? 7,
-          sublabel: "Last 30 days",
+          value: (data) => data?.enquiries_count ?? "—",
+          sublabel: (data) => data?.enquiries_count == null ? "—" : "Last 30 days",
         },
         {
           label: "Open tickets",
           tone: "amber",
-          value: (data) => data?.open_tickets_count ?? 0,
-          sublabel: "Support history",
+          value: (data) => data?.open_tickets_count ?? "—",
+          sublabel: (data) => data?.open_tickets_count == null ? "—" : "Support history",
         },
       ],
     },
@@ -200,9 +203,8 @@ export const organizationDetailConfig: DetailConfig<any> = {
         { label: "Status", accessor: (data) => (data?.is_verified ? "Verified" : getVerificationStatus(data)), colSpan: 6 },
       ],
       footerFields: [
-        // ponytail: Dummy owner/follow-up fallback until account owner/follow-up fields exist on API.
-        { label: "Account owner", accessor: (data) => data?.owner?.name ?? data?.creator?.name ?? "William Walker" },
-        { label: "Next follow-up", accessor: (data) => data?.next_follow_up ?? "None scheduled" },
+        { label: "Account owner", accessor: (data) => data?.owner?.name ?? data?.creator?.name ?? "—" },
+        { label: "Next follow-up", accessor: (data) => data?.next_follow_up ?? "—" },
       ],
     },
     {

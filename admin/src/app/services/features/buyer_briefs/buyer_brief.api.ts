@@ -11,7 +11,10 @@ export type BuyerBriefParams = {
   filters?: Record<string, unknown>;
 };
 
-const path = "/admin/buyer-briefs";
+const getPath = () =>
+  typeof window !== "undefined" && window.location.pathname.startsWith("/super-admin")
+    ? "/super-admin/buyer-briefs"
+    : "/admin/buyer-briefs";
 
 const toPayload = (values: BuyerBriefFormValues) => ({
   client_name: values.client_name.trim(),
@@ -28,7 +31,7 @@ const toPayload = (values: BuyerBriefFormValues) => ({
 });
 
 export const fetchBuyerBriefsApi = async (params: BuyerBriefParams) => {
-  const response = await axiosInstance.get(path, { params: buildApiParams(params) });
+  const response = await axiosInstance.get(getPath(), { params: buildApiParams(params) });
   const payload = response.data?.data;
   return {
     data: Array.isArray(payload) ? payload : payload?.data ?? [],
@@ -37,16 +40,16 @@ export const fetchBuyerBriefsApi = async (params: BuyerBriefParams) => {
 };
 
 export const fetchBuyerBriefApi = async (id: string) => {
-  const response = await axiosInstance.get(`${path}/${id}`);
+  const response = await axiosInstance.get(`${getPath()}/${id}`);
   return response.data?.data ?? response.data;
 };
 
 export const createBuyerBriefApi = async (values: BuyerBriefFormValues) =>
-  (await axiosInstance.post(path, toPayload(values))).data?.data;
+  (await axiosInstance.post(getPath(), toPayload(values))).data?.data;
 
 export const updateBuyerBriefApi = async (id: string, values: BuyerBriefFormValues) =>
-  (await axiosInstance.put(`${path}/${id}`, toPayload(values))).data?.data;
+  (await axiosInstance.put(`${getPath()}/${id}`, toPayload(values))).data?.data;
 
 export const deleteBuyerBriefApi = async (id: string) => {
-  await axiosInstance.delete(`${path}/${id}`);
+  await axiosInstance.delete(`${getPath()}/${id}`);
 };

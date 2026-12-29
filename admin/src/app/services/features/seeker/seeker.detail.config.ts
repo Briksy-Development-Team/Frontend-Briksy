@@ -31,7 +31,7 @@ export const seekerDetailConfig: DetailConfig<Seeker> = {
       },
       {
         label: "Phone",
-        valueAccessor: (data) => data.mobile_number || "N/A",
+        valueAccessor: (data) => data.mobile_number || "—",
       },
     ],
   },
@@ -77,7 +77,7 @@ export const seekerDetailConfig: DetailConfig<Seeker> = {
         { label: "Organization ID", accessor: "organization_id", colSpan: 6 },
         { 
           label: "Roles", 
-          accessor: (data) => data.roles?.join(", ") || "None", 
+          accessor: (data) => data.roles?.join(", ") || "—",
           colSpan: 6 
         },
       ],

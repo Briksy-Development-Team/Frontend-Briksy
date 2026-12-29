@@ -39,10 +39,10 @@ export const propertyDetailConfig: DetailConfig<PropertyDetailRecord> = {
     coverAccessor: (data) => data?.images?.[0]?.url ?? data?.floorplan?.url ?? null,
     eyebrowAccessor: (data) =>
       [
-        data?.property_type?.name ?? "PROPERTY",
-        data?.property_category ?? data?.property_type?.category ?? "RESIDENTIAL",
-        (data?.transaction_status && transactionStatusLabels[data.transaction_status]) ?? data?.transaction_status ?? "FOR SALE",
-        data?.country ?? "AUSTRALIA",
+        data?.property_type?.name,
+        data?.property_category ?? data?.property_type?.category,
+        (data?.transaction_status && transactionStatusLabels[data.transaction_status]) ?? data?.transaction_status,
+        data?.country,
       ]
         .filter(Boolean)
         .map((s) => String(s).toUpperCase())

@@ -504,6 +504,7 @@ const PrivateRoutes = () => {
         />
 
         <Route path="/admin/buyer-briefs/*" element={<RoleGuard allow={["admin", "admin_staff"]}><ModuleGuard anyOf={["buyer_management"]}><SuspensedView><BuyerBriefPage /></SuspensedView></ModuleGuard></RoleGuard>} />
+        <Route path="/super-admin/buyer-briefs/*" element={<RoleGuard allow={["super_admin", "super_admin_employee"]}><SuspensedView><BuyerBriefPage /></SuspensedView></RoleGuard>} />
         <Route path="/admin/builder-projects/*" element={<RoleGuard allow={["admin", "admin_staff"]}><ModuleGuard anyOf={["builder_management"]}><PermissionGuard anyOf={["project.view"]}><SuspensedView><BuilderProjectPage /></SuspensedView></PermissionGuard></ModuleGuard></RoleGuard>} />
         <Route path="/super-admin/builder-projects/*" element={<RoleGuard allow={["super_admin", "super_admin_employee"]}><SuspensedView><BuilderProjectPage /></SuspensedView></RoleGuard>} />
         <Route path="/admin/home-designs/:id" element={<RoleGuard allow={["admin", "admin_staff"]}><ModuleGuard anyOf={["builder_management"]}><PermissionGuard anyOf={["project.view"]}><SuspensedView><HomeDesignDetailPage /></SuspensedView></PermissionGuard></ModuleGuard></RoleGuard>} />

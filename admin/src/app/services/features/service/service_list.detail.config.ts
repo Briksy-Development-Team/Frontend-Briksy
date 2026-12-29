@@ -14,10 +14,10 @@ export const serviceDetailConfig: DetailConfig<any> = {
     },
     eyebrowAccessor: (data) =>
       ["SERVICE", data?.category, data?.organization?.name].filter(Boolean).map((s) => String(s).toUpperCase()).join(" · "),
-    subtitleAccessor: (data) => data?.organization?.name ?? data?.category ?? "Service",
+    subtitleAccessor: (data) => data?.organization?.name ?? data?.category ?? "—",
     badges: [
       {
-        label: (data) => data?.status ?? (data?.is_active ? "Active" : "Inactive"),
+        label: (data) => data?.status ?? (data?.is_active == null ? "—" : data.is_active ? "Active" : "Inactive"),
         color: (data) => (data?.status === "active" || data?.is_active ? "success" : "warning"),
       },
     ],
@@ -62,7 +62,7 @@ export const serviceDetailConfig: DetailConfig<any> = {
         { label: "Category", accessor: "category", colSpan: 6 },
         { label: "Organization", accessor: (data) => data?.organization?.name ?? null, colSpan: 6 },
         { label: "Service Area", accessor: "service_area", colSpan: 6 },
-        { label: "Status", accessor: (data) => data?.status ?? (data?.is_active ? "Active" : "Inactive"), colSpan: 6 },
+        { label: "Status", accessor: (data) => data?.status ?? (data?.is_active == null ? "—" : data.is_active ? "Active" : "Inactive"), colSpan: 6 },
         { label: "Description", accessor: "description", colSpan: 12 },
       ],
     },

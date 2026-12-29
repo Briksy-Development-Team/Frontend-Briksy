@@ -356,7 +356,7 @@ export default function DynamicWorkspace<T>({ config, data, isLoading, error, ro
                 tabId={activeTab}
                 tabLabel={currentTabConfig?.label}
                 data={data}
-                onTriggerAction={editTrigger}
+                onTriggerAction={editTrigger ? () => editTrigger("Edit") : undefined}
               />
             </div>
           )}

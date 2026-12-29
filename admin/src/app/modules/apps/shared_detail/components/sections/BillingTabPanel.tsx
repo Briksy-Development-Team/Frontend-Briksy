@@ -34,9 +34,23 @@ type BillingRecord = {
   generated_id?: string | null;
   name?: string | null;
   title?: string | null;
+  subscription?: {
+    id?: string;
+    plan_name?: string | null;
+    plan?: { name?: string | null } | null;
+    monthly_rate?: number | string | null;
+    status?: string | null;
+    current_period_end?: string | null;
+  } | null;
   invoices?: InvoiceItem[];
   subscriptions?: SubscriptionItem[];
   orders?: OrderItem[];
+};
+
+const formatDate = (value?: string | null) => {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 };
 
 const downloadCsv = (filename: string, rows: InvoiceItem[]) => {
@@ -50,20 +64,6 @@ const downloadCsv = (filename: string, rows: InvoiceItem[]) => {
   a.click();
   URL.revokeObjectURL(url);
 };
-
-// ponytail: Dummy billing datasets until invoices/subscriptions/orders APIs are connected to detail records.
-const DUMMY_INVOICES: InvoiceItem[] = [
-  { id: "1", number: "INV-50471", description: "Elite Plan · Monthly renewal", amount: "$399.00", status: "Paid", date: "18 Dec 2026" },
-  { id: "2", number: "INV-50118", description: "Featured Suburb Boost · 5 areas", amount: "$99.00", status: "Due", date: "22 Dec 2026" },
-  { id: "3", number: "INV-48912", description: "Elite Plan · Monthly renewal", amount: "$399.00", status: "Paid", date: "18 Nov 2026" },
-  { id: "4", number: "INV-47305", description: "Starter Plan · Initial setup", amount: "$149.00", status: "Paid", date: "18 Oct 2026" },
-];
-
-const DUMMY_ORDERS: OrderItem[] = [
-  { id: "1", number: "ORD-22584", description: "Elite Plan Renewal · $399.00", status: "Active", date: "18 Dec 2026" },
-  { id: "2", number: "ORD-22190", description: "Featured Suburb Boost · $99.00", status: "Active", date: "12 Dec 2026" },
-  { id: "3", number: "ORD-21402", description: "Starter Plan Upgrade · $149.00", status: "Completed", date: "18 Nov 2026" },
-];
 
 const COUNT_PILL = {
   background: "#f3eee6",
@@ -152,20 +152,24 @@ export default function BillingTabPanel({
 }) {
   const rec = (data ?? {}) as BillingRecord;
   const [filter, setFilter] = useState<"All" | "Paid" | "Due">("All");
-  const recordName = rec.name || rec.title || "Organization";
   const displayId = getDisplayId(rec);
-  const subCode = displayId !== "—" ? `SUB-${displayId}` : "SUB-B8608";
+  const subCode = displayId !== "—" ? `SUB-${displayId}` : "—";
 
-  const invoices = Array.isArray(rec.invoices) && rec.invoices.length > 0 ? rec.invoices : DUMMY_INVOICES;
+  const invoices = Array.isArray(rec.invoices) ? rec.invoices : [];
   const visibleInvoices = filter === "All" ? invoices : invoices.filter((inv) => inv.status === filter);
-  const subscriptions: SubscriptionItem[] =
-    Array.isArray(rec.subscriptions) && rec.subscriptions.length > 0
-      ? rec.subscriptions
-      : [
-          { id: "1", title: `${recordName} · Elite`, code: subCode, rate: "$399/mo", status: "Active", date: "8 Dec 2026" },
-          { id: "2", title: "Featured Suburb Boost (5 areas)", code: `${subCode}-ADD`, rate: "$99/mo", status: "Active", date: "12 Dec 2026" },
-        ];
-  const orders = Array.isArray(rec.orders) && rec.orders.length > 0 ? rec.orders : DUMMY_ORDERS;
+  const subscriptions: SubscriptionItem[] = Array.isArray(rec.subscriptions)
+    ? rec.subscriptions
+    : rec.subscription
+      ? [{
+          id: String((rec.subscription as any).id ?? "subscription"),
+          title: String((rec.subscription as any).plan_name ?? (rec.subscription as any).plan?.name ?? "Subscription"),
+          code: subCode,
+          rate: (rec.subscription as any).monthly_rate != null ? `$${(rec.subscription as any).monthly_rate}/mo` : "—",
+          status: String((rec.subscription as any).status ?? "—"),
+          date: formatDate((rec.subscription as any).current_period_end),
+        }]
+      : [];
+  const orders = Array.isArray(rec.orders) ? rec.orders : [];
 
   return (
     <div className="briksy-detail-grid">

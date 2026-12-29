@@ -44,28 +44,16 @@ const fmtTimestamp = (val?: string | null) => {
 
 const toTimelineEvents = (data: TimelineRecord) => {
   const events = Array.isArray(data?.timeline_events) ? data.timeline_events : [];
-  if (events.length > 0) {
-    return events.map((ev, index) => {
-      const title = ev.title ?? ev.action ?? "Update";
-      return {
-        id: String(ev.id ?? index),
-        title,
-        description: ev.description ?? ev.comment ?? (ev.user_name ? `Updated by ${ev.user_name}` : "No details provided."),
-        date: ev.created_at ?? "",
-        dot: dotColorFor(`${ev.action ?? ""} ${title}`),
-      };
-    });
-  }
-
-  const label = data?.name ?? data?.title ?? "Record";
-  const fallback = [];
-  if (data?.created_at) {
-    fallback.push({ id: "created", title: "Created", description: `${label} was added.`, date: data.created_at, dot: "#2e2214" });
-  }
-  if (data?.updated_at && data.updated_at !== data.created_at) {
-    fallback.push({ id: "updated", title: "Updated", description: `${label} details were updated.`, date: data.updated_at, dot: "#1f7a4c" });
-  }
-  return fallback;
+  return events.map((ev, index) => {
+    const title = ev.title ?? ev.action ?? "Update";
+    return {
+      id: String(ev.id ?? index),
+      title,
+      description: ev.description ?? ev.comment ?? (ev.user_name ? `Updated by ${ev.user_name}` : "No details provided."),
+      date: ev.created_at ?? "",
+      dot: dotColorFor(`${ev.action ?? ""} ${title}`),
+    };
+  });
 };
 
 export default function TimelineWidget<T>({ config, data }: Props<T>) {

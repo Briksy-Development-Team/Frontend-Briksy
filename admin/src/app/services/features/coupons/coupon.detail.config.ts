@@ -8,15 +8,15 @@ export const couponDetailConfig: DetailConfig<any> = {
     badges: [
       {
         label: (data: any) => {
-          const status = String(data?.status ?? "inactive").toLowerCase();
+          const status = String(data?.status ?? "—").toLowerCase();
           return status.charAt(0).toUpperCase() + status.slice(1);
         },
-        color: (data: any) => String(data?.status ?? "inactive").toLowerCase() === "active" ? "success" : "secondary"
+        color: (data: any) => String(data?.status ?? "").toLowerCase() === "active" ? "success" : "secondary"
       }
     ],
     metrics: [
       { label: "Discount", valueAccessor: "discount_value" },
-      { label: "Max Uses", valueAccessor: (data: any) => data.usage_limit || "Unlimited" }
+      { label: "Max Uses", valueAccessor: (data: any) => data.usage_limit ?? "—" }
     ]
   },
   tabs: [

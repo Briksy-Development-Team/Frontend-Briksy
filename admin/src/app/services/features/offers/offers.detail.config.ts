@@ -10,20 +10,20 @@ export const offerDetailConfig: DetailConfig<any> = {
     avatarAccessor: () => "",
     badges: [
       {
-        label: (data: any) => (data?.is_active ? "Active" : "Inactive"),
+        label: (data: any) => data?.is_active == null ? "—" : data.is_active ? "Active" : "Inactive",
         color: (data: any) => (data?.is_active ? "success" : "danger"),
       },
       {
-        label: (data: any) => data?.tag_label ?? "BRIKSY EXCLUSIVE",
+        label: (data: any) => data?.tag_label ?? "—",
         color: () => "primary",
       },
     ],
     metrics: [
-      { label: "Sort Order", valueAccessor: (data: any) => data?.sort_order ?? 0 },
+      { label: "Sort Order", valueAccessor: (data: any) => data?.sort_order ?? "—" },
       {
         label: "Highlights",
         valueAccessor: (data: any) =>
-          Array.isArray(data?.highlights) ? data.highlights.length : 0,
+          Array.isArray(data?.highlights) ? data.highlights.length : "—",
       },
     ],
   },
@@ -41,7 +41,7 @@ export const offerDetailConfig: DetailConfig<any> = {
       title: "Offer Information",
       fields: [
         { label: "Title", accessor: "title", colSpan: 6 },
-        { label: "Tag Label", accessor: (d: any) => d.tag_label ?? "BRIKSY EXCLUSIVE", colSpan: 6 },
+        { label: "Tag Label", accessor: (d: any) => d.tag_label ?? "—", colSpan: 6 },
         {
           label: "Property Title",
           accessor: (d: any) => d.property_listing?.title ?? d.property_listing_id ?? "—",
@@ -62,7 +62,7 @@ export const offerDetailConfig: DetailConfig<any> = {
           accessor: (d: any) =>
             Array.isArray(d.highlights) && d.highlights.length > 0
               ? d.highlights.join("\n")
-              : "No highlights specified.",
+              : "—",
           colSpan: 12,
         },
       ],
@@ -72,7 +72,7 @@ export const offerDetailConfig: DetailConfig<any> = {
       type: "info",
       title: "Terms & Conditions",
       fields: [
-        { label: "Terms", accessor: (d: any) => d.terms ?? "No terms specified.", colSpan: 12 },
+        { label: "Terms", accessor: (d: any) => d.terms ?? "—", colSpan: 12 },
       ],
     },
   ],
