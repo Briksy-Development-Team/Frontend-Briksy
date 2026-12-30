@@ -10,6 +10,7 @@ import { serviceListConfig } from "../service/service_list.config";
 import { store, type RootState } from "../../store";
 import { getDisplayId } from "../../utils/displayId";
 import BuilderProjectsReviewSection from "./BuilderProjectsReviewSection";
+import BuilderDetailCatalogueSection from "./BuilderDetailCatalogueSection";
 import { OfficesCard, QuickActionsCard, RecentEnquiriesCard, SubscriptionCard } from "./OrganizationOverviewWidgets";
 
 const getOrganizationId = (data: any) => String(data?.id ?? data?.organization_id ?? "");
@@ -24,8 +25,9 @@ const isServiceOrganization = (data: any) =>
   data?.business_type === "solo_trader" ||
   data?.type?.slug === "solo-traders";
 
-const getOrganizationSubtitle = (data: any) =>
-  data?.type?.name ?? data?.business_type ?? data?.slug ?? "Organization";
+const isBuyerAgentOrganization = (data: any) =>
+  ["buyers-agent", "buyer-agents", "buyers-agents"].includes(data?.type?.slug) ||
+  ["buyers_agent", "buyer_agent"].includes(data?.business_type);
 
 const getOrganizationDisplayId = (data: any) =>
   getDisplayId(data);
@@ -35,7 +37,8 @@ const getVerificationStatus = (data: any) => {
     return data.business_verification_status;
   }
 
-  return data?.is_verified ? "verified" : "pending";
+  if (typeof data?.is_verified === "boolean") return data.is_verified ? "verified" : "pending";
+  return "—";
 };
 
 const getVerificationColor = (data: any) => {
@@ -51,15 +54,6 @@ const getVerificationColor = (data: any) => {
 
   return "warning";
 };
-
-const getPropertyMetric = (data: any) =>
-  data?.property_count ?? data?.properties_count ?? data?.properties?.length ?? 0;
-
-const getStaffMetric = (data: any) =>
-  data?.staff_count ?? data?.staff_members_count ?? data?.staff?.length ?? 0;
-
-const getServiceMetric = (data: any) =>
-  data?.service_count ?? data?.services_count ?? data?.services?.length ?? 0;
 
 const getPortalBase = () =>
   typeof window !== "undefined" && window.location.pathname.startsWith("/super-admin")
@@ -81,27 +75,19 @@ export const organizationDetailConfig: DetailConfig<any> = {
   header: {
     titleAccessor: "name",
     idAccessor: getOrganizationDisplayId,
-    coverAccessor: (data) => data?.banner_url ?? data?.logo_url ?? null,
+    coverAccessor: (data) => {
+      const url = data?.banner_url ?? data?.logo_url;
+      return typeof url === "string" && url.trim() && !/example\.com/i.test(url) ? url : null;
+    },
     eyebrowAccessor: (data) =>
       [data?.type?.name ?? "ORGANISATION", data?.business_type?.replace(/_/g, " "), data?.state]
         .filter(Boolean)
         .map((s) => String(s).toUpperCase())
         .join(" · "),
-    subtitleAccessor: getOrganizationSubtitle,
     badges: [
       {
         label: getVerificationStatus,
         color: getVerificationColor,
-      },
-    ],
-    metrics: [
-      {
-        label: "Staff Members",
-        valueAccessor: getStaffMetric,
-      },
-      {
-        label: (data) => (isServiceOrganization(data) ? "Total Services" : "Total Properties"),
-        valueAccessor: (data) => (isServiceOrganization(data) ? getServiceMetric(data) : getPropertyMetric(data)),
       },
     ],
   },
@@ -128,13 +114,43 @@ export const organizationDetailConfig: DetailConfig<any> = {
       id: "properties",
       label: "Properties",
       sections: ["properties_table"],
-      showIf: (data) => !isServiceOrganization(data),
+      showIf: (data) => !isServiceOrganization(data) && !isBuyerAgentOrganization(data),
     },
     {
       id: "projects",
       label: "Projects",
       sections: ["builder_projects_review"],
       showIf: (data) => data?.type?.slug === "builders",
+    },
+    {
+      id: "home_designs",
+      label: "Home Designs",
+      sections: ["builder_home_designs"],
+      showIf: (data) => data?.type?.slug === "builders" && getPortalBase() === "/super-admin",
+    },
+    {
+      id: "home_design_packages",
+      label: "Home Design Packages",
+      sections: ["builder_home_design_packages"],
+      showIf: (data) => data?.type?.slug === "builders" && getPortalBase() === "/super-admin",
+    },
+    {
+      id: "display_home",
+      label: "Display Home",
+      sections: ["builder_display_home"],
+      showIf: (data) => data?.type?.slug === "builders" && getPortalBase() === "/super-admin",
+    },
+    {
+      id: "house_land_packages",
+      label: "House & Land Packages",
+      sections: ["builder_house_land_packages"],
+      showIf: (data) => data?.type?.slug === "builders" && getPortalBase() === "/super-admin",
+    },
+    {
+      id: "enquiries",
+      label: "Enquiries",
+      sections: ["builder_enquiries"],
+      showIf: (data) => data?.type?.slug === "builders" && getPortalBase() === "/super-admin",
     },
     {
       id: "services",
@@ -152,27 +168,26 @@ export const organizationDetailConfig: DetailConfig<any> = {
         {
           label: "Account health",
           tone: "green",
-          value: (data) => (data?.is_verified ? "Healthy" : "Pending"),
-          sublabel: (data) => (data?.is_verified ? "Receiving enquiries" : "Awaiting verification"),
+          value: (data) => typeof data?.is_verified === "boolean" ? (data.is_verified ? "Verified" : "Pending") : "—",
+          sublabel: (data) => typeof data?.is_verified === "boolean" ? (data.is_verified ? "Business verification complete" : "Awaiting verification") : "—",
         },
         {
           label: "Monthly plan",
           tone: "teal",
-          // ponytail: Dummy plan fallback until organization subscription API is wired.
-          value: (data) => (data?.subscription?.monthly_rate != null ? `$${data.subscription.monthly_rate}` : "$399"),
-          sublabel: (data) => data?.subscription?.plan_name || "Elite",
+          value: (data) => (data?.subscription?.monthly_rate != null ? `$${data.subscription.monthly_rate}` : "—"),
+          sublabel: (data) => data?.subscription?.plan_name || "—",
         },
         {
           label: "Enquiries",
           tone: "blue",
-          value: (data) => data?.enquiries_count ?? 7,
-          sublabel: "Last 30 days",
+          value: (data) => data?.enquiries_count ?? "—",
+          sublabel: (data) => data?.enquiries_count == null ? "—" : "Last 30 days",
         },
         {
           label: "Open tickets",
           tone: "amber",
-          value: (data) => data?.open_tickets_count ?? 0,
-          sublabel: "Support history",
+          value: (data) => data?.open_tickets_count ?? "—",
+          sublabel: (data) => data?.open_tickets_count == null ? "—" : "Support history",
         },
       ],
     },
@@ -200,9 +215,8 @@ export const organizationDetailConfig: DetailConfig<any> = {
         { label: "Status", accessor: (data) => (data?.is_verified ? "Verified" : getVerificationStatus(data)), colSpan: 6 },
       ],
       footerFields: [
-        // ponytail: Dummy owner/follow-up fallback until account owner/follow-up fields exist on API.
-        { label: "Account owner", accessor: (data) => data?.owner?.name ?? data?.creator?.name ?? "William Walker" },
-        { label: "Next follow-up", accessor: (data) => data?.next_follow_up ?? "None scheduled" },
+        { label: "Account owner", accessor: (data) => data?.owner?.name ?? data?.creator?.name ?? "—" },
+        { label: "Next follow-up", accessor: (data) => data?.next_follow_up ?? "—" },
       ],
     },
     {
@@ -291,7 +305,7 @@ export const organizationDetailConfig: DetailConfig<any> = {
       type: "table",
       title: "Properties",
       gridColumnSpan: 12,
-      showIf: (data) => !isServiceOrganization(data),
+      showIf: (data) => !isServiceOrganization(data) && !isBuyerAgentOrganization(data),
       fetchFn: (params, data) => {
         const organizationId = getOrganizationId(data);
 
@@ -375,6 +389,46 @@ export const organizationDetailConfig: DetailConfig<any> = {
       gridColumnSpan: 12,
       showIf: (data) => data?.type?.slug === "builders" && getPortalBase() === "/super-admin",
       component: BuilderProjectsReviewSection,
+    },
+    {
+      id: "builder_home_designs",
+      type: "custom",
+      title: "Home Designs",
+      gridColumnSpan: 12,
+      showIf: (data) => data?.type?.slug === "builders" && getPortalBase() === "/super-admin",
+      component: (props) => createElement(BuilderDetailCatalogueSection, { ...props, kind: "home-designs" }),
+    },
+    {
+      id: "builder_home_design_packages",
+      type: "custom",
+      title: "Home Design Packages",
+      gridColumnSpan: 12,
+      showIf: (data) => data?.type?.slug === "builders" && getPortalBase() === "/super-admin",
+      component: (props) => createElement(BuilderDetailCatalogueSection, { ...props, kind: "inclusion-packages" }),
+    },
+    {
+      id: "builder_display_home",
+      type: "custom",
+      title: "Display Home",
+      gridColumnSpan: 12,
+      showIf: (data) => data?.type?.slug === "builders" && getPortalBase() === "/super-admin",
+      component: (props) => createElement(BuilderDetailCatalogueSection, { ...props, kind: "display-homes" }),
+    },
+    {
+      id: "builder_house_land_packages",
+      type: "custom",
+      title: "House & Land Packages",
+      gridColumnSpan: 12,
+      showIf: (data) => data?.type?.slug === "builders" && getPortalBase() === "/super-admin",
+      component: (props) => createElement(BuilderDetailCatalogueSection, { ...props, kind: "house-land-packages" }),
+    },
+    {
+      id: "builder_enquiries",
+      type: "custom",
+      title: "Builder Enquiries",
+      gridColumnSpan: 12,
+      showIf: (data) => data?.type?.slug === "builders" && getPortalBase() === "/super-admin",
+      component: (props) => createElement(BuilderDetailCatalogueSection, { ...props, kind: "builder-enquiries" }),
     },
   ],
 };

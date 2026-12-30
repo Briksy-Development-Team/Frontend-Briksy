@@ -58,6 +58,19 @@ export type Organization = {
   intro_video_url?: string | null;
   reel_urls?: string[];
   shorts?: Array<{ id?: string; url: string; sort_order?: number }>;
+  offices?: OrganizationOffice[];
+};
+
+export type OrganizationOffice = {
+  id?: string;
+  name: string;
+  address?: string;
+  state?: string;
+  postcode?: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  contact_phone?: string;
+  contact_email?: string;
 };
 
 export type OrganizationType = {
@@ -78,6 +91,8 @@ export type OrganizationFormValues = {
   contact_email?: string;
   contact_phone?: string;
   address?: string;
+  state?: string;
+  postcode?: string;
   latitude?: number;
   longitude?: number;
   business_type?: "organisation" | "company" | "solo_trader";
@@ -95,6 +110,7 @@ export type OrganizationFormValues = {
   opening_hours?: Record<string, { closed?: boolean; intervals?: Array<{ open: string; close: string }> }> | null;
   intro_video_url?: string;
   reel_urls?: string[];
+  offices?: OrganizationOffice[];
 };
 
 export type GetOrganizationParams = {

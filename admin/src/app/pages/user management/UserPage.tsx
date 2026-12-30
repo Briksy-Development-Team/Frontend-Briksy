@@ -92,6 +92,7 @@ const UserPage = () => {
         <OrganizationModal
           initialValues={editingOrganization}
           isSubmitting={saving}
+          showVerificationToggle={false}
           onClose={() => setEditingOrganization(null)}
           onSubmit={handleUpdate}
         />

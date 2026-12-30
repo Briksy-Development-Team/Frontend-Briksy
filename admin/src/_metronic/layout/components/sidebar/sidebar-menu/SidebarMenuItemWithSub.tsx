@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react'
 import clsx from 'clsx'
 import {useLocation} from 'react-router'
-import {checkIsActive, KTIcon, KTSVG, WithChildren} from '../../../../helpers'
+import {checkIsActive, getMenuMatchPaths, KTIcon, KTSVG, WithChildren} from '../../../../helpers'
 import {useLayout} from '../../../core'
 
 type Props = {
@@ -22,8 +22,10 @@ const SidebarMenuItemWithSub: React.FC<Props & WithChildren> = ({
   hasBullet,
   activePaths,
 }) => {
-  const {pathname} = useLocation()
-  const isActive = [to, ...(activePaths ?? [])].some((path) => checkIsActive(pathname, path.split(/[?#]/)[0]))
+  const {pathname, state} = useLocation()
+  const isActive = getMenuMatchPaths(pathname, state).some((matchPath) =>
+    [to, ...(activePaths ?? [])].some((path) => checkIsActive(matchPath, path.split(/[?#]/)[0])),
+  )
   const [isOpen, setIsOpen] = useState(isActive)
   useEffect(() => {
     if (isActive) setIsOpen(true)

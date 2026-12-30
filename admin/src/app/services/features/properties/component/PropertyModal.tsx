@@ -25,6 +25,8 @@ type Props = {
     onSubmit: (values: PropertyFormValues) => void;
 };
 
+type FeatureSelection = PropertyFeatureGroup["features"][number] | string;
+
 const countInputValue = (value?: string | null) => value === "studio" ? "0" : (value ?? "").replace("_plus", "");
 type MeasurementField = "bedroom_option" | "bathroom_option" | "car_space_option" | "land_area_sqm" | "floor_area_sqm" | "carpet_area";
 const measurementFields: Array<[MeasurementField, string, string]> = [
@@ -35,6 +37,12 @@ const measurementFields: Array<[MeasurementField, string, string]> = [
     ["floor_area_sqm", "Building / floor area (sqm)", "0.01"],
     ["carpet_area", "Internal / carpet area (sqm)", "0.01"],
 ];
+
+const featureSelectionKey = (feature: FeatureSelection) =>
+    typeof feature === "string" ? feature : String(feature.id ?? feature.slug ?? "");
+
+const featureSelectionKeys = (features?: FeatureSelection[]) =>
+    (features ?? []).map(featureSelectionKey).filter(Boolean);
 
 const PropertyModal = ({
     initialValues,
@@ -98,7 +106,7 @@ const PropertyModal = ({
         country: initialValues?.country ?? "Australia",
         property_type_id: initialValues?.property_type_id ?? "",
         location_verified: initialValues?.location_verified ?? false,
-        features: initialValues?.features?.map((feature) => feature.id) ?? [],
+        features: featureSelectionKeys(initialValues?.features),
         feature_values: Object.fromEntries((initialValues?.features ?? []).filter((feature) => feature.value_type === "number" && feature.quantity !== null && feature.quantity !== undefined).map((feature) => [feature.id, feature.quantity as number])),
         images: [],
         videos: [],
@@ -292,7 +300,7 @@ const PropertyModal = ({
             country: initialValues.country ?? "Australia",
             property_type_id: initialValues.property_type_id ?? "",
             location_verified: initialValues.location_verified ?? false,
-            features: initialValues.features?.map((feature) => feature.id) ?? [],
+            features: featureSelectionKeys(initialValues.features),
             feature_values: Object.fromEntries((initialValues.features ?? []).filter((feature) => feature.value_type === "number" && feature.quantity !== null && feature.quantity !== undefined).map((feature) => [feature.id, feature.quantity as number])),
             images: [],
             videos: [],
@@ -310,6 +318,17 @@ const PropertyModal = ({
             (initialValues.property_category ?? initialValues.property_type?.category) === "commercial" ? "commercial" : "residential",
         );
     }, [initialValues]);
+
+    useEffect(() => {
+        if (!initialValues?.features?.length || !featureGroups.length) return;
+
+        const availableFeatures = featureGroups.flatMap((group) => group.features);
+        const normalizedIds = featureSelectionKeys(initialValues.features).map((key) =>
+            String(availableFeatures.find((feature) => String(feature.id) === key || feature.slug === key)?.id ?? key),
+        );
+
+        setForm((prev) => ({ ...prev, features: normalizedIds }));
+    }, [featureGroups, initialValues]);
 
     useEffect(() => {
         const urls = images.map((file) => URL.createObjectURL(file));
@@ -469,9 +488,9 @@ const PropertyModal = ({
     const toggleFeature = (featureId: string) => {
         setForm((prev) => ({
             ...prev,
-            features: prev.features?.includes(featureId)
-                ? prev.features.filter((id) => id !== featureId)
-                : [...(prev.features ?? []), featureId],
+            features: (prev.features ?? []).map(String).includes(String(featureId))
+                ? (prev.features ?? []).map(String).filter((id) => id !== String(featureId))
+                : [...(prev.features ?? []).map(String), String(featureId)],
         }));
     };
 
@@ -695,16 +714,22 @@ const PropertyModal = ({
                                     ['bedrooms', 'bathrooms', 'car_spaces'].includes(feature.slug) ? null :
                                     <div className="col-md-6" key={feature.id}>
                                         <div className="d-flex align-items-center gap-3">
+                                        {(() => {
+                                            const featureId = String(feature.id);
+                                            const isSelected = (form.features ?? []).map(String).includes(featureId);
+                                            return <>
                                         <label className="form-check form-check-custom form-check-solid flex-grow-1">
                                             <input
                                                 className="form-check-input"
                                                 type="checkbox"
-                                                checked={form.features?.includes(feature.id) ?? false}
-                                                onChange={() => toggleFeature(feature.id)}
+                                                checked={isSelected}
+                                                onChange={() => toggleFeature(featureId)}
                                             />
                                             <span className="form-check-label">{feature.name}</span>
                                         </label>
-                                        {feature.value_type === "number" && form.features?.includes(feature.id) ? <input type="number" min="0" step="1" className="form-control form-control-solid" style={{ maxWidth: 110 }} value={form.feature_values?.[feature.id] ?? ""} onChange={(e) => updateFeatureQuantity(feature.id, e.target.value)} aria-label={`${feature.name} quantity`} /> : null}
+                                        {feature.value_type === "number" && isSelected ? <input type="number" min="0" step="1" className="form-control form-control-solid" style={{ maxWidth: 110 }} value={form.feature_values?.[featureId] ?? ""} onChange={(e) => updateFeatureQuantity(featureId, e.target.value)} aria-label={`${feature.name} quantity`} /> : null}
+                                            </>;
+                                        })()}
                                         </div>
                                     </div>
                                 ))}

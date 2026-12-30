@@ -1,6 +1,7 @@
 import { listingSummaries } from "../../../modules/apps/shared_table/listingSummaries";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { fetchOrganization } from "../../../services/features/organization/organization.slice";
 import { organizationConfig } from "../../../services/features/organization/organization.config";
 import { RootState, AppDispatch } from "../../../services/store";
@@ -32,15 +33,25 @@ const OrganizationPage = ({
 }: OrganizationPageProps) => {
     const dispatch = useDispatch<AppDispatch>();
     const navigate = useNavigate();
+    const location = useLocation();
     const { isSuperAdmin } = useRoleAccess();
     const portalBase = getRolePortalBaseRoute(isSuperAdmin ? ['super_admin'] : ['admin']);
     const resolveOrganizationId = (row: Organization) =>
         row.display_id ?? row.generated_id ?? row.id;
+    const [listReady, setListReady] = useState(false);
     const resolvedTitle = title ?? "Organisations";
     const resolvedSubtitle = subtitle ?? "All registered organisations and companies";
     const resolvedTypeSlugs = typeSlugs ?? [];
     const resolvedBusinessTypes = businessTypes ?? ["organisation", "company"];
-    const { data, total, error } = useSelector((s: RootState) => s.organization);
+    const { data, total, error, loading } = useSelector((s: RootState) => s.organization);
+
+    useEffect(() => {
+        setListReady(false);
+    }, [location.pathname]);
+
+    useEffect(() => {
+        if (!loading) setListReady(true);
+    }, [loading]);
 
     const baseFilters: Record<string, unknown> = {
         business_type: resolvedBusinessTypes,
@@ -69,12 +80,16 @@ const OrganizationPage = ({
                       label: "Review Properties",
                       permission: "company.view",
                       onClick: (row: Organization) =>
-                          navigate(`${portalBase}/companies/organization/${resolveOrganizationId(row)}`),
+                          navigate(`${portalBase}/companies/organization/${resolveOrganizationId(row)}`, {
+                              state: { data: row, fromPath: location.pathname },
+                          }),
                   },
               ]
             : []),
         ...(externalRowActions || []),
     ];
+    const isTradesProfessional = typeSlugs?.includes("trades-professionals") || businessTypes?.includes("solo_trader");
+    const entityName = addonFeature ? "organisations" : isTradesProfessional ? "professionals" : typeSlugs?.includes("builders") ? "builders" : "agencies";
 
     if (error) return (
         <Content>
@@ -83,8 +98,21 @@ const OrganizationPage = ({
         </Content>
     );
 
-    const isTradesProfessional = typeSlugs?.includes("trades-professionals") || businessTypes?.includes("solo_trader");
-    const entityName = addonFeature ? "organisations" : isTradesProfessional ? "professionals" : typeSlugs?.includes("builders") ? "builders" : "agencies";
+    if (loading || !listReady) return (
+        <Content>
+            <PageHeader title={resolvedTitle} subtitle={resolvedSubtitle} />
+            <div className="briksy-table-card p-6" aria-label={`Loading ${entityName} list`}>
+                <div className="placeholder-glow mb-5" style={{ height: 38, borderRadius: 8, background: "#f3eee7" }} />
+                {Array.from({ length: 6 }).map((_, index) => (
+                    <div key={index} className="d-flex gap-4 mb-4">
+                        <span className="placeholder" style={{ width: "28%", height: 18, borderRadius: 5 }} />
+                        <span className="placeholder" style={{ width: "20%", height: 18, borderRadius: 5 }} />
+                        <span className="placeholder" style={{ width: "16%", height: 18, borderRadius: 5 }} />
+                    </div>
+                ))}
+            </div>
+        </Content>
+    );
 
     return (
         <Content>

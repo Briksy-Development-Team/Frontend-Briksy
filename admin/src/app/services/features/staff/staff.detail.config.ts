@@ -18,7 +18,7 @@ export const staffDetailConfig: DetailConfig<any> = {
     metrics: [
       {
         label: "Phone",
-        valueAccessor: (data) => data.mobile_number || "N/A",
+        valueAccessor: (data) => data.mobile_number || "—",
       },
     ],
   },

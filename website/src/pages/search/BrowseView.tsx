@@ -294,6 +294,10 @@ export default function BrowseView({
     .map(organizationToBuilder);
   const backendAgentTypeName = organizations.find(
     (organization) => organization.type?.module === "Agents",
+  )?.type?.display_name || organizations.find(
+    (organization) => organization.type?.module === "Agents",
+  )?.type?.label || organizations.find(
+    (organization) => organization.type?.module === "Agents",
   )?.type?.name;
   const allCommercialCards = commercialProperties.map(propertyToCard);
   const newlyCommercialCards = newlyCommercialProperties.map(propertyToCard);

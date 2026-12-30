@@ -57,7 +57,7 @@ export function LocationMapCard({
   const pinned = isPinned ?? hasCoords;
   const hasApiKey = Boolean(import.meta.env.VITE_GOOGLE_MAPS_API_KEY?.trim());
   const canRenderLiveMap = Boolean(pinnedContent || (hasCoords && hasApiKey && !mapFailed));
-  const displayAddr = shortLocation || formatShortLocation(record) || address || targetLabel || "No address provided";
+  const displayAddr = shortLocation || formatShortLocation(record) || address || targetLabel;
 
   useEffect(() => {
     setMapFailed(false);
@@ -92,76 +92,13 @@ export function LocationMapCard({
             borderRadius: 12,
             border: "1px solid #e2dbd0",
             backgroundColor: "#f8f6f1",
-            backgroundImage:
-              "linear-gradient(to right, #ede9e0 1px, transparent 1px), linear-gradient(to bottom, #ede9e0 1px, transparent 1px)",
-            backgroundSize: "24px 24px",
             overflow: "hidden",
           }}
         >
-          <svg
-            viewBox="0 0 320 195"
-            preserveAspectRatio="none"
-            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}
-          >
-            <path d="M 106 0 Q 130 95 120 195" fill="none" stroke="rgba(255, 255, 255, 0.92)" strokeWidth="4" />
-            <path d="M 0 146 Q 155 108 320 132" fill="none" stroke="rgba(255, 255, 255, 0.92)" strokeWidth="4" />
-          </svg>
-
-          <div
-            style={{
-              position: "relative",
-              zIndex: 1,
-              width: 34,
-              height: 34,
-              borderRadius: "50%",
-              background: "#291e14",
-              color: "#ffffff",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              boxShadow: "0 2px 6px rgba(31, 22, 13, 0.16)",
-              marginBottom: 10,
-            }}
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-              <circle cx="12" cy="10" r="3" />
-            </svg>
+          <div style={{ fontSize: 13, fontWeight: 600, color: "#1f160d" }}>Location unavailable</div>
+          <div style={{ fontSize: 11.5, color: "#7a6b5d", marginTop: 6, maxWidth: "80%" }}>
+            {displayAddr ? `${displayAddr} — ` : ""}No coordinates are stored for this record.
           </div>
-
-          <span
-            className="text-truncate"
-            style={{
-              position: "relative",
-              zIndex: 1,
-              background: "#ffffff",
-              border: "1px solid #dfd8ce",
-              borderRadius: 4,
-              padding: "6px 14px",
-              fontSize: 12,
-              fontWeight: 500,
-              color: "#1f160d",
-              boxShadow: "0 1px 2px rgba(31, 22, 13, 0.04)",
-              maxWidth: "88%",
-              marginBottom: 8,
-            }}
-          >
-            {displayAddr}
-          </span>
-
-          <span
-            style={{
-              position: "relative",
-              zIndex: 1,
-              background: "rgba(255, 255, 255, 0.94)",
-              borderRadius: 6,
-              padding: "4px 10px",
-              fontSize: 11,
-              color: "#7a6b5d",
-            }}
-          >
-            {pinned ? "Pinned coordinates ready" : "Illustrative location preview"}
-          </span>
         </div>
       )}
 

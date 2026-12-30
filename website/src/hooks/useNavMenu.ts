@@ -38,7 +38,7 @@ export const useNavMenu = (): NavItem[] => {
       { label: "View Subscription Plan", to: "/subs", bg: Pricings },
     ]),
     item(
-      "Agents",
+      "Agencies",
       "/agents",
       [
         { label: "All", to: "/agents" },
@@ -48,7 +48,7 @@ export const useNavMenu = (): NavItem[] => {
         })),
       ],
       [
-        { label: "Connect with Agents", to: "/agents", bg: Imageragents },
+        { label: "Connect with Agencies", to: "/agents", bg: Imageragents },
         { label: "View Subscription Plan", to: "/subs", bg: Pricings },
       ],
     ),

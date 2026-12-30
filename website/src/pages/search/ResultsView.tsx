@@ -136,7 +136,8 @@ export default function ResultsView({
   const builders = organizations.map(organizationToBuilder);
   const propertyCards = properties.map(propertyToCard);
   const displayItems = resultType === "trader" ? traders : resultType === "builder" ? builders : propertyCards;
-  const backendAgentTypeName = organizations.find((organization) => organization.type?.module === "Agents")?.type?.name;
+  const backendAgentType = organizations.find((organization) => organization.type?.module === "Agents")?.type;
+  const backendAgentTypeName = backendAgentType?.display_name || backendAgentType?.label || backendAgentType?.name;
   const selectedHeading = resultType === "builder" && backendAgentTypeName
     ? backendAgentTypeName
     : selectedSub || (resultType === "trader" ? "Professionals" : resultType === "commercial" ? "Commercial Real Estate" : resultType === "auction" ? "Auctions" : "Real Estate");

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { getDisplayId } from "../../../../../services/utils/displayId";
 import { getStatusPillClass } from "../../core/detailHelpers";
 
@@ -20,11 +19,10 @@ const SKIP_KEYS = new Set([
 
 export default function ProfileFieldsTabPanel({ data }: { data: unknown }) {
   const rec = (data ?? {}) as Record<string, unknown>;
-  const [optedIn, setOptedIn] = useState<boolean>(Boolean(rec.marketing_consent ?? true));
   const isOrg = "abn" in rec || "business_type" in rec || "business_verification_status" in rec;
   const typeObj = rec.type as { name?: string } | undefined;
   const propTypeObj = rec.property_type as { name?: string } | undefined;
-  const statusVal = String(rec.status ?? rec.business_verification_status ?? (rec.is_verified ? "Verified" : "Active"));
+  const statusVal = String(rec.status ?? rec.business_verification_status ?? "—");
   const desc = typeof rec.description === "string" && rec.description.trim() ? rec.description : null;
   const sub = rec.subscription as { plan_name?: string } | undefined;
 
@@ -46,20 +44,19 @@ export default function ProfileFieldsTabPanel({ data }: { data: unknown }) {
     { label: "Suburb", value: String(rec.suburb || "—") },
     { label: "State", value: String(rec.state || "—") },
     { label: "Postcode", value: String(rec.postcode || "—") },
-    { label: "Country", value: String(rec.country || "Australia") },
+    { label: "Country", value: String(rec.country || "—") },
     { label: "Map pin", value: rec.latitude != null && rec.longitude != null ? "Pinned" : "Unpinned" },
     ...(Array.isArray(rec.service_areas) && rec.service_areas.length > 0
       ? [{ label: "Service suburbs", value: rec.service_areas.join(", ") }]
       : []),
     { label: "Status", value: statusVal },
-    // ponytail: Dummy plan/pending counts fallback until profile-fields API attributes are exposed.
     ...(isOrg
       ? [
-          { label: "Plan", value: sub?.plan_name || "Elite" },
+          { label: "Plan", value: sub?.plan_name || (rec.plan as { name?: string } | undefined)?.name || "—" },
           { label: "Member since", value: fmtDate(rec.created_at) ?? "—" },
-          { label: "Team members", value: Number(rec.staff_count ?? 2) },
-          { label: "Pending listings", value: Number(rec.pending_listings ?? 0) },
-          { label: "Pending projects", value: Number(rec.pending_projects ?? 0) },
+          { label: "Team members", value: rec.staff_count != null ? Number(rec.staff_count) : "—" },
+          { label: "Pending listings", value: rec.pending_properties_count != null ? Number(rec.pending_properties_count) : "—" },
+          { label: "Pending projects", value: rec.pending_builder_projects_count != null ? Number(rec.pending_builder_projects_count) : "—" },
         ]
       : Object.entries(rec)
           .filter(([k, v]) => !SKIP_KEYS.has(k) && v !== null && v !== undefined && v !== "" && typeof v !== "object")
@@ -101,19 +98,10 @@ export default function ProfileFieldsTabPanel({ data }: { data: unknown }) {
           </div>
           <div className="briksy-d-kv">
             <span style={{ color: "#635547" }}>Marketing consent</span>
-            <span className={getStatusPillClass(optedIn ? "opted in" : "opted out")}>
-              {optedIn ? "Opted in" : "Opted out"}
+            <span className={getStatusPillClass(typeof rec.marketing_consent === "boolean" ? (rec.marketing_consent ? "opted in" : "opted out") : "unknown")}>
+              {typeof rec.marketing_consent === "boolean" ? (rec.marketing_consent ? "Opted in" : "Opted out") : "Unknown"}
             </span>
           </div>
-          {/* ponytail: Local preference toggle until marketing-consent endpoint is connected. */}
-          <button
-            type="button"
-            onClick={() => setOptedIn((p) => !p)}
-            className="mt-3"
-            style={{ background: "none", border: "none", padding: 0, fontSize: 12, fontWeight: 600, color: "#9a3412", cursor: "pointer" }}
-          >
-            Change preference
-          </button>
         </div>
       </div>
     </div>

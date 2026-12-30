@@ -41,12 +41,13 @@ type Props<T> = {
   isLoading: boolean;
   error?: unknown;
   rowActions?: RowAction<T>[];
+  onCustomAction?: (labelMatch: string, data: T) => boolean;
 };
 
 const fmtBannerDate = (val?: string | null) =>
   val ? new Date(val).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : null;
 
-export default function DynamicWorkspace<T>({ config, data, isLoading, error, rowActions }: Props<T>) {
+export default function DynamicWorkspace<T>({ config, data, isLoading, error, rowActions, onCustomAction }: Props<T>) {
   const { hasPermission } = usePermissionAccess();
   const [activeTab, setActiveTab] = useState<string>(config.tabs[0]?.id || "");
   const [sectionFilter, setSectionFilter] = useState<string>("all");
@@ -130,6 +131,7 @@ export default function DynamicWorkspace<T>({ config, data, isLoading, error, ro
         (!a.showIf || a.showIf(data)),
     );
   const triggerAction = (labelMatch: string) => {
+    if (onCustomAction?.(labelMatch, data)) return;
     const target =
       findAction(labelMatch) ??
       (labelMatch.toLowerCase() === "assign" ? findAction("edit") : undefined);
@@ -137,7 +139,7 @@ export default function DynamicWorkspace<T>({ config, data, isLoading, error, ro
   };
   const assignAction = findAction("assign");
   const editTarget = findAction("edit") ?? findAction("change status");
-  const editTrigger = editTarget || assignAction ? triggerAction : undefined;
+  const editTrigger = editTarget || assignAction || onCustomAction ? triggerAction : undefined;
   const editLabel = editTarget?.label?.toLowerCase().includes("edit") ? "Edit" : editTarget?.label;
 
   const d = data as BentoRecord;

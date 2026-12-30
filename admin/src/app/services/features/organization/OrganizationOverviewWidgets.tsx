@@ -1,4 +1,5 @@
 import { getInitials, getStatusPillClass } from "../../../modules/apps/shared_detail/core/detailHelpers";
+import { formatTimestamp } from "../../utils/dateFormat";
 
 type OrgOffice = { id?: string; name?: string; address?: string };
 type OrgEnquiry = { id?: string; name?: string; subtitle?: string; status?: string; date?: string };
@@ -14,17 +15,11 @@ type OrgData = {
     next_renewal?: string;
     scheduled_change?: string;
   } | null;
+  current_subscription?: OrgData["subscription"];
 };
 
-// ponytail: Replace dummy fallbacks when organization offices/enquiries/subscription APIs are connected.
-const DUMMY_ENQUIRIES: OrgEnquiry[] = [
-  { id: "enq-1", name: "Luca Campbell", subtitle: "Buyer consultation", status: "In progress", date: "20 Dec 2026" },
-  { id: "enq-2", name: "Ruby Davis", subtitle: "Buyer consultation", status: "In progress", date: "16 Dec 2026" },
-  { id: "enq-3", name: "Archie Young", subtitle: "Buyer consultation", status: "In progress", date: "12 Dec 2026" },
-];
-
 export function OfficesCard({ data, onTriggerAction }: { data: OrgData; onTriggerAction?: (m: string) => void }) {
-  const offices = data?.offices ?? [];
+  const offices = Array.isArray(data?.offices) ? data.offices : [];
   return (
     <div className="briksy-d-card">
       <div className="briksy-d-card-head briksy-d-card-head--divided">
@@ -44,8 +39,8 @@ export function OfficesCard({ data, onTriggerAction }: { data: OrgData; onTrigge
       {offices.length === 0 ? (
         <div className="py-6 text-center" style={{ color: "#7a6b5d" }}>
           <div className="mb-2" style={{ fontSize: 18 }}>🏢</div>
-          <div className="fw-semibold" style={{ fontSize: 13, color: "#1f160d" }}>No linked records</div>
-          <div style={{ fontSize: 12, marginTop: 2 }}>Records connected to this item will appear here.</div>
+          <div className="fw-semibold" style={{ fontSize: 13, color: "#1f160d" }}>No linked offices</div>
+          <div style={{ fontSize: 12, marginTop: 2 }}>No office relationship is available for this organization.</div>
         </div>
       ) : (
         <div>
@@ -62,9 +57,7 @@ export function OfficesCard({ data, onTriggerAction }: { data: OrgData; onTrigge
 }
 
 export function RecentEnquiriesCard({ data, onSelectTab }: { data: OrgData; onSelectTab?: (tab: string) => void }) {
-  const enquiries = Array.isArray(data?.recent_enquiries) && data.recent_enquiries.length > 0
-    ? data.recent_enquiries
-    : DUMMY_ENQUIRIES;
+  const enquiries = Array.isArray(data?.recent_enquiries) ? data.recent_enquiries : [];
 
   return (
     <div className="briksy-d-card">
@@ -76,14 +69,16 @@ export function RecentEnquiriesCard({ data, onSelectTab }: { data: OrgData; onSe
           </span>
         </div>
         {onSelectTab && (
-          <button type="button" onClick={() => onSelectTab("properties")} style={{ background: "none", border: "none", padding: 0, fontSize: 12, fontWeight: 500, color: "#1f160d", cursor: "pointer" }}>
+          <button type="button" onClick={() => onSelectTab("enquiries")} style={{ background: "none", border: "none", padding: 0, fontSize: 12, fontWeight: 500, color: "#1f160d", cursor: "pointer" }}>
             View history
           </button>
         )}
       </div>
 
       <div>
-        {enquiries.map((item, idx) => (
+        {enquiries.length === 0 ? (
+          <div className="py-5 text-center" style={{ color: "#7a6b5d", fontSize: 12.5 }}>No enquiries are linked to this organization.</div>
+        ) : enquiries.map((item, idx) => (
           <div key={item.id ?? idx} className="d-flex flex-wrap justify-content-between align-items-center gap-3" style={{ padding: "11px 0", borderBottom: idx < enquiries.length - 1 ? "1px solid #f0eae1" : undefined }}>
             <div className="d-flex align-items-center gap-3" style={{ minWidth: 0 }}>
               <span style={{ width: 32, height: 32, borderRadius: "50%", background: "#edf2fa", color: "#2d5594", fontSize: 11, fontWeight: 600, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
@@ -100,7 +95,7 @@ export function RecentEnquiriesCard({ data, onSelectTab }: { data: OrgData; onSe
               <span className={getStatusPillClass(item.status || "Pending")}>
                 {item.status || "Open"}
               </span>
-              {item.date && <div style={{ fontSize: 11, color: "#7a6b5d", marginTop: 3 }}>{item.date}</div>}
+              {item.date && <div style={{ fontSize: 11, color: "#7a6b5d", marginTop: 3 }}>{formatTimestamp(item.date)}</div>}
             </div>
           </div>
         ))}
@@ -110,13 +105,13 @@ export function RecentEnquiriesCard({ data, onSelectTab }: { data: OrgData; onSe
 }
 
 export function SubscriptionCard({ data, onTriggerAction }: { data: OrgData; onTriggerAction?: (m: string) => void }) {
-  const sub = data?.subscription;
+  const sub = data?.subscription ?? data?.current_subscription;
   const rows = [
-    ["Current plan", sub?.plan_name || "Elite"],
-    ["Monthly rate", sub?.monthly_rate != null ? `$${sub.monthly_rate}` : "$399"],
-    ["Status", sub?.status || "Active"],
-    ["Next renewal", sub?.next_renewal || "17 Jan 2027"],
-    ["Scheduled change", sub?.scheduled_change || "None"],
+    ["Current plan", sub?.plan_name || "—"],
+    ["Monthly rate", sub?.monthly_rate != null ? `$${sub.monthly_rate}` : "—"],
+    ["Status", sub?.status || "—"],
+    ["Next renewal", formatTimestamp(sub?.next_renewal)],
+    ["Scheduled change", sub?.scheduled_change || "—"],
   ] as const;
 
   return (
@@ -141,7 +136,7 @@ export function SubscriptionCard({ data, onTriggerAction }: { data: OrgData; onT
       {onTriggerAction && (
         <button
           type="button"
-          onClick={() => onTriggerAction("Edit")}
+          onClick={() => onTriggerAction("Change plan")}
           className="mt-3 w-100"
           style={{ background: "#ffffff", border: "1px solid #dfd6ca", borderRadius: 8, padding: "7px 12px", fontSize: 12.5, fontWeight: 500, color: "#1f160d", cursor: "pointer" }}
         >

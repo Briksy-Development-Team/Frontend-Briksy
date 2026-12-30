@@ -7,7 +7,7 @@ import type { FilterTab } from "../../components/filter/filterTypes";
 import Breadcrumb, { type BreadcrumbItem } from "../../components/nav/Breadcrumb";
 import SearchToolbar from "./SearchToolbar";
 import { SEARCH_CATEGORIES, CRUMBS, TAB_MAP, serviceSlugForLabel, agentTypeSlugForTab } from "../../constants/categories";
-import { useServiceCategories } from "../../hooks/useTaxonomy";
+import { useAgentTypes, useServiceCategories } from "../../hooks/useTaxonomy";
 import BrowseView from "./BrowseView";
 import ResultsView from "./ResultsView";
 import FullListView from "./FullListView";
@@ -24,6 +24,7 @@ const SearchPage = () => {
   const [browseSection, setBrowseSection] = useState<BrowseSection>("all");
   const navigate = useNavigate();
   const outletCtx = useOutletContext<{ setMode?: (m: "collapsed" | "search" | "ai") => void } | null>();
+  const { data: agentTypes = [] } = useAgentTypes();
   const { data: serviceCategories = [] } = useServiceCategories();
 
   const typeParam = searchParams.get("type");
@@ -46,7 +47,18 @@ const SearchPage = () => {
   const baseCategory = SEARCH_CATEGORIES.find((c) => c.id === activeCategoryId) || SEARCH_CATEGORIES[0];
   // The API is the source of truth for professional services. Keep the static
   // list as a fast fallback while the taxonomy request is loading.
-  const activeCategory = activeCategoryId === "traders" && serviceCategories.length > 0
+  const activeCategory = activeCategoryId === "agents" && agentTypes.length > 0
+    ? {
+      ...baseCategory,
+      propTypes: [
+        { id: "all", label: "All" },
+        ...agentTypes.map((agentType) => ({
+          id: agentType.slug,
+          label: agentType.display_name || agentType.label || agentType.name,
+        })),
+      ],
+    }
+    : activeCategoryId === "traders" && serviceCategories.length > 0
     ? {
       ...baseCategory,
       propTypes: [
@@ -67,10 +79,18 @@ const SearchPage = () => {
   const categoryTab = activeCategory.propTypes.find((propType) =>
     propType.id === rawTab || propType.label.toLowerCase() === rawTab.toLowerCase()
   )?.label;
+  const agentTypeTab = activeCategoryId === "agents"
+    ? agentTypes.find((agentType) =>
+      agentType.slug === rawTab || agentType.slug === agentTypeSlugForTab(requestedTab)
+    )
+    : undefined;
+  const agentTypeLabel = agentTypeTab
+    ? agentTypeTab.display_name || agentTypeTab.label || agentTypeTab.name
+    : undefined;
   const dynamicTab = serviceCategories.find((category) =>
     category.slug === rawTab || category.label.toLowerCase() === rawTab.toLowerCase()
   )?.label;
-  const tabParam = categoryTab ?? dynamicTab ?? TAB_MAP[rawTab ?? ""] ?? null;
+  const tabParam = categoryTab ?? agentTypeLabel ?? dynamicTab ?? TAB_MAP[rawTab ?? ""] ?? null;
   const defaultTab = (activeCategory.propTypes[0]?.label as FilterTab) || null;
   // The URL is the single source of truth. Keeping a second local tab state
   // creates a race on slow deployments: the button can show the new tab while
@@ -99,9 +119,12 @@ const SearchPage = () => {
       }
 
       const serviceCategory = serviceCategories.find((category) => category.label === tab);
+      const agentType = agentTypes.find((type) =>
+        [type.display_name, type.label, type.name].filter(Boolean).some((label) => label?.toLowerCase() === tab.toLowerCase())
+      );
       next.set(
         "tab",
-        serviceCategory?.slug || Object.keys(TAB_MAP).find((key) => TAB_MAP[key] === tab) || tab.toLowerCase(),
+        agentType?.slug || serviceCategory?.slug || Object.keys(TAB_MAP).find((key) => TAB_MAP[key] === tab) || tab.toLowerCase(),
       );
 
       if (tab === "Buy") next.set("purpose", "sell");

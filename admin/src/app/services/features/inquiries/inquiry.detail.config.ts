@@ -5,7 +5,7 @@ import { createElement } from "react";
 
 export const inquiryDetailConfig: DetailConfig<any> = {
   header: {
-    titleAccessor: (data) => data?.subject || "Enquiry",
+    titleAccessor: (data) => data?.subject || "—",
     subtitleAccessor: (data) => getDisplayId(data),
     badges: [
       {

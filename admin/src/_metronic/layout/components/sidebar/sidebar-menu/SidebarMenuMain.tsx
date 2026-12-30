@@ -12,7 +12,7 @@ import { getRolePortalBaseRoute } from "../../../../../app/modules/auth/core/rol
 import axiosInstance from "../../../../../app/services/api/axiosInstance";
 
 type MarketplaceLink = { title: string; to: string };
-type MarketplaceCategory = { title: string; icon: string; children: MarketplaceLink[] };
+type MarketplaceCategory = { title: string; icon: string; children: MarketplaceLink[]; activePaths?: string[] };
 
 const buildMarketplaceMenu = ({
   portalBase,
@@ -41,7 +41,7 @@ const buildMarketplaceMenu = ({
         { title: "Property Approvals", to: `${portalBase}/property-management?approvals=1` },
         { title: "Property Map", to: `${portalBase}/property-map` },
         { title: "Property Amenities", to: `${portalBase}/property-amenities` },
-        ...(canViewCompanies ? [{ title: "Real Estate Agencies", to: org("real-estate") }] : []),
+        // Real Estate Agencies duplicates the Real Estate Agents listing, so keep the route available but hide this menu entry.
       ],
     });
   }
@@ -54,7 +54,6 @@ const buildMarketplaceMenu = ({
         .filter((type) => !["buyers-agent", "real-estate-agent"].includes(type.slug))
         .map((type) => ({ title: type.label || type.name, to: org(type.slug) })),
       { title: "Agent Types", to: `${portalBase}/agent-types` },
-      { title: "Agent Profile Reviews", to: `${portalBase}/agent-profiles` },
     ];
     categories.push({
       title: "Agents",
@@ -72,12 +71,11 @@ const buildMarketplaceMenu = ({
     }
     if (canViewBuilderProjects) {
       children.push(
-        { title: "Builder Projects", to: `${portalBase}/builder-projects` },
-        { title: "Builder Home Design", to: `${portalBase}/home-designs` },
-        { title: "Inclusion Package Management", to: `${portalBase}/inclusion-packages` },
-        { title: "Display Home Reviews", to: `${portalBase}/display-homes` },
-        { title: "House & Land Reviews", to: `${portalBase}/house-land-packages` },
-        { title: "Builder Enquiries", to: `${portalBase}/builder-enquiries` },
+        // { title: "Builder Projects", to: `${portalBase}/builder-projects` },
+        // { title: "Builder Home Design", to: `${portalBase}/home-designs` },
+        // { title: "Inclusion Package Management", to: `${portalBase}/inclusion-packages` },
+        // { title: "Display Home Reviews", to: `${portalBase}/display-homes` },
+        // { title: "House & Land Reviews", to: `${portalBase}/house-land-packages` },
       );
     }
     categories.push({
@@ -90,13 +88,14 @@ const buildMarketplaceMenu = ({
   if (canViewServices) {
     const serviceChildren: MarketplaceLink[] = [
       ...(canViewCompanies ? [{ title: "Trades & Professionals", to: org("trades-professionals") }] : []),
-      { title: "Services", to: `${portalBase}/services` },
+      // { title: "Services", to: `${portalBase}/services` },
       { title: "Service Categories", to: `${portalBase}/service-categories` },
     ];
     categories.push({
       title: "Services Management",
       icon: "/media/icons/duotune/iconsnew/service.svg",
       children: serviceChildren,
+      activePaths: [`${portalBase}/services`],
     });
   }
 
@@ -166,7 +165,7 @@ const SidebarMenuMain = () => {
               title="Marketplace Management"
               fontIcon="bi-shop"
               icon="/media/icons/duotune/iconsnew/prom.svg"
-              activePaths={marketplaceMenu.flatMap((category) => category.children.map((item) => item.to))}
+              activePaths={marketplaceMenu.flatMap((category) => category.activePaths ?? category.children.map((item) => item.to))}
             >
               {marketplaceMenu.map((category) => (
                 <SidebarMenuItemWithSub
@@ -174,7 +173,7 @@ const SidebarMenuMain = () => {
                   to={category.children[0].to}
                   title={category.title}
                   icon={category.icon}
-                  activePaths={category.children.map((item) => item.to)}
+                  activePaths={category.activePaths ?? category.children.map((item) => item.to)}
                 >
                   {category.children.map((item) => (
                     <SidebarMenuItem
@@ -326,6 +325,7 @@ const SidebarMenuMain = () => {
                 title="Services Management"
                 fontIcon="bi-archive"
                 icon="/media/icons/duotune/iconsnew/service.svg"
+                activePaths={[`${portalBase}/services/detail`]}
               />
               {promoOffersEnabled && (
                 <SidebarMenuItem
@@ -337,7 +337,7 @@ const SidebarMenuMain = () => {
               )}
             </>
           )}
-          {hasModule("buyer_management") && (
+          {/* {hasModule("buyer_management") && (
             <SidebarMenuItemWithSub
               to={`${portalBase}/buyer-briefs`}
               title="Buyer Management"
@@ -345,9 +345,9 @@ const SidebarMenuMain = () => {
               icon="/media/icons/duotune/iconsnew/"
               activePaths={[`${portalBase}/buyer-briefs`]}>
               <SidebarMenuItem to={`${portalBase}/buyer-briefs`} excludePaths={[`${portalBase}/buyer-briefs/profile`]} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Buyer Briefs" fontIcon="bi-layers" />
-              <SidebarMenuItem exact to={`${portalBase}/buyer-briefs/profile`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Agency Profile" fontIcon="bi-layers" />
             </SidebarMenuItemWithSub>
-          )}
+          )} */}
+          <SidebarMenuItem exact to={`${portalBase}/buyer-briefs/profile`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Agency Profile" fontIcon="bi-layers" />
           <SidebarMenuItem
             to={`${portalBase}/billing`}
             title="Pricing Plans"

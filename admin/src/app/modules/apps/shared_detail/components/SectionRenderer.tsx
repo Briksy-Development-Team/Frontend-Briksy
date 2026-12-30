@@ -7,6 +7,7 @@ import MapWidget from "./sections/MapWidget";
 import TimelineWidget from "./sections/TimelineWidget";
 import { useEffect, useState } from "react";
 import { updateSeekerApi } from "../../../../services/features/seeker/seekerApi";
+import { formatTimestamp } from "../../../../services/utils/dateFormat";
 
 type Props<T> = {
   config: SectionConfig<T>;
@@ -18,13 +19,13 @@ type Props<T> = {
   sectionFilter?: string;
 };
 
-function NotesWidget({ data }: { data: any }) {
-  const [notes, setNotes] = useState<string>(data?.admin_notes ?? "");
+function NotesWidget({ data }: { data: Record<string, unknown> | null }) {
+  const [notes, setNotes] = useState<string>(typeof data?.admin_notes === "string" ? data.admin_notes : "");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
-  useEffect(() => setNotes(data?.admin_notes ?? ""), [data?.admin_notes]);
+  useEffect(() => setNotes(typeof data?.admin_notes === "string" ? data.admin_notes : ""), [data?.admin_notes]);
   const save = async () => {
-    if (!data?.id) return;
+    if (typeof data?.id !== "string") return;
     setSaving(true); setMessage("");
     try { await updateSeekerApi(data.id, { admin_notes: notes }); setMessage("Saved"); }
     catch { setMessage("Unable to save notes"); }
@@ -143,25 +144,40 @@ export default function SectionRenderer<T>({ config, data, onSelectTab, onTrigge
     case "timeline":
       return <TimelineWidget config={config} data={data} />;
     case "emails":
-      // Placeholders for advanced widgets to be implemented in Phase 2
       return (
-        <div className="card shadow-sm h-100 border-dashed border-primary">
-          <div className="card-header border-0 pt-5">
-            <h3 className="card-title align-items-start flex-column">
-              <span className="card-label fw-semibold text-gray-900">{config.title}</span>
-            </h3>
+        <div className="briksy-d-card h-100">
+          <div className="briksy-d-card-head">
+            <span className="briksy-d-card-title">{config.title}</span>
           </div>
-          <div className="card-body pt-5 d-flex align-items-center justify-content-center">
-            <div className="text-muted text-center">
-              <div className="fs-6 fw-semibold">[{config.type.toUpperCase()} WIDGET PLACEHOLDER]</div>
-              <div className="fs-7 mt-2">This widget will be fully implemented in Phase 2.</div>
-            </div>
-          </div>
+          {(() => {
+            const record = data as T & { emails?: unknown[]; email_history?: unknown[] };
+            const emails = Array.isArray(record?.email_history)
+              ? record.email_history
+              : Array.isArray(record?.emails) ? record.emails : [];
+            if (emails.length === 0) {
+              return <div style={{ fontSize: 13, color: "#7a6b5d" }}>No email history is available for this record.</div>;
+            }
+            return (
+              <div className="d-flex flex-column gap-3">
+                {emails.map((email, index) => {
+                  const item = (email ?? {}) as { subject?: string; to?: string; recipient?: string; sent_at?: string; created_at?: string; status?: string };
+                  return (
+                    <div key={index} className="briksy-d-subcard">
+                      <div className="fw-semibold" style={{ fontSize: 13.5 }}>{item.subject || "—"}</div>
+                      <div style={{ fontSize: 12, color: "#7a6b5d", marginTop: 4 }}>
+                        {[item.to || item.recipient, item.status, item.sent_at || item.created_at ? formatTimestamp(item.sent_at || item.created_at) : null].filter(Boolean).join(" · ") || "—"}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })()}
         </div>
       );
 
     case "notes":
-      return <NotesWidget data={data} />;
+      return <NotesWidget data={data as Record<string, unknown>} />;
 
     default:
       return (

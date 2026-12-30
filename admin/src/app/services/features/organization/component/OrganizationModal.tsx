@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ModalShell } from "../../../../modules/apps/component/ModalShell";
-import type { Organization, OrganizationFormValues } from "../organization.types";
+import type { Organization, OrganizationFormValues, OrganizationOffice } from "../organization.types";
 import { LocationAutocomplete, type LocationSelection } from "../../maps/LocationAutocomplete";
 import { normalizeAustralianMobile } from "../../../../utils/australianMobile";
 
@@ -8,17 +8,23 @@ type Props = {
   initialValues?: Organization | null;
   isSubmitting?: boolean;
   enableMediaUpload?: boolean;
+  showVerificationToggle?: boolean;
   onClose: () => void;
   onSubmit: (values: OrganizationFormValues) => void;
 };
 
-const OrganizationModal = ({ initialValues, isSubmitting, enableMediaUpload = false, onClose, onSubmit }: Props) => {
+const OrganizationModal = ({ initialValues, isSubmitting, enableMediaUpload = false, showVerificationToggle = true, onClose, onSubmit }: Props) => {
+  const organizationTypeSlug = String(initialValues?.type?.slug ?? "").toLowerCase();
+  const canManageOffices = organizationTypeSlug === "builders" || organizationTypeSlug.includes("agent") || organizationTypeSlug.includes("real-estate") || organizationTypeSlug.includes("commercial") || organizationTypeSlug.includes("trades") || organizationTypeSlug.includes("solo-trader") || initialValues?.business_type === "solo_trader";
+  const emptyOffice = (): OrganizationOffice => ({ name: "", address: "", state: "", postcode: "", latitude: null, longitude: null, contact_phone: "", contact_email: "" });
   const [form, setForm] = useState<OrganizationFormValues>({
     name: initialValues?.name ?? "",
     contact_email: initialValues?.contact_email ?? "",
     contact_phone: initialValues?.contact_phone ?? "",
     google_reviews_url: initialValues?.google_reviews_url ?? "",
     address: initialValues?.address ?? "",
+    state: initialValues?.state ?? "",
+    postcode: initialValues?.postcode ?? "",
     latitude: initialValues?.latitude ?? undefined,
     longitude: initialValues?.longitude ?? undefined,
     business_type: (initialValues?.business_type as OrganizationFormValues["business_type"]) ?? "company",
@@ -28,6 +34,7 @@ const OrganizationModal = ({ initialValues, isSubmitting, enableMediaUpload = fa
     is_verified: initialValues?.is_verified ?? false,
     profile_image: undefined,
     banner_image: undefined,
+    offices: initialValues?.offices ?? [],
   });
 
   const handleLocationSelect = (selection: LocationSelection) => {
@@ -36,6 +43,8 @@ const OrganizationModal = ({ initialValues, isSubmitting, enableMediaUpload = fa
       address: selection.full_address ?? selection.formatted_address ?? selection.address ?? current.address,
       latitude: selection.latitude ?? current.latitude,
       longitude: selection.longitude ?? current.longitude,
+      state: selection.state ?? current.state,
+      postcode: selection.postcode ?? current.postcode,
     }));
   };
 
@@ -46,6 +55,8 @@ const OrganizationModal = ({ initialValues, isSubmitting, enableMediaUpload = fa
       contact_phone: initialValues?.contact_phone ?? "",
       google_reviews_url: initialValues?.google_reviews_url ?? "",
       address: initialValues?.address ?? "",
+      state: initialValues?.state ?? "",
+      postcode: initialValues?.postcode ?? "",
       latitude: initialValues?.latitude ?? undefined,
       longitude: initialValues?.longitude ?? undefined,
       business_type: (initialValues?.business_type as OrganizationFormValues["business_type"]) ?? "company",
@@ -55,8 +66,20 @@ const OrganizationModal = ({ initialValues, isSubmitting, enableMediaUpload = fa
       is_verified: initialValues?.is_verified ?? false,
       profile_image: undefined,
       banner_image: undefined,
+      offices: initialValues?.offices ?? [],
     });
   }, [initialValues]);
+
+  const updateOffice = (index: number, values: Partial<OrganizationOffice>) => {
+    setForm((current) => ({
+      ...current,
+      offices: (current.offices ?? []).map((office, officeIndex) => officeIndex === index ? { ...office, ...values } : office),
+    }));
+  };
+
+  const removeOffice = (index: number) => {
+    setForm((current) => ({ ...current, offices: (current.offices ?? []).filter((_, officeIndex) => officeIndex !== index) }));
+  };
 
   return (
     <ModalShell
@@ -91,6 +114,53 @@ const OrganizationModal = ({ initialValues, isSubmitting, enableMediaUpload = fa
         label="Address"
         placeholder="Search for an address"
       />
+      {canManageOffices && (
+        <div className="mb-5">
+          <div className="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <label className="form-label mb-1">Offices / branches</label>
+              <div className="form-text mt-0">Add each office or branch linked to this organization.</div>
+            </div>
+            <button type="button" className="btn btn-sm btn-light-primary" onClick={() => setForm((current) => ({ ...current, offices: [...(current.offices ?? []), emptyOffice()] }))}>Add office</button>
+          </div>
+          {(form.offices ?? []).map((office, index) => (
+            <div key={office.id ?? `office-${index}`} className="border rounded p-4 mb-3">
+              <div className="d-flex justify-content-between align-items-center mb-3">
+                <span className="fw-semibold">Office / branch {index + 1}</span>
+                <button type="button" className="btn btn-sm btn-light-danger" onClick={() => removeOffice(index)}>Remove</button>
+              </div>
+              <div className="row">
+                <div className="col-md-6 fv-row mb-4">
+                  <label className="form-label required">Office name</label>
+                  <input className="form-control form-control-solid" placeholder="Head office" value={office.name} onChange={(event) => updateOffice(index, { name: event.target.value })} />
+                </div>
+                <div className="col-md-6 fv-row mb-4">
+                  <label className="form-label">Phone</label>
+                  <input className="form-control form-control-solid" value={office.contact_phone ?? ""} onChange={(event) => updateOffice(index, { contact_phone: normalizeAustralianMobile(event.target.value) })} />
+                </div>
+              </div>
+              <LocationAutocomplete
+                value={office.address ?? ""}
+                onChange={(value) => updateOffice(index, { address: value })}
+                onSelect={(selection) => updateOffice(index, {
+                  address: selection.full_address ?? selection.formatted_address ?? selection.address ?? office.address,
+                  state: selection.state ?? office.state,
+                  postcode: selection.postcode ?? office.postcode,
+                  latitude: selection.latitude ?? office.latitude,
+                  longitude: selection.longitude ?? office.longitude,
+                })}
+                label="Office address"
+                placeholder="Search for an office address"
+              />
+              <div className="row">
+                <div className="col-md-6 fv-row mb-2"><label className="form-label">Email</label><input type="email" className="form-control form-control-solid" value={office.contact_email ?? ""} onChange={(event) => updateOffice(index, { contact_email: event.target.value })} /></div>
+                <div className="col-md-3 fv-row mb-2"><label className="form-label">State</label><input className="form-control form-control-solid" value={office.state ?? ""} onChange={(event) => updateOffice(index, { state: event.target.value })} /></div>
+                <div className="col-md-3 fv-row mb-2"><label className="form-label">Postcode</label><input className="form-control form-control-solid" value={office.postcode ?? ""} onChange={(event) => updateOffice(index, { postcode: event.target.value })} /></div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
       <div className="row">
         <div className="col-md-6 fv-row mb-4">
           <label className="form-label">Business Type</label>
@@ -102,7 +172,7 @@ const OrganizationModal = ({ initialValues, isSubmitting, enableMediaUpload = fa
         </div>
         <div className="col-md-6 fv-row mb-4">
           <label className="form-label">Verification Status</label>
-          <select className="form-select form-select-solid" value={form.business_verification_status} onChange={(e) => setForm((prev) => ({ ...prev, business_verification_status: e.target.value as OrganizationFormValues["business_verification_status"] }))}>
+          <select className="form-select form-select-solid" value={form.business_verification_status} onChange={(e) => setForm((prev) => ({ ...prev, business_verification_status: e.target.value as OrganizationFormValues["business_verification_status"], is_verified: e.target.value === "verified" }))}>
             <option value="pending">Pending</option>
             <option value="verified">Verified</option>
             <option value="rejected">Rejected</option>
@@ -143,12 +213,14 @@ const OrganizationModal = ({ initialValues, isSubmitting, enableMediaUpload = fa
           </div>
         </div>
       )}
-      <div className="fv-row mb-2">
-        <label className="form-check form-switch form-check-custom form-check-solid">
-          <input className="form-check-input" type="checkbox" checked={Boolean(form.is_verified)} onChange={(e) => setForm((prev) => ({ ...prev, is_verified: e.target.checked }))} />
-          <span className="form-check-label ms-3">Verified</span>
-        </label>
-      </div>
+      {showVerificationToggle && (
+        <div className="fv-row mb-2">
+          <label className="form-check form-switch form-check-custom form-check-solid">
+            <input className="form-check-input" type="checkbox" checked={Boolean(form.is_verified)} onChange={(e) => setForm((prev) => ({ ...prev, is_verified: e.target.checked }))} />
+            <span className="form-check-label ms-3">Verified</span>
+          </label>
+        </div>
+      )}
     </ModalShell>
   );
 };

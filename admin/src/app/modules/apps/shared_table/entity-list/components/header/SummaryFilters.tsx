@@ -44,10 +44,10 @@ export function SummaryFilters({ cards, params, onParamsChange }: Props) {
             </span>
           </>
         );
-        const className = `briksy-summary-tab${card.active ? " briksy-summary-tab--active" : ""}`;
+        const className = `briksy-summary-tab${card.active ? " briksy-summary-tab--active briksy-summary-card--active" : ""}`;
         return card.filterKey || card.onClick
-          ? <button key={card.id} type="button" role="tab" className={className} aria-selected={Boolean(card.active)} onClick={() => apply(card)}>{content}</button>
-          : <div key={card.id} className={className} role="tab" aria-selected={Boolean(card.active)}>{content}</div>;
+          ? <button key={card.id} type="button" role="tab" className={className} aria-selected={Boolean(card.active)} aria-pressed={Boolean(card.active)} onClick={() => apply(card)}>{content}</button>
+          : <div key={card.id} className={className} role="tab" aria-selected={Boolean(card.active)} aria-pressed={Boolean(card.active)}>{content}</div>;
       })}
     </div>
   );

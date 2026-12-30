@@ -8,11 +8,11 @@ export const builderProjectDetailConfig: DetailConfig<any> = {
     coverAccessor: (data: any) => data?.images?.[0]?.url ?? null,
     eyebrowAccessor: (data: any) =>
       ["BUILDER PROJECT", data?.project_type, data?.state].filter(Boolean).map((s: any) => String(s).toUpperCase()).join(" · "),
-    subtitleAccessor: (data: any) => data.project_type || "Builder Project",
+    subtitleAccessor: (data: any) => data.project_type || "—",
     badges: [
       {
         label: (data: any) => {
-          const status = String(data?.status ?? "Pending Review").replace(/_/g, " ");
+          const status = String(data?.status ?? "—").replace(/_/g, " ");
           return status.charAt(0).toUpperCase() + status.slice(1);
         },
         color: (data: any) => {
@@ -61,11 +61,11 @@ export const builderProjectDetailConfig: DetailConfig<any> = {
         { label: "ID", accessor: (data: any) => getDisplayId(data), colSpan: 6 },
         { label: "Project Name", accessor: "name", colSpan: 6 },
         { label: "Project Type", accessor: (data: any) => data.project_type || "—", colSpan: 6 },
-        { label: "Status", accessor: (data: any) => (data.status || "Pending Review").replace(/_/g, " "), colSpan: 6 },
+        { label: "Status", accessor: (data: any) => data.status ? data.status.replace(/_/g, " ") : "—", colSpan: 6 },
         { label: "Suburb / Location", accessor: (data: any) => data.location || "—", colSpan: 6 },
         { label: "State", accessor: (data: any) => data.state || "—", colSpan: 3 },
         { label: "Postcode", accessor: (data: any) => data.postcode || "—", colSpan: 3 },
-        { label: "Description", accessor: (data: any) => data.description || "No description provided.", colSpan: 12 },
+        { label: "Description", accessor: (data: any) => data.description || "—", colSpan: 12 },
       ],
     },
     {

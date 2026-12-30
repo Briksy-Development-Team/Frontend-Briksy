@@ -40,6 +40,9 @@ type OrganizationApi = {
   opening_hours?: Organization["opening_hours"];
   intro_video_url?: string | null;
   reel_urls?: string[];
+  latitude?: number | null;
+  longitude?: number | null;
+  offices?: Organization["offices"];
 };
 
 export const mapOrganization = (item: OrganizationApi): Organization => ({
@@ -78,4 +81,7 @@ export const mapOrganization = (item: OrganizationApi): Organization => ({
   opening_hours: item.opening_hours ?? null,
   intro_video_url: item.intro_video_url ?? null,
   reel_urls: item.reel_urls ?? [],
+  latitude: item.latitude ?? null,
+  longitude: item.longitude ?? null,
+  offices: item.offices ?? [],
 });

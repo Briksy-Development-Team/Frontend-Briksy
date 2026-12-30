@@ -132,9 +132,9 @@
 .briksy-summary-tabs {
   display: flex;
   align-items: stretch;
-  gap: 22px;
+  gap: 4px;
   min-height: 58px;
-  padding: 0 20px;
+  padding: 0 16px;
   border-bottom: 1px solid var(--briksy-border);
   overflow-x: auto;
   scrollbar-width: none;
@@ -148,9 +148,9 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   min-height: 58px;
-  padding: 0;
+  padding: 0 12px;
   border: 0;
   background: transparent;
   color: #686868;
@@ -159,6 +159,7 @@
   line-height: 20px;
   white-space: nowrap;
   user-select: none;
+  flex: 0 0 auto;
 }
 
 button.briksy-summary-tab {
@@ -166,8 +167,15 @@ button.briksy-summary-tab {
 }
 
 button.briksy-summary-tab:focus-visible {
-  outline: 2px solid var(--briksy-dark-brown);
-  outline-offset: -2px;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+button.briksy-summary-tab:focus,
+button.briksy-summary-tab:active {
+  outline: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
 
 .briksy-summary-tab:hover,
@@ -207,8 +215,12 @@ button.briksy-summary-tab:focus-visible {
 
 @media (max-width: 575px) {
   .briksy-summary-tabs {
-    gap: 18px;
-    padding: 0 14px;
+    gap: 2px;
+    padding: 0 10px;
+  }
+
+  .briksy-summary-tab {
+    padding: 0 10px;
   }
 }
 
@@ -221,6 +233,39 @@ button.briksy-summary-tab:focus-visible {
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+}
+
+.briksy-invoice-summary {
+  align-items: stretch;
+}
+
+.briksy-summary-card {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 150px;
+  min-height: 64px;
+  border: 1px solid var(--briksy-border);
+  background: var(--briksy-card-bg);
+  color: var(--briksy-text, #342511);
+  text-align: left;
+  line-height: 1.25;
+}
+
+.briksy-summary-card:hover,
+.briksy-summary-card:focus-visible {
+  border-color: #342511;
+  outline: none;
+}
+
+.briksy-invoice-summary .briksy-summary-card--active {
+  border-color: #342511;
+  box-shadow: inset 0 0 0 1px #342511;
+}
+
+.briksy-summary-card--amount {
+  cursor: default;
 }
 
 .briksy-toolbar {

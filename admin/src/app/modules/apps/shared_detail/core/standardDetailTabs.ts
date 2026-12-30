@@ -14,8 +14,7 @@ export type StandardTabDef = {
 export const STANDARD_TABS: StandardTabDef[] = [
   { id: "billing", label: "Billing", aliases: ["billing"] },
   { id: "enquiries", label: "Enquiries", aliases: ["enquiries", "inquiries", "enquir"] },
-  { id: "emails", label: "Emails", aliases: ["emails", "email"] },
-  { id: "support", label: "Support", aliases: ["support"] },
+  // { id: "emails", label: "Emails", aliases: ["emails", "email"] },
   { id: "activity", label: "Activity", aliases: ["activity"] },
   { id: "notes", label: "Notes", aliases: ["notes", "note"] },
   { id: "profile_fields", label: "Profile fields", aliases: ["profile_fields", "profile field"] },

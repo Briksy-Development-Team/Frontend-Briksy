@@ -1,6 +1,7 @@
 import type { PriceRangeTab } from "./primitives/PriceRange";
 import { SEARCH_CATEGORIES } from "../../constants/categories";
 import type { PublicPropertyType } from "../../api/propertyTypes.api";
+import type { PublicAgentType } from "../../api/agentTypes.api";
 import AcreageRural from "../../assets/search/Acreage - Rural.png";
 import Apartment from "../../assets/search/Apartment.png";
 import BlockOfUnits from "../../assets/search/Block of units.png";
@@ -151,9 +152,18 @@ export const getFieldsForMode = (
   mode: FilterMode,
   subCategory: string = "all",
   propertyTypes: PublicPropertyType[] = [],
+  agentTypes: PublicAgentType[] = [],
 ): FilterField[] => {
   const category = SEARCH_CATEGORIES.find(c => c.id === mode);
-  const typeOptions = category?.propTypes.map(p => ({ id: p.id, label: p.label })) || [];
+  const typeOptions = mode === "agents" && agentTypes.length > 0
+    ? [
+      { id: "all", label: "All" },
+      ...agentTypes.map((agentType) => ({
+        id: agentType.slug,
+        label: agentType.display_name || agentType.label || agentType.name,
+      })),
+    ]
+    : category?.propTypes.map(p => ({ id: p.id, label: p.label })) || [];
   const propertyTypeCategory = mode === "commercial" ? "commercial" : "residential";
   const modePropertyTypeOptions = getPropertyTypeOptions(
     propertyTypes.filter((propertyType) => propertyType.category === propertyTypeCategory),

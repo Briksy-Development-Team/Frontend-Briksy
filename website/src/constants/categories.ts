@@ -46,7 +46,7 @@ export const CATEGORIES: Category[] = [
   },
   {
     id: "agents",
-    label: "Agents",
+    label: "Agencies",
     title: "AGENTS",
     desc: "Find a buyer, seller or leasing agent",
     icon: Trader,

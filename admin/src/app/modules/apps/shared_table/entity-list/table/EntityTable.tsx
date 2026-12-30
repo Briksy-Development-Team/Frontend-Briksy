@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useMemo, useEffect, useRef, Fragment, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useTable, type HeaderGroup, type Row, type Cell, type Column as ReactTableColumn } from "react-table";
 import { DndContext, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, horizontalListSortingStrategy, useSortable } from "@dnd-kit/sortable";
@@ -455,6 +455,7 @@ export const EntityTable = <T extends { id: string | number }>({
   storageKey,
 }: Props<T>) => {
   const navigate = useNavigate();
+  const location = useLocation();
   const orderStorageKey = storageKey
     ? `${storageKey === "visibleColumns" && entityName ? entityName : storageKey}:order`
     : undefined;
@@ -577,7 +578,11 @@ export const EntityTable = <T extends { id: string | number }>({
   const handleRowClick = (row: T) => {
     if (!enableRowClick || !getRowLink) return;
     navigate(getRowLink(row), {
-      state: { data: row, columns: orderedColumns.map((c) => ({ key: c.accessor, label: c.Header })) },
+      state: {
+        data: row,
+        fromPath: location.pathname,
+        columns: orderedColumns.map((c) => ({ key: c.accessor, label: c.Header })),
+      },
     });
   };
 
