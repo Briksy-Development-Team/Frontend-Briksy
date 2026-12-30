@@ -21,7 +21,10 @@ const getBasePath = () => {
 
 export const fetchSuperAdminDynamicIdSettingsApi = async (): Promise<DynamicIdSetting[]> => {
   const response = await axiosInstance.get(`${getBasePath()}/dynamic-id-settings`);
-  return response.data.data ?? [];
+  const raw = response.data?.data;
+  if (Array.isArray(raw)) return raw;
+  if (raw && Array.isArray(raw.data)) return raw.data;
+  return [];
 };
 
 export const saveSuperAdminDynamicIdSettingApi = async (
@@ -41,7 +44,10 @@ export const deleteSuperAdminDynamicIdSettingApi = async (id: string) => {
 
 export const fetchSuperAdminAddonsApi = async (): Promise<Addon[]> => {
   const response = await axiosInstance.get(`${getBasePath()}/addons`);
-  return response.data.data ?? [];
+  const raw = response.data?.data;
+  if (Array.isArray(raw)) return raw;
+  if (raw && Array.isArray(raw.data)) return raw.data;
+  return [];
 };
 
 export const saveSuperAdminAddonApi = async (
@@ -94,7 +100,10 @@ export const fetchSuperAdminSubscriptionsApi = async (params?: Record<string, st
       },
     }),
   });
-  return response.data.data ?? [];
+  const raw = response.data?.data;
+  if (Array.isArray(raw)) return raw;
+  if (raw && Array.isArray(raw.data)) return raw.data;
+  return [];
 };
 
 export const fetchBillingCurrentSubscriptionApi = async (): Promise<CompanySubscription | null> => {

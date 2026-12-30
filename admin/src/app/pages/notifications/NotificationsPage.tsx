@@ -2,17 +2,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { Content } from "../../../_metronic/layout/components/content";
 import { useNotifications } from "../../services/features/notifications/useNotifications";
 import { useRoleAccess } from "../../modules/auth";
+import { timeAgo } from "../../services/utils/dateFormat";
 import "../../modules/apps/shared_table/entity-list/EntityList.css";
 import "./NotificationsPage.css";
-
-const timeAgo = (dateStr?: string | null) => {
-  if (!dateStr) return "—";
-  const mins = Math.floor((Date.now() - new Date(dateStr).getTime()) / 60000);
-  if (mins < 1) return "Just now";
-  if (mins < 60) return `${mins}m ago`;
-  if (mins < 1440) return `${Math.floor(mins / 60)}h ago`;
-  return `${Math.floor(mins / 1440)}d ago`;
-};
 
 const NotifIcon = ({ title }: { title: string }) => {
   const s = title.toLowerCase();

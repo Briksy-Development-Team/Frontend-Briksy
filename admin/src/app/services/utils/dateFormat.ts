@@ -40,12 +40,12 @@ export const formatDateTime = (
   return `${absolute} (${relative})`;
 };
 
-export const formatTimestamp = (value?: string | null) => {
-  if (!value) return "—";
-
-  const date = new Date(value.includes(" ") ? value.replace(" ", "T") : value);
-  if (Number.isNaN(date.getTime())) return "—";
-
-  const pad = (part: number) => String(part).padStart(2, "0");
-  return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())} ${pad(date.getUTCHours())}-${pad(date.getUTCMinutes())}-${pad(date.getUTCSeconds())}`;
+export const timeAgo = (dateStr?: string | null, emptyLabel = "—") => {
+  if (!dateStr) return emptyLabel;
+  const mins = Math.floor((Date.now() - new Date(dateStr).getTime()) / 60000);
+  if (Number.isNaN(mins)) return emptyLabel;
+  if (mins < 1) return "Just now";
+  if (mins < 60) return `${mins}m ago`;
+  if (mins < 1440) return `${Math.floor(mins / 60)}h ago`;
+  return `${Math.floor(mins / 1440)}d ago`;
 };

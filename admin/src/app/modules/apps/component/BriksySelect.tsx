@@ -1,5 +1,6 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useDismissOnOutside } from "../../../services/ui/useDismissOnOutside";
 import "./ModalShell.css";
 
 export type BriksySelectOption = { value: string; label: string; icon?: ReactNode };
@@ -22,18 +23,10 @@ export const BriksySelect = ({
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  const dismissRefs = useMemo(() => [triggerRef, menuRef], []);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    const onDown = (e: MouseEvent) => {
-      const t = e.target as Node | null;
-      if (!triggerRef.current?.contains(t) && !menuRef.current?.contains(t)) setOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("mousedown", onDown);
-    return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("mousedown", onDown); };
-  }, [open]);
+  useDismissOnOutside(open, close, dismissRefs);
 
   const selected = options.find((o) => o.value === value);
   const rect = open ? triggerRef.current?.getBoundingClientRect() : null;

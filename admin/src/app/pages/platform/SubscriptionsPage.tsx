@@ -9,7 +9,9 @@ import { fetchSuperAdminSubscriptionsApi } from "../../services/features/billing
 import type { CompanySubscription } from "../../services/features/billing/billing.types";
 
 const getSub = (row: CompanySubscription) =>
-  "original" in row ? (row as unknown as { original: CompanySubscription }).original : row;
+  row && typeof row === "object" && "original" in row
+    ? (row as unknown as { original: CompanySubscription }).original
+    : row;
 
 const columns: Column<CompanySubscription>[] = [
   {
@@ -17,24 +19,24 @@ const columns: Column<CompanySubscription>[] = [
     accessor: "organization_id",
     Cell: ({ row }) => {
       const item = getSub(row);
-      return item.company ? <Link to={`/super-admin/businesses/${item.company.id}`}>{item.company.name}</Link> : item.organization_id;
+      return item?.company ? <Link to={`/super-admin/businesses/${item.company.id}`}>{item.company.name}</Link> : (item?.organization_id ?? "-");
     },
   },
   {
     Header: "Member Since",
     accessor: "company.member_since",
     Cell: ({ row }) => {
-      const value = getSub(row).company?.member_since;
+      const value = getSub(row)?.company?.member_since;
       return value ? new Date(value).toLocaleDateString() : "-";
     },
   },
-  { Header: "Category", accessor: "company.type", Cell: ({ row }) => getSub(row).company?.type?.name ?? getSub(row).company?.type?.module ?? "-" },
-  { Header: "Plan", accessor: "plan", Cell: ({ row }) => getSub(row).plan?.name ?? "-" },
+  { Header: "Category", accessor: "company.type", Cell: ({ row }) => getSub(row)?.company?.type?.name ?? getSub(row)?.company?.type?.module ?? "-" },
+  { Header: "Plan", accessor: "plan.name", Cell: ({ row }) => getSub(row)?.plan?.name ?? "-" },
   { Header: "Cycle", accessor: "billing_cycle" },
-  { Header: "Amount", accessor: "amount", Cell: ({ row }) => `${getSub(row).currency} ${getSub(row).amount ?? 0}` },
+  { Header: "Amount", accessor: "amount", Cell: ({ row }) => `${getSub(row)?.currency ?? "AUD"} ${getSub(row)?.amount ?? 0}` },
   { Header: "Status", accessor: "status" },
-  { Header: "Start Date", accessor: "current_period_start", Cell: ({ row }) => { const s = getSub(row).current_period_start; return s ? new Date(s).toLocaleDateString() : "-"; } },
-  { Header: "Period End", accessor: "current_period_end", Cell: ({ row }) => { const e = getSub(row).current_period_end; return e ? new Date(e).toLocaleDateString() : "-"; } },
+  { Header: "Start Date", accessor: "current_period_start", Cell: ({ row }) => { const s = getSub(row)?.current_period_start; return s ? new Date(s).toLocaleDateString() : "-"; } },
+  { Header: "Period End", accessor: "current_period_end", Cell: ({ row }) => { const e = getSub(row)?.current_period_end; return e ? new Date(e).toLocaleDateString() : "-"; } },
 ];
 
 const emptyFilters = { organization_id: "", plan_id: "", status: "", billing_cycle: "" };
@@ -50,13 +52,18 @@ export default function SubscriptionsPage() {
   const [items, setItems] = useState<CompanySubscription[]>([]);
   const [filters, setFilters] = useState<Record<string, string>>(emptyFilters);
 
-  const load = async (nextFilters = filters) => {
-    const params = Object.fromEntries(Object.entries(nextFilters).filter(([, value]) => value)) as Record<string, string>;
-    setItems(await fetchSuperAdminSubscriptionsApi(params));
+  const load = async (nextFilters: Record<string, string>) => {
+    try {
+      const params = Object.fromEntries(Object.entries(nextFilters).filter(([, value]) => value)) as Record<string, string>;
+      const list = await fetchSuperAdminSubscriptionsApi(params);
+      setItems(Array.isArray(list) ? list : []);
+    } catch {
+      setItems([]);
+    }
   };
 
   useEffect(() => {
-    void load();
+    void load(emptyFilters);
   }, []);
 
   return (
@@ -66,7 +73,7 @@ export default function SubscriptionsPage() {
         fields={subFields}
         values={filters}
         onChange={setFilters}
-        onApply={() => void load()}
+        onApply={() => void load(filters)}
         onReset={() => { setFilters(emptyFilters); void load(emptyFilters); }}
       />
       <div className="briksy-table-card">

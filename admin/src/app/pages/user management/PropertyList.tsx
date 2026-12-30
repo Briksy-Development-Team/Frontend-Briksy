@@ -292,27 +292,76 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
               <PageHeader
                 title={isApprovalListing ? "Property Approvals" : isSuperAdmin ? "Property Management - At a Glance" : "Property Management"}
                 subtitle={isApprovalListing ? "Properties submitted for approval" : isSuperAdmin ? "All properties across companies" : "Manage properties for your company"}
-              />
-              {loading && <div className="alert alert-light py-2">Loading properties...</div>}
-
-              <div className="d-flex justify-content-end mb-5">
-                <div className="btn-group">
-                  <button
-                    type="button"
-                    className={`btn btn-sm ${viewMode === "list" ? "btn-primary" : "btn-light"}`}
-                    onClick={() => setViewMode("list")}
-                  >
-                    List View
-                  </button>
-                  <button
-                    type="button"
-                    className={`btn btn-sm ${viewMode === "map" ? "btn-primary" : "btn-light"}`}
-                    onClick={() => setViewMode("map")}
-                  >
-                    Map View
-                  </button>
+              >
+                <div
+                  className="d-inline-flex align-items-center"
+                  role="tablist"
+                  aria-label="Property view mode"
+                  style={{
+                    background: "#f3eee6",
+                    border: "1px solid #e6ddd2",
+                    borderRadius: 999,
+                    padding: 4,
+                    gap: 4,
+                  }}
+                >
+                  {(
+                    [
+                      {
+                        id: "list",
+                        label: "List View",
+                        icon: (color: string) => (
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <line x1="8" y1="6" x2="21" y2="6" />
+                            <line x1="8" y1="12" x2="21" y2="12" />
+                            <line x1="8" y1="18" x2="21" y2="18" />
+                            <circle cx="3.5" cy="6" r="1" fill={color} stroke="none" />
+                            <circle cx="3.5" cy="12" r="1" fill={color} stroke="none" />
+                            <circle cx="3.5" cy="18" r="1" fill={color} stroke="none" />
+                          </svg>
+                        ),
+                      },
+                      {
+                        id: "map",
+                        label: "Map View",
+                        icon: (color: string) => (
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                            <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
+                            <line x1="8" y1="2" x2="8" y2="18" />
+                            <line x1="16" y1="6" x2="16" y2="22" />
+                          </svg>
+                        ),
+                      },
+                    ] as const
+                  ).map((item) => {
+                    const active = viewMode === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setViewMode(item.id)}
+                        className="d-inline-flex align-items-center gap-2 border-0"
+                        style={{
+                          background: active ? "#352c22" : "transparent",
+                          color: active ? "#ffffff" : "#5c4e41",
+                          borderRadius: 999,
+                          padding: "7px 16px",
+                          fontSize: 13,
+                          fontWeight: active ? 600 : 500,
+                          cursor: "pointer",
+                          transition: "background 0.16s ease, color 0.16s ease",
+                        }}
+                      >
+                        {item.icon(active ? "#ea7c69" : "#5c4e41")}
+                        <span>{item.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
-              </div>
+              </PageHeader>
+              {loading && <div className="alert alert-light py-2">Loading properties...</div>}
 
               {viewMode === "list" ? (
                 <EntityList

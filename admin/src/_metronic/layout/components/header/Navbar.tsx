@@ -1,78 +1,96 @@
-import clsx from 'clsx'
-import { KTIcon, toAbsoluteUrl } from '../../../helpers'
-import { HeaderUserMenu, ThemeModeSwitcher } from '../../../partials'
-import { useLayout } from '../../core'
-import { NotificationBell } from '../../../../app/services/features/notifications/NotificationBell'
 import { Link } from 'react-router-dom'
+import { toAbsoluteUrl } from '../../../helpers'
+import { HeaderUserMenu, ThemeModeSwitcher } from '../../../partials'
+import { NotificationBell } from '../../../../app/services/features/notifications/NotificationBell'
 import { useAuth, useRoleAccess } from '../../../../app/modules/auth'
 
-const itemClass = 'ms-1 ms-md-4'
-const btnClass =
-  'btn btn-icon btn-custom btn-icon-muted btn-active-light btn-active-color-primary w-35px h-35px'
-const userAvatarClass = 'symbol-35px'
-const btnIconClass = 'fs-2'
-
 const Navbar = () => {
-  const { config } = useLayout()
   const { isAdmin } = useRoleAccess()
   const { currentUser, entitlements } = useAuth()
-  const currentPlanName = entitlements?.plan?.name ?? currentUser?.subscription?.plan?.name ?? 'No active plan'
+  const currentPlanName = entitlements?.plan?.name ?? currentUser?.subscription?.plan?.name ?? 'Starter'
+  const avatarSrc = currentUser?.pic || toAbsoluteUrl('media/avatars/300-3.jpg')
+
   return (
-    <div className='app-navbar flex-shrink-0'>
-      {/* <div className={clsx('app-navbar-item', itemClass)}>
-        <div id='kt_activities_toggle' className={btnClass}>
-          <KTIcon iconName='chart-simple' className={btnIconClass} />
-        </div>
-      </div> */}
-
-
+    <div className='app-navbar d-flex align-items-center gap-2 flex-shrink-0'>
       {isAdmin && (
-        <div className={clsx('app-navbar-item', itemClass)}>
-          <span className='text-muted fw-semibold fs-7 me-2'>
-            Current plan: <span className='text-gray-800'>{currentPlanName}</span>
+        <div
+          className='app-navbar-item d-none d-sm-inline-flex align-items-center gap-2'
+          style={{
+            background: '#f3eee6',
+            border: '1px solid #e6ddd2',
+            borderRadius: 999,
+            padding: '3px 4px 3px 12px',
+          }}
+        >
+          <span
+            style={{
+              width: 7,
+              height: 7,
+              borderRadius: '50%',
+              background: '#1f7a4c',
+              flexShrink: 0,
+            }}
+          />
+          <span className='fw-semibold' style={{ fontSize: 12.5, color: '#1f160d', whiteSpace: 'nowrap' }}>
+            {currentPlanName}
           </span>
-          <Link to="/admin/billing" className="btn btn-sm btn-primary fw-bold">
-            Upgrade plan
+          <Link
+            to='/admin/billing'
+            className='text-decoration-none fw-semibold'
+            style={{
+              background: '#352c22',
+              color: '#ffffff',
+              borderRadius: 999,
+              padding: '5px 13px',
+              fontSize: 12,
+              lineHeight: 1.2,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            Upgrade
           </Link>
         </div>
       )}
+
       <NotificationBell />
 
-
-
-      {/* <div className={clsx('app-navbar-item', itemClass)}>
-        <div className={clsx('position-relative', btnClass)} id='kt_drawer_chat_toggle'>
-          <KTIcon iconName='message-text-2' className={btnIconClass} />
-          <span className='bullet bullet-dot bg-success h-6px w-6px position-absolute translate-middle top-0 start-50 animation-blink' />
-        </div>
-      </div> */}
-
-      <div className={clsx('app-navbar-item', itemClass)}>
-        <ThemeModeSwitcher toggleBtnClass={clsx('btn-active-light-primary btn-custom')} />
+      <div
+        className='app-navbar-item d-inline-flex align-items-center justify-content-center rounded-circle'
+        style={{
+          width: 36,
+          height: 36,
+          background: '#faf7f2',
+          border: '1px solid #e6ddd2',
+          color: '#4a3d31',
+        }}
+      >
+        <ThemeModeSwitcher
+          toggleBtnClass='w-100 h-100 d-inline-flex align-items-center justify-content-center rounded-circle'
+          toggleBtnIconClass='fs-4'
+        />
       </div>
 
-      <div className={clsx('app-navbar-item', itemClass)}>
+      <div className='app-navbar-item'>
         <div
-          className={clsx('cursor-pointer symbol', userAvatarClass)}
+          className='cursor-pointer symbol symbol-circle overflow-hidden d-inline-flex align-items-center justify-content-center'
           data-kt-menu-trigger="{default: 'click'}"
           data-kt-menu-attach='parent'
           data-kt-menu-placement='bottom-end'
+          style={{
+            width: 36,
+            height: 36,
+            border: '1px solid #e6ddd2',
+            background: '#faf7f2',
+          }}
         >
-          <img src={toAbsoluteUrl('media/avatars/300-3.jpg')} alt='' />
+          <img
+            src={avatarSrc}
+            alt='User'
+            style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }}
+          />
         </div>
         <HeaderUserMenu />
       </div>
-
-      {config.app?.header?.default?.menu?.display && (
-        <div className='app-navbar-item d-lg-none ms-2 me-n3' title='Show header menu'>
-          <div
-            className='btn btn-icon btn-active-color-primary w-35px h-35px'
-            id='kt_app_header_menu_toggle'
-          >
-            <KTIcon iconName='text-align-left' className={btnIconClass} />
-          </div>
-        </div>
-      )}
     </div>
   )
 }

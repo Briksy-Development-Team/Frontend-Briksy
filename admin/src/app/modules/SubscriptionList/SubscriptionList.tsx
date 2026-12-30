@@ -186,10 +186,7 @@ export const SubscriptionList = ({
           color: #1f160d;
         }
         .briksy-sub-shell {
-          background: #f8f4ee;
-          border: 1px solid #ece4da;
-          border-radius: 16px;
-          padding: 22px;
+          padding: 0;
         }
         .briksy-sub-card {
           background: #ffffff;
@@ -423,23 +420,58 @@ export const SubscriptionList = ({
       {/* ── Trust bar (shown to buyers only) ── */}
       {!canManage && (
         <div
-          className='d-flex align-items-center justify-content-center gap-8 mb-8 flex-wrap'
+          className='d-flex align-items-center justify-content-center gap-7 mb-5 flex-wrap'
           style={{
-            background: 'rgba(245,85,26,0.06)',
-            border: '1px solid rgba(245,85,26,0.15)',
-            borderRadius: 12,
-            padding: '12px 20px',
+            background: '#faf7f2',
+            border: '1px solid #e6ddd2',
+            borderRadius: 10,
+            padding: '10px 18px',
           }}
         >
           {[
-            { icon: '🔒', text: 'Secure checkout' },
-            { icon: '⚡', text: 'Instant activation' },
-            { icon: '🎯', text: 'Cancel anytime' },
-            { icon: '🔁', text: 'Automatic Renew Until Cancelled' },
+            {
+              text: 'Secure checkout',
+              icon: (
+                <svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='#6b5a48' strokeWidth='1.8' strokeLinecap='round' strokeLinejoin='round'>
+                  <rect x='3' y='11' width='18' height='11' rx='2' ry='2' />
+                  <path d='M7 11V7a5 5 0 0 1 10 0v4' />
+                </svg>
+              ),
+            },
+            {
+              text: 'Instant activation',
+              icon: (
+                <svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='#6b5a48' strokeWidth='1.8' strokeLinecap='round' strokeLinejoin='round'>
+                  <polygon points='13 2 3 14 12 14 11 22 21 10 12 10 13 2' />
+                </svg>
+              ),
+            },
+            {
+              text: 'Cancel anytime',
+              icon: (
+                <svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='#6b5a48' strokeWidth='1.8' strokeLinecap='round' strokeLinejoin='round'>
+                  <rect x='3' y='4' width='18' height='18' rx='2' ry='2' />
+                  <line x1='16' y1='2' x2='16' y2='6' />
+                  <line x1='8' y1='2' x2='8' y2='6' />
+                  <line x1='3' y1='10' x2='21' y2='10' />
+                  <path d='m9 16 2 2 4-4' />
+                </svg>
+              ),
+            },
+            {
+              text: 'Automatic Renew Until Cancelled',
+              icon: (
+                <svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='#6b5a48' strokeWidth='1.8' strokeLinecap='round' strokeLinejoin='round'>
+                  <polyline points='23 4 23 10 17 10' />
+                  <polyline points='1 20 1 14 7 14' />
+                  <path d='M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15' />
+                </svg>
+              ),
+            },
           ].map((item) => (
-            <div key={item.text} className='d-flex align-items-center gap-2' style={{ fontSize: 13, color: '#342511', fontWeight: 500 }}>
-              <span style={{ fontSize: 15 }}>{item.icon}</span>
-              {item.text}
+            <div key={item.text} className='d-flex align-items-center gap-2' style={{ fontSize: 12.5, color: '#4a3d31', fontWeight: 500 }}>
+              {item.icon}
+              <span>{item.text}</span>
             </div>
           ))}
         </div>
@@ -455,7 +487,7 @@ export const SubscriptionList = ({
           <div className='row g-4 align-items-stretch'>
             {plans.map((plan, index) => {
               const isCurrent = !!plan.is_current
-              const isPopular = !!plan.popular
+              const isPopular = !canManage && !currentPlan ? !!plan.popular : isCurrent || (canManage && !!plan.popular)
               const displayedPrice = getDisplayPrice(plan, billingCycle)
               const enabledFeatures = plan.features.filter((f) => f.enabled).slice(0, 5)
 
@@ -466,18 +498,18 @@ export const SubscriptionList = ({
                     onClick={() => !canManage && onSelectPlan?.(plan)}
                     style={{ cursor: canManage ? 'default' : 'pointer' }}
                   >
-                    {isPopular && <div className='briksy-sub-popular-pill'>Most Popular</div>}
+                    {canManage && plan.popular && <div className='briksy-sub-popular-pill'>Most Popular</div>}
 
                     {/* Top row: family badge + actions */}
                     <div className='d-flex align-items-center justify-content-between gap-2 mb-3'>
                       <span
                         style={{
-                          background: isPopular ? 'rgba(255,255,255,0.14)' : '#f5f0e8',
-                          color: isPopular ? '#f5efe6' : '#6b5a48',
+                          background: isPopular ? 'rgba(255,255,255,0.12)' : '#f3eee6',
+                          color: isPopular ? '#e6ddd2' : '#6b5a48',
                           fontSize: 11,
                           fontWeight: 600,
                           padding: '3px 10px',
-                          borderRadius: 6,
+                          borderRadius: 999,
                           whiteSpace: 'nowrap',
                         }}
                       >
@@ -518,11 +550,11 @@ export const SubscriptionList = ({
                       ) : isCurrent ? (
                         <span
                           style={{
-                            background: isPopular ? 'rgba(255,255,255,0.18)' : 'rgba(58,132,81,0.12)',
-                            color: isPopular ? '#fff' : '#3a8451',
-                            fontSize: 10.5,
-                            fontWeight: 700,
-                            padding: '3px 9px',
+                            background: isPopular ? '#ffffff' : 'rgba(58,132,81,0.12)',
+                            color: '#1f7a4c',
+                            fontSize: 11,
+                            fontWeight: 600,
+                            padding: '3px 10px',
                             borderRadius: 999,
                           }}
                         >
@@ -535,7 +567,7 @@ export const SubscriptionList = ({
                     <h4
                       style={{
                         fontSize: 20,
-                        fontWeight: 700,
+                        fontWeight: 600,
                         color: isPopular ? '#ffffff' : '#1f160d',
                         marginBottom: 6,
                         letterSpacing: '-0.2px',
@@ -566,7 +598,7 @@ export const SubscriptionList = ({
                         <span
                           style={{
                             fontSize: 32,
-                            fontWeight: 800,
+                            fontWeight: 600,
                             color: isPopular ? '#ffffff' : '#1f160d',
                             letterSpacing: '-0.8px',
                             lineHeight: 1.05,
@@ -677,7 +709,7 @@ export const SubscriptionList = ({
                         }
                       }}
                     >
-                      {canManage ? 'Edit Plan' : isCurrent ? 'Current Plan' : isPopular ? 'Get Started' : 'Select Plan'}
+                      {canManage ? 'Edit Plan' : isCurrent ? 'Current Plan' : 'Select Plan'}
                     </button>
                   </div>
                 </div>

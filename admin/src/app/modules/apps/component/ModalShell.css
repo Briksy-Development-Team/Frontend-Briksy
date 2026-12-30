@@ -291,11 +291,12 @@
   cursor: pointer;
 }
 
-.briksy-select-opt:hover:not(:disabled) {
+.briksy-select-opt:hover:not(:disabled):not(.is-selected) {
   background: #FAF7F2;
 }
 
-.briksy-select-opt.is-selected {
+.briksy-select-opt.is-selected,
+.briksy-select-opt.is-selected:hover {
   background: #342511;
   color: #ffffff;
   font-weight: 500;
