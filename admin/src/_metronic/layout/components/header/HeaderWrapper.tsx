@@ -4,8 +4,8 @@ import clsx from 'clsx'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { LayoutSetup, useLayout, usePageData } from '../../core'
 import { Navbar } from './Navbar'
-import { useAuth, useRoleAccess } from '../../../../app/modules/auth'
-import { getRoleHomeRoute, getRolePortalBaseRoute } from '../../../../app/modules/auth/core/roleRoutes'
+import { useAuth } from '../../../../app/modules/auth'
+import { getRoleHomeRoute } from '../../../../app/modules/auth/core/roleRoutes'
 import { useDismissOnOutside } from '../../../../app/services/ui/useDismissOnOutside'
 import '../../../../app/modules/apps/component/ModalShell.css'
 
@@ -28,12 +28,10 @@ const isIdSegment = (seg: string) =>
 export function HeaderWrapper() {
   const { config, classes } = useLayout()
   const { currentUser } = useAuth()
-  const { isSuperAdmin } = useRoleAccess()
   const { pageTitle } = usePageData()
   const location = useLocation()
   const navigate = useNavigate()
   const homeRoute = getRoleHomeRoute(currentUser?.roles ?? [])
-  const portalBase = getRolePortalBaseRoute(isSuperAdmin ? ['super_admin'] : ['admin'])
 
   const [searchQuery, setSearchQuery] = useState('')
   const [searchFocused, setSearchFocused] = useState(false)
@@ -79,23 +77,25 @@ export function HeaderWrapper() {
     return formatSegment(last)
   }, [location.pathname, pageTitle])
 
-  const quickLinks = useMemo(
-    () => [
-      { label: 'Dashboard', path: homeRoute },
-      { label: 'Properties', path: `${portalBase}/property-management` },
-      { label: 'Enquiries', path: `${portalBase}/inquiries` },
-      { label: 'Billing', path: `${portalBase}/billing` },
-      { label: 'Invoices', path: `${portalBase}/invoices` },
-      { label: 'Notifications', path: `${portalBase}/notifications` },
-      { label: 'Settings', path: `${portalBase}/settings` },
-    ],
-    [homeRoute, portalBase],
-  )
+  const quickLinks = useMemo(() => {
+    const links: Array<{ label: string; path: string }> = []
+    const seen = new Set<string>()
+    if (searchFocused || searchQuery) {
+      document.querySelectorAll<HTMLAnchorElement>('#kt_app_sidebar_menu a[href]').forEach((a) => {
+        const path = `${a.pathname}${a.search}`
+        const label = a.textContent?.trim() ?? ''
+        if (!label || !path || path === '#' || seen.has(path)) return
+        seen.add(path)
+        links.push({ label, path })
+      })
+    }
+    return links.length > 0 ? links : [{ label: 'Dashboard', path: homeRoute }]
+  }, [homeRoute, searchFocused, searchQuery])
 
   const matchingLinks = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
-    if (!q) return quickLinks.slice(0, 5)
-    return quickLinks.filter((item) => item.label.toLowerCase().includes(q))
+    if (!q) return quickLinks.slice(0, 8)
+    return quickLinks.filter((item) => item.label.toLowerCase().includes(q)).slice(0, 10)
   }, [quickLinks, searchQuery])
 
   if (config.app?.header?.default?.container === 'fluid') {
