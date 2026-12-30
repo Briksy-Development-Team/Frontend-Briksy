@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import clsx from 'clsx'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
@@ -6,33 +6,13 @@ import { LayoutSetup, useLayout, usePageData } from '../../core'
 import { Navbar } from './Navbar'
 import { useAuth, useRoleAccess } from '../../../../app/modules/auth'
 import { getRoleHomeRoute, getRolePortalBaseRoute } from '../../../../app/modules/auth/core/roleRoutes'
+import { useDismissOnOutside } from '../../../../app/services/ui/useDismissOnOutside'
 import '../../../../app/modules/apps/component/ModalShell.css'
 
 const ROUTE_LABELS: Record<string, string> = {
-  'dashboard': 'Dashboard',
   'property-management': 'Properties',
-  'property-approvals': 'Property Approvals',
-  'properties': 'Properties',
-  'builder-projects': 'Builder Projects',
-  'home-designs': 'Home Designs',
-  'builder-catalogue': 'Builder Catalogue',
   'inquiries': 'Enquiries',
-  'enquiries': 'Enquiries',
-  'buyer-briefs': 'Buyer Briefs',
-  'organizations': 'Organizations',
-  'staff': 'Staff',
-  'billing': 'Billing',
-  'invoices': 'Invoices',
-  'notifications': 'Notifications',
-  'settings': 'Settings',
   'subscription': 'Subscriptions',
-  'subscriptions': 'Subscriptions',
-  'plan-requests': 'Plan Requests',
-  'orders': 'Orders',
-  'services': 'Services',
-  'permissions': 'Permissions',
-  'analytics': 'Analytics',
-  'profile': 'Profile',
 }
 
 const formatSegment = (seg: string) =>
@@ -60,29 +40,23 @@ export function HeaderWrapper() {
   const searchInputRef = useRef<HTMLInputElement>(null)
   const searchBoxRef = useRef<HTMLDivElement>(null)
   const searchMenuRef = useRef<HTMLDivElement>(null)
+  const dismissSearch = useCallback(() => {
+    setSearchFocused(false)
+    searchInputRef.current?.blur()
+  }, [])
+  const searchDismissRefs = useMemo(() => [searchBoxRef, searchMenuRef], [])
+
+  useDismissOnOutside(searchFocused, dismissSearch, searchDismissRefs)
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         searchInputRef.current?.focus()
-      } else if (e.key === 'Escape') {
-        setSearchFocused(false)
-        searchInputRef.current?.blur()
-      }
-    }
-    const onMouseDown = (e: MouseEvent) => {
-      const target = e.target as Node | null
-      if (!searchBoxRef.current?.contains(target) && !searchMenuRef.current?.contains(target)) {
-        setSearchFocused(false)
       }
     }
     document.addEventListener('keydown', onKeyDown)
-    document.addEventListener('mousedown', onMouseDown)
-    return () => {
-      document.removeEventListener('keydown', onKeyDown)
-      document.removeEventListener('mousedown', onMouseDown)
-    }
+    return () => document.removeEventListener('keydown', onKeyDown)
   }, [])
 
   const currentPageLabel = useMemo(() => {

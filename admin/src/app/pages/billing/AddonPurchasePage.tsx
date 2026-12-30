@@ -92,6 +92,24 @@ const CheckIcon = () => (
   </span>
 );
 
+const QtyStepper = ({
+  qty,
+  onStep,
+  compact = false,
+}: {
+  qty: number;
+  onStep: (next: number) => void;
+  compact?: boolean;
+}) => (
+  <div className="d-flex align-items-center gap-2">
+    <button type="button" className="briksy-addon-step-btn" onClick={() => onStep(Math.max(0, qty - 1))}>−</button>
+    <span className={compact ? "fw-semibold" : "fw-semibold px-2"} style={compact ? { fontSize: 12.5 } : undefined}>
+      {qty}
+    </span>
+    <button type="button" className="briksy-addon-step-btn" onClick={() => onStep(qty + 1)}>+</button>
+  </div>
+);
+
 const AddonPurchasePage = () => {
   const { entitlements } = useAuth();
   const [addons, setAddons] = useState<Addon[]>([]);
@@ -318,11 +336,7 @@ const AddonPurchasePage = () => {
                             </button>
                           ) : qty > 0 ? (
                             <div className="d-flex align-items-center justify-content-between gap-2">
-                              <div className="d-flex align-items-center gap-2">
-                                <button type="button" className="briksy-addon-step-btn" onClick={() => setSelected((c) => ({ ...c, [addon.id]: Math.max(0, qty - 1) }))}>−</button>
-                                <span className="fw-semibold px-2">{qty}</span>
-                                <button type="button" className="briksy-addon-step-btn" onClick={() => setSelected((c) => ({ ...c, [addon.id]: qty + 1 }))}>+</button>
-                              </div>
+                              <QtyStepper qty={qty} onStep={(next) => setSelected((c) => ({ ...c, [addon.id]: next }))} />
                               <button
                                 type="button"
                                 onClick={() => setSelected((c) => ({ ...c, [addon.id]: 0 }))}
@@ -508,11 +522,7 @@ const AddonPurchasePage = () => {
                           <span style={{ fontSize: 12, color: "#7a6b5d" }}>/{unitFor(addon)}</span>
                         </div>
                         {isOn ? (
-                          <div className="d-flex align-items-center gap-2">
-                            <button type="button" className="briksy-addon-step-btn" onClick={() => setSelected((c) => ({ ...c, [addon.id]: Math.max(0, qty - 1) }))}>−</button>
-                            <span className="fw-semibold" style={{ fontSize: 12.5 }}>{qty}</span>
-                            <button type="button" className="briksy-addon-step-btn" onClick={() => setSelected((c) => ({ ...c, [addon.id]: qty + 1 }))}>+</button>
-                          </div>
+                          <QtyStepper compact qty={qty} onStep={(next) => setSelected((c) => ({ ...c, [addon.id]: next }))} />
                         ) : (
                           <span style={{ fontSize: 11.5, color: "#8c7d6e" }}>Optional</span>
                         )}

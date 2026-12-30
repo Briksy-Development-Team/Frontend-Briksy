@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import type { PlatformNotification } from "./notifications.types";
+import { timeAgo } from "../../utils/dateFormat";
 
 type Props = {
   items: PlatformNotification[];
@@ -28,15 +29,6 @@ const isToday = (dateStr?: string | null) => {
   if (Number.isNaN(d.getTime())) return true;
   const now = new Date();
   return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
-};
-
-const timeAgo = (dateStr?: string | null) => {
-  if (!dateStr) return "Just now";
-  const mins = Math.floor((Date.now() - new Date(dateStr).getTime()) / 60000);
-  if (mins < 1) return "Just now";
-  if (mins < 60) return `${mins}m ago`;
-  if (mins < 1440) return `${Math.floor(mins / 60)}h ago`;
-  return `${Math.floor(mins / 1440)}d ago`;
 };
 
 const NotificationIcon = ({ item }: { item: PlatformNotification }) => {
@@ -144,7 +136,7 @@ const NotificationDropdown = ({ items, unreadCount, portalBase, onMarkRead, onMa
                 </div>
                 <div className="d-flex align-items-center gap-2 flex-shrink-0">
                   <span style={{ fontSize: 11.5, color: "#8c7d6e", whiteSpace: "nowrap" }}>
-                    {timeAgo(item.created_at)}
+                    {timeAgo(item.created_at, "Just now")}
                   </span>
                   {!item.read_at && (
                     <span

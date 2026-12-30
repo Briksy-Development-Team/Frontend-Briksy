@@ -26,6 +26,12 @@ type UsageMetric = {
   unitLeft: string;
 };
 
+const CARD_SHELL = {
+  background: "#ffffff",
+  border: "1px solid #e6ddd2",
+  borderRadius: 12,
+} as const;
+
 export default function AdminBillingPage() {
   const { entitlements } = useAuth();
   const [current, setCurrent] = useState<CompanySubscription | null>(null);
@@ -267,15 +273,7 @@ export default function AdminBillingPage() {
         </div>
       ) : null}
 
-      <div
-        className="mb-4"
-        style={{
-          background: "#ffffff",
-          border: "1px solid #e6ddd2",
-          borderRadius: 12,
-          padding: "18px 20px",
-        }}
-      >
+      <div className="mb-4" style={{ ...CARD_SHELL, padding: "18px 20px" }}>
         <div className="d-flex align-items-center justify-content-between flex-wrap gap-3">
           <div>
             <div className="d-flex align-items-center gap-2">
@@ -403,12 +401,7 @@ export default function AdminBillingPage() {
         <div className="col-12">
           <div
             className="mb-4 d-flex align-items-center justify-content-between flex-wrap gap-4"
-            style={{
-              background: "#ffffff",
-              border: "1px solid #e6ddd2",
-              borderRadius: 12,
-              padding: "16px 20px",
-            }}
+            style={{ ...CARD_SHELL, padding: "16px 20px" }}
           >
             <div>
               <h4 className="fw-semibold mb-1" style={{ fontSize: 16, color: "#1f160d" }}>

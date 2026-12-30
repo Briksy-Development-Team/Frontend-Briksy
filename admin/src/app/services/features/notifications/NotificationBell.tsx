@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRoleAccess } from "../../../modules/auth";
 import { getRolePortalBaseRoute } from "../../../modules/auth/core/roleRoutes";
 import { useNotifications } from "./useNotifications";
 import { NotificationDropdown } from "./NotificationDropdown";
+import { useDismissOnOutside } from "../../ui/useDismissOnOutside";
 
 const NotificationBell = () => {
   const { isSuperAdmin } = useRoleAccess();
@@ -12,25 +13,10 @@ const NotificationBell = () => {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  const dismissRefs = useMemo(() => [triggerRef, menuRef], []);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    const onMouseDown = (e: MouseEvent) => {
-      const target = e.target as Node | null;
-      if (!triggerRef.current?.contains(target) && !menuRef.current?.contains(target)) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener("keydown", onKeyDown);
-    document.addEventListener("mousedown", onMouseDown);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.removeEventListener("mousedown", onMouseDown);
-    };
-  }, [open]);
+  useDismissOnOutside(open, close, dismissRefs);
 
   const rect = open ? triggerRef.current?.getBoundingClientRect() : null;
 
