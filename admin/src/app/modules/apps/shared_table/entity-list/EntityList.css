@@ -876,6 +876,30 @@ button.briksy-summary-tab:active {
   background: #B42318;
 }
 
+.briksy-status-pill--buy {
+  background: #FDF0ED;
+  color: #C94022;
+}
+.briksy-status-pill--buy .briksy-status-dot {
+  background: #C94022;
+}
+
+.briksy-status-pill--lease {
+  background: #EBF2FC;
+  color: #2563EB;
+}
+.briksy-status-pill--lease .briksy-status-dot {
+  background: #2563EB;
+}
+
+.briksy-status-pill--sold {
+  background: #F3EEE6;
+  color: #4A3D31;
+}
+.briksy-status-pill--sold .briksy-status-dot {
+  background: #4A3D31;
+}
+
 /* ─────────────────────────────────────────────────────────────
    8. SORT & COLUMNS POPOVER PANELS
 ───────────────────────────────────────────────────────────── */

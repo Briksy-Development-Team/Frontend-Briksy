@@ -49,3 +49,11 @@ export const timeAgo = (dateStr?: string | null, emptyLabel = "—") => {
   if (mins < 1440) return `${Math.floor(mins / 60)}h ago`;
   return `${Math.floor(mins / 1440)}d ago`;
 };
+
+export const formatTimestamp = (value?: string | null) => {
+  if (!value) return "—";
+  const normalized = value.includes(" ") ? value.replace(" ", "T") : value;
+  const date = new Date(normalized);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+};

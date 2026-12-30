@@ -69,8 +69,50 @@ const KPI_TONES = {
   green: { bg: "#e8f5ee", color: "#1f7a4c" },
   teal: { bg: "#e6f5f0", color: "#157f66" },
   blue: { bg: "#ebf2fc", color: "#2563eb" },
-  amber: { bg: "#fef3dc", color: "#9a6700" },
+  amber: { bg: "#f3eee6", color: "#6b5a48" },
 } as const;
+
+const defaultKpiIcon = (label: string) => {
+  const s = label.toLowerCase();
+  if (/health|status|verified|score/.test(s)) {
+    return (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M3 3v18h18" />
+        <path d="m7 14 4-4 4 3 5-6" />
+      </svg>
+    );
+  }
+  if (/plan|price|rate|revenue|billing|budget/.test(s)) {
+    return (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="2" y="5" width="20" height="14" rx="2" />
+        <line x1="2" y1="10" x2="22" y2="10" />
+      </svg>
+    );
+  }
+  if (/enquir|inquir|lead|message/.test(s)) {
+    return (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+      </svg>
+    );
+  }
+  if (/ticket|support|call/.test(s)) {
+    return (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+        <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <line x1="18" y1="20" x2="18" y2="10" />
+      <line x1="12" y1="20" x2="12" y2="4" />
+      <line x1="6" y1="20" x2="6" y2="14" />
+    </svg>
+  );
+};
 
 export default function SectionRenderer<T>({ config, data, onSelectTab, onTriggerAction, editActionLabel, onEditAction, sectionFilter }: Props<T>) {
   switch (config.type) {
@@ -82,24 +124,22 @@ export default function SectionRenderer<T>({ config, data, onSelectTab, onTrigge
             const sub = typeof item.sublabel === "function" ? item.sublabel(data) : item.sublabel;
             return (
               <div key={item.label} className="briksy-d-card d-flex align-items-start gap-3" style={{ padding: "16px 18px" }}>
-                {item.icon && (
-                  <span
-                    style={{
-                      width: 34,
-                      height: 34,
-                      borderRadius: 9,
-                      background: tone.bg,
-                      color: tone.color,
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      flexShrink: 0,
-                      marginTop: 2,
-                    }}
-                  >
-                    {item.icon}
-                  </span>
-                )}
+                <span
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 10,
+                    background: tone.bg,
+                    color: tone.color,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                    marginTop: 2,
+                  }}
+                >
+                  {item.icon ?? defaultKpiIcon(item.label)}
+                </span>
                 <div style={{ minWidth: 0 }}>
                   <div className="briksy-d-label" style={{ marginBottom: 2 }}>{item.label}</div>
                   <div className="fw-semibold" style={{ fontSize: 22, lineHeight: 1.15, color: "#1f160d" }}>{item.value(data)}</div>
