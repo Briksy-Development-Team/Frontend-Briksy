@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRoleAccess } from "../../../modules/auth";
 import { getRolePortalBaseRoute } from "../../../modules/auth/core/roleRoutes";
 import { useNotifications } from "./useNotifications";
@@ -7,20 +9,47 @@ const NotificationBell = () => {
   const { isSuperAdmin } = useRoleAccess();
   const portalBase = getRolePortalBaseRoute(isSuperAdmin ? ["super_admin"] : ["admin"]);
   const { items, unreadCount, markRead, markAllRead } = useNotifications();
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    const onMouseDown = (e: MouseEvent) => {
+      const target = e.target as Node | null;
+      if (!triggerRef.current?.contains(target) && !menuRef.current?.contains(target)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("mousedown", onMouseDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("mousedown", onMouseDown);
+    };
+  }, [open]);
+
+  const rect = open ? triggerRef.current?.getBoundingClientRect() : null;
 
   return (
     <div className="app-navbar-item">
-      <div
-        data-kt-menu-trigger="{default: 'click'}"
-        data-kt-menu-attach="parent"
-        data-kt-menu-placement="bottom-end"
-        className="d-inline-flex align-items-center justify-content-center rounded-circle position-relative cursor-pointer"
+      <button
+        ref={triggerRef}
+        type="button"
+        onClick={() => setOpen((p) => !p)}
+        aria-expanded={open}
+        aria-label="Notifications"
+        className="d-inline-flex align-items-center justify-content-center rounded-circle position-relative"
         style={{
           width: 36,
           height: 36,
           background: "#faf7f2",
           border: "1px solid #e6ddd2",
           color: "#4a3d31",
+          cursor: "pointer",
         }}
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
@@ -46,14 +75,33 @@ const NotificationBell = () => {
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
         ) : null}
-      </div>
-      <NotificationDropdown
-        items={items}
-        unreadCount={unreadCount}
-        portalBase={portalBase}
-        onMarkRead={markRead}
-        onMarkAllRead={markAllRead}
-      />
+      </button>
+
+      {open &&
+        rect &&
+        createPortal(
+          <div
+            ref={menuRef}
+            style={{
+              position: "fixed",
+              top: rect.bottom + 8,
+              right: Math.max(12, window.innerWidth - rect.right),
+              width: 410,
+              maxWidth: "calc(100vw - 24px)",
+              zIndex: 1080,
+            }}
+          >
+            <NotificationDropdown
+              items={items}
+              unreadCount={unreadCount}
+              portalBase={portalBase}
+              onMarkRead={markRead}
+              onMarkAllRead={markAllRead}
+              onClose={() => setOpen(false)}
+            />
+          </div>,
+          document.body,
+        )}
     </div>
   );
 };

@@ -8,6 +8,7 @@ type Props = {
   portalBase: string;
   onMarkRead: (id: string) => void;
   onMarkAllRead: () => void;
+  onClose?: () => void;
 };
 
 type FilterTab = "all" | "unread" | "enquiries" | "listings";
@@ -79,7 +80,7 @@ const NotificationIcon = ({ item }: { item: PlatformNotification }) => {
   );
 };
 
-const NotificationDropdown = ({ items, unreadCount, portalBase, onMarkRead, onMarkAllRead }: Props) => {
+const NotificationDropdown = ({ items, unreadCount, portalBase, onMarkRead, onMarkAllRead, onClose }: Props) => {
   const [tab, setTab] = useState<FilterTab>("all");
 
   const counts = useMemo(
@@ -132,6 +133,7 @@ const NotificationDropdown = ({ items, unreadCount, portalBase, onMarkRead, onMa
             }}
             onClick={() => {
               if (!item.read_at) void onMarkRead(item.id);
+              onClose?.();
             }}
           >
             <NotificationIcon item={item} />
@@ -169,15 +171,13 @@ const NotificationDropdown = ({ items, unreadCount, portalBase, onMarkRead, onMa
 
   return (
     <div
-      className="menu menu-sub menu-sub-dropdown menu-column p-0 overflow-hidden"
-      data-kt-menu="true"
+      className="w-100 overflow-hidden"
       style={{
-        width: 410,
-        maxWidth: "94vw",
         background: "#ffffff",
         border: "1px solid #e6ddd2",
         borderRadius: 14,
         boxShadow: "0 18px 44px rgba(31, 22, 13, 0.16)",
+        animation: "briksyDropIn 0.16s cubic-bezier(0.22, 1, 0.36, 1)",
       }}
     >
       {/* Header */}
@@ -227,6 +227,7 @@ const NotificationDropdown = ({ items, unreadCount, portalBase, onMarkRead, onMa
           </button>
           <Link
             to={`${portalBase}/settings`}
+            onClick={() => onClose?.()}
             className="d-inline-flex align-items-center justify-content-center"
             style={{ color: "#6b5a48" }}
             title="Notification settings"
@@ -311,6 +312,7 @@ const NotificationDropdown = ({ items, unreadCount, portalBase, onMarkRead, onMa
       >
         <Link
           to={`${portalBase}/notifications`}
+          onClick={() => onClose?.()}
           className="d-flex align-items-center justify-content-center gap-2 text-decoration-none fw-semibold w-100"
           style={{
             background: "#352c22",

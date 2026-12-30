@@ -13,6 +13,9 @@ const Content = ({children}: WithChildren) => {
   }, [location])
 
   const appContentContainer = config.app?.content?.container
+  const isDashboard = /\/dashboard\/?$/i.test(location.pathname)
+  const constrainedStyle = isDashboard ? undefined : {maxWidth: 1500, margin: '0 auto', width: '100%'}
+
   return (
     <div
       id='kt_app_content'
@@ -30,11 +33,12 @@ const Content = ({children}: WithChildren) => {
             'container-xxl': appContentContainer === 'fixed',
             'container-fluid': appContentContainer === 'fluid',
           })}
+          style={constrainedStyle}
         >
           {children}
         </div>
       ) : (
-        <>{children}</>
+        <div style={constrainedStyle}>{children}</div>
       )}
     </div>
   )

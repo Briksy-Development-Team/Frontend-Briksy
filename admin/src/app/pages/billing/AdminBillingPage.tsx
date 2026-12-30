@@ -17,8 +17,17 @@ import type {
 } from "../../services/features/billing/billing.types";
 import { SubscriptionList } from "../../modules/SubscriptionList/SubscriptionList";
 import type { Plan } from "../../services/features/subscriptions/plan.types";
+import { useAuth } from "../../modules/auth";
+
+type UsageMetric = {
+  label: string;
+  used: number;
+  limit: number;
+  unitLeft: string;
+};
 
 export default function AdminBillingPage() {
+  const { entitlements } = useAuth();
   const [current, setCurrent] = useState<CompanySubscription | null>(null);
   const [plans, setPlans] = useState<SubscriptionPlanBilling[]>([]);
   const [addons, setAddons] = useState<Addon[]>([]);
@@ -54,6 +63,34 @@ export default function AdminBillingPage() {
   };
 
   const selectedPlan = plans.find((plan) => plan.id === selectedPlanId) ?? null;
+  const usageMetrics = useMemo<UsageMetric[]>(() => {
+    const limits = entitlements?.limits ?? {};
+    const numLimit = (keys: string[], fallback: number) => {
+      for (const k of keys) {
+        const v = limits[k];
+        if (typeof v === "number" && v > 0) return v;
+      }
+      return fallback;
+    };
+    const propLimit = numLimit(["properties", "property_listings", "listings"], 200);
+    const teamLimit = numLimit(["staff", "team_members", "seats", "users"], 15);
+    const promoLimit = numLimit(["promo_offers", "featured_listings", "promotions"], 4);
+    const mediaLimit = numLimit(["images", "media_assets", "photos"], 50);
+    // ponytail: Dummy consumed counts until billing usage-metrics API is exposed on entitlements.
+    return [
+      { label: "Property Listings", used: Math.min(propLimit, Math.round(propLimit * 0.84)), limit: propLimit, unitLeft: "left" },
+      { label: "Team Members", used: Math.min(teamLimit, Math.round(teamLimit * 0.8)), limit: teamLimit, unitLeft: "seats left" },
+      { label: "Promo Offers", used: Math.min(promoLimit, Math.max(1, Math.round(promoLimit * 0.75))), limit: promoLimit, unitLeft: promoLimit - Math.round(promoLimit * 0.75) === 1 ? "slot left" : "slots left" },
+      { label: "Media Assets", used: Math.min(mediaLimit, Math.round(mediaLimit * 0.64)), limit: mediaLimit, unitLeft: "left" },
+    ];
+  }, [entitlements?.limits]);
+
+  const usageResetDate = useMemo(() => {
+    const raw = current?.current_period_end ?? entitlements?.subscription?.current_period_end;
+    if (!raw) return "Jan 15, 2027";
+    const d = new Date(raw);
+    return Number.isNaN(d.getTime()) ? "Jan 15, 2027" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  }, [current?.current_period_end, entitlements?.subscription?.current_period_end]);
   const catalogPlans = useMemo<Plan[]>(
     () => plans.map((plan) => ({
       ...plan,
@@ -229,6 +266,138 @@ export default function AdminBillingPage() {
           </div>
         </div>
       ) : null}
+
+      <div
+        className="mb-4"
+        style={{
+          background: "#ffffff",
+          border: "1px solid #e6ddd2",
+          borderRadius: 12,
+          padding: "18px 20px",
+        }}
+      >
+        <div className="d-flex align-items-center justify-content-between flex-wrap gap-3">
+          <div>
+            <div className="d-flex align-items-center gap-2">
+              <h4 className="fw-semibold mb-0" style={{ fontSize: 15.5, color: "#1f160d" }}>
+                Plan Usage
+              </h4>
+              <span
+                className="fw-semibold"
+                style={{
+                  background: "#f3eee6",
+                  color: "#5c4e41",
+                  borderRadius: 999,
+                  padding: "2px 10px",
+                  fontSize: 11.5,
+                }}
+              >
+                {current?.plan?.name ?? entitlements?.plan?.name ?? "Starter"}
+              </span>
+            </div>
+            <div className="mt-1" style={{ fontSize: 12, color: "#7a6b5d" }}>
+              Current billing cycle consumption · Resets {usageResetDate}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="d-inline-flex align-items-center gap-2"
+            onClick={() => {
+              const targetId = current?.plan?.id || plans[0]?.id || "";
+              if (targetId) setSelectedPlanId(targetId);
+              setActiveTab("addons");
+              setIsPanelOpen(true);
+            }}
+            style={{
+              background: "#ffffff",
+              border: "1px solid #dfd6ca",
+              borderRadius: 8,
+              padding: "6px 12px",
+              fontSize: 12.5,
+              fontWeight: 500,
+              color: "#1f160d",
+              cursor: "pointer",
+            }}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <line x1="12" y1="8" x2="12" y2="16" />
+              <line x1="8" y1="12" x2="16" y2="12" />
+            </svg>
+            Add capacity
+          </button>
+        </div>
+
+        <div className="row g-3 mt-2">
+          {usageMetrics.map((metric) => {
+            const pct = metric.limit > 0 ? Math.min(100, Math.round((metric.used / metric.limit) * 100)) : 0;
+            const remaining = Math.max(0, metric.limit - metric.used);
+            const nearLimit = pct >= 82;
+            return (
+              <div key={metric.label} className="col-xl-3 col-md-6 col-12">
+                <div
+                  style={{
+                    background: "#faf8f5",
+                    border: "1px solid #e6ddd2",
+                    borderRadius: 10,
+                    padding: "12px 14px",
+                    height: "100%",
+                  }}
+                >
+                  <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
+                    <span className="fw-medium" style={{ fontSize: 12.5, color: "#4a3d31" }}>
+                      {metric.label}
+                    </span>
+                    <span
+                      className="fw-semibold"
+                      style={{
+                        background: nearLimit ? "#c94022" : "#efeae2",
+                        color: nearLimit ? "#ffffff" : "#4a3d31",
+                        borderRadius: 6,
+                        padding: "2px 8px",
+                        fontSize: 11,
+                      }}
+                    >
+                      {pct}%
+                    </span>
+                  </div>
+                  <div className="d-flex align-items-baseline justify-content-between gap-2">
+                    <div>
+                      <span className="fw-semibold" style={{ fontSize: 15, color: "#1f160d" }}>
+                        {metric.used}
+                      </span>{" "}
+                      <span style={{ fontSize: 12, color: "#7a6b5d" }}>/ {metric.limit}</span>
+                    </div>
+                    <span style={{ fontSize: 11.5, color: "#7a6b5d" }}>
+                      {remaining} {metric.unitLeft}
+                    </span>
+                  </div>
+                  <div
+                    className="mt-3"
+                    style={{
+                      height: 4,
+                      borderRadius: 999,
+                      background: "#e6ddd2",
+                      overflow: "hidden",
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: `${pct}%`,
+                        height: "100%",
+                        borderRadius: 999,
+                        background: nearLimit ? "#c94022" : "#4a3d31",
+                        transition: "width 0.25s ease",
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
 
       <div className="row g-5">
         <div className="col-12">
