@@ -68,7 +68,7 @@ const invoiceColumns: Column<CompanySubscription>[] = [
   },
   {
     Header: "Member Since",
-    accessor: "company",
+    accessor: "company.member_since",
     Cell: ({ row }) => {
       const value = getSub(row).company?.member_since;
       return value ? new Date(value).toLocaleDateString() : "-";
@@ -169,7 +169,7 @@ const InvoicePage = () => {
       <div className="card">
         <div className="card-body">
 
-          <div className="d-flex flex-wrap gap-4 mb-5">
+          <div className="briksy-invoice-summary d-flex flex-wrap gap-4 mb-5">
             <button
               type="button"
               className={`briksy-summary-card rounded px-4 py-3 gap-0 ${allInvoices?.active ? "briksy-summary-card--active" : ""}`}
@@ -179,7 +179,7 @@ const InvoicePage = () => {
               <span className="text-muted fs-7">All invoices</span>
               <span className="fw-bold fs-4">{allInvoices?.count}</span>
             </button>
-            <div className="border rounded px-4 py-3">
+            <div className="briksy-summary-card briksy-summary-card--amount rounded px-4 py-3">
               <div className="text-muted fs-7">Page amount</div>
               <div className="fw-bold fs-4">{formatMoney(totalAmount)}</div>
             </div>

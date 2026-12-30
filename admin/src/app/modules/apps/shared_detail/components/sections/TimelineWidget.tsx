@@ -1,5 +1,6 @@
 import type { TimelineSectionConfig } from "../../core/DetailTypes";
 import { getDisplayId } from "../../../../../services/utils/displayId";
+import { formatTimestamp } from "../../../../../services/utils/dateFormat";
 
 type TimelineEventItem = {
   id?: string | number;
@@ -30,16 +31,6 @@ const dotColorFor = (text: string) => {
   if (/approv|publish|verif/.test(lower)) return "#1f7a4c";
   if (/creat/.test(lower)) return "#2e2214";
   return "#c4b8aa";
-};
-
-const fmtTimestamp = (val?: string | null) => {
-  if (!val) return "—";
-  const d = new Date(val);
-  if (Number.isNaN(d.getTime())) return "—";
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  const time = d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
-  return `${mm}/${dd}/${d.getFullYear()} · ${time}`;
 };
 
 const toTimelineEvents = (data: TimelineRecord) => {
@@ -93,7 +84,7 @@ export default function TimelineWidget<T>({ config, data }: Props<T>) {
                     <div style={{ fontSize: 12, color: "#7a6b5d", marginTop: 2 }}>{ev.description}</div>
                   </div>
                   <span style={{ fontSize: 11.5, color: "#5c4e41", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", whiteSpace: "nowrap" }}>
-                    {fmtTimestamp(ev.date)}
+                    {formatTimestamp(ev.date)}
                   </span>
                 </div>
               </div>

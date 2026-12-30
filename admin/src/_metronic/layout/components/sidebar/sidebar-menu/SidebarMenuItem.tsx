@@ -2,7 +2,7 @@ import {FC} from 'react'
 import clsx from 'clsx'
 import {Link} from 'react-router-dom'
 import {useLocation} from 'react-router'
-import {checkIsActive, KTIcon, KTSVG, WithChildren} from '../../../../helpers'
+import {checkIsActive, getMenuMatchPaths, KTIcon, KTSVG, WithChildren} from '../../../../helpers'
 import {useLayout} from '../../../core'
 
 type Props = {
@@ -13,6 +13,7 @@ type Props = {
   hasBullet?: boolean
   exact?: boolean
   excludePaths?: string[]
+  activePaths?: string[]
   activeSearchParams?: Record<string, string>
   excludeSearchParams?: Record<string, string>
 }
@@ -26,17 +27,20 @@ const SidebarMenuItem: FC<Props & WithChildren> = ({
   hasBullet = false,
   exact = false,
   excludePaths = [],
+  activePaths = [],
   activeSearchParams,
   excludeSearchParams,
 }) => {
-  const {pathname, search} = useLocation()
+  const {pathname, search, state} = useLocation()
   const query = new URLSearchParams(search)
   const matchesSearchParams = (expected?: Record<string, string>) =>
     !expected || Object.entries(expected).every(([key, value]) => query.get(key) === value)
   const isExcludedBySearch = Boolean(
     excludeSearchParams && matchesSearchParams(excludeSearchParams),
   )
-  const isActive = checkIsActive(pathname, to.split(/[?#]/)[0], exact, excludePaths)
+  const isActive = getMenuMatchPaths(pathname, state).some((matchPath) =>
+    [to, ...activePaths].some((path) => checkIsActive(matchPath, path.split(/[?#]/)[0], exact, excludePaths)),
+  )
     && matchesSearchParams(activeSearchParams)
     && !isExcludedBySearch
   const {config} = useLayout()

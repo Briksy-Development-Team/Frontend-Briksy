@@ -1,7 +1,7 @@
 import PriceRange from "../primitives/PriceRange";
 import { Divider } from "../primitives/Section";
 import { getFieldsForMode } from "../filterConfig";
-import { usePropertyTypes } from "../../../hooks/useTaxonomy";
+import { useAgentTypes, usePropertyTypes } from "../../../hooks/useTaxonomy";
 import type {
   FilterMode, FilterField, RangeField, MinMaxField, InputField,
   GridSelectField, PillSelectField, SingleCheckboxField, ToggleField
@@ -225,7 +225,8 @@ function renderField(field: FilterField, values: Values, set: (k: string, v: unk
 export default function FilterPanel({ mode, values, onChange }: FilterPanelProps) {
   const selectedSub = (values.propertyFor as string) || "all";
   const { data: propertyTypes = [] } = usePropertyTypes();
-  const fields = getFieldsForMode(mode, selectedSub, propertyTypes);
+  const { data: agentTypes = [] } = useAgentTypes();
+  const fields = getFieldsForMode(mode, selectedSub, propertyTypes, agentTypes);
 
   const set = (key: string, value: unknown) => {
     onChange({ ...values, [key]: value });

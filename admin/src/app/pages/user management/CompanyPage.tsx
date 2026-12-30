@@ -56,6 +56,7 @@ const CompanyPage = () => {
           initialValues={editingOrganization}
           isSubmitting={saving}
           enableMediaUpload
+          showVerificationToggle={!isSuperAdmin}
           onClose={() => setEditingOrganization(null)}
           onSubmit={handleUpdate}
         />

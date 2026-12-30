@@ -39,3 +39,13 @@ export const formatDateTime = (
 
   return `${absolute} (${relative})`;
 };
+
+export const formatTimestamp = (value?: string | null) => {
+  if (!value) return "—";
+
+  const date = new Date(value.includes(" ") ? value.replace(" ", "T") : value);
+  if (Number.isNaN(date.getTime())) return "—";
+
+  const pad = (part: number) => String(part).padStart(2, "0");
+  return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())} ${pad(date.getUTCHours())}-${pad(date.getUTCMinutes())}-${pad(date.getUTCSeconds())}`;
+};

@@ -25,3 +25,14 @@ export function checkIsActive(pathname: string, url: string, exact: boolean = fa
 
   return false
 }
+
+/**
+ * Detail routes do not always retain the list's URL (for example,
+ * `/companies/organization/builders` becomes `/companies/organization/:id`).
+ * Keep the originating list path available for menu highlighting while the
+ * user is navigating within the detail workspace.
+ */
+export function getMenuMatchPaths(pathname: string, state?: unknown): string[] {
+  const fromPath = (state as { fromPath?: unknown } | null)?.fromPath
+  return [pathname, typeof fromPath === 'string' ? fromPath : ''].filter(Boolean)
+}

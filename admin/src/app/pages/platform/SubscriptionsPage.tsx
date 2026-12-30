@@ -22,13 +22,13 @@ const columns: Column<CompanySubscription>[] = [
   },
   {
     Header: "Member Since",
-    accessor: "company",
+    accessor: "company.member_since",
     Cell: ({ row }) => {
       const value = getSub(row).company?.member_since;
       return value ? new Date(value).toLocaleDateString() : "-";
     },
   },
-  { Header: "Category", accessor: "company", Cell: ({ row }) => getSub(row).company?.type?.name ?? getSub(row).company?.type?.module ?? "-" },
+  { Header: "Category", accessor: "company.type", Cell: ({ row }) => getSub(row).company?.type?.name ?? getSub(row).company?.type?.module ?? "-" },
   { Header: "Plan", accessor: "plan", Cell: ({ row }) => getSub(row).plan?.name ?? "-" },
   { Header: "Cycle", accessor: "billing_cycle" },
   { Header: "Amount", accessor: "amount", Cell: ({ row }) => `${getSub(row).currency} ${getSub(row).amount ?? 0}` },

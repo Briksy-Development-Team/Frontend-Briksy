@@ -1,4 +1,5 @@
 import { getInitials, getStatusPillClass } from "../../../modules/apps/shared_detail/core/detailHelpers";
+import { formatTimestamp } from "../../utils/dateFormat";
 
 type OrgOffice = { id?: string; name?: string; address?: string };
 type OrgEnquiry = { id?: string; name?: string; subtitle?: string; status?: string; date?: string };
@@ -94,7 +95,7 @@ export function RecentEnquiriesCard({ data, onSelectTab }: { data: OrgData; onSe
               <span className={getStatusPillClass(item.status || "Pending")}>
                 {item.status || "Open"}
               </span>
-              {item.date && <div style={{ fontSize: 11, color: "#7a6b5d", marginTop: 3 }}>{item.date}</div>}
+              {item.date && <div style={{ fontSize: 11, color: "#7a6b5d", marginTop: 3 }}>{formatTimestamp(item.date)}</div>}
             </div>
           </div>
         ))}
@@ -109,7 +110,7 @@ export function SubscriptionCard({ data, onTriggerAction }: { data: OrgData; onT
     ["Current plan", sub?.plan_name || "—"],
     ["Monthly rate", sub?.monthly_rate != null ? `$${sub.monthly_rate}` : "—"],
     ["Status", sub?.status || "—"],
-    ["Next renewal", sub?.next_renewal || "—"],
+    ["Next renewal", formatTimestamp(sub?.next_renewal)],
     ["Scheduled change", sub?.scheduled_change || "—"],
   ] as const;
 
@@ -135,7 +136,7 @@ export function SubscriptionCard({ data, onTriggerAction }: { data: OrgData; onT
       {onTriggerAction && (
         <button
           type="button"
-          onClick={() => onTriggerAction("Edit")}
+          onClick={() => onTriggerAction("Change plan")}
           className="mt-3 w-100"
           style={{ background: "#ffffff", border: "1px solid #dfd6ca", borderRadius: 8, padding: "7px 12px", fontSize: 12.5, fontWeight: 500, color: "#1f160d", cursor: "pointer" }}
         >

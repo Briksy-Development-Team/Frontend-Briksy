@@ -23,8 +23,6 @@ export const fetchOrganization = createAsyncThunk(
   async (params: GetOrganizationParams) => {
     const res = await fetchOrganizationApi(params);
 
-    console.log("API RAW RESPONSE:", res);
-
     return {
       data: res.data.map(mapOrganization),
       total: res.total,
@@ -42,6 +40,8 @@ const OrganizationSlice = createSlice({
         state.listRequestId = action.meta.requestId;
         state.loading = true;
         state.error = null;
+        state.data = [];
+        state.total = 0;
       })
       .addCase(fetchOrganization.fulfilled, (state, action) => {
         if (state.listRequestId !== action.meta.requestId) return;

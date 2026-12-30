@@ -169,7 +169,6 @@ export default function BillingTabPanel({
           date: formatDate((rec.subscription as any).current_period_end),
         }]
       : [];
-  const orders = Array.isArray(rec.orders) ? rec.orders : [];
 
   return (
     <div className="briksy-detail-grid">
@@ -317,7 +316,7 @@ export default function BillingTabPanel({
             onTriggerAction ? (
               <button
                 type="button"
-                onClick={() => onTriggerAction("Edit")}
+                onClick={() => onTriggerAction("Change plan")}
                 style={{ background: "none", border: "none", padding: 0, fontSize: 12, fontWeight: 500, color: "#1f160d", cursor: "pointer" }}
               >
                 Manage plans
@@ -335,26 +334,6 @@ export default function BillingTabPanel({
           }))}
         />
 
-        <BillingSideListCard
-          title="Orders"
-          count={orders.length}
-          headerRight={<span style={{ fontSize: 12, fontWeight: 500, color: "#1f160d" }}>All orders</span>}
-          rows={orders.map((ord) => ({
-            id: ord.id,
-            title: ord.number,
-            subtitle: ord.description,
-            status: ord.status,
-            date: ord.date,
-            icon: (
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
-                <line x1="3" y1="6" x2="21" y2="6" />
-                <path d="M16 10a4 4 0 0 1-8 0" />
-              </svg>
-            ),
-            iconStyle: { background: "#faf7f2", border: "1px solid #ece4da", color: "#4a3d31" },
-          }))}
-        />
       </div>
     </div>
   );

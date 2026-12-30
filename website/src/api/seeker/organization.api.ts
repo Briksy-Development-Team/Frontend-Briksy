@@ -28,7 +28,7 @@ export type PublicOrganization = {
   licensed_staff_seats?: number | null;
   builder_project_count?: number | null;
   contact?: { email: string | null; phone: string | null };
-  type?: { name: string; label?: string; slug: string; module?: string | null; capability_profile?: string | null } | null;
+  type?: { name: string; label?: string; display_name?: string | null; slug: string; module?: string | null; capability_profile?: string | null } | null;
   services?: {
     id: string;
     name: string;

@@ -7,6 +7,7 @@ import MapWidget from "./sections/MapWidget";
 import TimelineWidget from "./sections/TimelineWidget";
 import { useEffect, useState } from "react";
 import { updateSeekerApi } from "../../../../services/features/seeker/seekerApi";
+import { formatTimestamp } from "../../../../services/utils/dateFormat";
 
 type Props<T> = {
   config: SectionConfig<T>;
@@ -164,7 +165,7 @@ export default function SectionRenderer<T>({ config, data, onSelectTab, onTrigge
                     <div key={index} className="briksy-d-subcard">
                       <div className="fw-semibold" style={{ fontSize: 13.5 }}>{item.subject || "—"}</div>
                       <div style={{ fontSize: 12, color: "#7a6b5d", marginTop: 4 }}>
-                        {[item.to || item.recipient, item.status, item.sent_at || item.created_at].filter(Boolean).join(" · ") || "—"}
+                        {[item.to || item.recipient, item.status, item.sent_at || item.created_at ? formatTimestamp(item.sent_at || item.created_at) : null].filter(Boolean).join(" · ") || "—"}
                       </div>
                     </div>
                   );

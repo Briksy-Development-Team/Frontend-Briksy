@@ -18,6 +18,7 @@ import { offerDetailConfig } from '../../../../../services/features/offers/offer
 import { serviceOfferDetailConfig } from '../../../../../services/features/service/service_offers.detail.config'
 import { buyerBriefDetailConfig } from '../../../../../services/features/buyer_briefs/buyer_brief.detail.config'
 import type { DetailConfig } from '../../../shared_detail/core/DetailTypes'
+import PlanSelectionModal from '../../../shared_detail/components/PlanSelectionModal'
 
 type DetailRegistryEntry = {
   config: DetailConfig<any>
@@ -145,6 +146,7 @@ const GenericDetailPage = ({ rowActions, dataPatch, refreshKey }: { rowActions?:
   const [data, setData] = useState<any | null>(initialData)
   const [isLoading, setIsLoading] = useState<boolean>(!initialData)
   const [error, setError] = useState<string | null>(null)
+  const [planModalOpen, setPlanModalOpen] = useState(false)
 
   const detailRowActions = useMemo(() => rowActions?.map((action) => ({
     ...action,
@@ -271,7 +273,21 @@ const GenericDetailPage = ({ rowActions, dataPatch, refreshKey }: { rowActions?:
         isLoading={isLoading}
         error={error}
         rowActions={detailRowActions}
+        onCustomAction={(labelMatch) => {
+          if (labelMatch.toLowerCase() !== 'change plan') return false
+          setPlanModalOpen(true)
+          return true
+        }}
       />
+      {planModalOpen && data ? (
+        <PlanSelectionModal
+          data={data}
+          scopeBase={scopeBase}
+          entityType={resolvedSegment}
+          onClose={() => setPlanModalOpen(false)}
+          onUpdated={(payload) => setData((current: any) => ({ ...current, ...payload, plan: payload?.plan ?? current?.plan, subscription: payload?.subscription ?? current?.subscription }))}
+        />
+      ) : null}
     </Content>
   )
 }

@@ -23,5 +23,6 @@ export const agentTypeForLabel = (
 ) => types.find((type) =>
   type.label.toLowerCase() === (label ?? "").toLowerCase() ||
   type.name.toLowerCase() === (label ?? "").toLowerCase() ||
+  (type.display_name ?? "").toLowerCase() === (label ?? "").toLowerCase() ||
   type.slug.toLowerCase() === (label ?? "").toLowerCase(),
 );

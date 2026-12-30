@@ -7,6 +7,7 @@ import FilterPanel from "./panels/FilterPanel";
 import type { FilterMode } from "./filterConfig";
 import { PROPERTY_TAB_PARAMS } from "./selectedFilterHelpers";
 import { SEARCH_CATEGORIES, SEARCH_TAB_CATEGORIES, serviceSlugForLabel } from "../../constants/categories";
+import { useAgentTypes } from "../../hooks/useTaxonomy";
 
 const FILTER_PARAM_KEYS: Record<string, string> = {
   keyword: "q",
@@ -54,6 +55,7 @@ const Filter = ({
 }: FilterProps) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { data: agentTypes = [] } = useAgentTypes();
   const visibleTabs = getVisibleTabs();
   const [activeTab, setActiveTab] = useState<string>(category);
   const tabsScrollRef = useRef<HTMLDivElement>(null);
@@ -108,7 +110,19 @@ const Filter = ({
     if (!isPropertyTab) {
       const tabParam = params.get("tab");
       if (tabParam) {
-        const catConfig = SEARCH_CATEGORIES.find(c => c.id === activeTab);
+        const staticConfig = SEARCH_CATEGORIES.find(c => c.id === activeTab);
+        const catConfig = activeTab === "agents" && agentTypes.length > 0
+          ? {
+            ...staticConfig,
+            propTypes: [
+              { id: "all", label: "All" },
+              ...agentTypes.map((agentType) => ({
+                id: agentType.slug,
+                label: agentType.display_name || agentType.label || agentType.name,
+              })),
+            ],
+          }
+          : staticConfig;
         const match = catConfig?.propTypes.find(p => p.id.toLowerCase() === tabParam.toLowerCase() || p.label.toLowerCase() === tabParam.toLowerCase());
         if (match) initial.propertyFor = match.id;
       } else if (initialTab) {
@@ -125,7 +139,7 @@ const Filter = ({
       return;
     }
     setCurrentValues(initial);
-  }, [isOpen, location.search, activeTab, initialTab, initialValues]);
+  }, [isOpen, location.search, activeTab, initialTab, initialValues, agentTypes]);
 
   // Handle locking body scroll when modal is open
   useEffect(() => {
@@ -154,7 +168,19 @@ const Filter = ({
     const params = new URLSearchParams();
     const isPropertyTab = activeTab === "buy" || activeTab === "rent" || activeTab === "sold";
     const targetType = isPropertyTab ? "real-estate" : activeTab;
-    const categoryConfig = SEARCH_CATEGORIES.find((category) => category.id === targetType);
+    const staticCategoryConfig = SEARCH_CATEGORIES.find((category) => category.id === targetType);
+    const categoryConfig = targetType === "agents" && agentTypes.length > 0
+      ? {
+        ...staticCategoryConfig,
+        propTypes: [
+          { id: "all", label: "All" },
+          ...agentTypes.map((agentType) => ({
+            id: agentType.slug,
+            label: agentType.display_name || agentType.label || agentType.name,
+          })),
+        ],
+      }
+      : staticCategoryConfig;
 
     params.set("page", "1");
     params.set("type", targetType);

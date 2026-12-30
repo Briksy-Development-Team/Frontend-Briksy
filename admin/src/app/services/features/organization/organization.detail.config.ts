@@ -10,6 +10,7 @@ import { serviceListConfig } from "../service/service_list.config";
 import { store, type RootState } from "../../store";
 import { getDisplayId } from "../../utils/displayId";
 import BuilderProjectsReviewSection from "./BuilderProjectsReviewSection";
+import BuilderDetailCatalogueSection from "./BuilderDetailCatalogueSection";
 import { OfficesCard, QuickActionsCard, RecentEnquiriesCard, SubscriptionCard } from "./OrganizationOverviewWidgets";
 
 const getOrganizationId = (data: any) => String(data?.id ?? data?.organization_id ?? "");
@@ -24,8 +25,9 @@ const isServiceOrganization = (data: any) =>
   data?.business_type === "solo_trader" ||
   data?.type?.slug === "solo-traders";
 
-const getOrganizationSubtitle = (data: any) =>
-  data?.type?.name ?? data?.business_type ?? data?.slug ?? "Organization";
+const isBuyerAgentOrganization = (data: any) =>
+  ["buyers-agent", "buyer-agents", "buyers-agents"].includes(data?.type?.slug) ||
+  ["buyers_agent", "buyer_agent"].includes(data?.business_type);
 
 const getOrganizationDisplayId = (data: any) =>
   getDisplayId(data);
@@ -52,15 +54,6 @@ const getVerificationColor = (data: any) => {
 
   return "warning";
 };
-
-const getPropertyMetric = (data: any) =>
-  data?.property_count ?? data?.properties_count ?? data?.properties?.length ?? "—";
-
-const getStaffMetric = (data: any) =>
-  data?.staff_count ?? data?.staff_members_count ?? data?.staff?.length ?? "—";
-
-const getServiceMetric = (data: any) =>
-  data?.service_count ?? data?.services_count ?? data?.services?.length ?? "—";
 
 const getPortalBase = () =>
   typeof window !== "undefined" && window.location.pathname.startsWith("/super-admin")
@@ -91,21 +84,10 @@ export const organizationDetailConfig: DetailConfig<any> = {
         .filter(Boolean)
         .map((s) => String(s).toUpperCase())
         .join(" · "),
-    subtitleAccessor: getOrganizationSubtitle,
     badges: [
       {
         label: getVerificationStatus,
         color: getVerificationColor,
-      },
-    ],
-    metrics: [
-      {
-        label: "Staff Members",
-        valueAccessor: getStaffMetric,
-      },
-      {
-        label: (data) => (isServiceOrganization(data) ? "Total Services" : "Total Properties"),
-        valueAccessor: (data) => (isServiceOrganization(data) ? getServiceMetric(data) : getPropertyMetric(data)),
       },
     ],
   },
@@ -132,13 +114,43 @@ export const organizationDetailConfig: DetailConfig<any> = {
       id: "properties",
       label: "Properties",
       sections: ["properties_table"],
-      showIf: (data) => !isServiceOrganization(data),
+      showIf: (data) => !isServiceOrganization(data) && !isBuyerAgentOrganization(data),
     },
     {
       id: "projects",
       label: "Projects",
       sections: ["builder_projects_review"],
       showIf: (data) => data?.type?.slug === "builders",
+    },
+    {
+      id: "home_designs",
+      label: "Home Designs",
+      sections: ["builder_home_designs"],
+      showIf: (data) => data?.type?.slug === "builders" && getPortalBase() === "/super-admin",
+    },
+    {
+      id: "home_design_packages",
+      label: "Home Design Packages",
+      sections: ["builder_home_design_packages"],
+      showIf: (data) => data?.type?.slug === "builders" && getPortalBase() === "/super-admin",
+    },
+    {
+      id: "display_home",
+      label: "Display Home",
+      sections: ["builder_display_home"],
+      showIf: (data) => data?.type?.slug === "builders" && getPortalBase() === "/super-admin",
+    },
+    {
+      id: "house_land_packages",
+      label: "House & Land Packages",
+      sections: ["builder_house_land_packages"],
+      showIf: (data) => data?.type?.slug === "builders" && getPortalBase() === "/super-admin",
+    },
+    {
+      id: "enquiries",
+      label: "Enquiries",
+      sections: ["builder_enquiries"],
+      showIf: (data) => data?.type?.slug === "builders" && getPortalBase() === "/super-admin",
     },
     {
       id: "services",
@@ -293,7 +305,7 @@ export const organizationDetailConfig: DetailConfig<any> = {
       type: "table",
       title: "Properties",
       gridColumnSpan: 12,
-      showIf: (data) => !isServiceOrganization(data),
+      showIf: (data) => !isServiceOrganization(data) && !isBuyerAgentOrganization(data),
       fetchFn: (params, data) => {
         const organizationId = getOrganizationId(data);
 
@@ -377,6 +389,46 @@ export const organizationDetailConfig: DetailConfig<any> = {
       gridColumnSpan: 12,
       showIf: (data) => data?.type?.slug === "builders" && getPortalBase() === "/super-admin",
       component: BuilderProjectsReviewSection,
+    },
+    {
+      id: "builder_home_designs",
+      type: "custom",
+      title: "Home Designs",
+      gridColumnSpan: 12,
+      showIf: (data) => data?.type?.slug === "builders" && getPortalBase() === "/super-admin",
+      component: (props) => createElement(BuilderDetailCatalogueSection, { ...props, kind: "home-designs" }),
+    },
+    {
+      id: "builder_home_design_packages",
+      type: "custom",
+      title: "Home Design Packages",
+      gridColumnSpan: 12,
+      showIf: (data) => data?.type?.slug === "builders" && getPortalBase() === "/super-admin",
+      component: (props) => createElement(BuilderDetailCatalogueSection, { ...props, kind: "inclusion-packages" }),
+    },
+    {
+      id: "builder_display_home",
+      type: "custom",
+      title: "Display Home",
+      gridColumnSpan: 12,
+      showIf: (data) => data?.type?.slug === "builders" && getPortalBase() === "/super-admin",
+      component: (props) => createElement(BuilderDetailCatalogueSection, { ...props, kind: "display-homes" }),
+    },
+    {
+      id: "builder_house_land_packages",
+      type: "custom",
+      title: "House & Land Packages",
+      gridColumnSpan: 12,
+      showIf: (data) => data?.type?.slug === "builders" && getPortalBase() === "/super-admin",
+      component: (props) => createElement(BuilderDetailCatalogueSection, { ...props, kind: "house-land-packages" }),
+    },
+    {
+      id: "builder_enquiries",
+      type: "custom",
+      title: "Builder Enquiries",
+      gridColumnSpan: 12,
+      showIf: (data) => data?.type?.slug === "builders" && getPortalBase() === "/super-admin",
+      component: (props) => createElement(BuilderDetailCatalogueSection, { ...props, kind: "builder-enquiries" }),
     },
   ],
 };

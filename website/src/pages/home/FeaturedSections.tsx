@@ -59,7 +59,7 @@ export const AgentListSection = ({ fadeColor }: SectionFadeProps) => {
 
   return (
     <SwiperSection<PublicOrganization>
-      title="Featured Agents"
+      title="Featured Agencies"
       subtitle="Find trusted experts to help you buy, sell, or rent with confidence"
       viewAllHref="/agents"
       fadeColor={fadeColor}

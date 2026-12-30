@@ -168,9 +168,11 @@
   cursor: pointer;
 }
 
-.briksy-modal .modal-body .form-check-input:checked {
+.briksy-modal .modal-body .form-check:not(.form-switch) .form-check-input:checked {
   background-color: #342511;
   border-color: #342511;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.4' d='m3.2 8.2 3 3 6.6-6.6'/%3E%3C/svg%3E");
+  background-size: 11px 11px;
 }
 
 .briksy-modal .modal-body .form-check-label { font-size: 13px; font-weight: 500; color: #342511; }
