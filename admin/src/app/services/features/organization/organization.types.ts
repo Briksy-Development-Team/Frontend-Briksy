@@ -5,6 +5,7 @@ export type Organization = {
   name: string;
   slug?: string;
   abn?: string;
+  abn_verified?: boolean;
   acn?: string;
   business_type?: string;
   business_verification_status?: string;
@@ -38,6 +39,7 @@ export type Organization = {
     module?: string | null;
     display_name?: string | null;
     capability_profile?: string | null;
+    plan_family?: string | null;
     is_active?: boolean;
     sort_order?: number;
   };

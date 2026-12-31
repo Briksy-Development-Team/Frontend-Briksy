@@ -8,6 +8,7 @@ type OrganizationApi = {
   contact_email?: string;
   contact_phone?: string;
   abn?: string;
+  abn_verified?: boolean;
   acn?: string;
   business_type?: string;
   business_verification_status?: string;
@@ -32,6 +33,7 @@ type OrganizationApi = {
     id: string;
     name: string;
     slug: string;
+    plan_family?: string | null;
   };
   description?: string | null;
   website?: string | null;
@@ -52,6 +54,7 @@ export const mapOrganization = (item: OrganizationApi): Organization => ({
   name: item.name ?? "",
   slug: item.slug ?? undefined,
   abn: item.abn ?? undefined,
+  abn_verified: Boolean(item.abn_verified),
   acn: item.acn ?? undefined,
   business_type: item.business_type ?? undefined,
   business_verification_status: item.business_verification_status ?? undefined,

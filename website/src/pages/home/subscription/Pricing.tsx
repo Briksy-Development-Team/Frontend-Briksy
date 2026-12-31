@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   createPricingInquiry,
   getPublicPlans,
+  verifyPricingInquiryAbn,
   type PublicPlan,
 } from '../../../api/subscription/plan.api';
 import { normalizeAustralianMobile } from '../../../utils/australianMobile';
@@ -161,6 +162,17 @@ const INQUIRY_FIELDS = [
   ['company_name', 'Company / organization', 'text'],
 ] as const;
 
+const normalizeAbn = (value: string) => value.replace(/\D/g, '').slice(0, 11);
+
+const isValidAustralianAbn = (value: string) => {
+  const abn = normalizeAbn(value);
+  if (abn.length !== 11) return false;
+  const digits = abn.split('').map(Number);
+  digits[0] -= 1;
+  const weights = [10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19];
+  return digits.reduce((sum, digit, index) => sum + digit * weights[index], 0) % 89 === 0;
+};
+
 const Pricing = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -171,10 +183,45 @@ const Pricing = () => {
   const [retryTick, setRetryTick] = useState(0);
 
   const [contactPlan, setContactPlan] = useState<Plan | null>(null);
-  const [form, setForm] = useState({ name: '', email: '', phone: '', company_name: '', message: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', company_name: '', abn: '', message: '' });
+  const [abnVerification, setAbnVerification] = useState<'idle' | 'checking' | 'valid' | 'invalid' | 'unavailable'>('idle');
+  const [abnVerificationMessage, setAbnVerificationMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [inquiryError, setInquiryError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const abn = normalizeAbn(form.abn);
+    if (abn.length !== 11) {
+      setAbnVerification('idle');
+      setAbnVerificationMessage('');
+      return;
+    }
+    if (!isValidAustralianAbn(abn)) {
+      setAbnVerification('invalid');
+      setAbnVerificationMessage('This ABN fails the Australian ABN checksum.');
+      return;
+    }
+
+    let active = true;
+    setAbnVerification('checking');
+    setAbnVerificationMessage('Checking the Australian Business Register…');
+    void verifyPricingInquiryAbn(abn)
+      .then((result) => {
+        if (!active) return;
+        setAbnVerification(result.valid ? 'valid' : 'invalid');
+        setAbnVerificationMessage(result.valid
+          ? (result.entityName ? `Verified: ${result.entityName}` : 'ABN verified.')
+          : (result.message || 'This ABN could not be verified.'));
+      })
+      .catch((reason) => {
+        if (!active) return;
+        setAbnVerification('unavailable');
+        setAbnVerificationMessage(reason?.response?.data?.message || 'ABN verification is temporarily unavailable.');
+      });
+
+    return () => { active = false; };
+  }, [form.abn]);
 
   useEffect(() => {
     let active = true;
@@ -206,10 +253,13 @@ const Pricing = () => {
     setContactPlan(plan);
     setSubmitted(false);
     setInquiryError(null);
+    setAbnVerification('idle');
+    setAbnVerificationMessage('');
     setForm((prev) => ({
       ...prev,
       name: auth?.user?.name ?? prev.name,
       email: auth?.user?.email ?? prev.email,
+      abn: '',
     }));
   };
 
@@ -238,9 +288,13 @@ const Pricing = () => {
   const handleSubmitInquiry = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!contactPlan) return;
+    if (abnVerification !== 'valid') {
+      setInquiryError(abnVerificationMessage || 'Please enter a valid, active ABN before sending your enquiry.');
+      return;
+    }
     setSubmitting(true);
     try {
-      await createPricingInquiry({ ...form, plan_id: contactPlan.id });
+      await createPricingInquiry({ ...form, abn: normalizeAbn(form.abn), plan_id: contactPlan.id });
       setSubmitted(true);
     } catch (reason: any) {
       setInquiryError(
@@ -387,6 +441,23 @@ const Pricing = () => {
                     className="w-full rounded-xl border border-sand px-4 py-3 text-sm outline-none"
                   />
                 ))}
+
+                <div>
+                  <input
+                    required
+                    inputMode="numeric"
+                    placeholder="ABN"
+                    value={form.abn}
+                    onChange={(event) => setForm({ ...form, abn: normalizeAbn(event.target.value) })}
+                    className="w-full rounded-xl border border-sand px-4 py-3 text-sm outline-none"
+                    aria-describedby="pricing-abn-status"
+                  />
+                  {abnVerificationMessage && (
+                    <p id="pricing-abn-status" className={`mt-1 text-xs ${abnVerification === 'valid' ? 'text-green-700' : abnVerification === 'checking' ? 'text-primary-light-brown' : 'text-red-600'}`}>
+                      {abnVerificationMessage}
+                    </p>
+                  )}
+                </div>
 
                 <textarea
                   required

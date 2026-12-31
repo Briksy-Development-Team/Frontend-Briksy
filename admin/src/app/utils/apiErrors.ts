@@ -1,5 +1,11 @@
 export const getApiErrorMessage = (error: unknown, fallback = "Unable to save changes."): string => {
-  const response = (error as { response?: { data?: { message?: string; errors?: Record<string, string[] | string> } } })?.response?.data;
+  const axiosError = error as { response?: { status?: number; data?: { code?: string; message?: string; errors?: Record<string, string[] | string> } } };
+  const response = axiosError?.response?.data;
+  if (axiosError?.response?.status === 403) {
+    return response?.code === "subscription_read_only"
+      ? "This feature is paused while your subscription is inactive. Choose a plan to continue."
+      : "You do not currently have access to this feature. Please contact your administrator if you need access.";
+  }
   const fieldMessages = response?.errors
     ? Object.values(response.errors).flatMap((value) => Array.isArray(value) ? value : [value]).filter(Boolean)
     : [];

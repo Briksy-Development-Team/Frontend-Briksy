@@ -11,6 +11,8 @@ test('pricing contact form submits an enquiry for an available plan', async ({ p
   await page.getByPlaceholder('Email').fill('playwright-pricing-contact@local.test');
   await page.getByPlaceholder('Phone number').fill('0400000000');
   await page.getByPlaceholder('Company / organization').fill('Playwright Verification');
+  await page.getByPlaceholder('ABN').fill('51824753556');
+  await expect(page.getByText(/ABN verified|Verified:/)).toBeVisible({ timeout: 30_000 });
   await page.getByPlaceholder('Message / requirements').fill('Verify pricing enquiry visibility in Superadmin.');
   await page.getByRole('button', { name: 'Send inquiry' }).click();
 

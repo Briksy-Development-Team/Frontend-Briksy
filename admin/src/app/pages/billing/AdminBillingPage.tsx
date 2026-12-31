@@ -22,7 +22,9 @@ import { useAuth } from "../../modules/auth";
 type UsageMetric = {
   label: string;
   used: number;
-  limit: number;
+  limit: number | null;
+  percentage: number;
+  remaining: number | null;
   unitLeft: string;
 };
 
@@ -70,42 +72,34 @@ export default function AdminBillingPage() {
 
   const selectedPlan = plans.find((plan) => plan.id === selectedPlanId) ?? null;
   const usageMetrics = useMemo<UsageMetric[]>(() => {
-    const limits = entitlements?.limits ?? {};
-    const numLimit = (keys: string[], fallback: number) => {
-      for (const k of keys) {
-        const v = limits[k];
-        if (typeof v === "number" && v > 0) return v;
-      }
-      return fallback;
+    const usage = entitlements?.usage ?? {};
+    const metric = (key: string, label: string, unitLeft: string): UsageMetric | null => {
+      const value = usage[key];
+      return value ? { label, ...value, unitLeft } : null;
     };
-    const propLimit = numLimit(["properties", "property_listings", "listings"], 200);
-    const teamLimit = numLimit(["staff", "team_members", "seats", "users"], 15);
-    const promoLimit = numLimit(["promo_offers", "featured_listings", "promotions"], 4);
-    const mediaLimit = numLimit(["images", "media_assets", "photos"], 50);
-    // ponytail: Dummy consumed counts until billing usage-metrics API is exposed on entitlements.
     return [
-      { label: "Property Listings", used: Math.min(propLimit, Math.round(propLimit * 0.84)), limit: propLimit, unitLeft: "left" },
-      { label: "Team Members", used: Math.min(teamLimit, Math.round(teamLimit * 0.8)), limit: teamLimit, unitLeft: "seats left" },
-      { label: "Promo Offers", used: Math.min(promoLimit, Math.max(1, Math.round(promoLimit * 0.75))), limit: promoLimit, unitLeft: promoLimit - Math.round(promoLimit * 0.75) === 1 ? "slot left" : "slots left" },
-      { label: "Media Assets", used: Math.min(mediaLimit, Math.round(mediaLimit * 0.64)), limit: mediaLimit, unitLeft: "left" },
-    ];
-  }, [entitlements?.limits]);
+      metric("property_listings", "Property Listings", "left"),
+      metric("staff_members", "Team Members", "seats left"),
+      metric("promo_offers", "Promo Offers", "slots left"),
+      metric("media_assets", "Media Assets", "left"),
+    ].filter((value): value is UsageMetric => Boolean(value));
+  }, [entitlements?.usage]);
 
   const usageResetDate = useMemo(() => {
-    const raw = current?.current_period_end ?? entitlements?.subscription?.current_period_end;
+    const raw = entitlements?.usage_reset_at ?? current?.current_period_end ?? entitlements?.subscription?.current_period_end;
     if (!raw) return "Jan 15, 2027";
     const d = new Date(raw);
     return Number.isNaN(d.getTime()) ? "Jan 15, 2027" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-  }, [current?.current_period_end, entitlements?.subscription?.current_period_end]);
+  }, [current?.current_period_end, entitlements?.subscription?.current_period_end, entitlements?.usage_reset_at]);
   const catalogPlans = useMemo<Plan[]>(
     () => plans.map((plan) => ({
       ...plan,
       price: plan.price ?? plan.monthly_price ?? 0,
       popular: Boolean(plan.popular),
       features: plan.features ?? [],
-      is_current: current?.status === "active" && current.plan?.id === plan.id,
+      is_current: (current?.plan?.id ?? entitlements?.plan?.id) === plan.id,
     })),
-    [current, plans],
+    [current, entitlements?.plan?.id, plans],
   );
   const selectedAddons = addons.filter((addon) => selectedAddonIds.includes(addon.id));
   const basePrice = billingCycle === "yearly"
@@ -193,7 +187,7 @@ export default function AdminBillingPage() {
                 </div>
                 <div>
                   <div className="fw-semibold text-uppercase" style={{ fontSize: 10.5, letterSpacing: "0.05em", color: "#7a6b5d" }}>
-                    Active Subscription
+                    {current.status === "active" || current.status === "trialing" ? "Active Subscription" : "Previous Subscription"}
                   </div>
                   <div className="d-flex align-items-center gap-2 mt-1">
                     <span className="fw-semibold" style={{ fontSize: 15, color: "#1f160d" }}>
@@ -329,8 +323,8 @@ export default function AdminBillingPage() {
 
         <div className="row g-3 mt-2">
           {usageMetrics.map((metric) => {
-            const pct = metric.limit > 0 ? Math.min(100, Math.round((metric.used / metric.limit) * 100)) : 0;
-            const remaining = Math.max(0, metric.limit - metric.used);
+            const pct = metric.percentage;
+            const remaining = metric.remaining;
             const nearLimit = pct >= 82;
             return (
               <div key={metric.label} className="col-xl-3 col-md-6 col-12">
@@ -365,10 +359,10 @@ export default function AdminBillingPage() {
                       <span className="fw-semibold" style={{ fontSize: 15, color: "#1f160d" }}>
                         {metric.used}
                       </span>{" "}
-                      <span style={{ fontSize: 12, color: "#7a6b5d" }}>/ {metric.limit}</span>
+                        <span style={{ fontSize: 12, color: "#7a6b5d" }}>/ {metric.limit === null ? "unlimited" : metric.limit}</span>
                     </div>
                     <span style={{ fontSize: 11.5, color: "#7a6b5d" }}>
-                      {remaining} {metric.unitLeft}
+                      {remaining === null ? "Unlimited" : `${remaining} ${metric.unitLeft}`}
                     </span>
                   </div>
                   <div

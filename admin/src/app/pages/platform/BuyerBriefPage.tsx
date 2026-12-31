@@ -17,6 +17,7 @@ import { deleteMarketingReelApi, uploadMarketingReelsApi } from "../../services/
 import { mediaAllowance } from "../../modules/subscription/mediaEntitlements";
 import OpeningHoursEditor, { type OpeningHours } from "../../components/organization/OpeningHoursEditor";
 import { normalizeAustralianMobile } from "../../utils/australianMobile";
+import AustralianServiceAreaSelect from "../../components/forms/AustralianServiceAreaSelect";
 
 const emptyProfile = {
   name: "", contact_email: "", contact_phone: "", address: "", description: "", website: "", google_reviews_url: "",
@@ -156,8 +157,15 @@ const BuyerAgentProfilePage = () => {
         {field("address", "Office location")}
 
         <div className="border-bottom pb-6 mb-7 mt-10"><h3 className="fw-bold mb-2">Service areas</h3><div className="text-muted fs-7">Tell customers where your agency operates.</div></div>
-        {field("service_areas", `Suburbs covered${serviceAreaLimit ? ` (up to ${serviceAreaLimit})` : ""}`)}
-        <div className="form-text mb-6">Separate suburbs with commas. Your plan determines the maximum coverage.</div>
+        <div className="mb-6">
+          <AustralianServiceAreaSelect
+            value={form.service_areas}
+            onChange={(value) => update("service_areas", value)}
+            limit={serviceAreaLimit ?? 50}
+            label={`Suburbs covered${serviceAreaLimit ? ` (up to ${serviceAreaLimit})` : ""}`}
+          />
+          <div className="form-text">Your plan determines the maximum coverage.</div>
+        </div>
 
         <div className="border-bottom pb-6 mb-7 mt-10"><h3 className="fw-bold mb-2">Opening hours</h3><div className="text-muted fs-7">Optional hours shown on your public profile.</div></div>
         <OpeningHoursEditor value={openingHours} onChange={setOpeningHours} />

@@ -20,7 +20,19 @@ export default function AustralianServiceAreaSelect({ value, onChange, limit = n
   const selected = splitAreas(value);
   const selectedStates = selected.filter((item) => AUSTRALIAN_SERVICE_AREAS.includes(item as typeof AUSTRALIAN_SERVICE_AREAS[number]) && item !== "Australia-wide");
   const suburbs = useMemo(() => selectedStates.flatMap((state) => (SUBURBS_BY_STATE[state] ?? []).map((suburb) => `${suburb} — ${state}`)), [selectedStates.join("|")]);
-  const add = (item: string) => { if (!item || selected.includes(item) || (limit !== null && selected.length >= limit)) return; onChange([...selected, item].join(", ")); };
+  const add = (item: string) => {
+    if (!item || selected.includes(item)) return;
+
+    // Australia-wide is mutually exclusive with a specific state or suburb.
+    // Replacing it here also keeps an existing legacy/default value from
+    // blocking the state selector when a user edits the service.
+    const next = item === "Australia-wide"
+      ? [item]
+      : [...selected.filter((area) => area !== "Australia-wide"), item];
+
+    if (limit !== null && next.length > limit) return;
+    onChange(next.join(", "));
+  };
   const remove = (item: string) => onChange(selected.filter((area) => area !== item).join(", "));
 
   return <div>

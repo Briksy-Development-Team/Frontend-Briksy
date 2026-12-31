@@ -7,6 +7,7 @@ export interface AuthModel {
   permissions?: string[];
   enabled_modules?: string[];
   business_type?: string | null;
+  category?: string | null;
   business_verification_status?: string | null;
   entitlements?: EntitlementModel;
 }
@@ -18,6 +19,13 @@ export interface EntitlementModel {
   plan?: { id: string; name: string; family?: string | null; currency?: string; monthly_price?: number | null; yearly_price?: number | null } | null;
   subscription?: { id: string; status: string; billing_cycle?: string | null; current_period_start?: string | null; current_period_end?: string | null } | null;
   limits: Record<string, number | null>;
+  usage?: Record<string, {
+    used: number;
+    limit: number | null;
+    remaining: number | null;
+    percentage: number;
+  }>;
+  usage_reset_at?: string | null;
   features: Record<string, { enabled: boolean; value: number | null; configured?: boolean }>;
   capabilities: Record<string, boolean>;
 }
@@ -88,6 +96,7 @@ export interface UserModel {
   roles?: string[];
   permissions?: string[];
   business_type?: string | null;
+  category?: string | null;
   business_verification_status?: string | null;
   subscription?: {
     organization_id?: string | null;

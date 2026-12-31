@@ -13,9 +13,13 @@ import {
 import {
   getCheckoutInvitation,
   payCheckoutInvitation,
+  verifyCheckoutAbn,
+  checkCheckoutMobile,
+  checkCheckoutAbn,
 } from "../../api/checkoutInvitation.api";
 import { getStoredAuth } from "../../auth/auth.storage";
-import { normalizeAustralianMobile } from "../../utils/australianMobile";
+import { isAustralianMobile, normalizeAustralianMobile } from "../../utils/australianMobile";
+import { loadGoogleMapsScript } from "../../utils/googleMapsLoader";
 import { getServiceCategories, type PublicServiceCategory } from "../../api/serviceCategories.api";
 
 type CheckoutProduct = {
@@ -60,6 +64,72 @@ const inputClass =
   "w-full rounded-xl border border-sand bg-white px-3.5 py-2.5 text-sm text-primary-brown outline-none transition focus:border-primary-brown";
 const eyebrow = "text-xs font-medium uppercase tracking-[0.2em] text-primary-light-brown";
 
+type AddressAutocompleteProps = {
+  value: string;
+  onChange: (value: string) => void;
+  onPlaceSelected: (place: { address: string; state: string; postcode: string }) => void;
+};
+
+const AddressAutocomplete = ({ value, onChange, onPlaceSelected }: AddressAutocompleteProps) => {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const onPlaceSelectedRef = useRef(onPlaceSelected);
+  onPlaceSelectedRef.current = onPlaceSelected;
+
+  useEffect(() => {
+    let active = true;
+    let autocomplete: {
+      addListener: (event: string, callback: () => void) => { remove: () => void };
+      getPlace: () => { formatted_address?: string; address_components?: Array<{ long_name: string; short_name: string; types: string[] }> };
+    } | null = null;
+
+    void loadGoogleMapsScript(["places"]).then(() => {
+      if (!active || !inputRef.current) return;
+      const maps = (window as unknown as {
+        google?: {
+          maps?: {
+            places?: {
+              Autocomplete?: new (input: HTMLInputElement, options: Record<string, unknown>) => {
+                addListener: (event: string, callback: () => void) => { remove: () => void };
+                getPlace: () => { formatted_address?: string; address_components?: Array<{ long_name: string; short_name: string; types: string[] }> };
+              };
+            };
+          };
+        };
+      }).google?.maps;
+      const Autocomplete = maps?.places?.Autocomplete;
+      if (!Autocomplete || !inputRef.current) return;
+
+      autocomplete = new Autocomplete(inputRef.current, {
+        componentRestrictions: { country: "au" },
+        fields: ["formatted_address", "address_components"],
+        types: ["address"],
+      });
+      const listener = autocomplete.addListener("place_changed", () => {
+        const place = autocomplete?.getPlace?.();
+        if (!place) return;
+        const components = place.address_components ?? [];
+        const findComponent = (type: string) => components.find((component) => component.types.includes(type));
+        const state = findComponent("administrative_area_level_1");
+        const postcode = findComponent("postal_code");
+        onPlaceSelectedRef.current({
+          address: place.formatted_address ?? inputRef.current?.value ?? "",
+          state: state?.short_name ?? state?.long_name ?? "",
+          postcode: postcode?.long_name ?? "",
+        });
+      });
+
+      return () => listener.remove();
+    }).catch(() => undefined);
+
+    return () => {
+      active = false;
+      autocomplete = null;
+    };
+  }, []);
+
+  return <input ref={inputRef} required value={value} placeholder="Start typing your business address" className={inputClass} onChange={(event) => onChange(event.target.value)} />;
+};
+
 const toProduct = (plan: PublicPlan): CheckoutProduct => ({
   ...plan,
   monthly_price: plan.monthly_price ?? 0,
@@ -73,6 +143,13 @@ const errorMessage = (reason: unknown, fallback: string) =>
   (reason as { response?: { data?: { message?: string } } })?.response?.data?.message ?? fallback;
 
 const normalizeAbn = (value: string) => value.replace(/\D/g, "").slice(0, 11);
+
+const formatAbn = (value: string) => {
+  const digits = normalizeAbn(value);
+  return [digits.slice(0, 2), digits.slice(2, 5), digits.slice(5, 8), digits.slice(8, 11)]
+    .filter(Boolean)
+    .join(" ");
+};
 
 const isValidAustralianAbn = (value: string) => {
   const abn = normalizeAbn(value);
@@ -104,7 +181,13 @@ const CheckoutInvitationPage = () => {
   const [selectedAddons, setSelectedAddons] = useState<string[]>([]);
   const [isChangingPlan, setIsChangingPlan] = useState(false);
   const [isPlanMenuOpen, setIsPlanMenuOpen] = useState(false);
+  const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false);
+  const [abnVerification, setAbnVerification] = useState<"idle" | "checking" | "valid" | "invalid" | "duplicate" | "unavailable">("idle");
+  const [abnVerificationMessage, setAbnVerificationMessage] = useState("");
+  const [categoryFieldError, setCategoryFieldError] = useState("");
+  const [phoneFieldError, setPhoneFieldError] = useState("");
   const planPickerRef = useRef<HTMLDivElement>(null);
+  const categoryPickerRef = useRef<HTMLDivElement>(null);
   const searchParamsKey = searchParams.toString();
 
   useEffect(() => {
@@ -120,6 +203,21 @@ const CheckoutInvitationPage = () => {
       document.removeEventListener("mousedown", onDown);
     };
   }, [isChangingPlan, isPlanMenuOpen]);
+
+  useEffect(() => {
+    if (!isCategoryMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setIsCategoryMenuOpen(false); };
+    const onDown = (e: MouseEvent) => {
+      if (!categoryPickerRef.current?.contains(e.target as Node | null)) setIsCategoryMenuOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onDown);
+    };
+  }, [isCategoryMenuOpen]);
+
   const [form, setForm] = useState({
     ...emptyForm,
     name: auth?.user?.name ?? "",
@@ -128,11 +226,91 @@ const CheckoutInvitationPage = () => {
   const isTradesProfessional = product?.plan_family === "trades_professional";
 
   useEffect(() => {
+    const abn = normalizeAbn(form.abn_number);
+    if (abn.length !== 11) {
+      setAbnVerification("idle");
+      setAbnVerificationMessage("");
+      return;
+    }
+
+    if (!isValidAustralianAbn(abn)) {
+      setAbnVerification("invalid");
+      setAbnVerificationMessage("This ABN fails the Australian ABN checksum.");
+      return;
+    }
+
+    let active = true;
+    setAbnVerification("checking");
+    setAbnVerificationMessage("Checking the Australian Business Register…");
+
+    void verifyCheckoutAbn(abn, form.business_type)
+      .then((result) => {
+        if (!active) return;
+        if (!result.valid) {
+          setAbnVerification("invalid");
+          setAbnVerificationMessage(result.message || "This ABN could not be verified.");
+          return;
+        }
+
+        void checkCheckoutAbn(abn)
+          .then((availability) => {
+            if (!active) return;
+            if (!availability.available) {
+              setAbnVerification("duplicate");
+              setAbnVerificationMessage("This ABN is already registered with Briksy.");
+              return;
+            }
+            setAbnVerification("valid");
+            setAbnVerificationMessage(result.entityName ? `Verified: ${result.entityName}` : "ABN verified and available.");
+          })
+          .catch(() => {
+            if (active) {
+              setAbnVerification("valid");
+              setAbnVerificationMessage(result.entityName ? `Verified: ${result.entityName}` : "ABN verified.");
+            }
+          });
+      })
+      .catch((reason) => {
+        if (!active) return;
+        const message = (reason as { response?: { data?: { message?: string } } })?.response?.data?.message;
+        setAbnVerification("unavailable");
+        setAbnVerificationMessage(message || "ABN verification is temporarily unavailable.");
+      });
+
+    return () => { active = false; };
+  }, [form.abn_number, form.business_type]);
+
+  useEffect(() => {
+    if (!isAustralianMobile(form.phone)) {
+      setPhoneFieldError("");
+      return;
+    }
+
+    let active = true;
+    const timer = window.setTimeout(() => {
+      void checkCheckoutMobile(form.phone)
+        .then((result) => {
+          if (active) setPhoneFieldError(result.available ? "" : "This mobile number is already registered. Please use another number.");
+        })
+        .catch(() => {
+          if (active) setPhoneFieldError("");
+        });
+    }, 350);
+
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [form.phone]);
+
+  useEffect(() => {
     if (!isTradesProfessional) {
       setServiceCategories([]);
       return;
     }
-    void getServiceCategories().then(setServiceCategories).catch(() => setServiceCategories([]));
+    void getServiceCategories()
+      .then(setServiceCategories)
+      .catch(() => setServiceCategories([]));
   }, [isTradesProfessional]);
 
   const fromTab = searchParams.get("from_tab");
@@ -148,6 +326,12 @@ const CheckoutInvitationPage = () => {
     const checkoutParams = new URLSearchParams(searchParamsKey);
     setError(null);
     setInquirySubmitted(false);
+
+    const completedSessionId = checkoutParams.get("session_id");
+    if (completedSessionId) {
+      window.location.replace(`/admin/billing/success?session_id=${encodeURIComponent(completedSessionId)}`);
+      return;
+    }
 
     const cycle =
       checkoutParams.get("cycle") || checkoutParams.get("billing_cycle");
@@ -167,13 +351,17 @@ const CheckoutInvitationPage = () => {
             email: f.email || customer.email || "",
             phone: customer.phone || "",
             company_name: customer.company_name || "",
+            abn_number: customer.abn ? formatAbn(customer.abn) : "",
           }));
         })
-        .catch((reason) =>
-          setError(
-            errorMessage(reason, "This checkout link is not available."),
-          ),
-        );
+        .catch((reason) => {
+          const checkoutUrl = (reason as { response?: { data?: { checkout_url?: string } } })?.response?.data?.checkout_url;
+          if (checkoutUrl) {
+            window.location.assign(checkoutUrl);
+            return;
+          }
+          setError(errorMessage(reason, "This checkout link is not available."));
+        });
       return;
     }
 
@@ -283,15 +471,38 @@ const CheckoutInvitationPage = () => {
       return;
     }
 
+    if (!isContactPlan && abnVerification !== "valid") {
+      setError(abnVerificationMessage || "Please verify your ABN and business type before continuing.");
+      setSubmitting(false);
+      return;
+    }
+
+    if (!isContactPlan && abnVerification === "duplicate") {
+      setSubmitting(false);
+      return;
+    }
+
+    if (!isContactPlan && phoneFieldError) {
+      setSubmitting(false);
+      return;
+    }
+
+    if (!isContactPlan && isTradesProfessional && !form.service_category_id) {
+      setCategoryFieldError("Please select the professional category that best describes your business.");
+      setSubmitting(false);
+      return;
+    }
+
     try {
       if (isContactPlan) {
-        const { name, email, phone, company_name, message } = form;
+        const { name, email, phone, company_name, abn_number, message } = form;
         await createPricingInquiry({
           plan_id: product.id,
           name,
           email,
           phone,
           company_name,
+          abn: normalizeAbn(abn_number),
           message,
         });
         setInquirySubmitted(true);
@@ -299,6 +510,7 @@ const CheckoutInvitationPage = () => {
         const result = direct
           ? await createDirectCheckout({
               ...form,
+              abn_number: normalizeAbn(form.abn_number),
               plan_id: product.id,
               billing_cycle: yearly ? "yearly" : "monthly",
               addons: chosenAddons.map((addon) => ({
@@ -306,7 +518,11 @@ const CheckoutInvitationPage = () => {
                 quantity: 1,
               })),
             })
-          : await payCheckoutInvitation(token, form);
+          : await payCheckoutInvitation(token, { ...form, abn_number: normalizeAbn(form.abn_number) });
+        const checkoutAuth = (result as { auth?: { api_token?: string; token_type?: string; abilities?: string[] } }).auth;
+        if (checkoutAuth?.api_token) {
+          window.localStorage.setItem("kt-auth-react-v", JSON.stringify(checkoutAuth));
+        }
         window.location.assign(result.checkout_url);
       }
     } catch (reason) {
@@ -333,11 +549,10 @@ const CheckoutInvitationPage = () => {
         minLength={type === "password" ? 8 : undefined}
         placeholder={placeholder}
         className={inputClass}
-        maxLength={key === "abn_number" ? 11 : undefined}
+        maxLength={key === "abn_number" ? 14 : undefined}
         inputMode={key === "abn_number" ? "numeric" : undefined}
-        pattern={key === "abn_number" ? "[0-9]{11}" : undefined}
         value={form[key]}
-        onChange={(e) => setForm({ ...form, [key]: key === "phone" ? normalizeAustralianMobile(e.target.value) : key === "abn_number" ? normalizeAbn(e.target.value) : e.target.value })}
+        onChange={(e) => setForm({ ...form, [key]: key === "phone" ? normalizeAustralianMobile(e.target.value) : key === "abn_number" ? formatAbn(e.target.value) : e.target.value })}
       />
     </div>
   );
@@ -627,7 +842,11 @@ const CheckoutInvitationPage = () => {
               <div className="grid gap-4 sm:grid-cols-2">
                 {field("name", "Full name", "e.g. John Doe")}
                 {field("email", "Email", "john@example.com", "email")}
-                {field("phone", "Phone number", "+61 400 000 000", "tel")}
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-primary-brown">Phone number</label>
+                  <input required type="tel" placeholder="+61 400 000 000" className={`${inputClass} ${phoneFieldError ? "border-red-500" : ""}`} value={form.phone} onChange={(e) => setForm({ ...form, phone: normalizeAustralianMobile(e.target.value) })} />
+                  {phoneFieldError && <p className="mt-1 text-xs text-red-600">{phoneFieldError}</p>}
+                </div>
                 {field(
                   "company_name",
                   "Company / organisation",
@@ -662,39 +881,84 @@ const CheckoutInvitationPage = () => {
                   <div className="grid gap-4 sm:grid-cols-2">
                     {field("abn_number", "ABN", "11-digit ABN")}
                     <div>
-                      <label className="mb-1.5 block text-sm font-medium">
-                        Business type
-                      </label>
+                      <label className="mb-1.5 block text-sm font-medium text-primary-brown">Business type</label>
                       <select
                         className={inputClass}
                         required
                         value={form.business_type}
-                        onChange={(e) =>
-                          setForm({ ...form, business_type: e.target.value })
-                        }
+                        onChange={(event) => setForm({ ...form, business_type: event.target.value })}
                       >
                         <option value="organisation">Organisation</option>
                         <option value="company">Company</option>
                         <option value="solo_trader">Sole trader</option>
                       </select>
                     </div>
+                    <div className="sm:col-span-2">
+                      {abnVerification !== "idle" && (
+                        <div className={`w-full rounded-xl border px-4 py-3 text-sm ${
+                          abnVerification === "valid"
+                            ? "border-green-200 bg-green-50 text-green-800"
+                            : abnVerification === "checking"
+                              ? "border-sand bg-cream-linen text-primary-light-brown"
+                              : abnVerification === "unavailable"
+                                ? "border-amber-200 bg-amber-50 text-amber-800"
+                                : "border-red-200 bg-red-50 text-red-700"
+                        }`} role="status" aria-live="polite">
+                          <span className="font-medium">{abnVerification === "checking" ? "Verifying ABN" : abnVerification === "valid" ? "ABN verified" : abnVerification === "duplicate" ? "ABN already registered" : abnVerification === "unavailable" ? "Verification unavailable" : "ABN invalid"}</span>
+                          <span className="mt-1 block text-xs">{abnVerificationMessage}</span>
+                        </div>
+                      )}
+                    </div>
                   </div>
                   {isTradesProfessional && (
                     <div>
                       <label className="mb-1.5 block text-sm font-medium">Professional category</label>
-                      <select
-                        className={inputClass}
-                        required
-                        value={form.service_category_id}
-                        onChange={(e) => setForm({ ...form, service_category_id: e.target.value })}
-                      >
-                        <option value="">Select the category that defines your business</option>
-                        {serviceCategories.map((category) => <option key={category.id ?? category.slug} value={category.id}>{category.label || category.name || category.slug}</option>)}
-                      </select>
+                      <div ref={categoryPickerRef} className="relative">
+                        <button
+                          type="button"
+                          aria-label="Choose professional category"
+                          aria-invalid={Boolean(categoryFieldError)}
+                          aria-expanded={isCategoryMenuOpen}
+                          onClick={() => setIsCategoryMenuOpen((current) => !current)}
+                          className={`${inputClass} flex items-center justify-between text-left ${isCategoryMenuOpen ? "border-primary-brown" : ""} ${categoryFieldError ? "border-red-500" : ""}`}
+                        >
+                          <span className={form.service_category_id ? "text-primary-brown" : "text-primary-light-brown"}>
+                            {serviceCategories.find((category) => category.id === form.service_category_id)?.label || "Select the category that defines your business"}
+                          </span>
+                          <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${isCategoryMenuOpen ? "rotate-180" : ""}`} />
+                        </button>
+                        {isCategoryMenuOpen && (
+                          <div className="absolute left-0 right-0 top-full z-50 mt-1.5 overflow-hidden rounded-xl border border-stone-border bg-white shadow-[0_12px_32px_rgba(52,37,17,0.16)]">
+                            <div className="flex items-center justify-between gap-2 border-b border-stone-border bg-cream-linen px-3.5 py-[9px] text-[12.5px] font-medium text-primary-light-brown">
+                              <span>Select Professional Category</span>
+                              <span className="rounded-full border border-stone-border bg-white px-2.5 py-0.5 text-xs">{serviceCategories.length} options</span>
+                            </div>
+                            <div className="max-h-[320px] overflow-y-auto overscroll-contain p-1.5">
+                              {serviceCategories.map((category) => {
+                                const selected = category.id === form.service_category_id;
+                                return <button key={category.id ?? category.slug} type="button" onClick={() => { setForm({ ...form, service_category_id: category.id ?? "" }); setCategoryFieldError(""); setIsCategoryMenuOpen(false); }} className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left text-sm transition ${selected ? "bg-primary-brown font-medium text-white" : "text-primary-brown hover:bg-cream-light"}`}>
+                                  <span>{category.label || category.name || category.slug}</span>
+                                  {selected && <Check className="h-4 w-4 shrink-0" />}
+                                </button>;
+                              })}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                      {categoryFieldError && <p className="mt-1 text-xs text-red-600">{categoryFieldError}</p>}
+                      {serviceCategories.length === 0 && <p className="mt-1 text-xs text-red-600">No professional categories are available right now. Please refresh or contact support.</p>}
                       <p className="mt-1 text-xs text-primary-light-brown">Your services will be limited to this professional category.</p>
                     </div>
                   )}
-                  {field("address", "Address", "Street address")}
+                  <div>
+                    <label className="mb-1.5 block text-sm font-medium text-primary-brown">Address</label>
+                    <AddressAutocomplete
+                      value={form.address}
+                      onChange={(value) => setForm({ ...form, address: value })}
+                      onPlaceSelected={({ address, state, postcode }) => setForm((current) => ({ ...current, address, state, postcode }))}
+                    />
+                    <p className="mt-1 text-xs text-primary-light-brown">Choose an address from the suggestions to fill the state and postcode automatically.</p>
+                  </div>
                   <div className="grid gap-4 sm:grid-cols-2">
                     {field("state", "State", "e.g. NSW")}
                     {field("postcode", "Postcode", "e.g. 2000")}

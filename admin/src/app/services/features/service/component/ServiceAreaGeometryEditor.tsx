@@ -37,6 +37,7 @@ const ServiceAreaGeometryEditor = ({ value, onChange, addressHint }: Props) => {
   const [error, setError] = useState<string | null>(null);
 
   const initialPath = useMemo(() => geometryToPath(value), [value]);
+  const initialPathKey = useMemo(() => JSON.stringify(initialPath), [initialPath]);
 
   const clearPathListeners = () => {
     listenersRef.current.forEach((listener) => {
@@ -211,7 +212,7 @@ const ServiceAreaGeometryEditor = ({ value, onChange, addressHint }: Props) => {
         }
       }
     };
-  }, [initialPath.length]);
+  }, [initialPathKey]);
 
   useEffect(() => {
     if (!mapRef.current || !window.google?.maps || !addressHint?.trim()) {
@@ -235,7 +236,7 @@ const ServiceAreaGeometryEditor = ({ value, onChange, addressHint }: Props) => {
     <div className="d-flex flex-column gap-3">
       <div className="d-flex flex-wrap gap-2 align-items-center justify-content-between">
         <div className="text-muted fs-7">
-          Click on the map to place coverage points. After 3 points the area becomes editable.
+          Your selected states and suburbs create an initial coverage area automatically. You can redraw it or drag its points to refine the boundary.
         </div>
         <div className="d-flex gap-2">
           <button

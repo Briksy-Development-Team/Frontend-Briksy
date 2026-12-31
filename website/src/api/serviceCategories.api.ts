@@ -8,6 +8,10 @@ export type PublicServiceCategory = {
 };
 
 export const getServiceCategories = async (): Promise<PublicServiceCategory[]> => {
-  const response = await api.get<{ data: PublicServiceCategory[] }>("/service-categories", { params: { active_only: 1 } });
-  return response.data.data ?? [];
+  const response = await api.get<{
+    data: PublicServiceCategory[] | { categories?: PublicServiceCategory[] };
+  }>("/service-categories", { params: { active_only: 1 } });
+  const payload = response.data.data;
+
+  return Array.isArray(payload) ? payload : payload?.categories ?? [];
 };

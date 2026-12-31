@@ -15,6 +15,8 @@ type Props = {
 
 const OrganizationModal = ({ initialValues, isSubmitting, enableMediaUpload = false, showVerificationToggle = true, onClose, onSubmit }: Props) => {
   const organizationTypeSlug = String(initialValues?.type?.slug ?? "").toLowerCase();
+  const isAbnVerifiedCategory = ["trades-professionals", "solo-traders", "builders", "buyers-agent"].includes(organizationTypeSlug)
+    || initialValues?.type?.plan_family === "property_owner";
   const canManageOffices = organizationTypeSlug === "builders" || organizationTypeSlug.includes("agent") || organizationTypeSlug.includes("real-estate") || organizationTypeSlug.includes("commercial") || organizationTypeSlug.includes("trades") || organizationTypeSlug.includes("solo-trader") || initialValues?.business_type === "solo_trader";
   const emptyOffice = (): OrganizationOffice => ({ name: "", address: "", state: "", postcode: "", latitude: null, longitude: null, contact_phone: "", contact_email: "" });
   const [form, setForm] = useState<OrganizationFormValues>({
@@ -170,14 +172,14 @@ const OrganizationModal = ({ initialValues, isSubmitting, enableMediaUpload = fa
             <option value="solo_trader">Trades and Professional</option>
           </select>
         </div>
-        <div className="col-md-6 fv-row mb-4">
+        {!isAbnVerifiedCategory && <div className="col-md-6 fv-row mb-4">
           <label className="form-label">Verification Status</label>
           <select className="form-select form-select-solid" value={form.business_verification_status} onChange={(e) => setForm((prev) => ({ ...prev, business_verification_status: e.target.value as OrganizationFormValues["business_verification_status"], is_verified: e.target.value === "verified" }))}>
             <option value="pending">Pending</option>
             <option value="verified">Verified</option>
             <option value="rejected">Rejected</option>
           </select>
-        </div>
+        </div>}
       </div>
       <div className="row">
         <div className="col-md-6 fv-row mb-4">
@@ -213,7 +215,7 @@ const OrganizationModal = ({ initialValues, isSubmitting, enableMediaUpload = fa
           </div>
         </div>
       )}
-      {showVerificationToggle && (
+      {showVerificationToggle && !isAbnVerifiedCategory && (
         <div className="fv-row mb-2">
           <label className="form-check form-switch form-check-custom form-check-solid">
             <input className="form-check-input" type="checkbox" checked={Boolean(form.is_verified)} onChange={(e) => setForm((prev) => ({ ...prev, is_verified: e.target.checked }))} />

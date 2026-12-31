@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Component, type ErrorInfo, type ReactNode, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Content } from "../../../_metronic/layout/components/content";
 import { PageHeader } from "../../modules/apps/shared_table/entity-list/components/header/PageHeader";
@@ -6,22 +6,28 @@ import { fetchBillingCurrentSubscriptionApi, verifyBillingCheckoutSessionApi } f
 import type { BillingCheckoutVerificationResponse, CompanySubscription } from "../../services/features/billing/billing.types";
 import { useAuth } from "../../modules/auth";
 
-const formatDate = (value?: string | null) => (value ? new Date(value).toLocaleDateString() : "N/A");
+const formatDate = (value?: string | null) => {
+  if (!value) return "N/A";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "N/A" : date.toLocaleDateString();
+};
 
 const formatMoney = (amount?: number | null, currency?: string | null) => {
   if (amount === null || amount === undefined) return "N/A";
+  const numericAmount = Number(amount);
+  if (!Number.isFinite(numericAmount)) return "N/A";
 
   try {
     return new Intl.NumberFormat(undefined, {
       style: "currency",
       currency: (currency ?? "AUD").toUpperCase(),
-    }).format(amount);
+    }).format(numericAmount);
   } catch {
-    return `${currency ?? "AUD"} ${amount.toFixed(2)}`;
+    return `${currency ?? "AUD"} ${numericAmount.toFixed(2)}`;
   }
 };
 
-export default function BillingSuccessPage() {
+function BillingSuccessContent() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [subscription, setSubscription] = useState<CompanySubscription | null>(null);
@@ -176,8 +182,8 @@ export default function BillingSuccessPage() {
               ) : null}
 
               <div className="d-flex flex-wrap gap-3">
-                <button type="button" className="btn btn-primary" onClick={() => navigate("/admin/billing")}>
-                  Go to Billing
+                <button type="button" className="btn btn-primary" onClick={() => navigate("/admin/invoices")}>
+                  Go to Invoices
                 </button>
                 <button type="button" className="btn btn-light" onClick={() => navigate("/admin/dashboard")}>
                   Go to Dashboard
@@ -189,4 +195,44 @@ export default function BillingSuccessPage() {
       </div>
     </Content>
   );
+}
+
+type BillingSuccessBoundaryProps = { children: ReactNode };
+type BillingSuccessBoundaryState = { hasError: boolean };
+
+class BillingSuccessBoundary extends Component<BillingSuccessBoundaryProps, BillingSuccessBoundaryState> {
+  state: BillingSuccessBoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(): BillingSuccessBoundaryState {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error("Billing success page failed to render.", error, info);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <Content>
+          <PageHeader title="Payment received" subtitle="We could not display the subscription details." />
+          <div className="card">
+            <div className="card-body p-8">
+              <p className="text-muted mb-4">Your payment may still be processing. Please open Billing or return to the dashboard to continue.</p>
+              <div className="d-flex gap-3">
+                <button type="button" className="btn btn-primary" onClick={() => window.location.assign("/admin/billing")}>Go to Billing</button>
+                <button type="button" className="btn btn-light" onClick={() => window.location.assign("/admin/dashboard")}>Go to Dashboard</button>
+              </div>
+            </div>
+          </div>
+        </Content>
+      );
+    }
+
+    return this.props.children;
+  }
+}
+
+export default function BillingSuccessPage() {
+  return <BillingSuccessBoundary><BillingSuccessContent /></BillingSuccessBoundary>;
 }

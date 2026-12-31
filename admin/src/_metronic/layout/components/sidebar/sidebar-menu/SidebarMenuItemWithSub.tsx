@@ -26,10 +26,18 @@ const SidebarMenuItemWithSub: React.FC<Props & WithChildren> = ({
   const isActive = getMenuMatchPaths(pathname, state).some((matchPath) =>
     [to, ...(activePaths ?? [])].some((path) => checkIsActive(matchPath, path.split(/[?#]/)[0])),
   )
-  const [isOpen, setIsOpen] = useState(isActive)
+  const storageKey = `briksy-sidebar-open:${title}`
+  const [isOpen, setIsOpen] = useState(() => {
+    if (typeof window === 'undefined') return isActive
+    const cached = window.localStorage.getItem(storageKey)
+    return cached === null ? isActive : cached === 'true'
+  })
   useEffect(() => {
     if (isActive) setIsOpen(true)
   }, [isActive])
+  useEffect(() => {
+    if (typeof window !== 'undefined') window.localStorage.setItem(storageKey, String(isOpen))
+  }, [isOpen, storageKey])
   const {config} = useLayout()
   const {app} = config
 

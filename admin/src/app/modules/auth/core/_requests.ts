@@ -92,6 +92,7 @@ export async function getPermissionsByToken() {
     enabled_modules?: string[];
     user?: {
       business_type?: string | null;
+      category?: string | null;
       business_verification_status?: string | null;
       subscription?: {
         organization_id?: string | null;
@@ -105,6 +106,7 @@ export async function getPermissionsByToken() {
       };
     };
     entitlements?: EntitlementModel;
+    category?: string | null;
     grouped: Array<{ module: string; permissions: Array<Record<string, unknown>> }>;
   }>>("/me/permissions");
 

@@ -310,6 +310,7 @@ const ModalShell = ({
                     className={`briksy-select-opt${isSel ? " is-selected" : ""}`}
                     onClick={() => {
                       Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")?.set?.call(openSelect.select, opt.value)
+                      openSelect.select.dispatchEvent(new Event("input", { bubbles: true }))
                       openSelect.select.dispatchEvent(new Event("change", { bubbles: true }))
                       setOpenSelect(null)
                     }}

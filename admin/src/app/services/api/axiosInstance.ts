@@ -60,6 +60,11 @@ axiosInstance.interceptors.response.use(
     if (response?.status === 403 && response.data?.code === "subscription_read_only") {
       window.dispatchEvent(new CustomEvent("briksy:subscription-read-only", { detail: { message: response.data?.message } }));
     }
+    if (response?.status === 403) {
+      error.message = response.data?.code === "subscription_read_only"
+        ? "This feature is paused while your subscription is inactive. Choose a plan to continue."
+        : "You do not currently have access to this feature. Please contact your administrator if you need access.";
+    }
     return Promise.reject(error);
   },
 );
