@@ -12,6 +12,7 @@ import { ErrorsPage } from '../modules/errors/ErrorsPage'
 import { Logout, AuthPage, useAuth } from '../modules/auth'
 import { getRoleHomeRoute } from '../modules/auth/core/roleRoutes'
 import { App } from '../App'
+import BillingSuccessPage from '../pages/billing/BillingSuccessPage'
 
 /**
  * Base URL of the website.
@@ -37,6 +38,9 @@ const AppRoutes: FC = () => {
         <Route element={<App />}>
           <Route path='error/*' element={<ErrorsPage />} />
           <Route path='logout' element={<Logout />} />
+          {/* Stripe can return before the admin session has hydrated. Keep
+              payment confirmation reachable even in that transition. */}
+          <Route path='admin/billing/success' element={<BillingSuccessPage />} />
           {hasAuthenticatedSession ? (
             <>
               <Route path='admin/login' element={<Navigate to={homeRoute} replace />} />

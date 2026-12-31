@@ -8,6 +8,7 @@ export interface AdminAuthState {
   permissions: string[]
   enabledModules: string[]
   businessType: string | null
+  businessCategory: string | null
   businessVerificationStatus: string | null
   entitlements: EntitlementModel | undefined
   isBootstrapping: boolean
@@ -19,6 +20,7 @@ const getInitialState = (): AdminAuthState => ({
   permissions: [],
   enabledModules: [],
   businessType: null,
+  businessCategory: null,
   businessVerificationStatus: null,
   entitlements: undefined,
   isBootstrapping: true,
@@ -38,6 +40,7 @@ const authSlice = createSlice({
       state.currentUser = action.payload
       state.permissions = action.payload?.permissions ?? []
       state.businessType = action.payload?.business_type ?? state.businessType
+      state.businessCategory = action.payload?.category ?? state.businessCategory
       state.businessVerificationStatus = action.payload?.business_verification_status ?? state.businessVerificationStatus
       state.entitlements = action.payload?.entitlements ?? state.entitlements
     },
@@ -61,19 +64,23 @@ const authSlice = createSlice({
       state,
       action: PayloadAction<{
         businessType?: string | null
+        businessCategory?: string | null
         businessVerificationStatus?: string | null
       }>,
     ) {
       state.businessType = action.payload.businessType ?? state.businessType
+      state.businessCategory = action.payload.businessCategory ?? state.businessCategory
       state.businessVerificationStatus =
         action.payload.businessVerificationStatus ?? state.businessVerificationStatus
 
       if (state.auth) {
         state.auth.business_type = state.businessType
+        state.auth.category = state.businessCategory
         state.auth.business_verification_status = state.businessVerificationStatus
       }
       if (state.currentUser) {
         state.currentUser.business_type = state.businessType
+        state.currentUser.category = state.businessCategory
         state.currentUser.business_verification_status = state.businessVerificationStatus
       }
     },
@@ -88,6 +95,7 @@ const authSlice = createSlice({
       state.permissions = []
       state.enabledModules = []
       state.businessType = null
+      state.businessCategory = null
       state.businessVerificationStatus = null
       state.entitlements = undefined
       state.isBootstrapping = false

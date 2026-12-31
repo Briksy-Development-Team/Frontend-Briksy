@@ -17,7 +17,7 @@ import { CheckoutLinkModal } from "./CheckoutLinkModal";
 import { InquiryStatusModal } from "./InquiryStatusModal";
 import { InquiryNoteModal } from "./InquiryNoteModal";
 
-const InquiryList = ({ rowActions, pricingOnly = false, auctionOnly = false, serviceOnly = false, agentOnly = false, view = "all" }: { rowActions?: any[]; pricingOnly?: boolean; auctionOnly?: boolean; serviceOnly?: boolean; agentOnly?: boolean; view?: string }) => {
+const InquiryList = ({ rowActions, pricingOnly = false, auctionOnly = false, serviceOnly = false, agentOnly = false, view = "all", refreshKey = 0 }: { rowActions?: any[]; pricingOnly?: boolean; auctionOnly?: boolean; serviceOnly?: boolean; agentOnly?: boolean; view?: string; refreshKey?: number }) => {
     const dispatch = useDispatch<AppDispatch>();
 
     const { isSuperAdmin } = useRoleAccess();
@@ -64,7 +64,7 @@ const InquiryList = ({ rowActions, pricingOnly = false, auctionOnly = false, ser
         filters: { ...p.filters, ...viewFilters, ...(source ? { lead_source: source } : {}) },
     });
     const { params, handleParamsChange } = useEntityTable(
-        (p) => dispatch(fetchInquiries(withSource(p))), undefined, source,
+        (p) => dispatch(fetchInquiries(withSource(p))), undefined, `${source ?? "all"}-${refreshKey}`,
     );
 
     return (
@@ -107,8 +107,9 @@ export default function InquiryPage() {
     const [selectedInquiry, setSelectedInquiry] = useState<any | null>(null);
     const [statusInquiry, setStatusInquiry] = useState<any | null>(null);
     const [noteInquiry, setNoteInquiry] = useState<any | null>(null);
+    const [refreshKey, setRefreshKey] = useState(0);
     const rowActions = [{ label: "Add Note", onClick: (row: any) => { setNoteInquiry(row); } }, ...(isSuperAdmin ? [{ label: "Create Checkout Link", permission: "plan.update", onClick: (row: any) => { setSelectedInquiry(row); } }, { label: "Change Status", permission: "plan.update", onClick: (row: any) => { setStatusInquiry(row); } }] : [])];
     return (
-        <><Routes><Route index element={<InquiryList rowActions={rowActions} pricingOnly={pricingOnly} auctionOnly={auctionOnly} serviceOnly={serviceOnly} agentOnly={agentOnly} view={view} />} /><Route path=":id" element={<GenericDetailPage rowActions={rowActions} />} /></Routes>{selectedInquiry && <CheckoutLinkModal inquiry={selectedInquiry} onClose={() => setSelectedInquiry(null)} />}{statusInquiry && <InquiryStatusModal inquiry={statusInquiry} onClose={() => setStatusInquiry(null)} />}{noteInquiry && <InquiryNoteModal inquiry={noteInquiry} onClose={() => setNoteInquiry(null)} onAdded={(note) => { setNoteInquiry((current: any) => current ? { ...current, notes: [note, ...(current.notes ?? [])] } : current); }} />}</>
+        <><Routes><Route index element={<InquiryList rowActions={rowActions} pricingOnly={pricingOnly} auctionOnly={auctionOnly} serviceOnly={serviceOnly} agentOnly={agentOnly} view={view} refreshKey={refreshKey} />} /><Route path=":id" element={<GenericDetailPage rowActions={rowActions} refreshKey={refreshKey} />} /></Routes>{selectedInquiry && <CheckoutLinkModal inquiry={selectedInquiry} onClose={() => setSelectedInquiry(null)} />}{statusInquiry && <InquiryStatusModal inquiry={statusInquiry} onClose={() => setStatusInquiry(null)} onUpdated={() => setRefreshKey((current) => current + 1)} />}{noteInquiry && <InquiryNoteModal inquiry={noteInquiry} onClose={() => setNoteInquiry(null)} onAdded={(note) => { setNoteInquiry((current: any) => current ? { ...current, notes: [note, ...(current.notes ?? [])] } : current); }} />}</>
     );
 }

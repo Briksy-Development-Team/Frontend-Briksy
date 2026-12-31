@@ -37,11 +37,23 @@ export type PricingInquiryPayload = {
   email: string;
   phone: string;
   company_name: string;
+  abn: string;
   message: string;
 };
 
 export const createPricingInquiry = async (payload: PricingInquiryPayload) => {
   const response = await api.post('/pricing-inquiries', payload);
+  return response.data;
+};
+
+export type PricingInquiryAbnVerification = {
+  valid: boolean;
+  entityName?: string | null;
+  message?: string | null;
+};
+
+export const verifyPricingInquiryAbn = async (abn: string): Promise<PricingInquiryAbnVerification> => {
+  const response = await api.post<PricingInquiryAbnVerification>('/auth/verify-abn', { abn });
   return response.data;
 };
 

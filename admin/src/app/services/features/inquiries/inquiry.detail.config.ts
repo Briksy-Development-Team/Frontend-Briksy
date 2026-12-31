@@ -42,10 +42,9 @@ export const inquiryDetailConfig: DetailConfig<any> = {
         { label: "Customer Name", accessor: "seeker_name", colSpan: 6 },
         { label: "Customer Email", accessor: (data) => createElement(InquiryContactAction, { value: data?.seeker_email, kind: "email" }), colSpan: 6 },
         { label: "Customer Phone", accessor: (data) => createElement(InquiryContactAction, { value: data?.seeker_phone, kind: "phone" }), colSpan: 6 },
-        { label: "Company", accessor: "company_name", colSpan: 6 },
+        { label: "ABN", accessor: "abn", colSpan: 6 },
         { label: "Requested Plan", accessor: "plan_name", colSpan: 6 },
         { label: "Status", accessor: "status", colSpan: 6 },
-        { label: "Interested In", accessor: (data) => (data?.interested_in ?? []).join(", ") || "—", colSpan: 12 },
       ],
     },
     {
@@ -56,7 +55,7 @@ export const inquiryDetailConfig: DetailConfig<any> = {
       fields: [
         { label: "Property", accessor: "property_title", colSpan: 12 },
         { label: "Address", accessor: "property_address", colSpan: 12 },
-        { label: "Company", accessor: "organization_name", colSpan: 12 },
+        { label: "Company", accessor: "company_name", colSpan: 12 },
       ],
     },
     {

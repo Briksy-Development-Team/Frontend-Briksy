@@ -699,11 +699,15 @@ const PrivateRoutes = () => {
         <Route
           path="/admin/billing/success"
           element={
-            <RoleGuard allow={["admin", "admin_staff"]}>
-              <SuspensedView>
-                <BillingSuccessPage />
-              </SuspensedView>
-            </RoleGuard>
+            // Stripe returns here immediately after payment. Do not apply the
+            // admin role guard before the session/role hydration has finished;
+            // newly created buyer-agent accounts can otherwise enter the
+            // login redirect loop and render a blank page. The success page
+            // only verifies the authenticated checkout session and provides
+            // navigation back into the protected portal.
+            <SuspensedView>
+              <BillingSuccessPage />
+            </SuspensedView>
           }
         />
 

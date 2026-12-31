@@ -24,6 +24,10 @@ export const listingSummaries = {
   propertyApprovals: { endpoint: "/super-admin/properties", resetKeys: ["verified_only", "listing_purpose", "transaction_status", "state", "suburb", "postcode", "property_type_id"] },
   projects: summary("builder-projects", "status", publication),
   organizations: summary("organizations", "business_verification_status", verification),
+  abnVerifiedOrganizations: summary("organizations", "business_verification_status", [
+    { label: "Verified", value: "verified" },
+    { label: "Rejected", value: "rejected" },
+  ]),
   services: summary("services", "is_active", active),
   propertyOffers: summary("property-offers", "is_active", active),
   serviceOffers: summary("service-offers", "is_active", active),

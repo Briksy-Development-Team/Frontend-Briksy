@@ -18,9 +18,17 @@ export const CheckoutLinkModal = ({ inquiry, onClose }: { inquiry: any; onClose:
     void fetchPlansApi().then(({ plans: values }) => {
       const activePlans = values.filter((plan) => plan.is_active !== false);
       setPlans(activePlans);
-      const firstFamily = activePlans.find((plan) => plan.plan_family)?.plan_family ?? "";
-      setPlanFamily(firstFamily);
-      setPlanId(activePlans.find((plan) => plan.plan_family === firstFamily)?.id ?? "");
+      // The inquiry already stores the exact plan selected on the pricing
+      // page. Use that plan as the default instead of the first family
+      // returned by the API (which can be Buyer Agent and caused Builder and
+      // Trades enquiries to be converted to the wrong plan).
+      const requestedPlan = inquiry.plan_id
+        ? activePlans.find((plan) => plan.id === inquiry.plan_id)
+        : undefined;
+      const initialPlan = requestedPlan ?? activePlans.find((plan) => plan.plan_family);
+      const initialFamily = initialPlan?.plan_family ?? "";
+      setPlanFamily(initialFamily);
+      setPlanId(initialPlan?.id ?? "");
     }).catch(() => setError("Unable to load plans."));
   }, []);
 

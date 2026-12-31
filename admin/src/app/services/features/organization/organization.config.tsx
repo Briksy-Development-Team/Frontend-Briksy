@@ -26,7 +26,9 @@ export const organizationConfig = {
     {
       Header: "Verification",
       accessor: "business_verification_status",
-      Cell: ({ value }) => (value ? String(value) : "pending"),
+      Cell: ({ row, value }) => ["trades-professionals", "builders"].includes(String(row?.type?.slug ?? ""))
+        ? (row?.abn_verified ? "verified" : "not verified")
+        : (value ? String(value) : "pending"),
     },
     {
       Header: "Category",

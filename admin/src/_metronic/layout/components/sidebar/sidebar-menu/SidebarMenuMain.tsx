@@ -37,6 +37,7 @@ const buildMarketplaceMenu = ({
       title: "Property Management",
       icon: "/media/icons/duotune/iconsnew/prom.svg",
       children: [
+        { title: "Organisations", to: `${portalBase}/companies/organization/property-owners` },
         { title: "Properties", to: `${portalBase}/property-management` },
         { title: "Property Approvals", to: `${portalBase}/property-management?approvals=1` },
         { title: "Property Map", to: `${portalBase}/property-map` },
@@ -123,7 +124,21 @@ const SidebarMenuMain = () => {
   const { isSuperAdmin, isAdmin } = useRoleAccess();
   const { hasPermission } = usePermissionAccess();
   const { hasModule } = useModuleAccess();
-  const { entitlements } = useAuth();
+  const { entitlements, businessCategory } = useAuth();
+  // The dashboard and sidebar can hydrate at slightly different times after
+  // checkout. Keep the portal-specific navigation tied to the resolved plan
+  // family instead of showing the buyer-agent profile by default.
+  const planFamily = String(entitlements?.plan?.family ?? "").toLowerCase();
+  const normalizedCategory = String(businessCategory ?? "").toLowerCase();
+  // The organization category is authoritative. A plan name/family can be
+  // stale during checkout or migration, and must not turn a real-estate
+  // account into a trades or buyer-agent portal.
+  const isRealEstateAdmin = isAdmin && ["real-estate", "property-management"].includes(normalizedCategory);
+  const isTradesAdmin = isAdmin && !isRealEstateAdmin && (planFamily === "trades_professional" || normalizedCategory === "trades-professionals");
+  const isBuyerAdmin = isAdmin && !isRealEstateAdmin && (planFamily === "buyers_agent" || ["buyers-agent", "real-estate-agent"].includes(normalizedCategory));
+  const propertyModuleEnabled = hasModule("property_management") || isRealEstateAdmin;
+  const inquiryModuleEnabled = hasModule("inquiry_management") || isRealEstateAdmin;
+  const serviceModuleEnabled = hasModule("service_management") || isTradesAdmin;
   const promoOffersEnabled = !isSuperAdmin && Boolean(entitlements?.features?.promo_offers?.enabled);
   const portalBase = getRolePortalBaseRoute(
     isSuperAdmin ? ["super_admin"] : isAdmin ? ["admin"] : [],
@@ -193,7 +208,7 @@ const SidebarMenuMain = () => {
 
           {(hasPermission("user.view") || hasPermission("company.view")) && (
             <>
-            <SidebarMenuItemWithSub to={`${portalBase}/endusers`} title="User Management" fontIcon="bi-people" icon="/media/icons/duotune/iconsnew/user.svg" activePaths={[`${portalBase}/staff`, `${portalBase}/companies`]}>
+            <SidebarMenuItemWithSub to={`${portalBase}/endusers`} title="User Management" fontIcon="bi-people" icon="/media/icons/duotune/iconsnew/user.svg" activePaths={[`${portalBase}/staff`]}>
               {hasPermission("user.view") && <>
                 <SidebarMenuItem to={`${portalBase}/endusers`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="End Users" fontIcon="bi-layers" />
                 <SidebarMenuItem to={`${portalBase}/staff`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Platform Staff" fontIcon="bi-layers" />
@@ -245,11 +260,11 @@ const SidebarMenuMain = () => {
 
       {isAdmin && (
         <>
-          {hasModule("inquiry_management") && (
+          {inquiryModuleEnabled && (
             <SidebarMenuItemWithSub to={`${portalBase}/inquiry`} title="Enquiries" fontIcon="bi-archive" icon="/media/icons/duotune/iconsnew/proe.svg">
-              {(hasModule("property_management") || hasModule("builder_management")) && <SidebarMenuItem to={`${portalBase}/inquiry`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Real Estate Enquiries" fontIcon="bi-layers" />}
+              {(propertyModuleEnabled || hasModule("builder_management")) && <SidebarMenuItem to={`${portalBase}/inquiry`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Real Estate Enquiries" fontIcon="bi-layers" />}
               {hasModule("builder_management") && <SidebarMenuItem to={`${portalBase}/builder-enquiries`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Home Design Enquiries" fontIcon="bi-layers" />}
-              {(hasModule("property_management") || hasModule("builder_management")) && <>
+              {(propertyModuleEnabled || hasModule("builder_management")) && <>
                 <SidebarMenuItem to={`${portalBase}/auction-inquiries`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Auction Enquiries" fontIcon="bi-layers" />
               </>}
               {hasModule("service_management") && <SidebarMenuItem to={`${portalBase}/service-inquiries`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Service Enquiries" fontIcon="bi-layers" />}
@@ -265,7 +280,7 @@ const SidebarMenuMain = () => {
               icon="/media/icons/duotune/iconsnew/"
             />
           )}
-          {(hasModule("property_management") || hasModule("builder_management")) && hasPermission("user.view") && (
+          {(propertyModuleEnabled || hasModule("builder_management")) && hasPermission("user.view") && (
             <SidebarMenuItem
               to={`${portalBase}/agent-profiles`}
               title="Agent Profiles"
@@ -298,7 +313,7 @@ const SidebarMenuMain = () => {
               <SidebarMenuItem to={`${portalBase}/builder-projects`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Builder Projects" fontIcon="bi-layers" />
             </SidebarMenuItemWithSub>
           )}
-          {(hasModule("property_management") || hasModule("builder_management")) && hasPermission("property.view") && (
+          {(propertyModuleEnabled || hasModule("builder_management")) && hasPermission("property.view") && (
             <>
               <SidebarMenuItem
                 to={`${portalBase}/property-management`}
@@ -318,7 +333,7 @@ const SidebarMenuMain = () => {
             <SidebarMenuItem to={`${portalBase}/property-amenities`} title="Property Amenities" fontIcon="bi-tags" icon="/media/icons/duotune/iconsnew/prom.svg" />
           )}
 
-          {hasModule("service_management") && hasPermission("service.view") && (
+          {serviceModuleEnabled && hasPermission("service.view") && (
             <>
               <SidebarMenuItem
                 to={`${portalBase}/services`}
@@ -347,7 +362,12 @@ const SidebarMenuMain = () => {
               <SidebarMenuItem to={`${portalBase}/buyer-briefs`} excludePaths={[`${portalBase}/buyer-briefs/profile`]} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Buyer Briefs" fontIcon="bi-layers" />
             </SidebarMenuItemWithSub>
           )} */}
-          <SidebarMenuItem exact to={`${portalBase}/buyer-briefs/profile`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Agency Profile" fontIcon="bi-layers" />
+          {(isBuyerAdmin || (!isTradesAdmin && !planFamily && !normalizedCategory)) && (
+            <SidebarMenuItem exact to={`${portalBase}/buyer-briefs/profile`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Agency Profile" fontIcon="bi-layers" />
+          )}
+          {/* Trades & Professionals manage their public details through the
+              onboarding/profile flow, so keep Business Profile out of this
+              admin navigation for now. */}
           <SidebarMenuItem
             to={`${portalBase}/billing`}
             title="Pricing Plans"

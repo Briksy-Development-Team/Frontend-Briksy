@@ -16,6 +16,7 @@ type AuthContextProps = {
   permissions: string[]
   enabledModules: string[]
   businessType: string | null
+  businessCategory: string | null
   businessVerificationStatus: string | null
   entitlements: UserModel['entitlements']
   isBootstrapping: boolean
@@ -75,6 +76,7 @@ const mapAuthResponse = (response: AuthResponse): AuthModel => ({
       dispatch(
         setBusinessProfile({
           businessType: permissions.data.user?.business_type ?? null,
+          businessCategory: permissions.data.category ?? permissions.data.user?.category ?? null,
           businessVerificationStatus:
             permissions.data.user?.business_verification_status ?? null,
         }),
@@ -166,6 +168,7 @@ const useAuth = (): AuthContextProps => {
     dispatch(setEnabledModules(freshModules))
     dispatch(setBusinessProfile({
       businessType: permissionResponse.data.user?.business_type ?? null,
+      businessCategory: permissionResponse.data.category ?? permissionResponse.data.user?.category ?? null,
       businessVerificationStatus: permissionResponse.data.user?.business_verification_status ?? null,
     }))
     dispatch(setEntitlements(freshEntitlements))
@@ -210,6 +213,7 @@ const useAuth = (): AuthContextProps => {
     dispatch(
       setBusinessProfile({
         businessType: permissions.data.user?.business_type ?? null,
+        businessCategory: permissions.data.category ?? permissions.data.user?.category ?? null,
         businessVerificationStatus:
           permissions.data.user?.business_verification_status ?? null,
       }),
@@ -268,6 +272,7 @@ const useAuth = (): AuthContextProps => {
     dispatch(
       setBusinessProfile({
         businessType: permissions.data.user?.business_type ?? null,
+        businessCategory: permissions.data.category ?? permissions.data.user?.category ?? null,
         businessVerificationStatus:
           permissions.data.user?.business_verification_status ?? null,
       }),
@@ -283,6 +288,7 @@ const useAuth = (): AuthContextProps => {
     permissions: authState.permissions,
     enabledModules: authState.enabledModules,
     businessType: authState.businessType,
+    businessCategory: authState.businessCategory,
     businessVerificationStatus: authState.businessVerificationStatus,
     entitlements: authState.entitlements,
     isBootstrapping: authState.isBootstrapping,

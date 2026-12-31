@@ -59,20 +59,20 @@ const CategoryDashboard = ({ summary }: Props) => {
     },
     "real-estate-agent": {
       title: "Briksy Control Center",
-      description: "Manage your agent brief and enquiry activity.",
+      description: "Manage buyer briefs, preferences, and enquiry activity.",
       metrics: [
         { label: "Team Members", value: summary.metrics.team_members, trend: computeTrend(rows, "team_members") },
-        { label: "Agent Briefs", value: summary.metrics.buyer_briefs ?? 0, trend: computeTrend(rows, "buyer_briefs") },
+        { label: "Buyer Briefs", value: summary.metrics.buyer_briefs ?? 0, trend: computeTrend(rows, "buyer_briefs") },
         { label: "New Enquiries", value: summary.metrics.new_inquiries, trend: computeTrend(rows, "inquiries") },
       ],
-      chartTitle: "Agent Activity",
-      chartSubtitle: "Briefs and enquiries created over the last six months",
+      chartTitle: "Buyer Network Activity",
+      chartSubtitle: "Buyer briefs and enquiries created over the last six months",
       series: [
-        { name: "Briefs", data: rows.map((row) => row.buyer_briefs), color: "#bf9f7d" },
+        { name: "Buyer Briefs", data: rows.map((row) => row.buyer_briefs), color: "#bf9f7d" },
         { name: "Enquiries", data: rows.map((row) => row.inquiries), color: "#df4235" },
       ],
-      link: "/admin/buyer-management",
-      linkLabel: "Manage Agent Briefs",
+      link: "/admin/buyer-briefs",
+      linkLabel: "Manage Buyer Briefs",
     },
     builders: {
       title: "Briksy Control Center",

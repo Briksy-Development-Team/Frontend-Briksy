@@ -21,6 +21,8 @@ type OrganizationPageProps = {
     typeSlugs?: string[];
     businessTypes?: Array<"organisation" | "company" | "solo_trader">;
     addonFeature?: string;
+    planFamily?: string;
+    activeSubscriptionOnly?: boolean;
 };
 
 const OrganizationPage = ({
@@ -30,6 +32,8 @@ const OrganizationPage = ({
     typeSlugs,
     businessTypes,
     addonFeature,
+    planFamily,
+    activeSubscriptionOnly,
 }: OrganizationPageProps) => {
     const dispatch = useDispatch<AppDispatch>();
     const navigate = useNavigate();
@@ -42,7 +46,11 @@ const OrganizationPage = ({
     const resolvedTitle = title ?? "Organisations";
     const resolvedSubtitle = subtitle ?? "All registered organisations and companies";
     const resolvedTypeSlugs = typeSlugs ?? [];
-    const resolvedBusinessTypes = businessTypes ?? ["organisation", "company"];
+    const resolvedBusinessTypes = businessTypes ?? (
+        typeSlugs?.includes("trades-professionals")
+            ? ["organisation", "company", "solo_trader"]
+            : ["organisation", "company"]
+    );
     const { data, total, error, loading } = useSelector((s: RootState) => s.organization);
 
     useEffect(() => {
@@ -57,6 +65,8 @@ const OrganizationPage = ({
         business_type: resolvedBusinessTypes,
         ...(resolvedTypeSlugs.length ? { type_slug: resolvedTypeSlugs } : {}),
         ...(addonFeature ? { addon_feature: addonFeature } : {}),
+        ...(planFamily ? { plan_family: planFamily } : {}),
+        ...(activeSubscriptionOnly ? { active_subscription: "1" } : {}),
     };
 
     const { params, handleParamsChange } = useEntityTable(
@@ -88,8 +98,19 @@ const OrganizationPage = ({
             : []),
         ...(externalRowActions || []),
     ];
-    const isTradesProfessional = typeSlugs?.includes("trades-professionals") || businessTypes?.includes("solo_trader");
+    const isAbnVerifiedCategory = typeSlugs?.some((slug) => ["trades-professionals", "builders", "buyers-agent"].includes(slug))
+        || businessTypes?.includes("solo_trader")
+        || location.pathname.endsWith("/organization/trades-professionals")
+        || location.pathname.endsWith("/organization/builders")
+        || location.pathname.endsWith("/organization/buyers-agent")
+        || Boolean(planFamily)
+        || resolvedTitle.toLowerCase().includes("trades & professionals")
+        || resolvedTitle.toLowerCase() === "builders";
+    const isTradesProfessional = typeSlugs?.includes("trades-professionals") || location.pathname.endsWith("/organization/trades-professionals") || resolvedTitle.toLowerCase().includes("trades & professionals");
     const entityName = addonFeature ? "organisations" : isTradesProfessional ? "professionals" : typeSlugs?.includes("builders") ? "builders" : "agencies";
+    const organizationFilters = isAbnVerifiedCategory
+        ? organizationConfig.filters.filter((filter) => filter.key !== "business_verification_status")
+        : organizationConfig.filters;
 
     if (error) return (
         <Content>
@@ -117,7 +138,9 @@ const OrganizationPage = ({
     return (
         <Content>
             <EntityList
-                listingSummary={isSuperAdmin ? listingSummaries.organizations : undefined}
+                listingSummary={isSuperAdmin
+                    ? (isAbnVerifiedCategory ? listingSummaries.abnVerifiedOrganizations : listingSummaries.organizations)
+                    : undefined}
                 title={resolvedTitle}
                 subtitle={resolvedSubtitle}
                 breadcrumbs={["Organisations", "Agents", resolvedTitle]}
@@ -128,7 +151,7 @@ const OrganizationPage = ({
                 params={params}
                 onParamsChange={handleOrganizationParamsChange}
                 columns={organizationConfig.columns}
-                filtersConfig={organizationConfig.filters}
+                filtersConfig={organizationFilters}
                 enableRowClick
                 getRowLink={(row) =>
                     isSuperAdmin

@@ -4,7 +4,7 @@ import { ModalShell } from "../../../../modules/apps/component/ModalShell";
 import type { ServiceList, ServiceFormValues } from "../service_list.types";
 import { deleteServiceMediaApi, fetchServiceCategoriesApi, type ServiceCategoryOption } from "../service_list.api";
 import { ServiceAreaGeometryEditor } from "./ServiceAreaGeometryEditor";
-import type { ServiceAreaGeometry } from "../serviceAreaGeometry";
+import { serviceAreaGeometryFromSelections, type ServiceAreaGeometry } from "../serviceAreaGeometry";
 import { fetchAdminDashboardSummary } from "../../dashboard/dashboard.api";
 import { fetchCurrentOrganizationApi } from "../../organization/organization.api";
 import { useAuth, useRoleAccess } from "../../../../modules/auth";
@@ -46,16 +46,16 @@ const ServiceModal = ({
     const [existingVideos, setExistingVideos] = useState(initialValues?.videos ?? []);
     const [existingReels, setExistingReels] = useState(initialValues?.shorts ?? []);
     const [serviceAreaEnabled, setServiceAreaEnabled] = useState(isSuperAdmin);
-    const [serviceAreaLimit, setServiceAreaLimit] = useState<number | null>(null);
-    const [serviceAreasUsed, setServiceAreasUsed] = useState<number | null>(null);
     const [categories, setCategories] = useState<ServiceCategoryOption[]>([]);
     const [organizationCategory, setOrganizationCategory] = useState<ServiceCategoryOption | null>(null);
+    const [organizationCategoryLoading, setOrganizationCategoryLoading] = useState(!isSuperAdmin);
+    const initialCategory = normaliseCategory(initialValues?.category ?? initialValues?.service_category?.name ?? initialValues?.name);
     const [form, setForm] = useState<ServiceFormValues>({
         service_category_id: initialValues?.service_category_id ?? initialValues?.service_category?.id ?? "",
         name: initialValues?.name ?? "",
         slug: initialValues?.slug ?? initialValues?.category ?? "",
         description: initialValues?.description ?? "",
-        category: normaliseCategory(initialValues?.category),
+        category: initialCategory,
         service_area: initialValues?.service_area ?? "",
         service_area_geometry: initialValues?.service_area_geometry ?? null,
         is_active: initialValues?.is_active ?? true,
@@ -67,7 +67,7 @@ const ServiceModal = ({
             name: initialValues?.name ?? "",
             slug: initialValues?.slug ?? initialValues?.category ?? "",
             description: initialValues?.description ?? "",
-            category: normaliseCategory(initialValues?.category),
+            category: normaliseCategory(initialValues?.category ?? initialValues?.service_category?.name ?? initialValues?.name),
             service_area: initialValues?.service_area ?? "",
             service_area_geometry: initialValues?.service_area_geometry ?? null,
             is_active: initialValues?.is_active ?? true,
@@ -91,8 +91,6 @@ const ServiceModal = ({
             .then((summary) => {
                 if (!active) return;
                 setServiceAreaEnabled(Boolean(summary.capabilities?.service_areas));
-                setServiceAreaLimit(summary.service_area_limit ?? null);
-                setServiceAreasUsed(summary.metrics.service_regions ?? 0);
             })
             .catch(() => {
                 if (active) setServiceAreaEnabled(false);
@@ -106,6 +104,7 @@ const ServiceModal = ({
     useEffect(() => {
         if (isSuperAdmin) {
             setOrganizationCategory(null);
+            setOrganizationCategoryLoading(false);
             return;
         }
 
@@ -114,6 +113,7 @@ const ServiceModal = ({
             .then((organization) => {
                 if (!active) return;
                 const category = organization?.service_category;
+                setOrganizationCategoryLoading(false);
                 if (category?.id) {
                     const lockedCategory: ServiceCategoryOption = {
                         id: category.id,
@@ -132,7 +132,10 @@ const ServiceModal = ({
                 }
             })
             .catch(() => {
-                if (active) setOrganizationCategory(null);
+                if (active) {
+                    setOrganizationCategory(null);
+                    setOrganizationCategoryLoading(false);
+                }
             });
 
         return () => {
@@ -214,7 +217,7 @@ const ServiceModal = ({
             }
             isSubmitting={isSubmitting}
             submitLabel={initialValues ? "Update Service" : "Create Service"}
-            isValid={Boolean((isSuperAdmin ? form.service_category_id : organizationCategory?.id) && form.category?.trim())}
+            isValid={Boolean(form.category?.trim() && (isSuperAdmin ? form.service_category_id : organizationCategory?.id))}
         >
             <div className="fv-row mb-7">
                 <label className="required form-label">Category</label>
@@ -241,15 +244,14 @@ const ServiceModal = ({
                         <div className="form-text">Select the category that best describes this service.</div>
                     </>
                 ) : (
-                    <>
+                    organizationCategory ? <>
                         <input
                             className="form-control form-control-solid"
-                            value={organizationCategory?.name ?? "Loading onboarding category…"}
+                            value={organizationCategory.name}
                             readOnly
-                            disabled={!organizationCategory}
                         />
                         <div className="form-text">This service is locked to your business category selected during onboarding.</div>
-                    </>
+                    </> : organizationCategoryLoading ? <input className="form-control form-control-solid" value="Loading onboarding category…" readOnly disabled /> : <div className="alert alert-warning mb-0">Your professional category is not configured. Complete onboarding before adding or editing services.</div>
                 )}
             </div>
 
@@ -270,7 +272,11 @@ const ServiceModal = ({
             </div>
 
             <div className="fv-row mt-6">
-                {serviceAreaEnabled ? <AustralianServiceAreaSelect value={form.service_area ?? ""} onChange={(value) => setForm((current) => ({ ...current, service_area: value }))} limit={serviceAreaLimit} /> : <><label className="form-label">Service Area</label><div className="form-text text-warning">Service area coverage is not included in your current plan.</div></>}
+                {serviceAreaEnabled ? <AustralianServiceAreaSelect value={form.service_area ?? ""} onChange={(value) => setForm((current) => ({
+                    ...current,
+                    service_area: value,
+                    service_area_geometry: serviceAreaGeometryFromSelections(value),
+                }))} /> : <><label className="form-label">Service Area</label><div className="form-text text-warning">Service area coverage is not included in your current plan.</div></>}
             </div>
 
             <MarketingReelsSection existing={existingReels} selected={marketingReels} limit={allowance.reels} included={allowance.reelsIncluded} onChange={setMarketingReels} onDelete={async (id) => { await deleteMarketingReelApi(id); setExistingReels((items) => items.filter((item) => item.id !== id)); }} />
