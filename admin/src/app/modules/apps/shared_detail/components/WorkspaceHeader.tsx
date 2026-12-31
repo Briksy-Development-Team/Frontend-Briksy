@@ -180,7 +180,12 @@ export default function WorkspaceHeader<T>({ config, data, rowActions }: Props<T
                     cursor: "pointer",
                   }}
                 >
-                  {isEdit && <span style={{ fontSize: 11.5 }}>✎</span>}
+                  {isEdit && (
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg>
+                  )}
                   <span>{action.label}</span>
                 </button>
               );
@@ -204,7 +209,10 @@ export default function WorkspaceHeader<T>({ config, data, rowActions }: Props<T
                     cursor: "pointer",
                   }}
                 >
-                  More ▾
+                  <span>More</span>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ms-1">
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
                 </button>
                 {actionsOpen && (
                   <div

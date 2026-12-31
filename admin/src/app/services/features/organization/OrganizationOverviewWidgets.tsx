@@ -38,7 +38,13 @@ export function OfficesCard({ data, onTriggerAction }: { data: OrgData; onTrigge
 
       {offices.length === 0 ? (
         <div className="py-6 text-center" style={{ color: "#7a6b5d" }}>
-          <div className="mb-2" style={{ fontSize: 18 }}>🏢</div>
+          <div className="mb-2 d-inline-flex align-items-center justify-content-center" style={{ color: "#8c7d6e" }}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="4" y="2" width="16" height="20" rx="2" />
+              <path d="M9 22v-4h6v4" />
+              <path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01" />
+            </svg>
+          </div>
           <div className="fw-semibold" style={{ fontSize: 13, color: "#1f160d" }}>No linked offices</div>
           <div style={{ fontSize: 12, marginTop: 2 }}>No office relationship is available for this organization.</div>
         </div>
@@ -137,10 +143,15 @@ export function SubscriptionCard({ data, onTriggerAction }: { data: OrgData; onT
         <button
           type="button"
           onClick={() => onTriggerAction("Change plan")}
-          className="mt-3 w-100"
+          className="mt-3 w-100 d-inline-flex align-items-center justify-content-center gap-2"
           style={{ background: "#ffffff", border: "1px solid #dfd6ca", borderRadius: 8, padding: "7px 12px", fontSize: 12.5, fontWeight: 500, color: "#1f160d", cursor: "pointer" }}
         >
-          ⚙ Change plan
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2" />
+            <polyline points="2 17 12 22 22 17" />
+            <polyline points="2 12 12 17 22 12" />
+          </svg>
+          <span>Change plan</span>
         </button>
       )}
     </div>
@@ -149,11 +160,60 @@ export function SubscriptionCard({ data, onTriggerAction }: { data: OrgData; onT
 
 export function QuickActionsCard({ onSelectTab, onTriggerAction }: { onSelectTab?: (tab: string) => void; onTriggerAction?: (m: string) => void }) {
   const actions = [
-    { label: "Set follow-up", onClick: () => onTriggerAction?.("Edit") },
-    { label: "Create ticket", onClick: () => onTriggerAction?.("Edit") },
-    { label: "Verification", onClick: () => onTriggerAction?.("Verify") ?? onTriggerAction?.("Edit") },
-    { label: "Billing", onClick: () => onTriggerAction?.("Edit") },
-    { label: "Staff", onClick: () => onSelectTab?.("staff") },
+    {
+      label: "Set follow-up",
+      onClick: () => onTriggerAction?.("Edit"),
+      icon: (
+        <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+      ),
+    },
+    {
+      label: "Create ticket",
+      onClick: () => onTriggerAction?.("Edit"),
+      icon: (
+        <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+          <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+        </svg>
+      ),
+    },
+    {
+      label: "Verification",
+      onClick: () => onTriggerAction?.("Verify") ?? onTriggerAction?.("Edit"),
+      icon: (
+        <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          <path d="m9 12 2 2 4-4" />
+        </svg>
+      ),
+    },
+    {
+      label: "Billing",
+      onClick: () => onSelectTab?.("billing") ?? onTriggerAction?.("Edit"),
+      icon: (
+        <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="2" y="5" width="20" height="14" rx="2" />
+          <line x1="2" y1="10" x2="22" y2="10" />
+        </svg>
+      ),
+    },
+    {
+      label: "Staff",
+      onClick: () => onSelectTab?.("staff"),
+      icon: (
+        <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <line x1="19" y1="8" x2="19" y2="14" />
+          <line x1="22" y1="11" x2="16" y2="11" />
+        </svg>
+      ),
+    },
   ];
 
   return (
@@ -167,9 +227,11 @@ export function QuickActionsCard({ onSelectTab, onTriggerAction }: { onSelectTab
             key={a.label}
             type="button"
             onClick={a.onClick}
+            className="d-inline-flex align-items-center gap-2"
             style={{ background: "#ffffff", border: "1px solid #e2d9ce", borderRadius: 8, padding: "6px 11px", fontSize: 12, fontWeight: 500, color: "#1f160d", cursor: "pointer" }}
           >
-            {a.label}
+            <span className="d-inline-flex" style={{ color: "#5c4e41" }}>{a.icon}</span>
+            <span>{a.label}</span>
           </button>
         ))}
       </div>

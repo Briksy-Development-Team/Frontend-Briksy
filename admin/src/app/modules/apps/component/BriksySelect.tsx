@@ -57,8 +57,12 @@ export const BriksySelect = ({
           className="briksy-select-menu"
           style={{
             ...(openAbove ? { bottom: window.innerHeight - rect.top + 6 } : { top: rect.bottom + 6 }),
-            left: Math.min(rect.left, window.innerWidth - Math.max(rect.width, compact ? 130 : 180) - 12),
-            width: Math.max(rect.width, compact ? 130 : 180),
+            ...(rect.left + 240 > window.innerWidth - 12
+              ? { right: Math.max(12, window.innerWidth - rect.right) }
+              : { left: Math.max(12, rect.left) }),
+            minWidth: Math.max(rect.width, 220),
+            maxWidth: "min(340px, calc(100vw - 24px))",
+            width: "max-content",
           }}
         >
           <div className="briksy-select-header">

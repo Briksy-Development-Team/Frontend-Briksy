@@ -78,9 +78,23 @@ export default function InfoCard<T>({ config, data, onTriggerAction, editActionL
             <button
               type="button"
               onClick={handleEdit}
-              style={{ background: "none", border: "none", padding: 0, fontSize: 12, fontWeight: 500, color: "#1f160d", cursor: "pointer" }}
+              className="d-inline-flex align-items-center gap-1"
+              style={{
+                background: "#ffffff",
+                border: "1px solid #e2d9ce",
+                borderRadius: 7,
+                padding: "4px 10px",
+                fontSize: 12,
+                fontWeight: 500,
+                color: "#1f160d",
+                cursor: "pointer",
+              }}
             >
-              {editActionLabel && editActionLabel !== "Edit" ? editActionLabel : "Edit details"}
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z" />
+              </svg>
+              <span>{editActionLabel && editActionLabel !== "Edit" ? editActionLabel : "Edit details"}</span>
             </button>
           )}
         </div>

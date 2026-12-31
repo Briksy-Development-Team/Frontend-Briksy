@@ -334,13 +334,19 @@ const AvatarMedia = ({ p }: { p: ProfileInfo }) => {
 };
 
 const renderStatusPill = (val: string) => {
-  const s = val.trim().toLowerCase();
-  const variant = ["verified", "approved", "published", "active"].includes(s)
+  const s = val.trim().toLowerCase().replace(/_/g, " ");
+  const variant = ["verified", "approved", "published", "active", "available", "paid"].includes(s)
     ? "verified"
-    : ["pending", "pending review", "draft", "in review"].includes(s)
+    : ["pending", "pending review", "draft", "in review", "under offer", "auction"].includes(s)
     ? "pending"
-    : ["rejected", "archived", "inactive", "suspended"].includes(s)
+    : ["rejected", "archived", "inactive", "suspended", "cancelled", "canceled", "expired"].includes(s)
     ? "rejected"
+    : ["buy", "for sale", "sell", "sale"].includes(s)
+    ? "buy"
+    : ["lease", "rent", "for rent", "for lease"].includes(s)
+    ? "lease"
+    : ["sold", "leased", "both", "sale & rent", "off market"].includes(s)
+    ? "sold"
     : null;
 
   if (!variant) return val;
@@ -636,7 +642,7 @@ export const EntityTable = <T extends { id: string | number }>({
                             ref={(el) => { if (el) el.indeterminate = someSelected; }}
                             onChange={(e) => onSelectAll?.(e.target.checked)}
                             disabled={selectableRows.length === 0}
-                            style={{ borderRadius: 6, borderColor: "#E7E7E4" }}
+                            style={{ borderRadius: 6, borderWidth: 1.75, borderColor: "#AFA395" }}
                           />
                         </div>
                       </th>
@@ -709,7 +715,7 @@ export const EntityTable = <T extends { id: string | number }>({
                               checked={isSelected}
                               onChange={() => isSelectable && onRowSelect(row.original.id)}
                               disabled={!isSelectable}
-                              style={{ borderRadius: 6, borderColor: "#E7E7E4" }}
+                              style={{ borderRadius: 6, borderWidth: 1.75, borderColor: "#AFA395" }}
                             />
                           </div>
                         </td>

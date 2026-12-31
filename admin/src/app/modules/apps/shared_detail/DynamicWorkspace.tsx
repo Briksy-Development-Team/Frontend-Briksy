@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { DetailConfig } from "./core/DetailTypes";
 import WorkspaceHeader from "./components/WorkspaceHeader";
 import SectionRenderer from "./components/SectionRenderer";
 import CampaignJourneyCard from "./components/sections/CampaignJourneyCard";
 import StandardTabFallback from "./components/StandardTabFallback";
+import { BriksySelect } from "../component/BriksySelect";
 import { STANDARD_TABS } from "./core/standardDetailTabs";
 import { getDisplayId } from "../../../services/utils/displayId";
 import type { RowAction } from "../shared_table/entity-list/table/EntityTable";
@@ -50,9 +51,6 @@ const fmtBannerDate = (val?: string | null) =>
 export default function DynamicWorkspace<T>({ config, data, isLoading, error, rowActions, onCustomAction }: Props<T>) {
   const { hasPermission } = usePermissionAccess();
   const [activeTab, setActiveTab] = useState<string>(config.tabs[0]?.id || "");
-  const [sectionFilter, setSectionFilter] = useState<string>("all");
-  const [filterOpen, setFilterOpen] = useState(false);
-  const filterRef = useRef<HTMLDivElement>(null);
   const configuredTabs = useMemo(
     () => config.tabs.filter((tab) => !tab.showIf || (data && tab.showIf(data))),
     [config.tabs, data],
@@ -72,7 +70,6 @@ export default function DynamicWorkspace<T>({ config, data, isLoading, error, ro
   const recordId = (data as BentoRecord | null)?.id;
   useEffect(() => {
     setActiveTab(visibleTabs[0]?.id || "");
-    setSectionFilter("all");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config, recordId]);
 
@@ -81,20 +78,6 @@ export default function DynamicWorkspace<T>({ config, data, isLoading, error, ro
       setActiveTab(visibleTabs[0]?.id || "");
     }
   }, [activeTab, visibleTabs]);
-
-  useEffect(() => {
-    setSectionFilter("all");
-    setFilterOpen(false);
-  }, [activeTab]);
-
-  useEffect(() => {
-    if (!filterOpen) return;
-    const onDown = (e: MouseEvent) => {
-      if (!filterRef.current?.contains(e.target as Node | null)) setFilterOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [filterOpen]);
 
   if (isLoading) {
     return (
@@ -158,28 +141,7 @@ export default function DynamicWorkspace<T>({ config, data, isLoading, error, ro
     "price" in d || "price_min" in d || "amount" in d || "pricing" in d || "budget_min" in d || "discount_value" in d;
   const actorLabel = d?.organization?.name || d?.creator?.name || null;
 
-  const overviewFilterOptions = isPropertyOverview
-    ? [
-        { value: "all", label: "All sections" },
-        { value: "hero", label: "Gallery preview" },
-        { value: "listing", label: "Listing" },
-        { value: "measurements", label: "Measurements & Features" },
-        { value: "journey", label: "Campaign journey" },
-        { value: "address", label: "Address" },
-        { value: "publication", label: "Publication" },
-        { value: "listed_by", label: "Listed by" },
-        { value: "location", label: "Property location" },
-      ]
-    : [
-        { value: "all", label: "All sections" },
-        ...tabSections.map((s) => ({ value: s.id, label: s.title })),
-      ];
-
-  const activeFilterLabel = overviewFilterOptions.find((o) => o.value === sectionFilter)?.label ?? "All sections";
-  const visibleSections =
-    !isPropertyOverview && sectionFilter !== "all"
-      ? tabSections.filter((s) => s.id === sectionFilter)
-      : tabSections;
+  const visibleSections = tabSections;
 
   const kpiSections = visibleSections.filter((s) => s.type === "kpis");
   const bodySections = visibleSections.filter((s) => s.type !== "kpis");
@@ -189,7 +151,7 @@ export default function DynamicWorkspace<T>({ config, data, isLoading, error, ro
   const showJourneyOutside = isOverview && !isPropertyOverview && !hasSideRail && configuredTabs.some((t) => t.id === "activity");
   const displayId = getDisplayId(d);
 
-  const renderSection = (section: (typeof visibleSections)[number], passFilter = false) => (
+  const renderSection = (section: (typeof visibleSections)[number]) => (
     <SectionRenderer
       key={section.id}
       config={section}
@@ -198,7 +160,6 @@ export default function DynamicWorkspace<T>({ config, data, isLoading, error, ro
       onTriggerAction={editTrigger}
       editActionLabel={editLabel}
       onEditAction={editTarget ? () => editTarget.onClick(data) : undefined}
-      sectionFilter={passFilter ? sectionFilter : undefined}
     />
   );
 
@@ -280,47 +241,15 @@ export default function DynamicWorkspace<T>({ config, data, isLoading, error, ro
             })}
           </div>
 
-          {overviewFilterOptions.length > 2 && (
-            <div ref={filterRef} style={{ position: "relative" }} className="pb-2">
-              <button type="button" className="briksy-d-filter-btn" onClick={() => setFilterOpen((p) => !p)}>
-                <span>{activeFilterLabel}</span>
-                <span style={{ fontSize: 10, color: "#7a6b5d" }}>▾</span>
-              </button>
-              {filterOpen && (
-                <div
-                  className="shadow-sm"
-                  style={{
-                    position: "absolute",
-                    right: 0,
-                    top: "calc(100% + 4px)",
-                    minWidth: 190,
-                    background: "#ffffff",
-                    border: "1px solid #e6ddd2",
-                    borderRadius: 10,
-                    padding: 5,
-                    zIndex: 1060,
-                  }}
-                >
-                  {overviewFilterOptions.map((opt) => (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      className="dropdown-item d-flex justify-content-between align-items-center rounded py-2 px-3"
-                      style={{
-                        fontSize: 12.5,
-                        fontWeight: opt.value === sectionFilter ? 600 : 400,
-                        background: opt.value === sectionFilter ? "#f5f0e8" : "transparent",
-                      }}
-                      onClick={() => { setSectionFilter(opt.value); setFilterOpen(false); }}
-                    >
-                      <span>{opt.label}</span>
-                      {opt.value === sectionFilter && <span>✓</span>}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
+          <div className="pb-2">
+            <BriksySelect
+              label="Tab"
+              compact
+              options={visibleTabs.map((t) => ({ value: t.id, label: t.label }))}
+              value={activeTab}
+              onChange={setActiveTab}
+            />
+          </div>
         </div>
       )}
 
@@ -344,7 +273,7 @@ export default function DynamicWorkspace<T>({ config, data, isLoading, error, ro
         <div className="row g-4">
           {bodySections.map((section) => (
             <div key={section.id} className={`col-12 col-lg-${section.gridColumnSpan || 12}`}>
-              {renderSection(section, isPropertyOverview)}
+              {renderSection(section)}
             </div>
           ))}
           {showJourneyOutside && (
