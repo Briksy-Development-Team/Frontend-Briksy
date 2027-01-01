@@ -1,14 +1,35 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toAbsoluteUrl } from '../../../helpers'
 import { HeaderUserMenu, ThemeModeSwitcher } from '../../../partials'
 import { NotificationBell } from '../../../../app/services/features/notifications/NotificationBell'
 import { useAuth, useRoleAccess } from '../../../../app/modules/auth'
+import { fetchBillingPlansApi } from '../../../../app/services/features/billing/billing.api'
 
 const Navbar = () => {
   const { isAdmin } = useRoleAccess()
   const { currentUser, entitlements } = useAuth()
   const currentPlanName = entitlements?.plan?.name ?? currentUser?.subscription?.plan?.name ?? 'Starter'
+  const currentPlanId = entitlements?.plan?.id ?? currentUser?.subscription?.plan?.id
+  const [hasHigherPlan, setHasHigherPlan] = useState(true)
   const avatarSrc = currentUser?.pic || toAbsoluteUrl('media/avatars/300-3.jpg')
+
+  useEffect(() => {
+    if (!isAdmin || !currentPlanId) return
+
+    void fetchBillingPlansApi()
+      .then((plans) => {
+        const currentPlan = plans.find((plan) => plan.id === currentPlanId)
+        if (!currentPlan) return
+
+        const currentPrice = Number(currentPlan.monthly_price ?? currentPlan.price ?? 0)
+        const hasUpgrade = plans.some((plan) =>
+          Number(plan.monthly_price ?? plan.price ?? 0) > currentPrice,
+        )
+        setHasHigherPlan(hasUpgrade)
+      })
+      .catch(() => setHasHigherPlan(true))
+  }, [currentPlanId, isAdmin])
 
   return (
     <div className='app-navbar d-flex align-items-center gap-2 flex-shrink-0'>
@@ -34,21 +55,23 @@ const Navbar = () => {
           <span className='fw-semibold' style={{ fontSize: 12.5, color: '#1f160d', whiteSpace: 'nowrap' }}>
             {currentPlanName}
           </span>
-          <Link
-            to='/admin/billing'
-            className='text-decoration-none fw-semibold'
-            style={{
-              background: '#352c22',
-              color: '#ffffff',
-              borderRadius: 999,
-              padding: '5px 13px',
-              fontSize: 12,
-              lineHeight: 1.2,
-              whiteSpace: 'nowrap',
-            }}
-          >
-            Upgrade
-          </Link>
+          {hasHigherPlan && (
+            <Link
+              to='/admin/billing'
+              className='text-decoration-none fw-semibold'
+              style={{
+                background: '#352c22',
+                color: '#ffffff',
+                borderRadius: 999,
+                padding: '5px 13px',
+                fontSize: 12,
+                lineHeight: 1.2,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              Upgrade
+            </Link>
+          )}
         </div>
       )}
 

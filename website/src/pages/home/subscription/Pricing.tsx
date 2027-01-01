@@ -164,6 +164,15 @@ const INQUIRY_FIELDS = [
 
 const normalizeAbn = (value: string) => value.replace(/\D/g, '').slice(0, 11);
 
+const EMPTY_INQUIRY_FORM = {
+  name: '',
+  email: '',
+  phone: '',
+  company_name: '',
+  abn: '',
+  message: '',
+};
+
 const isValidAustralianAbn = (value: string) => {
   const abn = normalizeAbn(value);
   if (abn.length !== 11) return false;
@@ -183,7 +192,7 @@ const Pricing = () => {
   const [retryTick, setRetryTick] = useState(0);
 
   const [contactPlan, setContactPlan] = useState<Plan | null>(null);
-  const [form, setForm] = useState({ name: '', email: '', phone: '', company_name: '', abn: '', message: '' });
+  const [form, setForm] = useState(EMPTY_INQUIRY_FORM);
   const [abnVerification, setAbnVerification] = useState<'idle' | 'checking' | 'valid' | 'invalid' | 'unavailable'>('idle');
   const [abnVerificationMessage, setAbnVerificationMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -295,6 +304,9 @@ const Pricing = () => {
     setSubmitting(true);
     try {
       await createPricingInquiry({ ...form, abn: normalizeAbn(form.abn), plan_id: contactPlan.id });
+      setForm(EMPTY_INQUIRY_FORM);
+      setAbnVerification('idle');
+      setAbnVerificationMessage('');
       setSubmitted(true);
     } catch (reason: any) {
       setInquiryError(

@@ -8,6 +8,7 @@ import {
   fetchBillingCurrentSubscriptionApi,
   fetchBillingPlansApi,
 } from "../../services/features/billing/billing.api";
+import { getAddonCyclePrice } from "../../services/features/billing/addonPrice";
 import type {
   Addon,
   BillingCheckoutAddonSelection,
@@ -66,6 +67,7 @@ export default function AdminBillingPage() {
   }, []);
 
   const handleSelectPlan = (plan: Plan) => {
+    if (plan.is_current) return;
     setSelectedPlanId(plan.id);
     setIsPanelOpen(true);
   };
@@ -107,11 +109,7 @@ export default function AdminBillingPage() {
     : (selectedPlan?.monthly_price ?? 0);
   const addonTotal = selectedAddons.reduce((total, addon) => {
     const quantity = Math.max(1, addonQuantities[addon.id] ?? 1);
-    const price =
-      billingCycle === "yearly"
-        ? (addon.yearly_price ?? addon.monthly_price ?? addon.one_time_price ?? 0)
-        : (addon.monthly_price ?? addon.one_time_price ?? 0);
-    return total + price * quantity;
+    return total + getAddonCyclePrice(addon, billingCycle) * quantity;
   }, 0);
   const total = useMemo(() => Math.round(basePrice + addonTotal), [addonTotal, basePrice]);
   const displayCurrency = (currency?: string | null) =>
@@ -404,7 +402,7 @@ export default function AdminBillingPage() {
               <p className="mb-0" style={{ fontSize: 12.5, color: "#7a6b5d" }}>
                 {current?.plan?.name ? (
                   <>
-                    Current plan: <span className="fw-semibold" style={{ color: "#1f160d" }}>{current.plan.name}</span> — upgrade anytime or switch to annual billing to save 20%.
+                    Current plan: <span className="fw-semibold" style={{ color: "#1f160d" }}>{current.plan.name}</span> — {catalogPlans.some((plan) => !plan.is_current && Number(plan.monthly_price ?? plan.price ?? 0) > Number(current.plan?.monthly_price ?? current.plan?.price ?? 0)) ? "upgrade anytime or switch to annual billing to save 20%." : "you are on our highest plan."}
                   </>
                 ) : (
                   "Upgrade anytime or switch to annual billing to save 20%."
@@ -619,9 +617,7 @@ export default function AdminBillingPage() {
                               <div>
                                 <span className="fw-bold d-block text-gray-900">{addon.name}</span>
                                 <span className="text-muted fs-7">
-                                  {billingCycle === "yearly"
-                                    ? addon.yearly_price ?? addon.monthly_price ?? addon.one_time_price ?? 0
-                                    : addon.monthly_price ?? addon.one_time_price ?? 0}{" "}
+                                  {getAddonCyclePrice(addon, billingCycle)}{" "}
                                   {displayCurrency(addon.currency)}
                                 </span>
                               </div>

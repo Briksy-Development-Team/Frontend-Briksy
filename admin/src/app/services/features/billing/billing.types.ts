@@ -3,9 +3,11 @@ export type BillingCycle = "monthly" | "yearly";
 export type BillingInvoice = {
   id: string;
   number?: string | null;
+  description?: string | null;
   status?: string | null;
   currency?: string | null;
   subtotal?: number | null;
+  tax_amount?: number | null;
   total?: number | null;
   amount_paid?: number | null;
   created_at?: string | null;

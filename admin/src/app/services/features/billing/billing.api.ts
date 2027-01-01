@@ -131,6 +131,11 @@ export const fetchBillingInvoicesApi = async (): Promise<BillingInvoice[]> => {
   return response.data.data?.invoices ?? [];
 };
 
+export const fetchOrganizationInvoicesApi = async (organizationId: string): Promise<BillingInvoice[]> => {
+  const response = await axiosInstance.get(`/super-admin/organizations/${organizationId}/invoices`);
+  return response.data.data?.invoices ?? [];
+};
+
 export const purchaseBillingAddonsApi = async (addons: BillingCheckoutAddonSelection[]): Promise<{ checkout_url?: string | null }> => {
   const response = await axiosInstance.post("/admin/billing/addons/purchase", { addons });
   return response.data.data ?? {};

@@ -587,7 +587,7 @@ const AddonPurchasePage = () => {
                 {selectedAddons.length} add-on{selectedAddons.length === 1 ? "" : "s"} selected · {planName}
               </div>
               <div style={{ fontSize: 11.5, color: "rgba(255,255,255,0.72)" }}>
-                + AUD {addonTotal} /mo{planBase > 0 ? ` · New total AUD ${newTotal.toLocaleString()} /mo` : ""}
+                + AUD {addonTotal} /mo{planBase > 0 ? ` · New total AUD ${newTotal.toLocaleString()} /mo` : ""} · Inclusive of GST
               </div>
             </div>
           </div>

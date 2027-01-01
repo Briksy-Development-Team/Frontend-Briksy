@@ -121,9 +121,10 @@ export default function SectionRenderer<T>({ config, data, onSelectTab, onTrigge
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 16 }}>
           {config.items.map((item) => {
             const tone = KPI_TONES[item.tone ?? "amber"];
+            const label = typeof item.label === "function" ? item.label(data) : item.label;
             const sub = typeof item.sublabel === "function" ? item.sublabel(data) : item.sublabel;
             return (
-              <div key={item.label} className="briksy-d-card d-flex align-items-start gap-3" style={{ padding: "16px 18px" }}>
+              <div key={label} className="briksy-d-card d-flex align-items-start gap-3" style={{ padding: "16px 18px" }}>
                 <span
                   style={{
                     width: 36,
@@ -138,10 +139,10 @@ export default function SectionRenderer<T>({ config, data, onSelectTab, onTrigge
                     marginTop: 2,
                   }}
                 >
-                  {item.icon ?? defaultKpiIcon(item.label)}
+                  {item.icon ?? defaultKpiIcon(label)}
                 </span>
                 <div style={{ minWidth: 0 }}>
-                  <div className="briksy-d-label" style={{ marginBottom: 2 }}>{item.label}</div>
+                  <div className="briksy-d-label" style={{ marginBottom: 2 }}>{label}</div>
                   <div className="fw-semibold" style={{ fontSize: 22, lineHeight: 1.15, color: "#1f160d" }}>{item.value(data)}</div>
                   {sub && <div style={{ fontSize: 11.5, color: "#635547", marginTop: 4 }}>{sub}</div>}
                 </div>

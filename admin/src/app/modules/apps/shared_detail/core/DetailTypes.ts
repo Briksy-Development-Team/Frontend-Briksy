@@ -91,7 +91,7 @@ export interface CustomSectionConfig<T> extends BaseSectionConfig {
 export interface KpiSectionConfig<T> extends BaseSectionConfig {
   type: "kpis";
   items: Array<{
-    label: string;
+    label: string | ((data: T) => string);
     value: (data: T) => ReactNode;
     sublabel?: string | ((data: T) => string);
     tone?: "green" | "teal" | "blue" | "amber";

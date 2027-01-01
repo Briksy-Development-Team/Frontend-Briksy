@@ -1,4 +1,7 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { fetchOrganizationInvoicesApi } from "../../../../../services/features/billing/billing.api";
+import type { BillingInvoice } from "../../../../../services/features/billing/billing.types";
+import { formatSubscriptionPrice, getSubscriptionRateSuffix } from "../../../../../services/features/organization/subscriptionPrice";
 import { getDisplayId } from "../../../../../services/utils/displayId";
 import { getInitials, getStatusPillClass } from "../../core/detailHelpers";
 
@@ -7,8 +10,20 @@ type InvoiceItem = {
   number: string;
   description: string;
   amount: string;
-  status: "Paid" | "Due";
+  status: string;
   date: string;
+  note?: string;
+  pdfUrl?: string | null;
+};
+
+type RecordInvoice = {
+  id: string;
+  number?: string | null;
+  description?: string | null;
+  amount?: number | string | null;
+  currency?: string | null;
+  status?: string | null;
+  date?: string | null;
 };
 
 type SubscriptionItem = {
@@ -38,11 +53,15 @@ type BillingRecord = {
     id?: string;
     plan_name?: string | null;
     plan?: { name?: string | null } | null;
+    amount?: number | string | null;
+    billing_cycle?: string | null;
     monthly_rate?: number | string | null;
     status?: string | null;
     current_period_end?: string | null;
   } | null;
-  invoices?: InvoiceItem[];
+  abn?: string | null;
+  business_type?: string | null;
+  invoices?: RecordInvoice[];
   subscriptions?: SubscriptionItem[];
   orders?: OrderItem[];
 };
@@ -52,6 +71,35 @@ const formatDate = (value?: string | null) => {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 };
+
+const formatMoney = (value?: number | string | null, currency?: string | null) => {
+  const amount = Number(value ?? 0);
+  if (!Number.isFinite(amount)) return String(value);
+  const text = `$${amount.toLocaleString("en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return !currency || currency === "AUD" ? text : `${currency} ${text}`;
+};
+
+const STRIPE_STATUS_LABELS: Record<string, string> = { paid: "Paid", open: "Due", uncollectible: "Due", void: "Void" };
+
+const fromStripeInvoice = (invoice: BillingInvoice): InvoiceItem => ({
+  id: invoice.id,
+  number: invoice.number ?? invoice.id,
+  description: invoice.description ?? "Invoice",
+  amount: formatMoney(invoice.total, invoice.currency),
+  status: STRIPE_STATUS_LABELS[invoice.status ?? ""] ?? invoice.status ?? "—",
+  date: formatDate(invoice.created_at),
+  note: invoice.tax_amount ? `incl. GST ${formatMoney(invoice.tax_amount, invoice.currency)}` : undefined,
+  pdfUrl: invoice.invoice_pdf ?? invoice.hosted_invoice_url,
+});
+
+const fromRecordInvoice = (invoice: RecordInvoice): InvoiceItem => ({
+  id: invoice.id,
+  number: invoice.number ?? invoice.id,
+  description: invoice.description ?? "Invoice",
+  amount: formatMoney(invoice.amount, invoice.currency),
+  status: invoice.status ?? "—",
+  date: formatDate(invoice.date),
+});
 
 const downloadCsv = (filename: string, rows: InvoiceItem[]) => {
   const header = ["Invoice", "Description", "Amount", "Status", "Date"];
@@ -155,8 +203,40 @@ export default function BillingTabPanel({
   const displayId = getDisplayId(rec);
   const subCode = displayId !== "—" ? `SUB-${displayId}` : "—";
 
-  const invoices = Array.isArray(rec.invoices) ? rec.invoices : [];
+  // This tab is shared by every detail page; only organizations have billing history.
+  const organizationId =
+    rec.id && ("abn" in rec || "business_type" in rec) && window.location.pathname.startsWith("/super-admin/") ? rec.id : null;
+  const [stripeInvoices, setStripeInvoices] = useState<BillingInvoice[]>([]);
+  const [loadState, setLoadState] = useState<"idle" | "loading" | "error">("idle");
+
+  useEffect(() => {
+    setStripeInvoices([]);
+    if (!organizationId) {
+      setLoadState("idle");
+      return;
+    }
+    let cancelled = false;
+    setLoadState("loading");
+    fetchOrganizationInvoicesApi(organizationId)
+      .then((list) => {
+        if (cancelled) return;
+        setStripeInvoices(list);
+        setLoadState("idle");
+      })
+      .catch(() => {
+        if (!cancelled) setLoadState("error");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [organizationId]);
+
+  const invoices: InvoiceItem[] = [
+    ...stripeInvoices.filter((invoice) => invoice.status !== "draft").map(fromStripeInvoice),
+    ...(Array.isArray(rec.invoices) ? rec.invoices.map(fromRecordInvoice) : []),
+  ];
   const visibleInvoices = filter === "All" ? invoices : invoices.filter((inv) => inv.status === filter);
+  const subscriptionPrice = formatSubscriptionPrice(rec.subscription);
   const subscriptions: SubscriptionItem[] = Array.isArray(rec.subscriptions)
     ? rec.subscriptions
     : rec.subscription
@@ -164,7 +244,7 @@ export default function BillingTabPanel({
           id: String((rec.subscription as any).id ?? "subscription"),
           title: String((rec.subscription as any).plan_name ?? (rec.subscription as any).plan?.name ?? "Subscription"),
           code: subCode,
-          rate: (rec.subscription as any).monthly_rate != null ? `$${(rec.subscription as any).monthly_rate}/mo` : "—",
+          rate: subscriptionPrice !== "—" ? `${subscriptionPrice}${getSubscriptionRateSuffix(rec.subscription)}` : "—",
           status: String((rec.subscription as any).status ?? "—"),
           date: formatDate((rec.subscription as any).current_period_end),
         }]
@@ -212,6 +292,16 @@ export default function BillingTabPanel({
           </div>
 
           <div>
+            {loadState === "error" && (
+              <div className="py-4 text-center" style={{ fontSize: 12.5, color: "#b42318" }}>
+                Unable to load Stripe invoices. Please refresh to try again.
+              </div>
+            )}
+            {loadState !== "error" && visibleInvoices.length === 0 && (
+              <div className="py-4 text-center" style={{ fontSize: 12.5, color: "#7a6b5d" }}>
+                {loadState === "loading" ? "Loading invoices..." : "No invoices to show."}
+              </div>
+            )}
             {visibleInvoices.map((inv, idx) => {
               const isPaid = inv.status === "Paid";
               return (
@@ -248,7 +338,10 @@ export default function BillingTabPanel({
                   </div>
 
                   <div className="d-flex align-items-center gap-4">
-                    <span className="fw-semibold" style={{ fontSize: 13.5, color: "#1f160d" }}>{inv.amount}</span>
+                    <div className="text-end">
+                      <div className="fw-semibold" style={{ fontSize: 13.5, color: "#1f160d" }}>{inv.amount}</div>
+                      {inv.note && <div style={{ fontSize: 11, color: "#7a6b5d" }}>{inv.note}</div>}
+                    </div>
                     <div className="text-end" style={{ minWidth: 74 }}>
                       <span
                         style={{
@@ -267,7 +360,11 @@ export default function BillingTabPanel({
                     <button
                       type="button"
                       aria-label={`Download ${inv.number}`}
-                      onClick={() => downloadCsv(`${inv.number}.csv`, [inv])}
+                      onClick={() =>
+                        inv.pdfUrl
+                          ? window.open(inv.pdfUrl, "_blank", "noopener,noreferrer")
+                          : downloadCsv(`${inv.number}.csv`, [inv])
+                      }
                       style={{
                         width: 30,
                         height: 30,

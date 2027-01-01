@@ -495,8 +495,8 @@ export const SubscriptionList = ({
                 <div className='col-xl-3 col-md-6 col-12' key={plan.id}>
                   <div
                     className={`briksy-sub-card ${isPopular ? 'popular' : ''} ${isCurrent ? 'current' : ''}`}
-                    onClick={() => !canManage && onSelectPlan?.(plan)}
-                    style={{ cursor: canManage ? 'default' : 'pointer' }}
+                    onClick={() => !canManage && !isCurrent && onSelectPlan?.(plan)}
+                    style={{ cursor: canManage || isCurrent ? 'default' : 'pointer' }}
                   >
                     {canManage && plan.popular && <div className='briksy-sub-popular-pill'>Most Popular</div>}
 

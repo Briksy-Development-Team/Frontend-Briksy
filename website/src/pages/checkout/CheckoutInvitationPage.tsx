@@ -7,6 +7,7 @@ import {
   createDirectCheckout,
   createPricingInquiry,
   getPublicPlans,
+  getAddonCyclePrice,
   type PublicAddon,
   type PublicPlan,
 } from "../../api/subscription/plan.api";
@@ -442,11 +443,7 @@ const CheckoutInvitationPage = () => {
       : 0;
 
   const addonPrice = (addon: PublicAddon) =>
-    addon.pricing_type === "one_time"
-      ? (addon.one_time_price ?? addon.monthly_price ?? 0)
-      : yearly
-        ? (addon.yearly_price ?? (addon.monthly_price ?? 0) * 12)
-        : (addon.monthly_price ?? addon.one_time_price ?? 0);
+    getAddonCyclePrice(addon, yearly ? "yearly" : "monthly");
 
   const chosenAddons =
     product.addons?.filter((addon) => selectedAddons.includes(addon.id)) ?? [];
@@ -793,6 +790,9 @@ const CheckoutInvitationPage = () => {
                     <p className="text-sm font-medium">Total due today</p>
                     <p className="text-xs text-primary-light-brown">
                       Billed {yearly ? "yearly" : "monthly"} · cancel anytime
+                    </p>
+                    <p className="text-xs text-primary-light-brown">
+                      Inclusive of GST
                     </p>
                   </div>
                   <p className="text-3xl font-medium tracking-tight">

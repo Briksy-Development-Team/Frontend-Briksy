@@ -11,6 +11,7 @@ import { store, type RootState } from "../../store";
 import { getDisplayId } from "../../utils/displayId";
 import BuilderProjectsReviewSection from "./BuilderProjectsReviewSection";
 import BuilderDetailCatalogueSection from "./BuilderDetailCatalogueSection";
+import { formatSubscriptionPrice, getSubscriptionPlanLabel } from "./subscriptionPrice";
 import { OfficesCard, QuickActionsCard, RecentEnquiriesCard, SubscriptionCard } from "./OrganizationOverviewWidgets";
 
 const getOrganizationId = (data: any) => String(data?.id ?? data?.organization_id ?? "");
@@ -172,9 +173,9 @@ export const organizationDetailConfig: DetailConfig<any> = {
           sublabel: (data) => typeof data?.is_verified === "boolean" ? (data.is_verified ? "Business verification complete" : "Awaiting verification") : "—",
         },
         {
-          label: "Monthly plan",
+          label: (data) => getSubscriptionPlanLabel(data?.subscription),
           tone: "teal",
-          value: (data) => (data?.subscription?.monthly_rate != null ? `$${data.subscription.monthly_rate}` : "—"),
+          value: (data) => formatSubscriptionPrice(data?.subscription),
           sublabel: (data) => data?.subscription?.plan_name || "—",
         },
         {

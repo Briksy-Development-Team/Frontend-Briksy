@@ -1,5 +1,6 @@
 import { getInitials, getStatusPillClass } from "../../../modules/apps/shared_detail/core/detailHelpers";
 import { formatTimestamp } from "../../utils/dateFormat";
+import { formatSubscriptionPrice, getSubscriptionRateLabel } from "./subscriptionPrice";
 
 type OrgOffice = { id?: string; name?: string; address?: string };
 type OrgEnquiry = { id?: string; name?: string; subtitle?: string; status?: string; date?: string };
@@ -10,7 +11,9 @@ type OrgData = {
   recent_enquiries?: OrgEnquiry[];
   subscription?: {
     plan_name?: string;
-    monthly_rate?: number | string;
+    amount?: number | string | null;
+    billing_cycle?: string | null;
+    monthly_rate?: number | string | null;
     status?: string;
     next_renewal?: string;
     scheduled_change?: string;
@@ -114,7 +117,7 @@ export function SubscriptionCard({ data, onTriggerAction }: { data: OrgData; onT
   const sub = data?.subscription ?? data?.current_subscription;
   const rows = [
     ["Current plan", sub?.plan_name || "—"],
-    ["Monthly rate", sub?.monthly_rate != null ? `$${sub.monthly_rate}` : "—"],
+    [getSubscriptionRateLabel(sub), formatSubscriptionPrice(sub)],
     ["Status", sub?.status || "—"],
     ["Next renewal", formatTimestamp(sub?.next_renewal)],
     ["Scheduled change", sub?.scheduled_change || "—"],
