@@ -24,6 +24,7 @@ import { PageHeader } from "../../modules/apps/shared_table/entity-list/componen
 import { Content } from "../../../_metronic/layout/components/content"
 import { StaffModal } from "../../services/features/staff/component/StaffModal"
 import GenericDetailPage from "../../modules/apps/shared_table/entity-list/components/GenericDetailPage"
+import { useToast } from "../../services/ui/toast/useToast"
 import { useAuth, useRoleAccess } from "../../modules/auth"
 import { getRolePortalBaseRoute } from "../../modules/auth/core/roleRoutes"
 
@@ -136,6 +137,7 @@ const StaffList = ({ rowActions }: { rowActions: any[] }) => {
 }
 
 const StaffPage = () => {
+  const toast = useToast()
   const dispatch = useDispatch<AppDispatch>()
   const { currentUser } = useAuth()
   const [refreshKey, setRefreshKey] = useState(0)
@@ -178,6 +180,7 @@ const StaffPage = () => {
           onClose={() => dispatch(closeStaffModal())}
           onSubmit={async (values) => {
             await dispatch(saveStaff({ id: editingStaff?.id, values })).unwrap()
+            toast.success(editingStaff?.id ? "Staff member updated." : "Staff member added.")
             setRefreshKey((k) => k + 1)
           }}
         />
