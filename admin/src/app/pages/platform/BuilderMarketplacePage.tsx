@@ -20,9 +20,18 @@ type Resource = { id: string; name: string; slug?: string | null; status?: strin
 type StaffOption = { id: string; name?: string; display_name?: string; email?: string };
 type DesignOption = { id: string; name: string; reference?: string | null };
 type FaqItem = { question: string; answer: string };
-type Profile = { id: string; tagline: string; short_introduction: string; company_description: string; website: string; google_reviews_url: string; abn: string; acn: string; licence_number: string; years_in_business: string; specialisations: string; service_areas: string; brand_colours: string; social_links: string; faqs: string; verification_status?: string; is_published?: boolean; public_profile_enabled?: boolean; information_packs?: Array<{ id: string; name?: string; url: string }>; updated_at?: string };
+type Profile = { id: string; tagline: string; short_introduction: string; company_description: string; website: string; google_reviews_url: string; abn: string; acn: string; licence_number: string; years_in_business: string; specialisations: string; service_areas: string; brand_colours: Record<string, string>; social_links: Record<string, string>; faqs: string; verification_status?: string; is_published?: boolean; public_profile_enabled?: boolean; information_packs?: Array<{ id: string; name?: string; url: string }>; updated_at?: string };
 
-const emptyProfile: Profile = { id: "", tagline: "", short_introduction: "", company_description: "", website: "", google_reviews_url: "", abn: "", acn: "", licence_number: "", years_in_business: "", specialisations: "", service_areas: "", brand_colours: "", social_links: "", faqs: "", verification_status: "unverified", is_published: false };
+const emptyProfile: Profile = { id: "", tagline: "", short_introduction: "", company_description: "", website: "", google_reviews_url: "", abn: "", acn: "", licence_number: "", years_in_business: "", specialisations: "", service_areas: "", brand_colours: {}, social_links: {}, faqs: "", verification_status: "unverified", is_published: false };
+
+const BRAND_COLOURS = ["primary", "secondary", "accent"];
+const SOCIAL_LINKS = ["facebook", "instagram", "linkedin", "youtube"];
+const toTextMap = (value: unknown): Record<string, string> =>
+  value && typeof value === "object" ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, String(item ?? "")])) : {};
+const filledOnly = (value: Record<string, string>) =>
+  Object.fromEntries(Object.entries(value).map(([key, item]) => [key, item.trim()]).filter(([, item]) => item));
+/** The usual fields plus anything already saved under another name. */
+const fieldNames = (defaults: string[], value: Record<string, string>) => [...new Set([...defaults, ...Object.keys(value)])];
 
 const BuilderMarketplacePage = () => {
   const location = useLocation();
@@ -80,8 +89,8 @@ const BuilderMarketplacePage = () => {
         years_in_business: String(value.years_in_business ?? ""),
         specialisations: (value.specialisations ?? []).join(", "),
         service_areas: (value.service_areas ?? []).join(", "),
-        brand_colours: JSON.stringify(value.brand_colours ?? {}, null, 2),
-        social_links: JSON.stringify(value.social_links ?? {}, null, 2),
+        brand_colours: toTextMap(value.brand_colours),
+        social_links: toTextMap(value.social_links),
         faqs: JSON.stringify(value.faqs ?? [], null, 2),
         verification_status: value.verification_status ?? "unverified", is_published: Boolean(value.is_published), public_profile_enabled: Boolean(value.public_profile_enabled),
         information_packs: ((value.media ?? []) as Array<{ id: string; media_type?: string; document_category?: string | null; url?: string | null }>)
@@ -181,14 +190,13 @@ const BuilderMarketplacePage = () => {
   const profileSave = async () => {
     setSaving(true); setError(null);
     try {
-      const parseJson = (value: string, fallback: unknown) => { try { return value.trim() ? JSON.parse(value) : fallback; } catch { throw new Error("Brand colours and social links must contain valid JSON."); } };
       const response = await axiosInstance.put<{ data?: { verification_status?: string; is_published?: boolean } }>("/admin/builder-profile", {
         ...profile,
         years_in_business: profile.years_in_business ? Number(profile.years_in_business) : null,
         specialisations: profile.specialisations.split(",").map((v) => v.trim()).filter(Boolean),
         service_areas: profile.service_areas.split(",").map((v) => v.trim()).filter(Boolean),
-        brand_colours: parseJson(profile.brand_colours, {}),
-        social_links: parseJson(profile.social_links, {}),
+        brand_colours: filledOnly(profile.brand_colours),
+        social_links: filledOnly(profile.social_links),
         faqs,
       });
       const savedProfile = response.data?.data;
@@ -327,8 +335,14 @@ const BuilderMarketplacePage = () => {
           <div className="row">
             <div className="col-md-6"><div className="fv-row mb-5"><label className="form-label">Specialisations</label><input className="form-control form-control-solid" placeholder="Luxury homes, Knockdown rebuild" value={profile.specialisations} onChange={(event) => setProfile((current) => ({ ...current, specialisations: event.target.value }))} /><div className="form-text">Separate items with commas.</div></div></div>
             <div className="col-md-6"><div className="fv-row mb-5"><label className="form-label">Service areas</label><input className="form-control form-control-solid" placeholder="Melbourne, Geelong, Regional Victoria" value={profile.service_areas} onChange={(event) => setProfile((current) => ({ ...current, service_areas: event.target.value }))} /><div className="form-text">Separate locations with commas.</div></div></div>
-            <div className="col-md-6"><div className="fv-row mb-5"><label className="form-label">Brand colours <span className="text-muted">(JSON)</span></label><textarea rows={5} className="form-control form-control-solid" placeholder={'{"primary":"#342511"}'} value={profile.brand_colours} onChange={(event) => setProfile((current) => ({ ...current, brand_colours: event.target.value }))} /></div></div>
-            <div className="col-md-6"><div className="fv-row mb-5"><label className="form-label">Social links <span className="text-muted">(JSON)</span></label><textarea rows={5} className="form-control form-control-solid" placeholder={'{"facebook":"https://..."}'} value={profile.social_links} onChange={(event) => setProfile((current) => ({ ...current, social_links: event.target.value }))} /></div></div>
+            {fieldNames(BRAND_COLOURS, profile.brand_colours).map((key) => {
+              const colour = profile.brand_colours[key] ?? "";
+              const setColour = (next: string) => setProfile((current) => ({ ...current, brand_colours: { ...current.brand_colours, [key]: next } }));
+              return <div className="col-md-4" key={`colour-${key}`}><div className="fv-row mb-5"><label className="form-label text-capitalize" htmlFor={`colour-${key}`}>{key.replace(/_/g, " ")} brand colour</label><div className="d-flex gap-2"><input type="color" className="form-control form-control-color" aria-label={`Pick ${key} colour`} value={/^#[0-9a-f]{6}$/i.test(colour) ? colour : "#ffffff"} onChange={(event) => setColour(event.target.value)} /><input id={`colour-${key}`} className="form-control form-control-solid" placeholder="#342511" value={colour} onChange={(event) => setColour(event.target.value)} /></div></div></div>;
+            })}
+            {fieldNames(SOCIAL_LINKS, profile.social_links).map((key) => (
+              <div className="col-md-6" key={`social-${key}`}><div className="fv-row mb-5"><label className="form-label text-capitalize" htmlFor={`social-${key}`}>{key.replace(/_/g, " ")} link</label><input id={`social-${key}`} type="url" className="form-control form-control-solid" placeholder="https://" value={profile.social_links[key] ?? ""} onChange={(event) => setProfile((current) => ({ ...current, social_links: { ...current.social_links, [key]: event.target.value } }))} /></div></div>
+            ))}
           </div>
 
           <div className="border-bottom pb-6 mb-7 mt-10"><h3 className="fw-bold mb-2">Frequently asked questions</h3><div className="text-muted fs-7">Answer common customer questions on your public profile.</div></div>
