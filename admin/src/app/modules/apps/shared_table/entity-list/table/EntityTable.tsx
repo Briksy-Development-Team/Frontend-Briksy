@@ -741,7 +741,8 @@ export const EntityTable = <T extends { id: string | number }>({
                           >
                             {isStatus && typeof cell.value === "string" && cell.value.trim()
                               ? renderStatusPill(cell.value)
-                              : cell.render("Cell")}
+                              // Column cells expect the record itself, not the table library's row wrapper.
+                              : cell.render("Cell", { row: row.original })}
                           </DraggableCell>
                         );
                       })}
