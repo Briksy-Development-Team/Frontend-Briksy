@@ -28,6 +28,7 @@ type OrganizationApi = {
   brand_secondary_color?: string;
   address?: string;
   created_at?: string;
+  member_since?: string | null;
   state?: string;
   postcode?: string;
   type?: {
@@ -76,6 +77,7 @@ export const mapOrganization = (item: OrganizationApi): Organization => ({
   contact_email: item.contact_email ?? undefined,
   contact_phone: item.contact_phone ?? undefined,
   created_at: item.created_at ?? undefined,
+  member_since: item.member_since ?? item.created_at ?? undefined,
   state: item.state ?? undefined,
   postcode: item.postcode ?? undefined,
   type: item.type ?? undefined, // ← was missing entirely
