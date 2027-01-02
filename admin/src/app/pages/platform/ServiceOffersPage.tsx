@@ -146,7 +146,7 @@ export default function ServiceOffersPage() {
       }
       setError(null);
     } catch (e: any) {
-      setError(e?.response?.data?.message ?? e?.message ?? "Failed to load service offers.");
+      setError(e?.message ?? e?.message ?? "Failed to load service offers.");
     } finally {
       setLoading(false);
     }
@@ -177,10 +177,6 @@ export default function ServiceOffersPage() {
       }
       setEditing(null);
       await load();
-    } catch (e: any) {
-      const msg = e?.response?.data?.message ?? e?.message ?? "Unable to save service offer.";
-      setError(msg);
-      window.alert(msg);
     } finally {
       setSaving(false);
     }

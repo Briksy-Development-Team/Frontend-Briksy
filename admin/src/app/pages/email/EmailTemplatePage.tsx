@@ -357,7 +357,7 @@ const EmailTemplatePage = () => {
             setForm(emptyForm);
             setIsModalOpen(false);
           }}
-          onSubmit={submit}
+          onSubmit={submit} closeOnSubmit={false}
           isSubmitting={submitting}
           submitLabel={editing ? "Update" : "Create"}
           isValid={(
@@ -438,7 +438,7 @@ const EmailTemplatePage = () => {
             setPreviewItem(null);
             setPreviewResult(null);
           }}
-          onSubmit={preview}
+          onSubmit={preview} closeOnSubmit={false}
           isSubmitting={previewLoading}
           submitLabel="Render Preview"
           isValid={true}
@@ -463,7 +463,7 @@ const EmailTemplatePage = () => {
             setSendTestItem(null);
             setSendTestMessage(null);
           }}
-          onSubmit={sendTest}
+          onSubmit={sendTest} closeOnSubmit={false}
           isSubmitting={sendTestLoading}
           submitLabel="Send Test Email"
           isValid={sendTestEmail.trim().length > 0}

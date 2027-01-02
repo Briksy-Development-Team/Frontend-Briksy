@@ -16,7 +16,7 @@ import {
 type Props = {
   initialValues?: StaffMember | null
   onClose: () => void
-  onSubmit: (values: StaffFormValues) => void
+  onSubmit: (values: StaffFormValues) => void | Promise<void>
   isSubmitting?: boolean
 }
 
@@ -124,8 +124,8 @@ const StaffModal = ({ initialValues, onClose, onSubmit, isSubmitting }: Props) =
     // Validate from the current values, not the pre-click `touched` state.
     // React applies setTouched asynchronously, so relying only on mobileError
     // here previously allowed an invalid number to reach the API.
-    if (!form.name || !form.email || mobileInvalid || (!isEdit && !hasStrongPassword)) return
-    onSubmit(form)
+    if (!form.name || !form.email || mobileInvalid || (!isEdit && !hasStrongPassword)) throw new Error("Please fix the highlighted fields.")
+    return onSubmit(form)
   }
 
   return (

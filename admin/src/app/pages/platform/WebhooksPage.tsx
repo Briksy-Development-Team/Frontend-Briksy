@@ -367,7 +367,7 @@ export default function WebhooksPage() {
       });
       await refreshAll();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save webhook.");
+      throw err;
     } finally {
       setSaving(false);
     }

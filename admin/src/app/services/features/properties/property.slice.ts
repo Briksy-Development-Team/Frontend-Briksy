@@ -77,7 +77,7 @@ export const saveProperty = createAsyncThunk(
     } catch (error: any) {
       return rejectWithValue({
         code: error?.response?.data?.code,
-        message: error?.response?.data?.message,
+        message: error?.message,
       });
     }
   },

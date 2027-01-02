@@ -137,7 +137,7 @@ export default function AddonsPage() {
         <ModalShell
           title={editing.id ? "Edit Add-on" : "New Add-on"}
           onClose={() => { setFormError(null); setEditing(null); }}
-          onSubmit={submit}
+          onSubmit={submit} closeOnSubmit={false}
           submitLabel="Save"
           isValid={Boolean(editing.name && editing.slug && editing.feature_key && slugAvailable !== false)}
         >

@@ -43,7 +43,7 @@ export const CheckoutLinkModal = ({ inquiry, onClose }: { inquiry: any; onClose:
 
   const create = async () => {
     setSaving(true); setError(null);
-    try { setResult(await createCheckoutInvitationApi(inquiry.id, planId, billingCycle)); } catch (reason: any) { setError(reason?.response?.data?.message ?? "Unable to create checkout link."); } finally { setSaving(false); }
+    try { setResult(await createCheckoutInvitationApi(inquiry.id, planId, billingCycle)); } catch (reason: any) { setError(reason?.message ?? "Unable to create checkout link."); } finally { setSaving(false); }
   };
 
   const copyLink = async () => {

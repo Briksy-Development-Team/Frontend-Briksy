@@ -1,3 +1,9 @@
+// Redux turns thrown errors into plain objects, so check the field, not the class.
+const axiosMessage = (error: unknown): string | undefined => {
+  const message = (error as { message?: unknown } | null)?.message;
+  return typeof message === "string" ? message : undefined;
+};
+
 export const getApiErrorMessage = (error: unknown, fallback = "Unable to save changes."): string => {
   const axiosError = error as { response?: { status?: number; data?: { code?: string; message?: string; errors?: Record<string, string[] | string> } } };
   const response = axiosError?.response?.data;
@@ -9,7 +15,7 @@ export const getApiErrorMessage = (error: unknown, fallback = "Unable to save ch
   const fieldMessages = response?.errors
     ? Object.values(response.errors).flatMap((value) => Array.isArray(value) ? value : [value]).filter(Boolean)
     : [];
-  return fieldMessages.join(" ") || response?.message || (error instanceof Error ? error.message : fallback);
+  return fieldMessages.join(" ") || response?.message || axiosMessage(error) || fallback;
 };
 
 export const getApiFieldError = (error: unknown, field: string): string | undefined => {

@@ -175,12 +175,6 @@ export default function PropertyOffersPage() {
       }
       setEditing(null);
       await load();
-    } catch (error: unknown) {
-      const err = error as { response?: { data?: { message?: string } }; message?: string };
-      const responseMessage = err?.response?.data?.message;
-      const message = responseMessage ?? err?.message ?? "Unable to save property offer.";
-      setError(message);
-      window.alert(message);
     } finally {
       setSaving(false);
     }

@@ -155,7 +155,7 @@ const BuilderMarketplacePage = () => {
         await axiosInstance.post(endpoint + "/" + resourceId + "/media", upload, { headers: { "Content-Type": "multipart/form-data" } });
       }
       closeModal(); await listing.reload();
-    } catch (reason) { setError(getApiErrorMessage(reason)); } finally { setSaving(false); }
+    } finally { setSaving(false); }
   };
   const changeStatus = async (item: Resource, action: "approve" | "publish" | "archive" | "restore") => {
     try { await axiosInstance.patch(endpoint + "/" + item.id + "/" + action); await listing.reload(); }

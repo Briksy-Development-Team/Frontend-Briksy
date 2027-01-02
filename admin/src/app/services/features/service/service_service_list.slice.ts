@@ -13,7 +13,6 @@ import {
 } from "./service_list.api";
 
 import { mapServiceList } from "./service_list.mapper";
-import axios from "axios";
 
 import type { ServiceList, ServiceFormValues } from "./service_list.types";
 
@@ -72,7 +71,7 @@ export const saveService = createAsyncThunk(
       }
       return await createServiceApi(payload.values);
     } catch (error) {
-      const message = axios.isAxiosError(error) ? error.response?.data?.message : undefined;
+      const message = error instanceof Error ? error.message : undefined;
       throw new Error(message || "Unable to save service.");
     }
   },

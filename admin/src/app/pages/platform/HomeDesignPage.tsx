@@ -356,7 +356,7 @@ const HomeDesignPage = () => {
         </ModalShell>
       )}
       {modalOpen && (
-        <ModalShell title={editing ? "Edit Home Design" : "Add Home Design"} onClose={closeModal} onSubmit={save} isSubmitting={saving} submitLabel={editing ? "Update Design" : "Save Draft"} isValid={Boolean(form.name.trim())} dialogClassName="mw-900px">
+        <ModalShell title={editing ? "Edit Home Design" : "Add Home Design"} onClose={closeModal} onSubmit={save} closeOnSubmit={false} isSubmitting={saving} submitLabel={editing ? "Update Design" : "Save Draft"} isValid={Boolean(form.name.trim())} dialogClassName="mw-900px">
           {formError && <div className="alert alert-danger mb-5" role="alert">{formError}</div>}
           <div className="row g-4">
             <div className="col-md-6"><label className="form-label">Document category for uploaded documents</label><select className="form-select form-select-solid" value={documentCategory} onChange={(event) => setDocumentCategory(event.target.value)}><option value="general">General document</option><option value="information_pack">Information pack</option><option value="design_brochure">Design brochure</option><option value="collection_brochure">Collection brochure</option><option value="standard_inclusions">Standard inclusions</option><option value="upgrade_package">Upgrade package</option><option value="technical_specification">Technical specification</option></select><div className="text-muted fs-7 mt-1">Applied to new brochure/document uploads only.</div></div>

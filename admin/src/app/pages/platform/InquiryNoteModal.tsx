@@ -18,14 +18,15 @@ export const InquiryNoteModal = ({ inquiry, onClose, onAdded }: Props) => {
       const note = await addInquiryNoteApi(inquiry.id, body.trim());
       onAdded(note);
       setBody("");
+      onClose();
     } catch (reason: any) {
-      setError(reason?.response?.data?.message ?? "Unable to add enquiry note.");
+      setError(reason?.message ?? "Unable to add enquiry note.");
     } finally {
       setSaving(false);
     }
   };
 
-  return <ModalShell title={`Notes · ${inquiry.subject || "Enquiry"}`} onClose={onClose} onSubmit={save} isSubmitting={saving} submitLabel="Add note" isValid={Boolean(body.trim())}>
+  return <ModalShell title={`Notes · ${inquiry.subject || "Enquiry"}`} onClose={onClose} onSubmit={save} closeOnSubmit={false} isSubmitting={saving} submitLabel="Add note" isValid={Boolean(body.trim())}>
     {error && <div className="alert alert-danger">{error}</div>}
     <label className="form-label">Add a follow-up note</label>
     <textarea className="form-control form-control-solid" rows={4} value={body} onChange={(event) => setBody(event.target.value)} placeholder="Record the next action, call details, or follow-up reminder..." />

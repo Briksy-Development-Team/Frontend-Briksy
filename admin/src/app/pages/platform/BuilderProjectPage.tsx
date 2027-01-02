@@ -89,7 +89,7 @@ export default function BuilderProjectPage() {
       await fetchProjects(params);
     } catch (reason: any) {
       console.error("Builder project save failed", reason?.response?.data ?? reason);
-      setError(apiErrorMessage(reason, editingProject ? "Unable to update this project." : "Unable to add this project."));
+      throw new Error(apiErrorMessage(reason, editingProject ? "Unable to update this project." : "Unable to add this project."));
     } finally {
       setSavingProject(false);
     }

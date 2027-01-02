@@ -68,7 +68,7 @@ export default function PlanSelectionModal({ data, scopeBase, entityType, onClos
       onUpdated(response.data?.data ?? response.data);
       onClose();
     } catch (reason: any) {
-      setError(reason?.response?.data?.message ?? "Unable to change the subscription plan.");
+      setError(reason?.message ?? "Unable to change the subscription plan.");
     } finally {
       setSaving(false);
     }
@@ -78,7 +78,7 @@ export default function PlanSelectionModal({ data, scopeBase, entityType, onClos
     <ModalShell
       title="Change subscription plan"
       onClose={onClose}
-      onSubmit={() => void handleSubmit()}
+      onSubmit={handleSubmit} closeOnSubmit={false}
       isSubmitting={saving}
       submitLabel="Change plan"
       isValid={Boolean(selectedId) && !loading}

@@ -206,11 +206,9 @@ const PlanModal = ({
   const handleSubmit = () => {
     setTouched({ name: true, price: true, propertyLimit: true, features: true });
 
-    if (!isValid) {
-      return;
-    }
+    if (!isValid) throw new Error("Please fix the highlighted fields.");
 
-    onSubmit(form);
+    return onSubmit(form);
   };
 
   const isNumeric = (feature: PlanFeature) => feature.value !== undefined;

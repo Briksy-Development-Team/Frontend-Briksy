@@ -250,7 +250,7 @@ const AgentProfilesPage = () => {
       setOwnProfile(response.data.data); setOwnForm(response.data.data); setOwnDirty(false);
       if (ownPhoto) {
         try { const upload = new FormData(); upload.append("photo", ownPhoto); await axiosInstance.post(`/admin/agent-profiles/${response.data.data.id}/media`, upload, { headers: { "Content-Type": "multipart/form-data" } }); setOwnPhoto(null); }
-        catch (reason) { setError((reason as { response?: { data?: { message?: string } } })?.response?.data?.message || "Profile saved, but the photograph could not be uploaded."); }
+        catch (reason) { setError((reason as { message?: string })?.message || "Profile saved, but the photograph could not be uploaded."); }
       }
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to save your professional profile."); } finally { setSaving(false); }
   };
@@ -281,7 +281,7 @@ const AgentProfilesPage = () => {
   const saveEdit = async () => {
     if (!editingProfile) return;
     const fieldErrors = { professional_email: professionalEmailError(editForm.professional_email), professional_phone: professionalPhoneError(editForm.professional_phone) };
-    if (fieldErrors.professional_email || fieldErrors.professional_phone) { setEditFieldErrors(fieldErrors); return; }
+    if (fieldErrors.professional_email || fieldErrors.professional_phone) { setEditFieldErrors(fieldErrors); throw new Error("Please fix the highlighted fields."); }
     setEditFieldErrors({});
     setSaving(true); setError(null);
     try {
@@ -289,11 +289,11 @@ const AgentProfilesPage = () => {
       let mediaError: string | null = null;
       if (editPhoto) {
         try { const upload = new FormData(); upload.append("photo", editPhoto); await axiosInstance.post(`/admin/agent-profiles/${editingProfile.id}/media`, upload, { headers: { "Content-Type": "multipart/form-data" } }); }
-        catch (reason) { mediaError = (reason as { response?: { data?: { message?: string } } })?.response?.data?.message || "Profile saved, but the photograph could not be uploaded."; }
+        catch (reason) { mediaError = (reason as { message?: string })?.message || "Profile saved, but the photograph could not be uploaded."; }
       }
       setEditingProfile(null); setEditPhoto(null); setProfiles((current) => current.map((profile) => profile.id === editingProfile.id ? { ...profile, ...(response.data.data ?? {}) } : profile)); await load();
       if (mediaError) setError(mediaError);
-    } catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to save the agent profile."); } finally { setSaving(false); }
+    } finally { setSaving(false); }
   };
 
   const submitProfile = async (profile: AgentProfile) => {

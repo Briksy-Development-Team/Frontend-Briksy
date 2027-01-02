@@ -49,8 +49,8 @@ const EmailTemplateModal = ({ initialValues, onClose, onSubmit, isSubmitting }: 
 
     const handleSubmit = () => {
         setTouched({ name: true, subject: true, body: true })
-        if (!isValid) return
-        onSubmit(form)
+        if (!isValid) throw new Error("Please fix the highlighted fields.")
+        return onSubmit(form)
     }
 
     return (

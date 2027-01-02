@@ -13,7 +13,6 @@ import {
 } from "./staff.api";
 
 import { mapStaff } from "./staff.mapper";
-import axios from "axios";
 
 import type { Staff, StaffFormValues, GetStaffParams } from "./staff.types";
 
@@ -73,7 +72,7 @@ export const saveStaff = createAsyncThunk(
       }
       return { id: payload.id ?? null, staff: response?.data ?? null };
     } catch (error) {
-      const message = axios.isAxiosError(error) ? error.response?.data?.message : undefined;
+      const message = error instanceof Error ? error.message : undefined;
       throw new Error(message || "Unable to save staff member.");
     }
   },
@@ -94,7 +93,7 @@ export const bulkDeleteStaff = createAsyncThunk(
       await bulkDeleteStaffApi(ids);
       return ids;
     } catch (error) {
-      const message = axios.isAxiosError(error) ? error.response?.data?.message : undefined;
+      const message = error instanceof Error ? error.message : undefined;
       throw new Error(message || "Unable to delete the selected staff members.");
     }
   },
