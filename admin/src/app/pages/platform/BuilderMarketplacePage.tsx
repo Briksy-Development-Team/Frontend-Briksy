@@ -25,6 +25,10 @@ type Profile = { id: string; tagline: string; short_introduction: string; compan
 
 const emptyProfile: Profile = { id: "", tagline: "", short_introduction: "", company_description: "", website: "", google_reviews_url: "", abn: "", acn: "", licence_number: "", years_in_business: "", specialisations: "", service_areas: "", brand_colours: {}, social_links: {}, faqs: "", verification_status: "unverified", is_published: false };
 
+/** Only blame the plan when the plan really leaves out the public profile. */
+const profileStatus = (profile: Profile) =>
+  profile.is_published ? "Published" : profile.public_profile_enabled === false ? "Plan unavailable" : "Not published";
+
 const BRAND_COLOURS = ["primary", "secondary", "accent"];
 const SOCIAL_LINKS = ["facebook", "instagram", "linkedin", "youtube"];
 const toTextMap = (value: unknown): Record<string, string> =>
@@ -94,7 +98,7 @@ const BuilderMarketplacePage = () => {
         brand_colours: toTextMap(value.brand_colours),
         social_links: toTextMap(value.social_links),
         faqs: JSON.stringify(value.faqs ?? [], null, 2),
-        verification_status: value.verification_status ?? "unverified", is_published: Boolean(value.is_published), public_profile_enabled: Boolean(value.public_profile_enabled),
+        verification_status: value.verification_status ?? "unverified", is_published: Boolean(value.is_published), public_profile_enabled: Boolean(value.public_profile_enabled), updated_at: value.updated_at,
         information_packs: ((value.media ?? []) as Array<{ id: string; media_type?: string; document_category?: string | null; url?: string | null }>)
           .filter((item) => item.media_type === "document" && item.url)
           .map((item) => ({ id: item.id, name: item.document_category?.replace(/_/g, " "), url: item.url! })),
@@ -195,7 +199,7 @@ const BuilderMarketplacePage = () => {
   const profileSave = async () => {
     setSaving(true); setError(null);
     try {
-      const response = await axiosInstance.put<{ data?: { verification_status?: string; is_published?: boolean } }>("/admin/builder-profile", {
+      const response = await axiosInstance.put<{ data?: { verification_status?: string; is_published?: boolean; updated_at?: string } }>("/admin/builder-profile", {
         ...profile,
         years_in_business: profile.years_in_business ? Number(profile.years_in_business) : null,
         specialisations: profile.specialisations.split(",").map((v) => v.trim()).filter(Boolean),
@@ -210,6 +214,7 @@ const BuilderMarketplacePage = () => {
           ...current,
           verification_status: savedProfile.verification_status ?? current.verification_status,
           is_published: Boolean(savedProfile.is_published),
+          updated_at: savedProfile.updated_at ?? current.updated_at,
         }));
       }
       if (profileDocuments.length > 0) {
@@ -281,7 +286,7 @@ const BuilderMarketplacePage = () => {
   const profileSummaryCards: SummaryCardItem[] = [
     { id: "all", label: "All builder profiles", count: profileRows.length, filterKey: "status", filterValue: undefined, active: !profileListingParams.filters?.status },
     { id: "published", label: "Published", count: profile.is_published ? 1 : 0, filterKey: "status", filterValue: "published", active: profileListingParams.filters?.status === "published" },
-    { id: "unavailable", label: "Plan unavailable", count: profile.is_published ? 0 : profileRows.length, filterKey: "status", filterValue: "unavailable", active: profileListingParams.filters?.status === "unavailable" },
+    { id: "unavailable", label: profile.is_published ? "Not published" : profileStatus(profile), count: profile.is_published ? 0 : profileRows.length, filterKey: "status", filterValue: "unavailable", active: profileListingParams.filters?.status === "unavailable" },
   ];
   const profileColumns: Column<Profile>[] = [
     {
@@ -290,7 +295,7 @@ const BuilderMarketplacePage = () => {
       sortable: true,
       Cell: ({ row }) => <div><span className="fw-semibold d-block">{row.tagline || "Builder profile"}</span><span className="text-muted fs-7">{row.website || "Public builder storefront"}</span></div>,
     },
-    { Header: "Status", accessor: "is_published", Cell: ({ row }) => <span className={`badge ${row.is_published ? "badge-light-success" : "badge-light-warning"}`}>{row.is_published ? "published" : "plan unavailable"}</span> },
+    { Header: "Status", accessor: "is_published", Cell: ({ row }) => <span className={`badge ${row.is_published ? "badge-light-success" : "badge-light-warning"}`}>{profileStatus(row)}</span> },
     { Header: "Service areas", accessor: "service_areas", Cell: ({ row }) => `${(row.service_areas ?? "").split(",").filter(Boolean).length} locations` },
     { Header: "Years in business", accessor: "years_in_business", sortable: true, Cell: ({ row }) => row.years_in_business || "—" },
     { Header: "Updated", accessor: "updated_at", sortable: true, Cell: ({ row }) => row.updated_at ? new Date(row.updated_at).toLocaleDateString("en-AU") : "—" },
@@ -319,7 +324,7 @@ const BuilderMarketplacePage = () => {
             <h2 className="card-title mb-1">Builder profile form</h2>
             <div className="text-muted fs-7">These details are used on your public builder profile.</div>
           </div>
-          <span className={`badge ${profile.is_published ? "badge-light-success" : "badge-light-warning"}`}>{profile.is_published ? "Published" : profile.public_profile_enabled === false ? "Plan unavailable" : "Not published"}</span>
+          <span className={`badge ${profile.is_published ? "badge-light-success" : "badge-light-warning"}`}>{profileStatus(profile)}</span>
         </div>
         <div className="card-body">
           <div className="border-bottom pb-6 mb-7">
