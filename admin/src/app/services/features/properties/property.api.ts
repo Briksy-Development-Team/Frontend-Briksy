@@ -11,7 +11,7 @@ import type {
 import { uploadMarketingReelsApi } from "../marketing/marketingReels.api";
 import { normalizeAuctionTime } from "./auctionTime";
 
-const toFormData = (payload: PropertyFormValues) => {
+const toFormData = (payload: PropertyFormValues, isUpdate = false) => {
   const formData = new FormData();
 
   formData.append("title", payload.title);
@@ -47,8 +47,9 @@ const toFormData = (payload: PropertyFormValues) => {
     if (value !== undefined && value !== null && value !== "") formData.append(field, String(value));
   }
 
-  if (payload.description) {
-    formData.append("description", payload.description);
+  // Send empty text when editing, otherwise clearing a field keeps the old one.
+  if (payload.description || isUpdate) {
+    formData.append("description", payload.description ?? "");
   }
 
   if (payload.address) {
@@ -59,8 +60,8 @@ const toFormData = (payload: PropertyFormValues) => {
     formData.append("address_line_1", payload.address_line_1);
   }
 
-  if (payload.address_line_2) {
-    formData.append("address_line_2", payload.address_line_2);
+  if (payload.address_line_2 || isUpdate) {
+    formData.append("address_line_2", payload.address_line_2 ?? "");
   }
 
   if (payload.full_address) {
@@ -248,7 +249,7 @@ export const updatePropertyApi = async (
     return property;
   }
 
-  const formData = toFormData(payload);
+  const formData = toFormData(payload, true);
   formData.append("_method", "PUT");
 
   const res = await axiosInstance.post<ApiResponse<Property>>(

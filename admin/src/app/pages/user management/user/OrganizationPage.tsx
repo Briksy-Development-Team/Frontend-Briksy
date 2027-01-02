@@ -1,5 +1,5 @@
 import { listingSummaries } from "../../../modules/apps/shared_table/listingSummaries";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import { fetchOrganization } from "../../../services/features/organization/organization.slice";
@@ -46,23 +46,29 @@ const OrganizationPage = ({
     const resolvedTitle = title ?? "Organisations";
     const resolvedSubtitle = subtitle ?? "All registered organisations and companies";
     const resolvedTypeSlugs = typeSlugs ?? [];
-    const resolvedBusinessTypes = businessTypes ?? (
-        typeSlugs?.includes("trades-professionals")
-            ? ["organisation", "company", "solo_trader"]
-            : ["organisation", "company"]
-    );
     const { data, total, error, loading } = useSelector((s: RootState) => s.organization);
+
+    const fetchStarted = useRef(false);
+    const lastList = useRef({ data, total });
 
     useEffect(() => {
         setListReady(false);
     }, [location.pathname]);
 
+    // The skeleton is for the first load only. Replacing the list on every
+    // search would remove the search box while the user is typing in it.
     useEffect(() => {
-        if (!loading) setListReady(true);
-    }, [loading]);
+        if (loading) {
+            fetchStarted.current = true;
+        } else if (fetchStarted.current) {
+            lastList.current = { data, total };
+            setListReady(true);
+        }
+    }, [loading, data, total]);
 
     const baseFilters: Record<string, unknown> = {
-        business_type: resolvedBusinessTypes,
+        // Without an explicit list every business type is shown, sole traders included.
+        ...(businessTypes?.length ? { business_type: businessTypes } : {}),
         ...(resolvedTypeSlugs.length ? { type_slug: resolvedTypeSlugs } : {}),
         ...(addonFeature ? { addon_feature: addonFeature } : {}),
         ...(planFamily ? { plan_family: planFamily } : {}),
@@ -119,7 +125,9 @@ const OrganizationPage = ({
         </Content>
     );
 
-    if (loading || !listReady) return (
+    const visibleList = loading ? lastList.current : { data, total };
+
+    if (!listReady) return (
         <Content>
             <PageHeader title={resolvedTitle} subtitle={resolvedSubtitle} />
             <div className="briksy-table-card p-6" aria-label={`Loading ${entityName} list`}>
@@ -146,8 +154,8 @@ const OrganizationPage = ({
                 breadcrumbs={["Organisations", "Agents", resolvedTitle]}
                 entityName={entityName}
                 profileType={isTradesProfessional ? "avatar" : "duo"}
-                data={data}
-                total={total}
+                data={visibleList.data}
+                total={visibleList.total}
                 params={params}
                 onParamsChange={handleOrganizationParamsChange}
                 columns={organizationConfig.columns}

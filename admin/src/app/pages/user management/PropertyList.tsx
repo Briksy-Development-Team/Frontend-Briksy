@@ -160,7 +160,7 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
         }
       }
     } catch (reason: any) {
-      toast.danger(reason?.response?.data?.message ?? "Unable to update property status.");
+      toast.danger(reason?.message ?? "Unable to update property status.");
     }
   };
 
@@ -249,7 +249,7 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
         const response = await axiosInstance.get<{ data: any[] }>(`/admin/properties/${row.id}/agents`);
         setAssignmentProperty({ ...row, agents: response.data.data ?? [] });
       } catch (reason: any) {
-        toast.danger(reason?.response?.data?.message ?? "Unable to load property agents.");
+        toast.danger(reason?.message ?? "Unable to load property agents.");
       }
     },
   };
@@ -439,7 +439,7 @@ const PropertyListPage = ({ rowActions }: { rowActions?: any[] }) => {
               const message = apiError?.code === "PLAN_IMAGE_LIMIT_REACHED"
                 ? "Maximum image upload limit reached. Delete an existing image or upgrade your plan."
                 : apiError?.message ?? error?.message ?? "Unable to save property.";
-              toast.danger(message);
+              throw new Error(message);
             }
           }}
         />

@@ -49,7 +49,7 @@ export default function BuilderProjectsReviewSection({ data }: { data: any }) {
       );
       await fetchProjects(params);
     } catch (reason: any) {
-      setMessage(reason?.response?.data?.message ?? "Unable to update this project.");
+      setMessage(reason?.message ?? "Unable to update this project.");
     }
   };
 

@@ -13,7 +13,7 @@ const formatMoney = (value: number | null | undefined, currency = "AUD") =>
 type RangePreset = "lifetime" | "previous_month" | "previous_quarter" | "previous_half_year" | "previous_year";
 type DateRange = { start: string; end: string };
 
-const formatDate = (value?: string | null) => (value ? new Date(value).toLocaleDateString() : "N/A");
+const formatDate = (value?: string | null) => (value ? new Date(value).toLocaleDateString("en-AU") : "N/A");
 
 const previousCompleteRange = (preset: Exclude<RangePreset, "lifetime" | "custom">): DateRange => {
   const today = new Date();
@@ -46,7 +46,7 @@ const columns: Column<BillingInvoice>[] = [
     accessor: "created_at",
     Cell: ({ row }) => {
       const invoice = getRow(row);
-      return invoice.created_at ? new Date(invoice.created_at).toLocaleDateString() : "—";
+      return invoice.created_at ? new Date(invoice.created_at).toLocaleDateString("en-AU") : "—";
     },
   },
   {
@@ -54,7 +54,7 @@ const columns: Column<BillingInvoice>[] = [
     accessor: "member_since",
     Cell: ({ row }) => {
       const invoice = getRow(row);
-      return invoice.member_since ? new Date(invoice.member_since).toLocaleDateString() : "—";
+      return invoice.member_since ? new Date(invoice.member_since).toLocaleDateString("en-AU") : "—";
     },
   },
   {
@@ -63,7 +63,7 @@ const columns: Column<BillingInvoice>[] = [
     Cell: ({ row }) => {
       const invoice = getRow(row);
       return invoice.period_start && invoice.period_end
-        ? `${new Date(invoice.period_start).toLocaleDateString()} – ${new Date(invoice.period_end).toLocaleDateString()}`
+        ? `${new Date(invoice.period_start).toLocaleDateString("en-AU")} – ${new Date(invoice.period_end).toLocaleDateString("en-AU")}`
         : "—";
     },
   },

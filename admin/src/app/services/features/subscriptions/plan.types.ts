@@ -45,6 +45,7 @@ export type Plan = {
   currency?: string;
   billing_enabled?: boolean;
   show_price?: boolean;
+  is_private?: boolean;
   trial_days?: number | null;
   popular: boolean;
   features: PlanFeature[];
@@ -81,6 +82,7 @@ export type PlanFormValues = {
   currency?: string;
   billing_enabled?: boolean;
   show_price?: boolean;
+  is_private?: boolean;
   trial_days?: number | null;
   propertyLimit: number;
   popular: boolean;

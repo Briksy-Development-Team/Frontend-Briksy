@@ -394,7 +394,7 @@ const PropertyModal = ({
         (['bedroom_option', 'bathroom_option', 'car_space_option', 'land_area_sqm', 'floor_area_sqm', 'carpet_area'] as MeasurementField[]).forEach((field) => {
             if (!applicableMeasurements.has(field)) applicableForm[field] = undefined;
         });
-        onSubmit({
+        return onSubmit({
             ...applicableForm,
             title: generatedTitle,
             address: applicableForm.address || applicableForm.address_line_1 || applicableForm.full_address,

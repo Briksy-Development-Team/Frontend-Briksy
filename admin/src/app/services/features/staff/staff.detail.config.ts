@@ -55,7 +55,6 @@ export const staffDetailConfig: DetailConfig<any> = {
         { label: "Full Name", accessor: "name", colSpan: 6 },
         { label: "Email", accessor: "email", colSpan: 6 },
         { label: "Mobile Number", accessor: "mobile_number", colSpan: 6 },
-        { label: "Organization ID", accessor: "organization_id", colSpan: 6 },
       ],
     },
     {

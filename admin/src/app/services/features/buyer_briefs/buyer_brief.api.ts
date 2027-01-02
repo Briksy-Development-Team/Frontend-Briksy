@@ -18,16 +18,16 @@ const getPath = () =>
 
 const toPayload = (values: BuyerBriefFormValues) => ({
   client_name: values.client_name.trim(),
-  client_email: values.client_email.trim() || undefined,
+  client_email: values.client_email.trim() || null,
   status: values.status,
-  budget_min: values.budget_min ? Number(values.budget_min) : undefined,
-  budget_max: values.budget_max ? Number(values.budget_max) : undefined,
+  budget_min: values.budget_min ? Number(values.budget_min) : null,
+  budget_max: values.budget_max ? Number(values.budget_max) : null,
   preferred_locations: values.preferred_locations.split(",").map((value) => value.trim()).filter(Boolean),
   preferences: {
-    bedrooms: values.bedrooms.trim() || undefined,
-    property_type: values.property_type.trim() || undefined,
+    bedrooms: values.bedrooms.trim() || null,
+    property_type: values.property_type.trim() || null,
   },
-  notes: values.notes.trim() || undefined,
+  notes: values.notes.trim() || null,
 });
 
 export const fetchBuyerBriefsApi = async (params: BuyerBriefParams) => {

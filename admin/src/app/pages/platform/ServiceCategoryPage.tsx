@@ -139,7 +139,7 @@ const ServiceCategoryPage = () => {
         <ModalShell
           title={editing ? "Edit service category" : "Add service category"}
           onClose={() => { setFormError(null); setEditing(null); setIsModalOpen(false); }}
-          onSubmit={save}
+          onSubmit={save} closeOnSubmit={false}
           isSubmitting={saving}
           isValid={form.name.trim().length > 0 && slugAvailable !== false}
         >

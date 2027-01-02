@@ -24,6 +24,7 @@ import { PageHeader } from "../../modules/apps/shared_table/entity-list/componen
 import { Content } from "../../../_metronic/layout/components/content"
 import { StaffModal } from "../../services/features/staff/component/StaffModal"
 import GenericDetailPage from "../../modules/apps/shared_table/entity-list/components/GenericDetailPage"
+import { useToast } from "../../services/ui/toast/useToast"
 import { useAuth, useRoleAccess } from "../../modules/auth"
 import { getRolePortalBaseRoute } from "../../modules/auth/core/roleRoutes"
 
@@ -52,7 +53,10 @@ const StaffList = ({ rowActions }: { rowActions: any[] }) => {
 
 
   const staffLimit = entitlements?.limits?.staff_members ?? null;
-  const limitReached = !isSuperAdmin && staffLimit !== null && total >= staffLimit;
+  // A search or filter shrinks the list total, so fall back to the account's own count.
+  const isFiltered = Boolean(params.search) || Object.values(params.filters ?? {}).some(Boolean);
+  const seatsUsed = isFiltered ? entitlements?.usage?.staff_members?.used ?? total : total;
+  const limitReached = !isSuperAdmin && staffLimit !== null && seatsUsed >= staffLimit;
   const filtersConfig = useMemo(
     () => staffConfig.filters.map((filter) =>
       filter.key === "roles" && filter.type === "select"
@@ -81,7 +85,7 @@ const StaffList = ({ rowActions }: { rowActions: any[] }) => {
 
       {!isSuperAdmin && staffLimit !== null ? (
         <div className={`alert ${limitReached ? "alert-warning" : "alert-light-info"} mb-5`}>
-          {total} / {staffLimit} staff seats used{limitReached ? ". Upgrade your plan to add more staff." : ""}
+          {seatsUsed} / {staffLimit} staff seats used{limitReached ? ". Upgrade your plan to add more staff." : ""}
         </div>
       ) : null}
       <EntityList
@@ -133,6 +137,7 @@ const StaffList = ({ rowActions }: { rowActions: any[] }) => {
 }
 
 const StaffPage = () => {
+  const toast = useToast()
   const dispatch = useDispatch<AppDispatch>()
   const { currentUser } = useAuth()
   const [refreshKey, setRefreshKey] = useState(0)
@@ -175,6 +180,7 @@ const StaffPage = () => {
           onClose={() => dispatch(closeStaffModal())}
           onSubmit={async (values) => {
             await dispatch(saveStaff({ id: editingStaff?.id, values })).unwrap()
+            toast.success(editingStaff?.id ? "Staff member updated." : "Staff member added.")
             setRefreshKey((k) => k + 1)
           }}
         />

@@ -58,7 +58,7 @@ const CouponModal = ({
             <div className="fv-row mb-4">
                 <label className="form-label">Discount Value</label>
                 <input
-                    type="number"
+                    type="number" step="0.01"
                     className="form-control"
                     value={form.discount_value}
                     onChange={(e) =>

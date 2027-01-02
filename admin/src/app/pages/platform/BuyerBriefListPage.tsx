@@ -29,7 +29,7 @@ const BuyerBriefListPage = () => {
       setData(result.data);
       setTotal(result.total);
     } catch (reason: any) {
-      setError(reason?.response?.data?.message ?? "Buyer briefs could not be loaded.");
+      setError(reason?.message ?? "Buyer briefs could not be loaded.");
     }
   }, []);
   const { params, handleParamsChange } = useEntityTable(fetchBriefs);
@@ -44,15 +44,13 @@ const BuyerBriefListPage = () => {
       setRefreshKey((k) => k + 1);
       setNotice(editing ? "Buyer brief updated successfully." : "Buyer brief added successfully.");
       await fetchBriefs(params);
-    } catch (reason: any) {
-      setError(reason?.response?.data?.message ?? "The buyer brief could not be saved.");
     } finally { setSaving(false); }
   };
 
   const remove = async (id: string) => {
     if (!window.confirm("Delete this buyer brief?")) return;
     try { await deleteBuyerBriefApi(id); setNotice("Buyer brief deleted successfully."); await fetchBriefs(params); }
-    catch (reason: any) { setError(reason?.response?.data?.message ?? "The buyer brief could not be deleted."); }
+    catch (reason: any) { setError(reason?.message ?? "The buyer brief could not be deleted."); }
   };
 
   if (isDetailPage) return <><GenericDetailPage refreshKey={refreshKey} rowActions={[{ label: "Edit", onClick: (row: BuyerBrief) => { setEditing(row); setShowModal(true); } }, { label: "Delete", className: "text-danger", onClick: (row: BuyerBrief) => void remove(row.id) }]} />{showModal && <BuyerBriefModal initialValues={editing} isSubmitting={saving} onClose={() => { setShowModal(false); setEditing(null); }} onSubmit={save} />}</>;

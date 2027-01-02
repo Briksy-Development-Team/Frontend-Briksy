@@ -176,7 +176,7 @@ const ServiceListPageWrapper = () => {
                             })
                             .catch((error: unknown) => {
                                 const err = error as { response?: { data?: { message?: string } }; message?: string };
-                                toast.danger(err?.response?.data?.message ?? err?.message ?? "Unable to save service.");
+                                throw new Error(err?.message ?? "Unable to save service.");
                             })
                     }
                 />

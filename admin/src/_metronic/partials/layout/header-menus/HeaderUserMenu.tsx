@@ -3,10 +3,10 @@ import { FC } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../../app/modules/auth'
 import { toAbsoluteUrl } from '../../../helpers'
-import { getRoleHomeRoute, getRoleLoginRoute, getRolePortalBaseRoute } from '../../../../app/modules/auth/core/roleRoutes'
+import { getRoleHomeRoute, getRolePortalBaseRoute } from '../../../../app/modules/auth/core/roleRoutes'
 
 const HeaderUserMenu: FC = () => {
-  const { currentUser, logout } = useAuth()
+  const { currentUser } = useAuth()
   const navigate = useNavigate()
   const roles = currentUser?.roles ?? []
   const homeRoute = getRoleHomeRoute(roles)
@@ -55,7 +55,10 @@ const HeaderUserMenu: FC = () => {
           href='#'
           onClick={(event) => {
             event.preventDefault()
-            void logout(getRoleLoginRoute(roles)).finally(() => navigate(getRoleLoginRoute(roles)))
+            // The logout route signs out and then loads the website login page.
+            // Never navigate() to /login here: it is not an admin route, so the
+            // admin router would show its 404 page until the website loads.
+            navigate('/logout', { replace: true })
           }}
           className='menu-link px-5'
         >

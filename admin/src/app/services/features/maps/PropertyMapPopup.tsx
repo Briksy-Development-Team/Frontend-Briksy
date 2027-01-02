@@ -17,7 +17,7 @@ const formatDate = (value?: string | null) => {
     return value;
   }
 
-  return date.toLocaleDateString(undefined, {
+  return date.toLocaleDateString("en-AU", {
     year: "numeric",
     month: "short",
     day: "numeric",

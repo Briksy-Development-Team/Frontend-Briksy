@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { createPortal } from "react-dom"
 import { isAustralianMobile, normalizeAustralianMobile, australianMobileError } from "../../../utils/australianMobile"
+import { getApiErrorMessage } from "../../../utils/apiErrors"
 import "./ModalShell.css"
 
 
@@ -10,7 +11,8 @@ type Props = {
   badge?: string
   icon?: ReactNode
   onClose: () => void
-  onSubmit: () => void | Promise<unknown>
+  /** Throw (or return a failed Redux action) to keep the form open and show the reason. */
+  onSubmit: () => unknown
   isSubmitting?: boolean
   submitLabel?: string
   isValid?: boolean
@@ -52,6 +54,8 @@ const ModalShell = ({
 }: Props) => {
   const formRef = useRef<HTMLFormElement>(null)
   const [closing, setClosing] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+  const submitting = useRef(false)
   const [openSelect, setOpenSelect] = useState<{ select: HTMLSelectElement; rect: DOMRect; label: string } | null>(null)
 
   const requestClose = () => {
@@ -204,13 +208,19 @@ const ModalShell = ({
       return
     }
 
-    const result = onSubmit()
-
-    if (result && typeof (result as Promise<unknown>).then === "function") {
-      await result
+    if (submitting.current) return
+    submitting.current = true
+    setSubmitError(null)
+    try {
+      const result = await onSubmit()
+      const failure = (result as { error?: unknown } | null | undefined)?.error
+      if (failure) throw (result as { payload?: unknown }).payload ?? failure
+      if (closeOnSubmit) requestClose()
+    } catch (reason) {
+      setSubmitError(getApiErrorMessage(reason))
+    } finally {
+      submitting.current = false
     }
-
-    if (closeOnSubmit) requestClose()
   }
 
   return (
@@ -252,6 +262,8 @@ const ModalShell = ({
           <div className="modal-body">
             {children}
           </div>
+
+          {submitError && <div className="alert alert-danger mx-6 mb-4" role="alert">{submitError}</div>}
 
           {/* Footer — always the same */}
           <div className="modal-footer">

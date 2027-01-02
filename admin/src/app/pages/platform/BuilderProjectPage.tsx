@@ -89,7 +89,7 @@ export default function BuilderProjectPage() {
       await fetchProjects(params);
     } catch (reason: any) {
       console.error("Builder project save failed", reason?.response?.data ?? reason);
-      setError(apiErrorMessage(reason, editingProject ? "Unable to update this project." : "Unable to add this project."));
+      throw new Error(apiErrorMessage(reason, editingProject ? "Unable to update this project." : "Unable to add this project."));
     } finally {
       setSavingProject(false);
     }
@@ -306,12 +306,11 @@ const toProjectFormData = (payload: ProjectFormValues, methodOverride = false) =
   formData.append("name", payload.name);
   if (payload.project_type) formData.append("project_type", payload.project_type);
   if (payload.status) formData.append("status", payload.status);
-  if (payload.location) formData.append("location", payload.location);
-  if (payload.state) formData.append("state", payload.state);
-  if (payload.postcode) formData.append("postcode", payload.postcode);
-  if (payload.description) formData.append("description", payload.description);
-  if (payload.latitude !== "" && payload.latitude !== null && payload.latitude !== undefined) formData.append("latitude", String(payload.latitude));
-  if (payload.longitude !== "" && payload.longitude !== null && payload.longitude !== undefined) formData.append("longitude", String(payload.longitude));
+  // Send empty values when editing, otherwise clearing a field keeps the old one.
+  (["location", "state", "postcode", "description", "latitude", "longitude"] as const).forEach((key) => {
+    const value = String(payload[key] ?? "");
+    if (value || methodOverride) formData.append(key, value);
+  });
   payload.images.forEach((file) => formData.append("images[]", file));
   payload.videos.forEach((file) => formData.append("videos[]", file));
   if (methodOverride) formData.append("_method", "PUT");

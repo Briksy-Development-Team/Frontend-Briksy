@@ -103,6 +103,7 @@ const PlanModal = ({
     currency: "AUD",
     billing_enabled: true,
     show_price: true,
+    is_private: false,
     trial_days: null,
     propertyLimit: 0,
     popular: false,
@@ -139,6 +140,7 @@ const PlanModal = ({
       currency: initialValues.currency ?? "AUD",
       billing_enabled: initialValues.billing_enabled ?? true,
       show_price: initialValues.show_price ?? true,
+      is_private: initialValues.is_private ?? false,
       trial_days: initialValues.trial_days ?? null,
       propertyLimit: initialValues.propertyLimit ?? 0,
       popular: initialValues.popular,
@@ -204,11 +206,9 @@ const PlanModal = ({
   const handleSubmit = () => {
     setTouched({ name: true, price: true, propertyLimit: true, features: true });
 
-    if (!isValid) {
-      return;
-    }
+    if (!isValid) throw new Error("Please fix the highlighted fields.");
 
-    onSubmit(form);
+    return onSubmit(form);
   };
 
   const isNumeric = (feature: PlanFeature) => feature.value !== undefined;
@@ -417,7 +417,7 @@ const PlanModal = ({
         <div className="col-md-4">
           <label className="fw-bold fs-6 mb-2">Monthly Price</label>
           <input
-            type="number"
+            type="number" step="0.01"
             className="form-control form-control-solid"
             placeholder="e.g. 49"
             value={form.monthly_price ?? ""}
@@ -432,7 +432,7 @@ const PlanModal = ({
         <div className="col-md-4">
           <label className="fw-bold fs-6 mb-2">Yearly Price</label>
           <input
-            type="number"
+            type="number" step="0.01"
             className="form-control form-control-solid"
             placeholder="e.g. 490"
             value={form.yearly_price ?? ""}
@@ -505,6 +505,23 @@ const PlanModal = ({
           <span>
             <span className="fw-bold fs-6 d-block">Show price on website</span>
             <span className="text-muted fs-7">Turn this off to show “Contact us” instead of the plan price on /subs.</span>
+          </span>
+        </label>
+      </div>
+
+      <div className="fv-row mb-7">
+        <label className="form-check form-check-custom form-check-solid d-flex align-items-center gap-3 cursor-pointer">
+          <input
+            type="checkbox"
+            className="form-check-input"
+            checked={form.is_private ?? false}
+            onChange={(event) =>
+              setForm((current) => ({ ...current, is_private: event.target.checked }))
+            }
+          />
+          <span>
+            <span className="fw-bold fs-6 d-block">Private plan</span>
+            <span className="text-muted fs-7">Never shown on the website. Use it for custom or negotiated plans and send it to the customer with a checkout link.</span>
           </span>
         </label>
       </div>

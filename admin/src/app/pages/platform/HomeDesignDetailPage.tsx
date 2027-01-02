@@ -13,16 +13,6 @@ type WorkspaceDesign = Omit<HomeDesign, "images"> & {
   videos: Array<{ url: string }>;
 };
 
-const apiMediaUrl = (media: { id?: string; file_url?: string }) => {
-  if (!media.id) return media.file_url ?? "";
-  const configured = import.meta.env.VITE_APP_API_URL?.trim().replace(/\/$/, "");
-  if (configured) return `${configured}/media/${media.id}`;
-  if (typeof window !== "undefined" && /^(localhost|127\.0\.0\.1|0\.0\.0\.0)$/i.test(window.location.hostname)) {
-    return `${window.location.protocol}//${window.location.hostname === "0.0.0.0" ? "localhost" : window.location.hostname}:8000/api/media/${media.id}`;
-  }
-  return `/api/media/${media.id}`;
-};
-
 const formatValue = (value: unknown) => (value === null || value === undefined || value === "" ? "—" : String(value));
 const money = (value: unknown) => (value === null || value === undefined || value === "" ? "Contact builder" : `AUD $${Number(value).toLocaleString()}`);
 
@@ -52,8 +42,8 @@ export default function HomeDesignDetailPage() {
     const media = design.media ?? [];
     return {
       ...design,
-      images: media.filter((m) => m.media_type === "image").map((m) => ({ url: apiMediaUrl(m) })),
-      videos: media.filter((m) => m.media_type === "video").map((m) => ({ url: apiMediaUrl(m) })),
+      images: media.filter((m) => m.media_type === "image").map((m) => ({ url: m.url ?? "" })),
+      videos: media.filter((m) => m.media_type === "video").map((m) => ({ url: m.url ?? "" })),
     };
   }, [design]);
 

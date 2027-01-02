@@ -37,7 +37,8 @@ export const fetchOrganizationApi = async (params: GetOrganizationParams) => {
 
 export const updateOrganizationApi = async (
   id: string,
-  payload: Partial<OrganizationFormValues>,
+  // null clears a value; undefined leaves it unchanged.
+  payload: { [K in keyof OrganizationFormValues]?: OrganizationFormValues[K] | null },
 ) => {
   const response = await axiosInstance.put(`${getOrganizationBasePath()}/${id}`, payload);
   return response.data.data;

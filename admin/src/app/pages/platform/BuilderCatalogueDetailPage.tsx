@@ -18,7 +18,7 @@ type Catalogue = {
   description?: string | null;
   status?: string | null;
   images?: string[] | null;
-  media?: Array<{ id?: string; file_url?: string; media_type?: string }>;
+  media?: Array<{ id?: string; url?: string | null; media_type?: string }>;
   organization?: { name?: string } | null;
   home_design?: { name?: string; reference?: string | null } | null;
   variant?: { name?: string; reference?: string | null } | null;
@@ -79,12 +79,10 @@ const BuilderCatalogueDetailPage = () => {
     const configured = (item.images ?? []).filter(Boolean).map((value) => mediaUrl(value));
     const uploaded = (item.media ?? [])
       .filter((m) => m.media_type === "image" || m.media_type === "floorplan")
-      .map((m) => (m.file_url ? mediaUrl(m.file_url) : ""))
-      .filter(Boolean);
+      .flatMap((m) => (m.url ? [m.url] : []));
     const allImages = Array.from(new Set([...configured, ...uploaded]));
     const videos = (item.media ?? [])
-      .filter((m) => m.media_type === "video" && m.file_url)
-      .map((m) => ({ url: mediaUrl(m.file_url!) }));
+      .flatMap((m) => (m.media_type === "video" && m.url ? [{ url: m.url }] : []));
     return {
       ...item,
       images: allImages.map((url) => ({ url })),
@@ -96,7 +94,7 @@ const BuilderCatalogueDetailPage = () => {
     if (!item) return [];
     const excluded = new Set(["id", "images", "media", "organization", "home_design", "variant", "approval_events", "created_at", "updated_at", "deleted_at", "description", "name", "status", "slug"]);
     return Object.entries(item as Record<string, unknown>)
-      .filter(([key, value]) => !excluded.has(key) && value !== null && value !== undefined && value !== "" && typeof value !== "object")
+      .filter(([key, value]) => !excluded.has(key) && !key.endsWith("_id") && value !== null && value !== undefined && value !== "" && typeof value !== "object")
       .map(([key, value]) => ({ label: formatLabel(key), accessor: () => formatValue(value), colSpan: 6 }));
   }, [item]);
 
@@ -165,7 +163,7 @@ const BuilderCatalogueDetailPage = () => {
             {(d?.approval_events ?? []).map((event: ApprovalEvent) => (
               <div key={event.id} style={{ background: "#faf7f2", border: "1px solid #ece4da", borderRadius: 12, padding: "12px 14px" }}>
                 <div className="fw-semibold text-capitalize" style={{ fontSize: 13 }}>{formatLabel(event.action ?? "update")}</div>
-                <div style={{ fontSize: 11.5, color: "#7a6b5d" }}>{event.created_at ? new Date(event.created_at).toLocaleString() : ""}</div>
+                <div style={{ fontSize: 11.5, color: "#7a6b5d" }}>{event.created_at ? new Date(event.created_at).toLocaleString("en-AU") : ""}</div>
                 {event.reason && <div style={{ fontSize: 12.5, marginTop: 4 }}>{event.reason}</div>}
               </div>
             ))}

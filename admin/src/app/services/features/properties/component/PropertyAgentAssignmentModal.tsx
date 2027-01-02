@@ -52,14 +52,14 @@ export default function PropertyAgentAssignmentModal({ propertyId, selectedAgent
       onSaved(response.data.data ?? []);
       onClose();
     } catch (reason: any) {
-      setError(reason?.response?.data?.message ?? "Unable to update property agents.");
+      setError(reason?.message ?? "Unable to update property agents.");
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <ModalShell title="Assign agents to property" onClose={onClose} onSubmit={() => void save()} isSubmitting={saving} submitLabel="Save assignments" dialogClassName="mw-650px">
+    <ModalShell title="Assign agents to property" onClose={onClose} onSubmit={save} closeOnSubmit={false} isSubmitting={saving} submitLabel="Save assignments" dialogClassName="mw-650px">
       <p className="text-muted mb-5">Select the agents who should appear under Listed by for this property.</p>
       {error && <div className="alert alert-danger">{error}</div>}
       {loading ? <div className="text-muted">Loading agent profiles…</div> : agents.length === 0 ? <div className="alert alert-light">No agent profiles are available for this organisation.</div> : (

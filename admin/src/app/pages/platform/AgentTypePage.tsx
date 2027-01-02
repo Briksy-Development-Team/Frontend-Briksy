@@ -153,7 +153,7 @@ export default function AgentTypePage() {
         <ModalShell
           title={editing ? "Edit Agent Type" : "Add Agent Type"}
           onClose={() => { setFormError(null); setOpen(false); }}
-          onSubmit={save}
+          onSubmit={save} closeOnSubmit={false}
           isSubmitting={saving}
           isValid={Boolean(form.name.trim() && form.slug.trim() && slugAvailable !== false)}
         >

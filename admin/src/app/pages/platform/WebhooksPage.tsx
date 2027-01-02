@@ -80,7 +80,7 @@ const DEFAULT_LOG_FILTERS: LogFilterState = {
   company_id: "",
 };
 
-const formatDate = (value?: string | null) => (value ? new Date(value).toLocaleString() : "N/A");
+const formatDate = (value?: string | null) => (value ? new Date(value).toLocaleString("en-AU") : "N/A");
 
 const generateSecret = () => {
   const bytes = new Uint8Array(32);
@@ -367,7 +367,7 @@ export default function WebhooksPage() {
       });
       await refreshAll();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save webhook.");
+      throw err;
     } finally {
       setSaving(false);
     }

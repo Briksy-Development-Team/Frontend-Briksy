@@ -137,7 +137,7 @@ export default function AddonsPage() {
         <ModalShell
           title={editing.id ? "Edit Add-on" : "New Add-on"}
           onClose={() => { setFormError(null); setEditing(null); }}
-          onSubmit={submit}
+          onSubmit={submit} closeOnSubmit={false}
           submitLabel="Save"
           isValid={Boolean(editing.name && editing.slug && editing.feature_key && slugAvailable !== false)}
         >
@@ -168,15 +168,15 @@ export default function AddonsPage() {
             </div>
             <div className="col-md-4">
               <label className="form-label">Monthly Price</label>
-              <input className="form-control form-control-solid" type="number" value={editing.monthly_price ?? ""} onChange={(e) => setEditing((current) => ({ ...current, monthly_price: e.target.value === "" ? null : Number(e.target.value) }))} />
+              <input className="form-control form-control-solid" type="number" step="0.01" value={editing.monthly_price ?? ""} onChange={(e) => setEditing((current) => ({ ...current, monthly_price: e.target.value === "" ? null : Number(e.target.value) }))} />
             </div>
             <div className="col-md-4">
               <label className="form-label">Yearly Price</label>
-              <input className="form-control form-control-solid" type="number" value={editing.yearly_price ?? ""} onChange={(e) => setEditing((current) => ({ ...current, yearly_price: e.target.value === "" ? null : Number(e.target.value) }))} />
+              <input className="form-control form-control-solid" type="number" step="0.01" value={editing.yearly_price ?? ""} onChange={(e) => setEditing((current) => ({ ...current, yearly_price: e.target.value === "" ? null : Number(e.target.value) }))} />
             </div>
             <div className="col-md-4">
               <label className="form-label">One-time Price</label>
-              <input className="form-control form-control-solid" type="number" value={editing.one_time_price ?? ""} onChange={(e) => setEditing((current) => ({ ...current, one_time_price: e.target.value === "" ? null : Number(e.target.value) }))} />
+              <input className="form-control form-control-solid" type="number" step="0.01" value={editing.one_time_price ?? ""} onChange={(e) => setEditing((current) => ({ ...current, one_time_price: e.target.value === "" ? null : Number(e.target.value) }))} />
             </div>
             <div className="col-md-6">
               <label className="form-label">Currency</label>

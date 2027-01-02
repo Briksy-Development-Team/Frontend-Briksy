@@ -30,12 +30,12 @@ const formatPeriodLabel = (from?: string, to?: string) => {
     return [from, to].filter(Boolean).join(" – ");
   }
   const sameYear = start.getFullYear() === end.getFullYear();
-  const startStr = start.toLocaleDateString("en-US", {
+  const startStr = start.toLocaleDateString("en-AU", {
     month: "short",
     day: "numeric",
     ...(sameYear ? {} : { year: "numeric" }),
   });
-  const endStr = end.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  const endStr = end.toLocaleDateString("en-AU", { month: "short", day: "numeric", year: "numeric" });
   return startStr === endStr ? endStr : `${startStr} – ${endStr}`;
 };
 

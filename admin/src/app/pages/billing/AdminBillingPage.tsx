@@ -89,9 +89,9 @@ export default function AdminBillingPage() {
 
   const usageResetDate = useMemo(() => {
     const raw = entitlements?.usage_reset_at ?? current?.current_period_end ?? entitlements?.subscription?.current_period_end;
-    if (!raw) return "Jan 15, 2027";
+    if (!raw) return "—";
     const d = new Date(raw);
-    return Number.isNaN(d.getTime()) ? "Jan 15, 2027" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString("en-AU", { month: "short", day: "numeric", year: "numeric" });
   }, [current?.current_period_end, entitlements?.subscription?.current_period_end, entitlements?.usage_reset_at]);
   const catalogPlans = useMemo<Plan[]>(
     () => plans.map((plan) => ({

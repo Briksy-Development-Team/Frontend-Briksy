@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useToast } from "../../services/ui/toast/useToast";
 import { Route, Routes } from "react-router-dom";
 import { Content } from "../../../_metronic/layout/components/content";
 import { EntityList, type RowAction } from "../../modules/apps/shared_table/entity-list/EntityList";
@@ -108,6 +109,7 @@ function PropertyOffersList({
 }
 
 export default function PropertyOffersPage() {
+  const toast = useToast();
   const { isSuperAdmin } = useRoleAccess();
   const [revision, setRevision] = useState(0);
   const [items, setItems] = useState<PropertyOffer[]>([]);
@@ -152,9 +154,7 @@ export default function PropertyOffersPage() {
   );
 
   const submit = async () => {
-    if (!editing?.title || !editing.property_listing_id) {
-      return;
-    }
+    if (!editing?.title || !editing.property_listing_id) throw new Error("Choose a property and enter a title.");
 
     setSaving(true);
     try {
@@ -174,13 +174,8 @@ export default function PropertyOffersPage() {
         setSavedOffer(res);
       }
       setEditing(null);
+      toast.success(`Property offer ${editing.id ? "updated" : "added"}.`);
       await load();
-    } catch (error: unknown) {
-      const err = error as { response?: { data?: { message?: string } }; message?: string };
-      const responseMessage = err?.response?.data?.message;
-      const message = responseMessage ?? err?.message ?? "Unable to save property offer.";
-      setError(message);
-      window.alert(message);
     } finally {
       setSaving(false);
     }

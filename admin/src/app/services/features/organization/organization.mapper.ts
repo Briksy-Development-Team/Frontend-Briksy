@@ -17,6 +17,7 @@ type OrganizationApi = {
   logo_url?: string;
   licensed_staff_seats?: number;
   plan_id?: string;
+  plan?: { name?: string | null } | null;
   ranking_priority?: number;
   pending_properties_count?: number;
   builder_project_count?: number;
@@ -63,6 +64,7 @@ export const mapOrganization = (item: OrganizationApi): Organization => ({
   logo_url: item.logo_url ?? undefined,
   licensed_staff_seats: item.licensed_staff_seats ?? undefined,
   plan_id: item.plan_id ?? null,
+  plan_name: item.plan?.name ?? null,
   ranking_priority: item.ranking_priority ?? undefined,
   pending_properties_count: item.pending_properties_count ?? 0,
   builder_project_count: item.builder_project_count ?? 0,

@@ -513,7 +513,7 @@ export const SubscriptionList = ({
                           whiteSpace: 'nowrap',
                         }}
                       >
-                        {familyLabel(plan.plan_family)}
+                        {familyLabel(plan.plan_family)}{canManage && plan.is_private ? ' · Private' : ''}
                       </span>
 
                       {canManage ? (
