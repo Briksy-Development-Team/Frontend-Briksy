@@ -15,6 +15,7 @@ import BuyerBriefListPage from "./BuyerBriefListPage";
 import MarketingReelsSection from "../../components/marketing/MarketingReelsSection";
 import { deleteMarketingReelApi, uploadMarketingReelsApi } from "../../services/features/marketing/marketingReels.api";
 import { mediaAllowance } from "../../modules/subscription/mediaEntitlements";
+import { getApiErrorMessage } from "../../utils/apiErrors";
 import OpeningHoursEditor, { type OpeningHours } from "../../components/organization/OpeningHoursEditor";
 import { normalizeAustralianMobile } from "../../utils/australianMobile";
 import AustralianServiceAreaSelect from "../../components/forms/AustralianServiceAreaSelect";
@@ -95,12 +96,12 @@ const BuyerAgentProfilePage = () => {
     setSaving(true); setMessage(null); setError(null);
     try {
       const updated = await updateOrganizationApi(organization.id, {
-        name: form.name.trim(), contact_email: form.contact_email || undefined, contact_phone: form.contact_phone || undefined,
-        address: form.address || undefined, description: form.description || undefined, website: form.website || undefined,
-        google_reviews_url: form.google_reviews_url || undefined,
+        name: form.name.trim(), contact_email: form.contact_email || null, contact_phone: form.contact_phone || null,
+        address: form.address || null, description: form.description || null, website: form.website || null,
+        google_reviews_url: form.google_reviews_url || null,
         service_areas: form.service_areas.split(",").map((item) => item.trim()).filter(Boolean).slice(0, serviceAreaLimit ?? 50),
         social_links: { instagram: form.instagram, facebook: form.facebook, linkedin: form.linkedin },
-        intro_video_url: form.intro_video_url || undefined,
+        intro_video_url: form.intro_video_url || null,
         reel_urls: form.reel_urls.split("\n").map((item) => item.trim()).filter(Boolean).slice(0, reelLimit),
         opening_hours: openingHours,
       });
@@ -112,8 +113,7 @@ const BuyerAgentProfilePage = () => {
       }
       setOrganization(profile); setLogo(null); setBanner(null); setMarketingReels([]); setMessage("Buyers Agent profile saved successfully."); setShowEditor(false);
     } catch (requestError: unknown) {
-      const response = (requestError as { response?: { data?: { message?: string } } }).response;
-      setError(response?.data?.message ?? "The profile could not be saved.");
+      setError(getApiErrorMessage(requestError));
     } finally { setSaving(false); }
   };
 
