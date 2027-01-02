@@ -125,7 +125,7 @@ export async function logout() {
 }
 
 export async function requestPassword(email: string) {
-  return api.post("/admin/auth/forgot-password", {
+  return api.post("/auth/forgot-password", {
     email,
   });
 }

@@ -1,6 +1,6 @@
-import { type Screen, ScreenWrapper, Btn, IconBubble, AuthHeader } from '../shared';
+import { type LoginScreenProps, ScreenWrapper, Btn, IconBubble, AuthHeader } from '../shared';
 
-export const UpdatedScreen = ({ go }: { go: (s: Screen) => void }) => (
+export const UpdatedScreen = ({ go }: LoginScreenProps) => (
   <ScreenWrapper
     onBack={() => go('login')}
     className="w-full pb-8 flex flex-col gap-[1.125rem] lg:gap-[1.5rem] mx-auto text-primary-brown text-center"
@@ -15,7 +15,7 @@ export const UpdatedScreen = ({ go }: { go: (s: Screen) => void }) => (
       </IconBubble>
     </div>
 
-    <AuthHeader title="Password updated!" subtitle="You're signed in on this device. For safety, we've signed you out everywhere else." />
+    <AuthHeader title="Password updated!" subtitle="For safety, we've signed you out on every device. Log in with your new password." />
 
     <Btn onClick={() => go('login')}>Back to Login</Btn>
 

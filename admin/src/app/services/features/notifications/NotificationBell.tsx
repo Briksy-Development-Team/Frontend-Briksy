@@ -1,15 +1,19 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useNavigate } from "react-router-dom";
 import { useRoleAccess } from "../../../modules/auth";
 import { getRolePortalBaseRoute } from "../../../modules/auth/core/roleRoutes";
 import { useNotifications } from "./useNotifications";
+import { showDesktopAlerts } from "./desktopAlerts";
 import { NotificationDropdown } from "./NotificationDropdown";
 import { useDismissOnOutside } from "../../ui/useDismissOnOutside";
 
 const NotificationBell = () => {
   const { isSuperAdmin } = useRoleAccess();
   const portalBase = getRolePortalBaseRoute(isSuperAdmin ? ["super_admin"] : ["admin"]);
-  const { items, unreadCount, markRead, markAllRead } = useNotifications();
+  const { items, unreadCount, markRead, markAllRead, loaded } = useNotifications();
+  const navigate = useNavigate();
+  const newest = useRef<string | null>(null);
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -17,6 +21,20 @@ const NotificationBell = () => {
   const dismissRefs = useMemo(() => [triggerRef, menuRef], []);
 
   useDismissOnOutside(open, close, dismissRefs);
+
+  useEffect(() => {
+    if (!loaded) return;
+    const latest = items.reduce((max, item) => ((item.created_at ?? "") > max ? (item.created_at ?? "") : max), "");
+    // The first load is what was already waiting, not news.
+    if (newest.current !== null) {
+      const since = newest.current;
+      showDesktopAlerts(
+        items.filter((item) => !item.read_at && (item.created_at ?? "") > since),
+        (item) => navigate(item.action_url || `${portalBase}/notifications`),
+      );
+    }
+    newest.current = latest > (newest.current ?? "") ? latest : (newest.current ?? "");
+  }, [items, loaded, navigate, portalBase]);
 
   const rect = open ? triggerRef.current?.getBoundingClientRect() : null;
 

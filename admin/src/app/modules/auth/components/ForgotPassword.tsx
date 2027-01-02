@@ -6,14 +6,14 @@ import {useFormik} from 'formik'
 import {requestPassword} from '../core/_requests'
 
 const initialValues = {
-  email: 'admin@demo.com',
+  email: '',
 }
 
 const forgotPasswordSchema = Yup.object().shape({
   email: Yup.string()
     .email('Wrong email format')
     .min(3, 'Minimum 3 symbols')
-    .max(50, 'Maximum 50 symbols')
+    .max(255, 'Maximum 255 symbols')
     .required('Email is required'),
 })
 
@@ -23,22 +23,16 @@ export function ForgotPassword() {
   const formik = useFormik({
     initialValues,
     validationSchema: forgotPasswordSchema,
-    onSubmit: (values, {setStatus, setSubmitting}) => {
+    onSubmit: (values, {setSubmitting}) => {
       setLoading(true)
       setHasErrors(undefined)
-      setTimeout(() => {
-        requestPassword(values.email)
-          .then(() => {
-            setHasErrors(false)
-            setLoading(false)
-          })
-          .catch(() => {
-            setHasErrors(true)
-            setLoading(false)
-            setSubmitting(false)
-            setStatus('The login detail is incorrect')
-          })
-      }, 1000)
+      requestPassword(values.email.trim())
+        .then(() => setHasErrors(false))
+        .catch(() => setHasErrors(true))
+        .finally(() => {
+          setLoading(false)
+          setSubmitting(false)
+        })
     },
   })
 
@@ -65,14 +59,14 @@ export function ForgotPassword() {
       {hasErrors === true && (
         <div className='mb-lg-15 alert alert-danger'>
           <div className='alert-text font-weight-bold'>
-            Sorry, looks like there are some errors detected, please try again.
+            We could not send the link. Please wait a minute and try again.
           </div>
         </div>
       )}
 
       {hasErrors === false && (
         <div className='mb-10 bg-light-info p-8 rounded'>
-          <div className='text-info'>Sent password reset. Please check your email</div>
+          <div className='text-info'>If that email has a Briksy account, we have sent a reset link. It expires in 30 minutes.</div>
         </div>
       )}
       {/* end::Title */}
@@ -105,21 +99,21 @@ export function ForgotPassword() {
 
       {/* begin::Form group */}
       <div className='d-flex flex-wrap justify-content-center pb-lg-0'>
-        <button type='submit' id='kt_password_reset_submit' className='btn btn-primary me-4'>
-          <span className='indicator-label'>Submit</span>
+        <button type='submit' id='kt_password_reset_submit' className='btn btn-primary me-4' disabled={loading}>
+          {!loading && <span className='indicator-label'>Submit</span>}
           {loading && (
-            <span className='indicator-progress'>
+            <span className='indicator-progress' style={{display: 'block'}}>
               Please wait...
               <span className='spinner-border spinner-border-sm align-middle ms-2'></span>
             </span>
           )}
         </button>
-        <Link to='/auth/login'>
+        <Link to='/admin/login'>
           <button
             type='button'
             id='kt_login_password_reset_form_cancel_button'
             className='btn btn-light'
-            disabled={formik.isSubmitting || !formik.isValid}
+            disabled={formik.isSubmitting}
           >
             Cancel
           </button>

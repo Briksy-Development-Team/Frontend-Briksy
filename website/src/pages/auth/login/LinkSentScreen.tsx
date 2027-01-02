@@ -1,12 +1,37 @@
+import { useEffect, useState } from 'react';
+import { accountErrorMessage, requestPasswordReset } from '../../../api/auth/account.api';
 import {
-  type Screen,
+  type LoginScreenProps,
   ScreenWrapper,
   Btn,
   IconBubble,
   AuthHeader,
 } from "../shared";
 
-export const LinkSentScreen = ({ go }: { go: (s: Screen) => void }) => (
+// The server sends at most one link a minute.
+const RESEND_SECONDS = 60;
+
+export const LinkSentScreen = ({ go, email }: LoginScreenProps) => {
+  const [seconds, setSeconds] = useState(RESEND_SECONDS);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (seconds <= 0) return;
+    const timer = window.setTimeout(() => setSeconds(seconds - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [seconds]);
+
+  const resend = async () => {
+    setSeconds(RESEND_SECONDS);
+    setError('');
+    try {
+      await requestPasswordReset(email.trim());
+    } catch (requestError) {
+      setError(accountErrorMessage(requestError));
+    }
+  };
+
+  return (
   <ScreenWrapper
     onBack={() => go('forgot')}
     className="w-full pb-8 flex flex-col gap-[1.125rem] lg:gap-[1.5rem] mx-auto text-primary-brown"
@@ -32,7 +57,7 @@ export const LinkSentScreen = ({ go }: { go: (s: Screen) => void }) => (
 
     <AuthHeader
       title="Check your email"
-      subtitle="We sent a reset link. It expires in 30 minutes and can only be used once."
+      subtitle={`If ${email.trim()} has a Briksy account, we sent it a reset link. It expires in 30 minutes and can only be used once.`}
     />
 
     <span className="bg-cream rounded-[0.875rem] p-2 space-y-2">
@@ -42,9 +67,17 @@ export const LinkSentScreen = ({ go }: { go: (s: Screen) => void }) => (
         with.
       </p>
     </span>
-    <Btn onClick={() => go("new-password")}>Open email app</Btn>
+    <Btn onClick={() => go("login")}>Back to Login</Btn>
 
-    <div className='text-[0.875rem] text-primary-light-brown text-center w-full tracking-wider'>Resend Link in 00:00</div>
+    <div className='text-[0.875rem] text-primary-light-brown text-center w-full'>
+      {seconds > 0 ? (
+        <>Resend link in {seconds} seconds</>
+      ) : (
+        <button type="button" onClick={() => void resend()} className="underline cursor-pointer hover:text-primary-brown">Resend link</button>
+      )}
+      {error && <p role="alert" className="mt-2 text-red-600">{error}</p>}
+    </div>
 
   </ScreenWrapper>
-);
+  );
+};

@@ -22,6 +22,7 @@ import ServiceDetail from "../pages/detail/service/ServiceDetail";
 import AgentDetail from "../pages/detail/agent/AgentDetail";
 import Login from "../pages/auth/login/Login.tsx";
 import ProtectedRoute from './ProtectedRoute.tsx'
+import VerifyEmail from "../pages/auth/VerifyEmail";
 import Profile from '../pages/profile/Profile.tsx'
 import BlogsPage from "../pages/blogs/BlogsPage";
 import BlogDetail from "../pages/blogs/BlogDetail";
@@ -41,7 +42,8 @@ const AppRouter = () => {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/auth/registration" element={<Register />} />
-        <Route path="/reset-password" element={<Navigate to="/login" replace />} />
+        <Route path="/reset-password" element={<Login />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/subs" element={<Pricing />} />
         <Route path="/checkout/invite/:token" element={<CheckoutInvitationPage />} />

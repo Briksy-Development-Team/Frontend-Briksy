@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNotifications } from "./useNotifications";
-import type { NotificationPreference } from "./notifications.types";
+import { desktopAlertsOn, desktopAlertsSupported, turnOffDesktopAlerts, turnOnDesktopAlerts } from "./desktopAlerts";
+import { BUSINESS_GROUPS, PLATFORM_GROUPS, type NotificationGroup } from "./notificationGroups";
 import { BriksySelect } from "../../../modules/apps/component/BriksySelect";
 
 const channelOpts = [
@@ -8,26 +9,59 @@ const channelOpts = [
   { value: "false", label: "Disabled" },
 ];
 
-const overrideOpts = [
-  { value: "true", label: "Enable" },
-  { value: "false", label: "Disable" },
-];
+type SwitchProps = { label: string; hint: string; checked: boolean; disabled?: boolean; onChange: (on: boolean) => void };
+
+const PreferenceSwitch = ({ label, hint, checked, disabled, onChange }: SwitchProps) => (
+  <label className="form-check form-switch form-check-custom form-check-solid d-flex justify-content-between gap-4">
+    <span>
+      <span className="d-block fw-semibold text-gray-800">{label}</span>
+      <span className="d-block text-muted fs-7">{hint}</span>
+    </span>
+    <input
+      className="form-check-input flex-shrink-0"
+      type="checkbox"
+      role="switch"
+      aria-label={label}
+      checked={checked}
+      disabled={disabled}
+      onChange={(event) => onChange(event.target.checked)}
+    />
+  </label>
+);
 
 const NotificationPreferences = () => {
-  const { preferences, updatePreferences, loading } = useNotifications();
-  const [typeKey, setTypeKey] = useState("");
-  const [typeValue, setTypeValue] = useState(true);
+  const { scope, preferences, updatePreferences, loading } = useNotifications();
+  const [desktopOn, setDesktopOn] = useState(desktopAlertsOn);
+  const [desktopBlocked, setDesktopBlocked] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const groups = scope === "super-admin" ? PLATFORM_GROUPS : BUSINESS_GROUPS;
 
-  const saveTypePreference = async () => {
+  const desktopHint = !desktopAlertsSupported()
+    ? "This browser does not support desktop pop-ups."
+    : desktopBlocked
+      ? "Your browser is blocking pop-ups from Briksy. Allow notifications in the site settings, then try again."
+      : "Shown while Briksy is open in a tab, even if you are using another window.";
+
+  const changeDesktop = async (on: boolean) => {
+    if (!on) turnOffDesktopAlerts();
+    const allowed = on && (await turnOnDesktopAlerts());
+    setDesktopBlocked(on && !allowed);
+    setDesktopOn(allowed);
+  };
+
+  const changeGroup = async (group: NotificationGroup, on: boolean) => {
     if (!preferences) return;
-    await updatePreferences({
-      type_preferences: {
-        ...(preferences.type_preferences ?? {}),
-        [typeKey]: typeValue,
-      },
-    } as Partial<NotificationPreference>);
-    setTypeKey("");
-    setTypeValue(true);
+    setSaving(true);
+    try {
+      await updatePreferences({
+        type_preferences: {
+          ...(preferences.type_preferences ?? {}),
+          ...Object.fromEntries(group.types.map((type) => [type, on])),
+        },
+      });
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -40,7 +74,7 @@ const NotificationPreferences = () => {
           </svg>
           <div>
             <div className="briksy-perm-title">Notification Preferences</div>
-            <div className="briksy-perm-sub">Global delivery channels and event-level preference overrides.</div>
+            <div className="briksy-perm-sub">Choose how Briksy contacts you, and about what.</div>
           </div>
         </div>
       </div>
@@ -72,31 +106,28 @@ const NotificationPreferences = () => {
             </div>
 
             <div className="border-top pt-4">
-              <label className="briksy-filter-field-label">Type preference override</label>
-              <div className="row g-3 align-items-center">
-                <div className="col-md-6">
-                  <input
-                    className="briksy-filter-input"
-                    style={{ height: 38, background: "#FAF8F5" }}
-                    value={typeKey}
-                    onChange={(event) => setTypeKey(event.target.value)}
-                    placeholder="e.g. property_created"
-                  />
-                </div>
-                <div className="col-md-3">
-                  <BriksySelect
-                    label="Action"
-                    options={overrideOpts}
-                    value={String(typeValue)}
-                    onChange={(val) => setTypeValue(val === "true")}
-                  />
-                </div>
-                <div className="col-md-3">
-                  <button type="button" className="briksy-modal-btn-submit w-100 justify-content-center" style={{ height: 38 }} onClick={saveTypePreference} disabled={!typeKey}>
-                    Save override
-                  </button>
-                </div>
-              </div>
+              <PreferenceSwitch
+                label="Desktop pop-ups on this computer"
+                hint={desktopHint}
+                checked={desktopOn}
+                disabled={!desktopAlertsSupported()}
+                onChange={(on) => void changeDesktop(on)}
+              />
+            </div>
+
+            <div className="border-top pt-4 d-flex flex-column gap-4">
+              <div className="briksy-filter-field-label mb-0">What to notify me about</div>
+              {groups.map((group) => (
+                <PreferenceSwitch
+                  key={group.label}
+                  label={group.label}
+                  hint={group.hint}
+                  checked={group.types.some((type) => preferences.type_preferences?.[type] !== false)}
+                  disabled={saving}
+                  onChange={(on) => void changeGroup(group, on)}
+                />
+              ))}
+              <div className="text-muted fs-7">Password and email confirmation messages are always sent.</div>
             </div>
           </div>
         ) : null}

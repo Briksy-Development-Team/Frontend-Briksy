@@ -1,12 +1,31 @@
 import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
-import { type Screen, ScreenWrapper, Field, Btn, AuthHeader, RuleItem } from '../shared';
+import { accountErrorMessage, resetPassword } from '../../../api/auth/account.api';
+import { clearStoredAuth } from '../../../auth/auth.storage';
+import { type LoginScreenProps, ScreenWrapper, Field, Btn, AuthHeader, RuleItem } from '../shared';
 
-export const NewPasswordScreen = ({ go }: { go: (s: Screen) => void }) => {
+export const NewPasswordScreen = ({ go, email, resetToken }: LoginScreenProps) => {
   const [pw, setPw] = useState('');
   const [confirm, setConfirm] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  const save = async () => {
+    setSaving(true);
+    setError('');
+    try {
+      await resetPassword({ token: resetToken, email }, pw);
+      // The server has signed this account out everywhere, here included.
+      clearStoredAuth();
+      go('updated');
+    } catch (requestError) {
+      setError(accountErrorMessage(requestError));
+      setSaving(false);
+    }
+  };
 
   const checks: [string, boolean][] = [
     ['At least 10 characters', pw.length >= 10],
@@ -16,7 +35,7 @@ export const NewPasswordScreen = ({ go }: { go: (s: Screen) => void }) => {
 
   return (
     <ScreenWrapper
-      onBack={() => go('link-sent')}
+      onBack={() => go('login')}
       className="w-full pb-8 flex flex-col gap-[1.5rem] mx-auto text-primary-brown"
     >
       <AuthHeader title="Set a new password" subtitle="Choose something you don't use anywhere else." />
@@ -52,8 +71,15 @@ export const NewPasswordScreen = ({ go }: { go: (s: Screen) => void }) => {
         ))}
       </div>
 
-      <Btn onClick={() => go('updated')} disabled={!checks.every(([, met]) => met)}>
-        Save new password
+      {error && (
+        <p role="alert" className="text-sm text-red-600">
+          {error}{' '}
+          <button type="button" onClick={() => go('forgot')} className="underline cursor-pointer">Request a new link</button>
+        </p>
+      )}
+
+      <Btn onClick={() => void save()} disabled={saving || !checks.every(([, met]) => met)}>
+        {saving ? 'Saving...' : 'Save new password'}
       </Btn>
     </ScreenWrapper>
   );

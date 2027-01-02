@@ -27,6 +27,7 @@ export const useNotifications = () => {
   const [matchingUnreadCount, setMatchingUnreadCount] = useState<number>();
   const [preferences, setPreferences] = useState<NotificationPreference | null>(null);
   const [loading, setLoading] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<NotificationFilter>("all");
   const [search, setSearch] = useState("");
@@ -66,6 +67,7 @@ export const useNotifications = () => {
 
       if (version !== requestVersion.current) return;
       setItems(notificationsRes.items);
+      setLoaded(true);
       setUnreadCount(unreadRes);
       setMatchingUnreadCount(nextFilter === "unread" ? notificationsRes.total : searchUnreadRes?.total ?? unreadRes);
       setPreferences(preferencesRes);
@@ -124,6 +126,7 @@ export const useNotifications = () => {
     matchingUnreadCount: loading ? undefined : matchingUnreadCount,
     preferences,
     loading,
+    loaded,
     error,
     filter,
     search,

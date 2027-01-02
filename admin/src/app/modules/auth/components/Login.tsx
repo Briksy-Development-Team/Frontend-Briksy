@@ -168,7 +168,7 @@ export function Login() {
 
       <div className='d-flex flex-stack flex-wrap gap-3 fs-base fw-semibold mb-8'>
         <div />
-        <Link to='/auth/forgot-password' className='link-primary'>
+        <Link to='/admin/forgot-password' className='link-primary'>
           Forgot Password ?
         </Link>
       </div>

@@ -312,3 +312,12 @@ export const SocialAuthButtons = ({ title = 'Or continue with', showLabel = fals
 );
 
 export type Screen = 'login' | 'forgot' | 'link-sent' | 'new-password' | 'updated';
+
+export type LoginScreenProps = {
+  go: (screen: Screen) => void;
+  /** The address a reset link was requested for. */
+  email: string;
+  setEmail: (email: string) => void;
+  /** Empty when the page was not opened from a reset email. */
+  resetToken: string;
+};

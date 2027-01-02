@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ComponentType } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 import { useAuth } from "../../../auth/AuthContext";
 import {
@@ -7,7 +7,7 @@ import {
   readPendingFavoriteAction,
 } from "../../../auth/auth.intent";
 
-import { AuthModalLayout, type Screen } from "../shared";
+import { AuthModalLayout, type LoginScreenProps, type Screen } from "../shared";
 
 import { LoginScreen } from "./LoginScreen";
 import { ForgotScreen } from "./ForgotScreen";
@@ -17,7 +17,7 @@ import { UpdatedScreen } from "./UpdatedScreen";
 
 const LOGIN_SCREENS: Record<
   Screen,
-  ComponentType<{ go: (screen: Screen) => void }>
+  ComponentType<LoginScreenProps>
 > = {
   login: LoginScreen,
   forgot: ForgotScreen,
@@ -33,7 +33,19 @@ const Login = () => {
   const location = useLocation();
 
   const redirectingRef = useRef(false);
-  const [screen, setScreen] = useState<Screen>("login");
+  const [params] = useSearchParams();
+  const isResetPage = location.pathname === "/reset-password";
+  const resetToken = isResetPage ? (params.get("token") ?? "") : "";
+  const [email, setEmail] = useState(isResetPage ? (params.get("email") ?? "") : "");
+  const [screen, setScreen] = useState<Screen>(
+    isResetPage ? (resetToken && email ? "new-password" : "forgot") : "login",
+  );
+
+  const go = (next: Screen) => {
+    // Leave the used reset link behind, so a refresh does not reopen it.
+    if (next === "login" && isResetPage) navigate("/login", { replace: true });
+    setScreen(next);
+  };
 
   const fromPath =
     (location.state as { from?: string } | null)?.from ?? "/account/profile";
@@ -41,6 +53,7 @@ const Login = () => {
 
   useEffect(() => {
     if (
+      isResetPage ||
       isBootstrapping ||
       !isAuthenticated ||
       !isSeeker ||
@@ -72,11 +85,11 @@ const Login = () => {
     };
 
     void finish();
-  }, [fromPath, isAuthenticated, isSeeker, isBootstrapping, navigate]);
+  }, [fromPath, isResetPage, isAuthenticated, isSeeker, isBootstrapping, navigate]);
 
   return (
     <AuthModalLayout>
-      <Screen go={setScreen} />
+      <Screen go={go} email={email} setEmail={setEmail} resetToken={resetToken} />
     </AuthModalLayout>
   );
 };
