@@ -12,6 +12,8 @@ export type Column<T> = {
   accessor: Extract<keyof T, string> | `${Extract<keyof T, string>}.${string}`;
   sortable?: boolean;
   alwaysVisible?: boolean;
+  /** Wording for the status pill when it differs from the stored value. */
+  statusLabel?: (row: T) => string;
   Cell?: (props: { value: T[keyof T]; row: T }) => ReactNode;
 };
 

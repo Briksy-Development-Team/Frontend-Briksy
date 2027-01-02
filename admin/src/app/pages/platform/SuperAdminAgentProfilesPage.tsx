@@ -8,6 +8,8 @@ import {
   type RowAction,
 } from "../../modules/apps/shared_table/entity-list/EntityList";
 import axiosInstance from "../../services/api/axiosInstance";
+import { useToast } from "../../services/ui/toast/useToast";
+import { ModalShell } from "../../modules/apps/component/ModalShell";
 
 type Profile = {
   id: string;
@@ -34,13 +36,13 @@ const listValue = (value?: string[]) => (value?.length ? value.join(", ") : "—
 
 const STATUS_OPTS = [
   { label: "Draft", value: "draft" },
-  { label: "Pending Review", value: "pending_review" },
   { label: "Published", value: "published" },
-  { label: "Rejected", value: "rejected" },
-  { label: "Suspended", value: "suspended" },
-  { label: "Unpublished", value: "unpublished" },
+  { label: "Revoked", value: "suspended" },
   { label: "Archived", value: "archived" },
 ];
+
+const REVOKED_STATUSES = ["suspended", "unpublished", "rejected"];
+const isRevoked = (profile: Profile) => REVOKED_STATUSES.includes(profile.status ?? "");
 
 const filtersConfig: FilterConfig[] = [
   { key: "status", label: "Status", type: "select", options: STATUS_OPTS },
@@ -51,6 +53,10 @@ export default function SuperAdminAgentProfilesPage() {
   const [selected, setSelected] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [revoking, setRevoking] = useState<Profile | null>(null);
+  const [reason, setReason] = useState("");
+  const [saving, setSaving] = useState(false);
+  const toast = useToast();
   const [params, setParams] = useState<QueryParams>({
     page: 1,
     per_page: 15,
@@ -115,9 +121,8 @@ export default function SuperAdminAgentProfilesPage() {
   const summaryCards = [
     { id: "all", label: "All Profiles", count: profiles.length, active: !activeStatus, onClick: () => setStatusCard() },
     { id: "published", label: "Published", count: countByStatus("published"), dotColor: "#1F7A4D", active: activeStatus === "published", onClick: () => setStatusCard("published") },
-    { id: "pending", label: "Pending Review", count: countByStatus("pending_review"), dotColor: "#8A5A00", active: activeStatus === "pending_review", onClick: () => setStatusCard("pending_review") },
     { id: "draft", label: "Draft", count: countByStatus("draft"), dotColor: "#9E978E", active: activeStatus === "draft", onClick: () => setStatusCard("draft") },
-    { id: "rejected", label: "Rejected", count: countByStatus("rejected"), dotColor: "#B42318", active: activeStatus === "rejected", onClick: () => setStatusCard("rejected") },
+    { id: "revoked", label: "Revoked", count: countByStatus("suspended"), dotColor: "#B42318", active: activeStatus === "suspended", onClick: () => setStatusCard("suspended") },
   ];
 
   const columns: Column<Profile>[] = [
@@ -146,29 +151,28 @@ export default function SuperAdminAgentProfilesPage() {
       Header: "Status",
       accessor: "status",
       sortable: true,
+      statusLabel: (row) => isRevoked(row) ? "Revoked" : (row.status ?? "draft").replace(/_/g, " "),
       Cell: ({ row }) => (
-        <span className="text-capitalize">{row.status?.replace(/_/g, " ") || "—"}</span>
+        <span className="text-capitalize">{isRevoked(row) ? "Revoked" : row.status?.replace(/_/g, " ") || "—"}</span>
       ),
     },
   ];
 
-  const changeArchive = async (profile: Profile, restore: boolean) => {
+  const updateAccess = async (profile: Profile, action: "revoke" | "reinstate", note?: string) => {
+    setSaving(true); setError(null);
     try {
-      const response = await axiosInstance.patch<{ data: Profile }>(`/super-admin/agent-profiles/${profile.id}/${restore ? "restore" : "archive"}`);
+      const response = await axiosInstance.patch<{ data: Profile }>(`/super-admin/agent-profiles/${profile.id}/${action}`, { reason: note?.trim() || null });
       setProfiles((current) => current.map((item) => item.id === profile.id ? { ...item, ...(response.data.data ?? {}) } : item));
-      if (restore) {
-        const { status: _archivedStatus, ...remainingFilters } = params.filters ?? {};
-        setParams((current) => ({ ...current, page: 1, filters: remainingFilters }));
-      }
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : `Unable to ${restore ? "restore" : "archive"} the agent profile.`);
-    }
+      toast.success(action === "revoke" ? "Agent profile revoked. It is no longer on the website."
+        : response.data.data?.status === "published" ? "Agent profile reinstated. It is live again."
+          : "Agent profile reinstated as a draft, because some required fields are empty.");
+    } finally { setSaving(false); }
   };
 
   const rowActions: RowAction<Profile>[] = [
     { label: "View details", onClick: (row) => setSelected(row) },
-    { label: "Archive", className: "text-warning", showIf: (row) => row.status !== "archived", onClick: (row) => void changeArchive(row, false) },
-    { label: "Restore", className: "text-success", showIf: (row) => row.status === "archived", onClick: (row) => void changeArchive(row, true) },
+    { label: "Revoke", className: "text-danger", showIf: (row) => !isRevoked(row), onClick: (row) => { setReason(""); setRevoking(row); } },
+    { label: "Reinstate", className: "text-success", showIf: isRevoked, onClick: (row) => void updateAccess(row, "reinstate").catch((e) => setError(e instanceof Error ? e.message : "Unable to reinstate the agent profile.")) },
   ];
 
   return (
@@ -179,7 +183,7 @@ export default function SuperAdminAgentProfilesPage() {
       ) : (
         <EntityList
           title="Agent Profiles"
-          subtitle="View all professional agent profiles and their details."
+          subtitle="Profiles go live without approval. Revoke one at any time to take it off the website."
           breadcrumbs={["Super Admin", "Agent Profiles"]}
           data={paged}
           total={filtered.length}
@@ -194,6 +198,20 @@ export default function SuperAdminAgentProfilesPage() {
           searchPlaceholder="Search agent, organisation, type..."
           profileType="none"
         />
+      )}
+
+      {revoking && (
+        <ModalShell
+          title={`Revoke ${revoking.display_name || "agent profile"}?`}
+          onClose={() => setRevoking(null)}
+          onSubmit={() => updateAccess(revoking, "revoke", reason)}
+          isSubmitting={saving}
+          submitLabel="Revoke profile"
+        >
+          <p>This takes the profile off the website immediately. The business cannot undo it; only a super admin can reinstate it.</p>
+          <label className="form-label" htmlFor="revoke-reason">Reason (optional, shared with the business)</label>
+          <textarea id="revoke-reason" rows={3} maxLength={2000} className="form-control form-control-solid" value={reason} onChange={(event) => setReason(event.target.value)} />
+        </ModalShell>
       )}
 
       {selected && (

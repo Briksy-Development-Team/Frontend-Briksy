@@ -339,7 +339,7 @@ const renderStatusPill = (val: string) => {
     ? "verified"
     : ["pending", "pending review", "draft", "in review", "under offer", "auction"].includes(s)
     ? "pending"
-    : ["rejected", "archived", "inactive", "suspended", "cancelled", "canceled", "expired"].includes(s)
+    : ["rejected", "archived", "inactive", "suspended", "revoked", "revoked by briksy", "cancelled", "canceled", "expired"].includes(s)
     ? "rejected"
     : ["buy", "for sale", "sell", "sale"].includes(s)
     ? "buy"
@@ -740,7 +740,7 @@ export const EntityTable = <T extends { id: string | number }>({
                             baseStyle={tdBase(isClickable)}
                           >
                             {isStatus && typeof cell.value === "string" && cell.value.trim()
-                              ? renderStatusPill(cell.value)
+                              ? renderStatusPill((cell.column as unknown as CustomColumn<T>).statusLabel?.(row.original) ?? cell.value)
                               // Column cells expect the record itself, not the table library's row wrapper.
                               : cell.render("Cell", { row: row.original })}
                           </DraggableCell>
