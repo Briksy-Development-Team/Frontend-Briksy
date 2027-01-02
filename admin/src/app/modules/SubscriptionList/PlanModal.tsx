@@ -417,7 +417,7 @@ const PlanModal = ({
         <div className="col-md-4">
           <label className="fw-bold fs-6 mb-2">Monthly Price</label>
           <input
-            type="number"
+            type="number" step="0.01"
             className="form-control form-control-solid"
             placeholder="e.g. 49"
             value={form.monthly_price ?? ""}
@@ -432,7 +432,7 @@ const PlanModal = ({
         <div className="col-md-4">
           <label className="fw-bold fs-6 mb-2">Yearly Price</label>
           <input
-            type="number"
+            type="number" step="0.01"
             className="form-control form-control-solid"
             placeholder="e.g. 490"
             value={form.yearly_price ?? ""}
