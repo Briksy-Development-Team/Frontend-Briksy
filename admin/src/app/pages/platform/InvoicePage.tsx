@@ -71,7 +71,7 @@ const invoiceColumns: Column<CompanySubscription>[] = [
     accessor: "company.member_since",
     Cell: ({ row }) => {
       const value = getSub(row).company?.member_since;
-      return value ? new Date(value).toLocaleDateString() : "-";
+      return value ? new Date(value).toLocaleDateString("en-AU") : "-";
     },
   },
   {
@@ -105,7 +105,7 @@ const invoiceColumns: Column<CompanySubscription>[] = [
     accessor: "current_period_end",
     Cell: ({ row }) => {
       const item = getSub(row);
-      return item.current_period_end ? new Date(item.current_period_end).toLocaleDateString() : "-";
+      return item.current_period_end ? new Date(item.current_period_end).toLocaleDateString("en-AU") : "-";
     },
   },
 ];

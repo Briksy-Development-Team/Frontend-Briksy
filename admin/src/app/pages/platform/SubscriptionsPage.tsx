@@ -27,7 +27,7 @@ const columns: Column<CompanySubscription>[] = [
     accessor: "company.member_since",
     Cell: ({ row }) => {
       const value = getSub(row)?.company?.member_since;
-      return value ? new Date(value).toLocaleDateString() : "-";
+      return value ? new Date(value).toLocaleDateString("en-AU") : "-";
     },
   },
   { Header: "Category", accessor: "company.type", Cell: ({ row }) => getSub(row)?.company?.type?.name ?? getSub(row)?.company?.type?.module ?? "-" },
@@ -35,8 +35,8 @@ const columns: Column<CompanySubscription>[] = [
   { Header: "Cycle", accessor: "billing_cycle" },
   { Header: "Amount", accessor: "amount", Cell: ({ row }) => `${getSub(row)?.currency ?? "AUD"} ${getSub(row)?.amount ?? 0}` },
   { Header: "Status", accessor: "status" },
-  { Header: "Start Date", accessor: "current_period_start", Cell: ({ row }) => { const s = getSub(row)?.current_period_start; return s ? new Date(s).toLocaleDateString() : "-"; } },
-  { Header: "Period End", accessor: "current_period_end", Cell: ({ row }) => { const e = getSub(row)?.current_period_end; return e ? new Date(e).toLocaleDateString() : "-"; } },
+  { Header: "Start Date", accessor: "current_period_start", Cell: ({ row }) => { const s = getSub(row)?.current_period_start; return s ? new Date(s).toLocaleDateString("en-AU") : "-"; } },
+  { Header: "Period End", accessor: "current_period_end", Cell: ({ row }) => { const e = getSub(row)?.current_period_end; return e ? new Date(e).toLocaleDateString("en-AU") : "-"; } },
 ];
 
 const emptyFilters = { organization_id: "", plan_id: "", status: "", billing_cycle: "" };

@@ -31,7 +31,7 @@ type Milestone = { top: string; title: string; state: "done" | "active" | "todo"
 const WAVE_Y = [70, 56, 44, 28, 40];
 
 const fmtDay = (val?: string | null) =>
-  val ? new Date(val).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "Pending";
+  val ? new Date(val).toLocaleDateString("en-AU", { month: "short", day: "numeric" }) : "Pending";
 
 const buildPropertyMilestones = (rec: JourneyRecord): Milestone[] => {
   const isDraft = rec.status === "Draft" && !rec.submitted_at;

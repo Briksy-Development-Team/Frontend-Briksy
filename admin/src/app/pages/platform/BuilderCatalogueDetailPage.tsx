@@ -163,7 +163,7 @@ const BuilderCatalogueDetailPage = () => {
             {(d?.approval_events ?? []).map((event: ApprovalEvent) => (
               <div key={event.id} style={{ background: "#faf7f2", border: "1px solid #ece4da", borderRadius: 12, padding: "12px 14px" }}>
                 <div className="fw-semibold text-capitalize" style={{ fontSize: 13 }}>{formatLabel(event.action ?? "update")}</div>
-                <div style={{ fontSize: 11.5, color: "#7a6b5d" }}>{event.created_at ? new Date(event.created_at).toLocaleString() : ""}</div>
+                <div style={{ fontSize: 11.5, color: "#7a6b5d" }}>{event.created_at ? new Date(event.created_at).toLocaleString("en-AU") : ""}</div>
                 {event.reason && <div style={{ fontSize: 12.5, marginTop: 4 }}>{event.reason}</div>}
               </div>
             ))}

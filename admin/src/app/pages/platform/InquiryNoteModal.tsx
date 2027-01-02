@@ -30,6 +30,6 @@ export const InquiryNoteModal = ({ inquiry, onClose, onAdded }: Props) => {
     {error && <div className="alert alert-danger">{error}</div>}
     <label className="form-label">Add a follow-up note</label>
     <textarea className="form-control form-control-solid" rows={4} value={body} onChange={(event) => setBody(event.target.value)} placeholder="Record the next action, call details, or follow-up reminder..." />
-    <div className="mt-5"><div className="form-label">Note history</div>{notes.length === 0 ? <div className="text-muted">No notes yet.</div> : notes.map((note: InquiryNote) => <div className="border rounded p-3 mb-2" key={note.id}><div style={{ whiteSpace: "pre-wrap" }}>{note.body}</div><div className="text-muted fs-7 mt-2">{note.user || "Admin"}{note.created_at ? ` · ${new Date(note.created_at).toLocaleString()}` : ""}</div></div>)}</div>
+    <div className="mt-5"><div className="form-label">Note history</div>{notes.length === 0 ? <div className="text-muted">No notes yet.</div> : notes.map((note: InquiryNote) => <div className="border rounded p-3 mb-2" key={note.id}><div style={{ whiteSpace: "pre-wrap" }}>{note.body}</div><div className="text-muted fs-7 mt-2">{note.user || "Admin"}{note.created_at ? ` · ${new Date(note.created_at).toLocaleString("en-AU")}` : ""}</div></div>)}</div>
   </ModalShell>;
 };

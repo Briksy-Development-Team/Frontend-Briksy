@@ -46,7 +46,7 @@ type Props<T> = {
 };
 
 const fmtBannerDate = (val?: string | null) =>
-  val ? new Date(val).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : null;
+  val ? new Date(val).toLocaleDateString("en-AU", { month: "short", day: "numeric", year: "numeric" }) : null;
 
 export default function DynamicWorkspace<T>({ config, data, isLoading, error, rowActions, onCustomAction }: Props<T>) {
   const { hasPermission } = usePermissionAccess();

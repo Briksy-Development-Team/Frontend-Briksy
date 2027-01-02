@@ -20,7 +20,7 @@ const TX_LABELS: Record<string, string> = { BUY: "For Sale", LEASE: "For Rent", 
 const LP_LABELS: Record<string, string> = { SELL: "For Sale", RENT: "For Rent", BOTH: "Sale & Rent" };
 
 const fmtDate = (val?: string | null) =>
-  val ? new Date(val).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—";
+  val ? new Date(val).toLocaleDateString("en-AU", { month: "short", day: "numeric", year: "numeric" }) : "—";
 
 const fmtCompactMoney = (val?: number | null) => {
   if (val == null || Number.isNaN(Number(val))) return null;

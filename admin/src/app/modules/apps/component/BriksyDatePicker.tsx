@@ -14,7 +14,7 @@ const parseIso = (val?: string) => {
 };
 
 const fmtDisplay = (val?: string) =>
-  parseIso(val)?.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) ?? "";
+  parseIso(val)?.toLocaleDateString("en-AU", { month: "short", day: "numeric", year: "numeric" }) ?? "";
 
 const diffDays = (start?: string, end?: string) => {
   const s = parseIso(start);
@@ -194,7 +194,7 @@ const BriksyCalendarBase = ({
         <div className="d-flex align-items-center justify-content-between mb-3">
           <button type="button" className="briksy-cal-nav" aria-label="Previous month" onClick={() => setView((p) => { const d = new Date(p.y, p.m - 1, 1); return { y: d.getFullYear(), m: d.getMonth() }; })}>‹</button>
           <span style={{ fontSize: 13.5, fontWeight: 700, color: "#1f160d" }}>
-            {new Date(view.y, view.m, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+            {new Date(view.y, view.m, 1).toLocaleDateString("en-AU", { month: "long", year: "numeric" })}
           </span>
           <button type="button" className="briksy-cal-nav" aria-label="Next month" onClick={() => setView((p) => { const d = new Date(p.y, p.m + 1, 1); return { y: d.getFullYear(), m: d.getMonth() }; })}>›</button>
         </div>

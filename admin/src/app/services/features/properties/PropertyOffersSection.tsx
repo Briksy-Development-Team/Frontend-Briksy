@@ -37,8 +37,8 @@ const PropertyOffersSection = ({ data }: Props) => {
             </div>
             {offer.starts_at || offer.ends_at ? (
               <div className="text-muted fs-7 text-end">
-                {offer.starts_at ? <div>Starts: {new Date(offer.starts_at).toLocaleDateString()}</div> : null}
-                {offer.ends_at ? <div>Ends: {new Date(offer.ends_at).toLocaleDateString()}</div> : null}
+                {offer.starts_at ? <div>Starts: {new Date(offer.starts_at).toLocaleDateString("en-AU")}</div> : null}
+                {offer.ends_at ? <div>Ends: {new Date(offer.ends_at).toLocaleDateString("en-AU")}</div> : null}
               </div>
             ) : null}
           </div>

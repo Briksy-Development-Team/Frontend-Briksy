@@ -233,7 +233,7 @@ const Subscription = () => {
                 <div className="alert alert-info mb-6">
                     Subscription status: <strong className="ms-1 text-capitalize">{subscriptionSummary.status}</strong>
                     {subscriptionSummary.trial_ends_at ? (
-                        <span className="ms-2">Trial ends {new Date(subscriptionSummary.trial_ends_at).toLocaleDateString()}</span>
+                        <span className="ms-2">Trial ends {new Date(subscriptionSummary.trial_ends_at).toLocaleDateString("en-AU")}</span>
                     ) : null}
                 </div>
             ) : null}

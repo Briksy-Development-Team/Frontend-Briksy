@@ -64,7 +64,7 @@ export default function BuilderProfileReviewPage() {
               {history.map((event) => <div className="border rounded p-4 mb-3" key={event.id}>
                 <div className="d-flex justify-content-between gap-3 flex-wrap">
                   <strong className="text-capitalize">{(event.action || "updated").replace(/_/g, " ")}</strong>
-                  <span className="text-muted">{event.created_at ? new Date(event.created_at).toLocaleString() : "—"}</span>
+                  <span className="text-muted">{event.created_at ? new Date(event.created_at).toLocaleString("en-AU") : "—"}</span>
                 </div>
                 <div className="text-muted mt-2">{event.from_status || "—"} → {event.to_status || "—"}</div>
                 <div className="mt-2">By: {event.user?.display_name || event.user?.name || event.user?.email || "System"}</div>

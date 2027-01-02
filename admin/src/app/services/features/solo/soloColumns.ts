@@ -4,7 +4,7 @@
 // const formatDate = (value?: string) => {
 //   if (!value) return "—";
 //   const date = new Date(value);
-//   return isNaN(date.getTime()) ? "—" : date.toLocaleDateString();
+//   return isNaN(date.getTime()) ? "—" : date.toLocaleDateString("en-AU");
 // };
 
 // export const SoloColumns: Column<Solo>[] = [

@@ -9,7 +9,7 @@ import { useAuth } from "../../modules/auth";
 const formatDate = (value?: string | null) => {
   if (!value) return "N/A";
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "N/A" : date.toLocaleDateString();
+  return Number.isNaN(date.getTime()) ? "N/A" : date.toLocaleDateString("en-AU");
 };
 
 const formatMoney = (amount?: number | null, currency?: string | null) => {
@@ -175,7 +175,7 @@ function BillingSuccessContent() {
                     </div>
                     <div className="col-md-4">
                       <div className="text-muted fs-8">Transaction Timestamp</div>
-                      <div className="fw-semibold">{stripeDetails?.transaction_timestamp ? new Date(stripeDetails.transaction_timestamp).toLocaleString() : "Unavailable"}</div>
+                      <div className="fw-semibold">{stripeDetails?.transaction_timestamp ? new Date(stripeDetails.transaction_timestamp).toLocaleString("en-AU") : "Unavailable"}</div>
                     </div>
                   </div>
                 </div>
