@@ -342,7 +342,7 @@ const BuilderMarketplacePage = () => {
             ))}
           </div>
           <div className="fv-row mb-5"><label className="form-label">Short introduction</label><textarea rows={4} className="form-control form-control-solid" value={profile.short_introduction} onChange={(event) => setProfile((current) => ({ ...current, short_introduction: event.target.value }))} /></div>
-          <div className="fv-row mb-5"><label className="form-label">Company description</label><textarea rows={6} className="form-control form-control-solid" value={profile.company_description} onChange={(event) => setProfile((current) => ({ ...current, company_description: event.target.value }))} /></div>
+          <div className="fv-row mb-5"><label className="form-label">Company description</label><textarea rows={6} maxLength={2500} className="form-control form-control-solid" value={profile.company_description} onChange={(event) => setProfile((current) => ({ ...current, company_description: event.target.value }))} /><div className="form-text text-end">{profile.company_description.length}/2500</div></div>
 
           <div className="border-bottom pb-6 mb-7 mt-10"><h3 className="fw-bold mb-2">Public profile settings</h3><div className="text-muted fs-7">Tell customers what you specialise in and where you operate.</div></div>
           <div className="row">
