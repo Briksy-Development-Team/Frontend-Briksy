@@ -12,6 +12,8 @@ import {
 } from "../../services/features/settings/settings.api";
 import { fetchCurrentOrganizationApi, updateOrganizationApi, uploadOrganizationMediaApi } from "../../services/features/organization/organization.api";
 import OpeningHoursEditor, { type OpeningHours } from "../../components/organization/OpeningHoursEditor";
+import { useToast } from "../../services/ui/toast/useToast";
+import { getApiErrorMessage } from "../../utils/apiErrors";
 import { BriksySelect } from "../../modules/apps/component/BriksySelect";
 import { ModalSection } from "../../modules/apps/component/ModalShell";
 import "../../modules/apps/shared_table/entity-list/EntityList.css";
@@ -33,6 +35,7 @@ const boolOpts = [
 const SettingsPage = () => {
   const { isSuperAdmin } = useRoleAccess();
   const { entitlements } = useAuth();
+  const toast = useToast();
   const [items, setItems] = useState<SettingItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -82,7 +85,22 @@ const SettingsPage = () => {
     try {
       const updated = await (isSuperAdmin ? updatePlatformSettingsApi : updateCompanySettingsApi)(items);
       setItems(updated);
-      if (!isSuperAdmin && organization) setOrganization(await updateOrganizationApi(organization.id, { opening_hours: openingHours }));
+      toast.success("Settings saved.");
+    } catch (reason) {
+      toast.danger(getApiErrorMessage(reason));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const saveOpeningHours = async () => {
+    if (!organization) return;
+    setSaving(true);
+    try {
+      setOrganization(await updateOrganizationApi(organization.id, { opening_hours: openingHours }));
+      toast.success("Opening hours saved.");
+    } catch (reason) {
+      toast.danger(getApiErrorMessage(reason));
     } finally {
       setSaving(false);
     }
@@ -175,7 +193,7 @@ const SettingsPage = () => {
             </div>
           </div>
 
-          <button type="button" className="briksy-modal-btn-submit" onClick={save} disabled={saving || loading}>
+          <button type="button" className="briksy-modal-btn-submit" onClick={save} disabled={saving || loading || items.length === 0}>
             <span>✓</span>
             <span>{saving ? "Saving..." : "Save Settings"}</span>
           </button>
@@ -227,7 +245,7 @@ const SettingsPage = () => {
               <div className="briksy-perm-title">Opening hours</div>
               <div className="briksy-perm-sub">Manage the hours shown on your public Builder or Buyer Agent profile.</div>
             </div>
-            <button type="button" className="briksy-modal-btn-submit" onClick={save} disabled={saving}>
+            <button type="button" className="briksy-modal-btn-submit" onClick={saveOpeningHours} disabled={saving}>
               <span>✓</span>
               <span>{saving ? "Saving..." : "Save Opening Hours"}</span>
             </button>
