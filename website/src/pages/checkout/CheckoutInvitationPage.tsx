@@ -22,6 +22,7 @@ import {
 import { getStoredAuth } from "../../auth/auth.storage";
 import { isAustralianMobile, normalizeAustralianMobile } from "../../utils/australianMobile";
 import { loadGoogleMapsScript } from "../../utils/googleMapsLoader";
+import { watchForGoogleInputFailure } from "../../utils/googleInputFailure";
 import { getServiceCategories, type PublicServiceCategory } from "../../api/serviceCategories.api";
 
 type CheckoutProduct = {
@@ -76,9 +77,11 @@ const AddressAutocomplete = ({ value, onChange, onPlaceSelected }: AddressAutoco
   const inputRef = useRef<HTMLInputElement>(null);
   const onPlaceSelectedRef = useRef(onPlaceSelected);
   onPlaceSelectedRef.current = onPlaceSelected;
+  const [manualOnly, setManualOnly] = useState(false);
 
   useEffect(() => {
     let active = true;
+    let stopWatching: (() => void) | undefined;
     let autocomplete: {
       addListener: (event: string, callback: () => void) => { remove: () => void };
       getPlace: () => { formatted_address?: string; address_components?: Array<{ long_name: string; short_name: string; types: string[] }> };
@@ -101,6 +104,7 @@ const AddressAutocomplete = ({ value, onChange, onPlaceSelected }: AddressAutoco
       const Autocomplete = maps?.places?.Autocomplete;
       if (!Autocomplete || !inputRef.current) return;
 
+      stopWatching = watchForGoogleInputFailure(inputRef.current, () => setManualOnly(true));
       autocomplete = new Autocomplete(inputRef.current, {
         componentRestrictions: { country: "au" },
         fields: ["formatted_address", "address_components"],
@@ -125,11 +129,12 @@ const AddressAutocomplete = ({ value, onChange, onPlaceSelected }: AddressAutoco
 
     return () => {
       active = false;
+      stopWatching?.();
       autocomplete = null;
     };
   }, []);
 
-  return <input ref={inputRef} required value={value} placeholder="Start typing your business address" className={inputClass} onChange={(event) => onChange(event.target.value)} />;
+  return <input key={manualOnly ? "manual" : "google"} ref={inputRef} required value={value} placeholder="Start typing your business address" className={inputClass} onChange={(event) => onChange(event.target.value)} />;
 };
 
 const toProduct = (plan: PublicPlan): CheckoutProduct => ({

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { watchForGoogleInputFailure } from "./googleInputFailure";
 import { loadGoogleMapsScript } from "./googleMapsLoader";
 
 export type LocationSelection = {
@@ -54,6 +55,7 @@ const LocationAutocomplete = ({
   const onSelectRef = useRef(onSelect);
   const sessionTokenRef = useRef<any>(null);
   const [scriptError, setScriptError] = useState<string | null>(null);
+  const [manualOnly, setManualOnly] = useState(false);
 
   useEffect(() => {
     valueRef.current = value;
@@ -70,6 +72,7 @@ const LocationAutocomplete = ({
   useEffect(() => {
     let autocomplete: any = null;
     let active = true;
+    let stopWatching: (() => void) | undefined;
 
     if (!import.meta.env.VITE_GOOGLE_MAPS_API_KEY?.trim()) {
       setScriptError("Address autocomplete is unavailable. Enter the address manually.");
@@ -83,6 +86,11 @@ const LocationAutocomplete = ({
         if (!active || !inputRef.current || !window.google?.maps?.places) {
           return;
         }
+
+        stopWatching = watchForGoogleInputFailure(inputRef.current, () => {
+          setManualOnly(true);
+          setScriptError("Address suggestions are unavailable. Enter the address manually.");
+        });
 
         sessionTokenRef.current = sessionTokenRef.current ?? new window.google.maps.places.AutocompleteSessionToken();
 
@@ -137,6 +145,7 @@ const LocationAutocomplete = ({
 
     return () => {
       active = false;
+      stopWatching?.();
       if (autocomplete) {
         window.google?.maps?.event?.clearInstanceListeners(autocomplete);
       }
@@ -147,6 +156,7 @@ const LocationAutocomplete = ({
     <div className="fv-row mb-7">
       <label className="form-label">{label}</label>
       <input
+        key={manualOnly ? "manual" : "google"}
         ref={inputRef}
         className="form-control form-control-solid"
         value={value ?? ""}
