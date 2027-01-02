@@ -352,16 +352,9 @@ const SidebarMenuMain = () => {
               )}
             </>
           )}
-          {/* {hasModule("buyer_management") && (
-            <SidebarMenuItemWithSub
-              to={`${portalBase}/buyer-briefs`}
-              title="Buyer Management"
-              fontIcon="bi-people"
-              icon="/media/icons/duotune/iconsnew/"
-              activePaths={[`${portalBase}/buyer-briefs`]}>
-              <SidebarMenuItem to={`${portalBase}/buyer-briefs`} excludePaths={[`${portalBase}/buyer-briefs/profile`]} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Buyer Briefs" fontIcon="bi-layers" />
-            </SidebarMenuItemWithSub>
-          )} */}
+          {isBuyerAdmin && hasModule("buyer_management") && entitlements?.features?.buyer_briefs?.enabled && (
+            <SidebarMenuItem to={`${portalBase}/buyer-briefs`} excludePaths={[`${portalBase}/buyer-briefs/profile`]} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Buyer Briefs" fontIcon="bi-layers" />
+          )}
           {(isBuyerAdmin || (!isTradesAdmin && !planFamily && !normalizedCategory)) && (
             <SidebarMenuItem exact to={`${portalBase}/buyer-briefs/profile`} icon="/media/icons/duotune/iconsnew/arrowside.svg" title="Agency Profile" fontIcon="bi-layers" />
           )}
