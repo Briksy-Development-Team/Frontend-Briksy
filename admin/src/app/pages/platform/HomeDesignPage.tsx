@@ -5,6 +5,7 @@ import { EntityList, type Column, type RowAction } from "../../modules/apps/shar
 import { useServerListing } from "../../modules/apps/shared_table/hooks/useServerListing";
 import { ModalShell } from "../../modules/apps/component/ModalShell";
 import axiosInstance from "../../services/api/axiosInstance";
+import { checkImages } from "../../utils/checkImages";
 import { getApiErrorMessage } from "../../utils/apiErrors";
 import type { HomeDesign } from "../../services/features/home_designs/home_design.types";
 import { useAuth } from "../../modules/auth";
@@ -206,6 +207,7 @@ const HomeDesignPage = () => {
     setSaving(true);
     const numberOrNull = (value: string) => value.trim() === "" ? null : Number(value);
     try {
+      await checkImages([...mediaFiles.images, ...mediaFiles.floorplans]);
       const payload = {
         name: form.name.trim(), reference: form.reference || null, slug: form.slug || null,
         category: form.category || null, collection: form.collection || null,
@@ -239,7 +241,13 @@ const HomeDesignPage = () => {
         mediaFiles.documents.forEach((file) => upload.append("documents[]", file));
         upload.append("document_category", documentCategory);
         // Let Axios/browser set the multipart boundary automatically.
-        await axiosInstance.post("/admin/home-designs/" + designId + "/media", upload);
+        try {
+          await axiosInstance.post("/admin/home-designs/" + designId + "/media", upload);
+        } catch (reason) {
+          // The design exists now, so the next attempt must update it instead of adding a copy.
+          if (!editing) { setEditing(response.data.data); void reload(); }
+          throw new Error(`The details were saved, but the files were not uploaded. ${getApiErrorMessage(reason)}`);
+        }
       }
       closeModal(); await reload();
     } catch (reason) { setFormError(getApiErrorMessage(reason)); } finally { setSaving(false); }
