@@ -18,7 +18,7 @@ type Catalogue = {
   description?: string | null;
   status?: string | null;
   images?: string[] | null;
-  media?: Array<{ id?: string; file_url?: string; media_type?: string }>;
+  media?: Array<{ id?: string; url?: string | null; media_type?: string }>;
   organization?: { name?: string } | null;
   home_design?: { name?: string; reference?: string | null } | null;
   variant?: { name?: string; reference?: string | null } | null;
@@ -79,12 +79,10 @@ const BuilderCatalogueDetailPage = () => {
     const configured = (item.images ?? []).filter(Boolean).map((value) => mediaUrl(value));
     const uploaded = (item.media ?? [])
       .filter((m) => m.media_type === "image" || m.media_type === "floorplan")
-      .map((m) => (m.file_url ? mediaUrl(m.file_url) : ""))
-      .filter(Boolean);
+      .flatMap((m) => (m.url ? [m.url] : []));
     const allImages = Array.from(new Set([...configured, ...uploaded]));
     const videos = (item.media ?? [])
-      .filter((m) => m.media_type === "video" && m.file_url)
-      .map((m) => ({ url: mediaUrl(m.file_url!) }));
+      .flatMap((m) => (m.media_type === "video" && m.url ? [{ url: m.url }] : []));
     return {
       ...item,
       images: allImages.map((url) => ({ url })),

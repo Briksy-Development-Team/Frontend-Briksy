@@ -83,7 +83,9 @@ const BuilderMarketplacePage = () => {
         social_links: JSON.stringify(value.social_links ?? {}, null, 2),
         faqs: JSON.stringify(value.faqs ?? [], null, 2),
         verification_status: value.verification_status ?? "unverified", is_published: Boolean(value.is_published), public_profile_enabled: Boolean(value.public_profile_enabled),
-        information_packs: value.information_packs ?? [],
+        information_packs: ((value.media ?? []) as Array<{ id: string; media_type?: string; document_category?: string | null; url?: string | null }>)
+          .filter((item) => item.media_type === "document" && item.url)
+          .map((item) => ({ id: item.id, name: item.document_category?.replace(/_/g, " "), url: item.url! })),
       });
       setFaqs(Array.isArray(value.faqs) ? value.faqs.map((faq: Partial<FaqItem>) => ({ question: faq.question ?? "", answer: faq.answer ?? "" })) : []);
     }).catch((reason) => setError(getApiErrorMessage(reason)));
