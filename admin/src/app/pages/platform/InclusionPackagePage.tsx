@@ -5,6 +5,7 @@ import { EntityList, type Column, type RowAction } from "../../modules/apps/shar
 import { useServerListing } from "../../modules/apps/shared_table/hooks/useServerListing";
 import { ModalShell } from "../../modules/apps/component/ModalShell";
 import axiosInstance from "../../services/api/axiosInstance";
+import { useToast } from "../../services/ui/toast/useToast";
 import { getApiErrorMessage } from "../../utils/apiErrors";
 
 type Package = { id: string; name: string; type?: string | null; description?: string | null; price?: string | number | null; status?: string; organization_id?: string; organization?: { name?: string } | null };
@@ -13,6 +14,7 @@ const empty: Form = { name: "", type: "", description: "", price: "", organizati
 
 export default function InclusionPackagePage() {
   const reviewMode = useLocation().pathname.startsWith("/super-admin/");
+  const toast = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const endpoint = reviewMode ? "/super-admin/inclusion-packages" : "/admin/inclusion-packages";
   const { rows, total, params, handleParamsChange, reload } = useServerListing<Package>(endpoint);
@@ -37,8 +39,8 @@ export default function InclusionPackagePage() {
       setSearchParams(next, { replace: true });
     }
   };
-  const save = async () => { setSaving(true); setError(null); try { const payload = { ...form, price: form.price ? Number(form.price) : null }; if (editing) await axiosInstance.put(`${endpoint}/${editing.id}`, payload); else await axiosInstance.post(endpoint, payload); closeModal(); await reload(); } finally { setSaving(false); } };
-  const toggle = async (item: Package) => { try { await axiosInstance.patch(`${endpoint}/${item.id}/archive`); await reload(); } catch (reason) { setError(getApiErrorMessage(reason)); } };
+  const save = async () => { setSaving(true); setError(null); try { const payload = { ...form, price: form.price ? Number(form.price) : null }; if (editing) await axiosInstance.put(`${endpoint}/${editing.id}`, payload); else await axiosInstance.post(endpoint, payload); closeModal(); toast.success(`Inclusion package ${editing ? "updated" : "added"}.`); await reload(); } finally { setSaving(false); } };
+  const toggle = async (item: Package) => { try { await axiosInstance.patch(`${endpoint}/${item.id}/archive`); toast.success(`Inclusion package ${item.status === "archived" ? "restored" : "archived"}.`); await reload(); } catch (reason) { setError(getApiErrorMessage(reason)); } };
   const columns = useMemo<Column<Package>[]>(() => [{ Header: "Package", accessor: "name" }, ...(reviewMode ? [{ Header: "Builder", accessor: "organization", Cell: ({ row }: { row: Package }) => row.organization?.name || "—" } as Column<Package>] : []), { Header: "Type", accessor: "type" }, { Header: "Price", accessor: "price", Cell: ({ value }: { value: unknown }) => value ? `$${Number(value).toLocaleString()} AUD` : "Included / contact builder" }, { Header: "Status", accessor: "status" }], [reviewMode]);
   const actions: RowAction<Package>[] = [
     { label: "Edit", onClick: start },

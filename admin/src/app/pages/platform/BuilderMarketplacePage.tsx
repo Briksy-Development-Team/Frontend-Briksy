@@ -8,6 +8,7 @@ import { useServerListing } from "../../modules/apps/shared_table/hooks/useServe
 import { ModalShell } from "../../modules/apps/component/ModalShell";
 import axiosInstance from "../../services/api/axiosInstance";
 import { getApiErrorMessage } from "../../utils/apiErrors";
+import { useToast } from "../../services/ui/toast/useToast";
 import { checkImages } from "../../utils/checkImages";
 import { AustralianStateSelect } from "../../components/forms/AustralianStateSelect";
 import { normalizeAustralianState } from "../../utils/australianState";
@@ -35,6 +36,7 @@ const fieldNames = (defaults: string[], value: Record<string, string>) => [...ne
 
 const BuilderMarketplacePage = () => {
   const location = useLocation();
+  const toast = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const segment = location.pathname.split("/").filter(Boolean).pop() || "";
   const reviewMode = location.pathname.includes("/super-admin/");
@@ -171,11 +173,13 @@ const BuilderMarketplacePage = () => {
           throw new Error(`The details were saved, but the files were not uploaded. ${getApiErrorMessage(reason)}`);
         }
       }
-      closeModal(); await listing.reload();
+      closeModal();
+      toast.success(`${title.slice(0, -1)} ${editing ? "updated" : "added"}.`);
+      await listing.reload();
     } finally { setSaving(false); }
   };
   const changeStatus = async (item: Resource, action: "approve" | "publish" | "archive" | "restore") => {
-    try { await axiosInstance.patch(endpoint + "/" + item.id + "/" + action); await listing.reload(); }
+    try { await axiosInstance.patch(endpoint + "/" + item.id + "/" + action); toast.success(`${title.slice(0, -1)} ${{ approve: "approved", publish: "published", archive: "archived", restore: "restored" }[action]}.`); await listing.reload(); }
     catch (reason) { setError(getApiErrorMessage(reason)); }
   };
   const reject = async (item: Resource) => {
@@ -183,6 +187,7 @@ const BuilderMarketplacePage = () => {
     if (!rejectionReason.trim()) return;
     try {
       await axiosInstance.patch(endpoint + "/" + item.id + "/reject", { rejection_reason: rejectionReason.trim() });
+      toast.success(`${title.slice(0, -1)} rejected.`);
       await listing.reload();
     } catch (reason) { setError(getApiErrorMessage(reason)); }
   };
@@ -214,6 +219,7 @@ const BuilderMarketplacePage = () => {
         setProfileDocuments([]);
       }
       setShowProfileEditor(false);
+      toast.success("Builder profile saved.");
     } catch (reason) { setError(getApiErrorMessage(reason)); } finally { setSaving(false); }
   };
   const updateEnquiry = async () => {
@@ -223,6 +229,7 @@ const BuilderMarketplacePage = () => {
       const response = await axiosInstance.patch<{ data: Resource }>(basePath + "/builder-enquiries/" + selectedEnquiry.id, { status: enquiryStatus, ...enquiryAssignment, assigned_to: enquiryAssignment.assigned_to || null, follow_up_at: enquiryAssignment.follow_up_at || null });
       setItems((current) => current.map((item) => item.id === selectedEnquiry.id ? { ...item, ...(response.data.data ?? {}), status: enquiryStatus } : item));
       setSelectedEnquiry(null);
+      toast.success("Enquiry updated.");
     } finally { setSaving(false); }
   };
 
@@ -236,6 +243,7 @@ const BuilderMarketplacePage = () => {
       });
       setSelectedEnquiry((current) => current ? { ...current, communications: [response.data.data, ...(current.communications ?? [])] } : current);
       setCommunicationForm({ channel: "email", direction: "outbound", subject: "", body: "", occurred_at: "" });
+      toast.success("Communication logged.");
     } catch (reason) { setError(getApiErrorMessage(reason)); } finally { setSaving(false); }
   };
 

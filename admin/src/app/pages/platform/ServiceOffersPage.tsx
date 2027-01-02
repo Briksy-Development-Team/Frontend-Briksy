@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useToast } from "../../services/ui/toast/useToast";
 import { Route, Routes } from "react-router-dom";
 import { Content } from "../../../_metronic/layout/components/content";
 import { PageHeader } from "../../modules/apps/shared_table/entity-list/components/header/PageHeader";
@@ -108,6 +109,7 @@ function ServiceOffersList({
 }
 
 export default function ServiceOffersPage() {
+  const toast = useToast();
   const { isSuperAdmin } = useRoleAccess();
   const [revision, setRevision] = useState(0);
   const [items, setItems] = useState<ServiceOffer[]>([]);
@@ -157,7 +159,7 @@ export default function ServiceOffersPage() {
   }, []);
 
   const submit = async () => {
-    if (!editing?.title || !editing.service_id) return;
+    if (!editing?.title || !editing.service_id) throw new Error("Choose a service and enter a title.");
     setSaving(true);
     try {
       const res = await saveServiceOfferApi(
@@ -176,6 +178,7 @@ export default function ServiceOffersPage() {
         setSavedOffer(res);
       }
       setEditing(null);
+      toast.success(`Service offer ${editing.id ? "updated" : "added"}.`);
       await load();
     } finally {
       setSaving(false);

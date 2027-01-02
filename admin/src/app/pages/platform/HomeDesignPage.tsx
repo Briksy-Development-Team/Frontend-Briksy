@@ -5,6 +5,7 @@ import { EntityList, type Column, type RowAction } from "../../modules/apps/shar
 import { useServerListing } from "../../modules/apps/shared_table/hooks/useServerListing";
 import { ModalShell } from "../../modules/apps/component/ModalShell";
 import axiosInstance from "../../services/api/axiosInstance";
+import { useToast } from "../../services/ui/toast/useToast";
 import { checkImages } from "../../utils/checkImages";
 import { getApiErrorMessage } from "../../utils/apiErrors";
 import type { HomeDesign } from "../../services/features/home_designs/home_design.types";
@@ -82,6 +83,7 @@ const HomeDesignPage = () => {
   const { entitlements } = useAuth();
   const allowance = mediaAllowance(entitlements);
   const location = useLocation();
+  const toast = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const reviewMode = location.pathname.startsWith("/super-admin/");
   const endpoint = reviewMode ? "/super-admin/home-designs" : "/admin/home-designs";
@@ -249,7 +251,9 @@ const HomeDesignPage = () => {
           throw new Error(`The details were saved, but the files were not uploaded. ${getApiErrorMessage(reason)}`);
         }
       }
-      closeModal(); await reload();
+      closeModal();
+      toast.success(`Home design ${editing ? "updated" : "added"}.`);
+      await reload();
     } catch (reason) { setFormError(getApiErrorMessage(reason)); } finally { setSaving(false); }
   };
 
@@ -265,6 +269,7 @@ const HomeDesignPage = () => {
       } else {
         await axiosInstance.patch((reviewMode ? "/super-admin" : "/admin") + "/home-designs/" + design.id + "/" + action);
       }
+      toast.success({ submit: "Home design submitted.", archive: "Home design archived.", restore: "Home design restored.", approve: "Home design approved.", reject: "Home design rejected." }[action]);
       if (action === "restore") {
         const { status: _archivedStatus, ...remainingFilters } = params.filters ?? {};
         handleParamsChange({ ...params, page: 1, filters: remainingFilters });
