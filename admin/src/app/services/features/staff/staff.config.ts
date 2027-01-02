@@ -29,11 +29,6 @@ export const staffConfig = {
     },
 
     {
-      Header: "Organization ID",
-      accessor: "organization_id",
-    },
-
-    {
       Header: "Email",
       accessor: "email",
       sortable: true,
@@ -54,13 +49,6 @@ export const staffConfig = {
     {
       Header: "Email Verified",
       accessor: "email_verified_at",
-      sortable: true,
-      Cell: ({ value }) => safeDate(value),
-    },
-
-    {
-      Header: "Mobile Verified",
-      accessor: "mobile_verified_at",
       sortable: true,
       Cell: ({ value }) => safeDate(value),
     },

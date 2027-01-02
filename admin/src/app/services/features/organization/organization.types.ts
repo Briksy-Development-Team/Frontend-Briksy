@@ -22,6 +22,7 @@ export type Organization = {
   logo_url?: string;
   banner_url?: string;
   plan_id?: string | null;
+  plan_name?: string | null;
   ranking_priority?: number;
   pending_properties_count?: number;
   builder_project_count?: number;

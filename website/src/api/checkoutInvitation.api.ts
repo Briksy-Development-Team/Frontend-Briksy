@@ -30,12 +30,17 @@ export const verifyCheckoutAbn = async (abn: string, business_type?: string): Pr
   return response.data;
 };
 
-export const checkCheckoutMobile = async (mobile_number: string): Promise<{ available: boolean }> => {
-  const response = await api.post<{ available: boolean }>("/auth/check-mobile", { mobile_number });
+export const checkCheckoutMobile = async (mobile_number: string, email?: string): Promise<{ available: boolean }> => {
+  const response = await api.post<{ available: boolean }>("/auth/check-mobile", { mobile_number, email: email || undefined });
   return response.data;
 };
 
-export const checkCheckoutAbn = async (abn: string): Promise<{ available: boolean }> => {
-  const response = await api.post<{ available: boolean }>("/auth/check-abn", { abn });
+export const checkCheckoutPlan = async (email: string, plan_id: string): Promise<{ available: boolean; message?: string | null; requires_password?: boolean }> => {
+  const response = await api.post<{ available: boolean; message?: string | null; requires_password?: boolean }>("/auth/check-plan", { email, plan_id });
+  return response.data;
+};
+
+export const checkCheckoutAbn = async (abn: string, email?: string): Promise<{ available: boolean }> => {
+  const response = await api.post<{ available: boolean }>("/auth/check-abn", { abn, email: email || undefined });
   return response.data;
 };

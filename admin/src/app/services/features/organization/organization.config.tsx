@@ -83,6 +83,11 @@ export const organizationConfig = {
       Cell: ({ value }) => (value ? String(value) : "—"),
     },
     {
+      Header: "Plan",
+      accessor: "plan_name",
+      Cell: ({ value }) => (value ? String(value) : "No plan yet"),
+    },
+    {
       Header: "Member Since",
       accessor: "member_since",
       sortable: true,

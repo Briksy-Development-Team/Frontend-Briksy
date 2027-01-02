@@ -17,6 +17,7 @@ import {
   verifyCheckoutAbn,
   checkCheckoutMobile,
   checkCheckoutAbn,
+  checkCheckoutPlan,
 } from "../../api/checkoutInvitation.api";
 import { getStoredAuth } from "../../auth/auth.storage";
 import { isAustralianMobile, normalizeAustralianMobile } from "../../utils/australianMobile";
@@ -137,11 +138,16 @@ const toProduct = (plan: PublicPlan): CheckoutProduct => ({
   yearly_price: plan.yearly_price ?? null,
   currency: plan.currency ?? "AUD",
   billing_cycle: "monthly",
-  show_price: plan.show_price !== false,
+  // Same rule as the pricing page: these plans are "Contact us" only.
+  show_price: plan.show_price !== false && plan.billing_enabled !== false,
 });
 
-const errorMessage = (reason: unknown, fallback: string) =>
-  (reason as { response?: { data?: { message?: string } } })?.response?.data?.message ?? fallback;
+const errorMessage = (reason: unknown, fallback: string) => {
+  const data = (reason as { response?: { data?: { message?: string; errors?: Record<string, string[] | string> } } })?.response?.data;
+  // "Validation failed." alone does not tell the customer what to fix.
+  const fieldErrors = Object.values(data?.errors ?? {}).flat().filter(Boolean);
+  return fieldErrors.length ? fieldErrors.join(" ") : data?.message ?? fallback;
+};
 
 const normalizeAbn = (value: string) => value.replace(/\D/g, "").slice(0, 11);
 
@@ -174,6 +180,9 @@ const CheckoutInvitationPage = () => {
   const [availablePlans, setAvailablePlans] = useState<PublicPlan[]>([]);
   const [serviceCategories, setServiceCategories] = useState<PublicServiceCategory[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [planFieldError, setPlanFieldError] = useState("");
+  const [hasExistingAccount, setHasExistingAccount] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [inquirySubmitted, setInquirySubmitted] = useState(false);
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">(
@@ -224,6 +233,9 @@ const CheckoutInvitationPage = () => {
     name: auth?.user?.name ?? "",
     email: auth?.user?.email ?? "",
   });
+  // Email once the customer stops typing, so details already saved on their
+  // own account are not reported as taken by someone else.
+  const [accountEmail, setAccountEmail] = useState(auth?.user?.email ?? "");
   const isTradesProfessional = product?.plan_family === "trades_professional";
 
   useEffect(() => {
@@ -253,7 +265,7 @@ const CheckoutInvitationPage = () => {
           return;
         }
 
-        void checkCheckoutAbn(abn)
+        void checkCheckoutAbn(abn, accountEmail)
           .then((availability) => {
             if (!active) return;
             if (!availability.available) {
@@ -279,7 +291,7 @@ const CheckoutInvitationPage = () => {
       });
 
     return () => { active = false; };
-  }, [form.abn_number, form.business_type]);
+  }, [form.abn_number, form.business_type, accountEmail]);
 
   useEffect(() => {
     if (!isAustralianMobile(form.phone)) {
@@ -289,7 +301,7 @@ const CheckoutInvitationPage = () => {
 
     let active = true;
     const timer = window.setTimeout(() => {
-      void checkCheckoutMobile(form.phone)
+      void checkCheckoutMobile(form.phone, accountEmail)
         .then((result) => {
           if (active) setPhoneFieldError(result.available ? "" : "This mobile number is already registered. Please use another number.");
         })
@@ -302,7 +314,37 @@ const CheckoutInvitationPage = () => {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [form.phone]);
+  }, [form.phone, accountEmail]);
+
+  const productId = product?.id;
+  const requiresPlanCheck = product?.show_price !== false;
+
+  // An existing account can only buy plans for its own business type. Say so
+  // as soon as the email is known instead of after the whole form is filled.
+  useEffect(() => {
+    setPlanFieldError("");
+    setHasExistingAccount(false);
+    const email = form.email.trim();
+    if (!productId || !requiresPlanCheck || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
+
+    let active = true;
+    const timer = window.setTimeout(() => {
+      setAccountEmail(email);
+      void checkCheckoutPlan(email, productId)
+        .then((result) => {
+          if (!active) return;
+          setHasExistingAccount(Boolean(result.requires_password));
+          if (!result.available) setPlanFieldError(result.message || "This plan is not available for your business type.");
+        })
+        // The server repeats this check on submit, so a failed lookup must not block checkout.
+        .catch(() => undefined);
+    }, 400);
+
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [form.email, productId, requiresPlanCheck]);
 
   useEffect(() => {
     if (!isTradesProfessional) {
@@ -346,6 +388,7 @@ const CheckoutInvitationPage = () => {
             plan.billing_cycle === "yearly" ? "yearly" : "monthly";
           setProduct({ ...plan, billing_cycle: invCycle, show_price: true });
           setBillingCycle(invCycle);
+          if (customer.email && !auth?.user?.email) setAccountEmail(customer.email);
           setForm((f) => ({
             ...f,
             name: f.name || customer.name || "",
@@ -457,24 +500,34 @@ const CheckoutInvitationPage = () => {
     .filter((feature) => feature.enabled)
     .slice(0, 8);
 
+  // Signed-in customers buying for their own email need no password.
+  const needsPassword =
+    hasExistingAccount ||
+    form.email.trim().toLowerCase() !== (auth?.user?.email ?? "").toLowerCase();
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setSubmitting(true);
-    setError(null);
+    setSubmitError(null);
 
     if (!isContactPlan && !isValidAustralianAbn(form.abn_number)) {
-      setError("Please enter a valid Australian ABN. It must be 11 digits and pass the ABN checksum.");
+      setSubmitError("Please enter a valid Australian ABN. It must be 11 digits and pass the ABN checksum.");
       setSubmitting(false);
       return;
     }
 
     if (!isContactPlan && abnVerification !== "valid") {
-      setError(abnVerificationMessage || "Please verify your ABN and business type before continuing.");
+      setSubmitError(abnVerificationMessage || "Please verify your ABN and business type before continuing.");
       setSubmitting(false);
       return;
     }
 
     if (!isContactPlan && abnVerification === "duplicate") {
+      setSubmitting(false);
+      return;
+    }
+
+    if (!isContactPlan && planFieldError) {
       setSubmitting(false);
       return;
     }
@@ -504,9 +557,14 @@ const CheckoutInvitationPage = () => {
         });
         setInquirySubmitted(true);
       } else {
+        const account = {
+          ...form,
+          password: needsPassword ? form.password : "",
+          password_confirmation: !needsPassword ? "" : hasExistingAccount ? form.password : form.password_confirmation,
+        };
         const result = direct
           ? await createDirectCheckout({
-              ...form,
+              ...account,
               abn_number: normalizeAbn(form.abn_number),
               plan_id: product.id,
               billing_cycle: yearly ? "yearly" : "monthly",
@@ -515,7 +573,7 @@ const CheckoutInvitationPage = () => {
                 quantity: 1,
               })),
             })
-          : await payCheckoutInvitation(token, { ...form, abn_number: normalizeAbn(form.abn_number) });
+          : await payCheckoutInvitation(token, { ...account, abn_number: normalizeAbn(form.abn_number) });
         const checkoutAuth = (result as { auth?: { api_token?: string; token_type?: string; abilities?: string[] } }).auth;
         if (checkoutAuth?.api_token) {
           window.localStorage.setItem("kt-auth-react-v", JSON.stringify(checkoutAuth));
@@ -523,7 +581,7 @@ const CheckoutInvitationPage = () => {
         window.location.assign(result.checkout_url);
       }
     } catch (reason) {
-      setError(errorMessage(reason, "Something went wrong. Please try again."));
+      setSubmitError(errorMessage(reason, "Something went wrong. Please try again."));
     } finally {
       setSubmitting(false);
     }
@@ -841,7 +899,10 @@ const CheckoutInvitationPage = () => {
               <h3 className={eyebrow}>Your Details</h3>
               <div className="grid gap-4 sm:grid-cols-2">
                 {field("name", "Full name", "e.g. John Doe")}
-                {field("email", "Email", "john@example.com", "email")}
+                <div>
+                  {field("email", "Email", "john@example.com", "email")}
+                  {planFieldError && <p role="alert" className="mt-1 text-xs text-red-600">{planFieldError}</p>}
+                </div>
                 <div>
                   <label className="mb-1.5 block text-sm font-medium text-primary-brown">Phone number</label>
                   <input required type="tel" placeholder="+61 400 000 000" className={`${inputClass} ${phoneFieldError ? "border-red-500" : ""}`} value={form.phone} onChange={(e) => setForm({ ...form, phone: normalizeAustralianMobile(e.target.value) })} />
@@ -965,17 +1026,23 @@ const CheckoutInvitationPage = () => {
                   </div>
                 </div>
 
-                {!auth?.user && (
+                {needsPassword && (
                   <div className="space-y-3.5">
                     <h3 className={eyebrow}>Account</h3>
+                    {hasExistingAccount && (
+                      <p role="status" className="text-sm text-primary-light-brown">
+                        You already have a Briksy account with this email. Enter its password to continue.{" "}
+                        <a href="/login" className="underline hover:text-primary-brown">Forgot password?</a>
+                      </p>
+                    )}
                     <div className="grid gap-4 sm:grid-cols-2">
                       {field(
                         "password",
-                        "Password",
-                        "At least 8 characters",
+                        hasExistingAccount ? "Your Briksy password" : "Password",
+                        hasExistingAccount ? "Enter your existing password" : "At least 8 characters",
                         "password",
                       )}
-                      {field(
+                      {!hasExistingAccount && field(
                         "password_confirmation",
                         "Confirm password",
                         "Repeat password",
@@ -1074,16 +1141,16 @@ const CheckoutInvitationPage = () => {
               </span>
             </label>
 
-            {error && (
-              <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
-                {error}
+            {submitError && (
+              <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+                {submitError}
               </p>
             )}
 
             <button
               type="submit"
-              disabled={submitting}
-              className="flex h-12 w-full items-center justify-center rounded-full bg-primary-brown text-sm font-medium text-white shadow-sm transition hover:bg-primary-brown/90 disabled:opacity-60"
+              disabled={submitting || Boolean(planFieldError)}
+              className="flex h-12 w-full items-center justify-center rounded-full bg-primary-brown text-sm font-medium text-white shadow-sm transition hover:bg-primary-brown/90 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting
                 ? isContactPlan
