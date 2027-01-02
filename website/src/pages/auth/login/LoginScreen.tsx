@@ -24,7 +24,8 @@ export const LoginScreen = ({ go }: LoginScreenProps) => {
     setErrors((prev) => ({ ...prev, [key]: '' }));
   };
 
-  const submit = async () => {
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
     const newErrors = {
       email: !form.email.trim() ? 'Email is required' : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim()) ? '' : 'Enter a valid email address',
       password: form.password ? '' : 'Password is required',
@@ -59,7 +60,7 @@ export const LoginScreen = ({ go }: LoginScreenProps) => {
 
   return (
     <ScreenWrapper showBack={false} className="w-full flex flex-col mx-auto text-primary-brown">
-      <div className="my-auto py-[1rem] flex flex-col gap-[1.625rem] text-primary-brown">
+      <form noValidate onSubmit={(event) => void submit(event)} className="my-auto py-[1rem] flex flex-col gap-[1.625rem] text-primary-brown">
         <img src={LogoM} alt="Briksy" className="block lg:hidden h-[3.5rem] mx-auto w-auto mb-1" />
         <h2 className="text-[1.875rem] font-medium leading-[2.25rem] tracking-[-0.03em]">Log in</h2>
 
@@ -119,15 +120,14 @@ export const LoginScreen = ({ go }: LoginScreenProps) => {
         </label>
 
         <Btn
-          type="button"
-          onClick={submit}
+          type="submit"
           disabled={isLoading}
         >
           {isLoading ? 'Logging in...' : 'Continue'}
         </Btn>
 
         <SocialAuthButtons />
-      </div>
+      </form>
     </ScreenWrapper>
   );
 };
