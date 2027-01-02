@@ -148,7 +148,7 @@ export default function ServiceOffersPage() {
       }
       setError(null);
     } catch (e: any) {
-      setError(e?.message ?? e?.message ?? "Failed to load service offers.");
+      setError(e?.message ?? "Failed to load service offers.");
     } finally {
       setLoading(false);
     }
