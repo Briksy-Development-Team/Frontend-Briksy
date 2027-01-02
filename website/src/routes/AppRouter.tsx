@@ -103,6 +103,7 @@ const AppRouter = () => {
 
         <Route path="/blogs" element={<BlogsPage />} />
         <Route path="/blogs/:id" element={<BlogDetail />} />
+        <Route path="*" element={<Error />} />
       </Route>
       <Route path="/error" element={<Error />} />
       <Route path="/coming-soon" element={<Coming />} />

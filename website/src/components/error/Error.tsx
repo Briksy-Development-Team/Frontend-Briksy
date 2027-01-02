@@ -31,10 +31,10 @@ const Error = () => {
                     </Link>
 
                     <Link
-                        to="/contact"
+                        to="/help"
                         className=" rounded-md border border-khaki-brown px-4 py-3 text-center text-sm font-medium text-cocoa transition-all duration-200 hover:bg-cocoa hover:text-white"
                     >
-                        Ask AI For Help
+                        Get Help
                     </Link>
                 </div>
             </div>
