@@ -21,6 +21,7 @@ const buildMarketplaceMenu = ({
   canViewCompanies,
   canViewServices,
   canViewBuilderProjects,
+  canViewUsers,
 }: {
   portalBase: string;
   agentTypes: Array<{ slug: string; label?: string; name: string }>;
@@ -28,6 +29,7 @@ const buildMarketplaceMenu = ({
   canViewCompanies: boolean;
   canViewServices: boolean;
   canViewBuilderProjects: boolean;
+  canViewUsers: boolean;
 }): MarketplaceCategory[] => {
   const org = (slug: string) => `${portalBase}/companies/organization/${slug}`;
   const categories: MarketplaceCategory[] = [];
@@ -54,6 +56,7 @@ const buildMarketplaceMenu = ({
       ...agentTypes
         .filter((type) => !["buyers-agent", "real-estate-agent"].includes(type.slug))
         .map((type) => ({ title: type.label || type.name, to: org(type.slug) })),
+      ...(canViewUsers ? [{ title: "Agent Profiles", to: `${portalBase}/agent-profiles` }] : []),
       { title: "Agent Types", to: `${portalBase}/agent-types` },
     ];
     categories.push({
@@ -151,6 +154,7 @@ const SidebarMenuMain = () => {
         canViewCompanies: hasPermission("company.view"),
         canViewServices: hasModule("service_management") && hasPermission("service.view"),
         canViewBuilderProjects: hasModule("builder_management") && hasPermission("project.view"),
+        canViewUsers: hasPermission("user.view"),
       })
     : [];
 
