@@ -94,7 +94,7 @@ const BuilderCatalogueDetailPage = () => {
     if (!item) return [];
     const excluded = new Set(["id", "images", "media", "organization", "home_design", "variant", "approval_events", "created_at", "updated_at", "deleted_at", "description", "name", "status", "slug"]);
     return Object.entries(item as Record<string, unknown>)
-      .filter(([key, value]) => !excluded.has(key) && value !== null && value !== undefined && value !== "" && typeof value !== "object")
+      .filter(([key, value]) => !excluded.has(key) && !key.endsWith("_id") && value !== null && value !== undefined && value !== "" && typeof value !== "object")
       .map(([key, value]) => ({ label: formatLabel(key), accessor: () => formatValue(value), colSpan: 6 }));
   }, [item]);
 
